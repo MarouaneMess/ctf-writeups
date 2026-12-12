@@ -28,7 +28,9 @@ from pygments.util import ClassNotFound
 
 ROOT = Path(__file__).resolve().parent
 CONTENT_DIR = ROOT / "content" / "writeups"
-SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")  # e.g. https://c0ff33.github.io/ctf-writeups
+SITE_URL = os.environ.get(
+    "SITE_URL", "https://marouanemess.github.io/ctf-writeups"
+).rstrip("/")  # e.g. https://c0ff33.github.io/ctf-writeups
 
 SITE = {
     "name": "c0ff33",
