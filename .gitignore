@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# Generated locally by build.py; the public copy lives in docs/
+/index.html
+/404.html
+/writeups/
+/categories/

@@ -1,0 +1,1153 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>c0ff33 — CTF Writeups</title>
+  <meta name="description" content="CTF writeups by c0ff33 — web exploitation, forensics, reverse engineering, OSINT and misc. Real paths, dead ends included.">
+  <meta name="author" content="c0ff33">
+  <meta name="theme-color" content="#07100c">
+  <meta property="og:title" content="c0ff33 — CTF Writeups">
+  <meta property="og:description" content="CTF writeups by c0ff33 — web exploitation, forensics, reverse engineering, OSINT and misc. Real paths, dead ends included.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="c0ff33 — CTF Writeups">
+  <meta property="og:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="c0ff33 — CTF Writeups">
+  <meta name="twitter:description" content="CTF writeups by c0ff33 — web exploitation, forensics, reverse engineering, OSINT and misc. Real paths, dead ends included.">
+  <meta name="twitter:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+(function () {
+  try {
+    var stored = localStorage.getItem('c0ff33-theme');
+    var theme = stored || 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f3f6f1' : '#07100c');
+  } catch (e) {}
+})();
+</script>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <meta name="theme-color" content="#07100c">
+</head>
+<body id="top" class="home">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="c0ff33 home">
+      <span class="brand-prompt">~/</span><span class="brand-name">c0ff33</span><span class="brand-caret" aria-hidden="true">_</span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="Main navigation">
+      <a href="index.html#writeups">Writeups</a>
+      <a href="index.html#categories">Categories</a>
+      <a href="index.html#about">About</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-cta" href="index.html#writeups">Browse archive</a>
+      <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+      <button class="icon-btn menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <div class="status-pill"><span class="pulse"></span> AlphaCTF 2026 · writeups live</div>
+        <h1>Breaking things,<br><span class="grad-text">writing them down.</span></h1>
+        <p class="hero-sub">I’m <strong>c0ff33</strong>. This is my CTF notebook — the exploits, the memory dumps, the dead ends, and the flags waiting at the end. Read it like a walkthrough, or just steal the good bits.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#writeups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> Browse writeups</a>
+          <a class="btn btn-ghost" href="#categories">Explore categories</a>
+        </div>
+        <div class="hero-note"><span class="mono">//</span> Every writeup documents the actual path taken — not the cleaned-up version.</div>
+      </div>
+      <div class="terminal-wrap">
+        <div class="terminal" data-lines="[[&quot;cmd&quot;, &quot;whoami&quot;], [&quot;out&quot;, &quot;c0ff33 \u2014 CTF player &amp; writeup author&quot;], [&quot;cmd&quot;, &quot;ls ~/writeups&quot;], [&quot;out&quot;, &quot;web/  forensics/  misc/  rev/  crypto/  pwn/  game/  osint/&quot;], [&quot;cmd&quot;, &quot;cat mission.txt&quot;], [&quot;out&quot;, &quot;Document every step. Dead ends included.&quot;]]" aria-hidden="true">
+          <div class="terminal-bar">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="terminal-title">c0ff33@alpha: ~/writeups</span>
+            <span class="terminal-badge">zsh</span>
+          </div>
+          <div class="terminal-body" id="terminal"><noscript><div class="t-line"><span class="t-prompt">$</span><span class="t-cmd">whoami</span></div><div class="t-line t-out">c0ff33 — CTF player &amp; writeup author</div><div class="t-line"><span class="t-prompt">$</span><span class="t-cmd">ls ~/writeups</span></div><div class="t-line t-out">web/  forensics/  misc/  rev/  crypto/  pwn/  game/  osint/</div><div class="t-line"><span class="t-prompt">$</span><span class="t-cmd">cat mission.txt</span></div><div class="t-line t-out">Document every step. Dead ends included.</div><div class="t-line"><span class="t-prompt">$</span><span class="t-cursor"></span></div></noscript></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Site statistics">
+    <div class="container stats-grid">
+      <div class="stat">
+        <span class="stat-value" data-count="35">35</span>
+        <span class="stat-label">writeups</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" data-count="17920" data-format="comma">17,920</span>
+        <span class="stat-label">points documented</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" data-count="8">8</span>
+        <span class="stat-label">categories</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" data-count="30">30</span>
+        <span class="stat-label">flags captured</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section writeups-section" id="writeups">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">The archive</span>
+          <h2>All writeups</h2>
+        </div>
+        <p class="section-lead">Search by challenge, category, technique or flag. Filter it down until only the interesting stuff is left.</p>
+      </div>
+
+      <div class="toolbar">
+        <label class="search-box" for="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" type="search" placeholder="Search writeups, techniques, flags…" autocomplete="off" spellcheck="false">
+          <kbd>/</kbd>
+        </label>
+        <div class="toolbar-selects">
+          <label class="select-wrap">
+            <span>Difficulty</span>
+            <select id="difficulty-filter">
+              <option value="all">All levels</option>
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
+              <option value="insane">Insane</option>
+            </select>
+          </label>
+          <label class="select-wrap">
+            <span>Sort</span>
+            <select id="sort-select">
+              <option value="curated">Curated</option>
+              <option value="points">Points: high → low</option>
+              <option value="title">Title A → Z</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="filters" id="filters" role="group" aria-label="Filter by category">
+        <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">All <span>35</span></button><button class="chip" type="button" data-filter="web" aria-pressed="false" style="--cat:#5bd6ff">Web <span>5</span></button><button class="chip" type="button" data-filter="forensics" aria-pressed="false" style="--cat:#ffb86b">Forensics <span>5</span></button><button class="chip" type="button" data-filter="misc" aria-pressed="false" style="--cat:#c792ea">Misc <span>6</span></button><button class="chip" type="button" data-filter="rev" aria-pressed="false" style="--cat:#ff6ac1">Reverse Engineering <span>5</span></button><button class="chip" type="button" data-filter="crypto" aria-pressed="false" style="--cat:#64d8cb">Cryptography <span>6</span></button><button class="chip" type="button" data-filter="pwn" aria-pressed="false" style="--cat:#ff5555">Binary Exploitation <span>4</span></button><button class="chip" type="button" data-filter="game" aria-pressed="false" style="--cat:#f1fa8c">Game <span>2</span></button><button class="chip" type="button" data-filter="osint" aria-pressed="false" style="--cat:#5ef2b2">OSINT <span>2</span></button>
+      </div>
+
+      <div class="results-line">
+        <span id="results-count">35 writeups</span>
+        <button class="clear-btn" id="clear-filters" type="button" hidden>Clear filters ×</button>
+      </div>
+
+      <div class="cards" id="cards">
+        
+<article class="card" data-card
+  data-category="forensics"
+  data-difficulty="hard"
+  data-title="unsaved masterpiece"
+  data-points="500"
+  data-search="unsaved masterpiece forensics hard solved a windows 10 crash dump hides an unsaved ms paint drawing. volatility, a 5.72 mb bitmap buffer, and a bottom-up dib flipped to reveal the flag. memory forensics volatility mspaint crash dump alphactf{brr_whoosh_badum} graychi"
+  style="--cat:#ffb86b">
+  <a class="card-link" href="writeups/unsaved-masterpiece.html" aria-label="Read Unsaved Masterpiece writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ffb86b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 5.5v1M12 17.5v1M5.5 12h1M17.5 12h1"/></svg><span>Forensics</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <h3 class="card-title">Unsaved Masterpiece</h3>
+    <p class="card-excerpt">A Windows 10 crash dump hides an unsaved MS Paint drawing. Volatility, a 5.72 MB bitmap buffer, and a bottom-up DIB flipped to reveal the flag.</p>
+    <div class="card-tags"><span class="tag">memory forensics</span><span class="tag">volatility</span><span class="tag">mspaint</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="forensics"
+  data-difficulty="medium"
+  data-title="the case"
+  data-points="436"
+  data-search="the case forensics medium solved a compromised workstation, a hijacked edge update task, a password spray and a c2 beacon. fifteen forensic questions, one case server, one flag. windows forensics evtx scheduled tasks c2 alphactf{gr8_j0b_you_s0lv3d_the_c4s3_&lt;:)} graychi"
+  style="--cat:#ffb86b">
+  <a class="card-link" href="writeups/the-case.html" aria-label="Read The Case writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ffb86b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 5.5v1M12 17.5v1M5.5 12h1M17.5 12h1"/></svg><span>Forensics</span></span>
+      <span class="card-points">436<small>pts</small></span>
+    </div>
+    <h3 class="card-title">The Case</h3>
+    <p class="card-excerpt">A compromised workstation, a hijacked Edge update task, a password spray and a C2 beacon. Fifteen forensic questions, one case server, one flag.</p>
+    <div class="card-tags"><span class="tag">windows forensics</span><span class="tag">evtx</span><span class="tag">scheduled tasks</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>16 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="osint"
+  data-difficulty="medium"
+  data-title="hackback"
+  data-points="500"
+  data-search="hackback osint medium solved a ransom note signed “toyor al jannah” turns into an osint trail: an exposed .git directory and a deleted flag.txt in the first commit. osint git pythonanywhere dorking alphactf{you_actual_found_gg_maybe_you_are_hacker_maybe_we_can_verify_that_later} f0dh1l"
+  style="--cat:#5ef2b2">
+  <a class="card-link" href="writeups/hackback.html" aria-label="Read HackBack writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#5ef2b2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>OSINT</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <h3 class="card-title">HackBack</h3>
+    <p class="card-excerpt">A ransom note signed “Toyor Al Jannah” turns into an OSINT trail: an exposed .git directory and a deleted flag.txt in the first commit.</p>
+    <div class="card-tags"><span class="tag">osint</span><span class="tag">git</span><span class="tag">pythonanywhere</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="forensics"
+  data-difficulty="medium"
+  data-title="catch them all"
+  data-points="362"
+  data-search="catch them all forensics medium solved a password-protected mega link leads to a modbus/tcp capture. shuffled register writes, sorted by address and decoded as big-endian ascii. modbus pcap plc network forensics alphactf{p0k3mon_g0tt4_c4tch_th3m_4ll!!_wh4t_th3_h3ll_1s_plc} graychi"
+  style="--cat:#ffb86b">
+  <a class="card-link" href="writeups/catch-them-all.html" aria-label="Read Catch Them All writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ffb86b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 5.5v1M12 17.5v1M5.5 12h1M17.5 12h1"/></svg><span>Forensics</span></span>
+      <span class="card-points">362<small>pts</small></span>
+    </div>
+    <h3 class="card-title">Catch Them All</h3>
+    <p class="card-excerpt">A password-protected MEGA link leads to a Modbus/TCP capture. Shuffled register writes, sorted by address and decoded as big-endian ASCII.</p>
+    <div class="card-tags"><span class="tag">modbus</span><span class="tag">pcap</span><span class="tag">plc</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="forensics"
+  data-difficulty="hard"
+  data-title="hmph"
+  data-points="500"
+  data-search="hmph forensics hard solved the edr deleted the binary, but amcache remembers its hash. any.run holds the sample, and the c2 holds the flag. amcache malware any.run c2 pyinstaller alphactf{hehe_d1d_y0u_r3ally_th1nk_w3_will_g1v3_u_a_f1l3} graychi"
+  style="--cat:#ffb86b">
+  <a class="card-link" href="writeups/hmph.html" aria-label="Read Hmph writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ffb86b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 5.5v1M12 17.5v1M5.5 12h1M17.5 12h1"/></svg><span>Forensics</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <h3 class="card-title">Hmph</h3>
+    <p class="card-excerpt">The EDR deleted the binary, but Amcache remembers its hash. ANY.RUN holds the sample, and the C2 holds the flag.</p>
+    <div class="card-tags"><span class="tag">amcache</span><span class="tag">malware</span><span class="tag">any.run</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>8 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="rev"
+  data-difficulty="hard"
+  data-title="echofeed"
+  data-points="500"
+  data-search="echofeed reverse engineering hard solved an android group-chat app where everyone sees the public feed but not private messages. decompile the apk, understand auth, and read more than allowed. android apk jadx reverse engineering alphactf{good_job_android_go_brrrrr} "
+  style="--cat:#ff6ac1">
+  <a class="card-link" href="writeups/echofeed.html" aria-label="Read EchoFeed writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff6ac1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span>Reverse Engineering</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <h3 class="card-title">EchoFeed</h3>
+    <p class="card-excerpt">An Android group-chat app where everyone sees the public feed but not private messages. Decompile the APK, understand auth, and read more than allowed.</p>
+    <div class="card-tags"><span class="tag">android</span><span class="tag">apk</span><span class="tag">jadx</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="web"
+  data-difficulty="hard"
+  data-title="alerty"
+  data-points="500"
+  data-search="alerty web hard solved a tiny express app posts alerts to a discord webhook. what if the webhook is not discord? prototype pollution opens the door to the flag. express prototype pollution node.js flagsvc alphactf{pr0t0_p0llut10n_d37a5da5e614502e} hxuu"
+  style="--cat:#5bd6ff">
+  <a class="card-link" href="writeups/alerty.html" aria-label="Read Alerty writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <h3 class="card-title">Alerty</h3>
+    <p class="card-excerpt">A tiny Express app posts alerts to a Discord webhook. What if the webhook is not Discord? Prototype pollution opens the door to the flag.</p>
+    <div class="card-tags"><span class="tag">express</span><span class="tag">prototype pollution</span><span class="tag">node.js</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>8 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="web"
+  data-difficulty="hard"
+  data-title="alpha-flix"
+  data-points="500"
+  data-search="alpha-flix web hard solved two plan trust issues and a sql injection in the catalog. upgrade to premium, leak the hidden episode 8, and grab the flag from a response header. sql injection api auth bypass spa alphactf{d0nt_y3ll_at_m3_n3tfl1x_d03s_1t_t00} denzeno"
+  style="--cat:#5bd6ff">
+  <a class="card-link" href="writeups/alpha-flix.html" aria-label="Read Alpha-flix writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <h3 class="card-title">Alpha-flix</h3>
+    <p class="card-excerpt">Two plan trust issues and a SQL injection in the catalog. Upgrade to Premium, leak the hidden Episode 8, and grab the flag from a response header.</p>
+    <div class="card-tags"><span class="tag">sql injection</span><span class="tag">api</span><span class="tag">auth bypass</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="misc"
+  data-difficulty="hard"
+  data-title="chouf w ma touchich"
+  data-points="500"
+  data-search="chouf w ma touchich misc hard solved a python ast jail strips every function call and import, then runs your code with empty builtins. look at the interpreter, but don’t touch it. python ast jail sandbox escape alphactf{your_own_ast_betrayed_you} "
+  style="--cat:#c792ea">
+  <a class="card-link" href="writeups/chouf-w-ma-touchich.html" aria-label="Read chouf w ma touchich writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <h3 class="card-title">chouf w ma touchich</h3>
+    <p class="card-excerpt">A Python AST jail strips every function call and import, then runs your code with empty builtins. Look at the interpreter, but don’t touch it.</p>
+    <div class="card-tags"><span class="tag">python</span><span class="tag">ast jail</span><span class="tag">sandbox escape</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="rev"
+  data-difficulty="easy"
+  data-title="noobvsprovshacker"
+  data-points="500"
+  data-search="noobvsprovshacker reverse engineering easy solved a minecraft 26.3 world with a redstone circuit. show off your redstone skills, read the binary, and decode the flag. minecraft redstone world data alphactf{0010100110011101} nothoudaifa"
+  style="--cat:#ff6ac1">
+  <a class="card-link" href="writeups/noobvsprovshacker.html" aria-label="Read noobvsprovshacker writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff6ac1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span>Reverse Engineering</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <h3 class="card-title">noobvsprovshacker</h3>
+    <p class="card-excerpt">A Minecraft 26.3 world with a redstone circuit. Show off your redstone skills, read the binary, and decode the flag.</p>
+    <div class="card-tags"><span class="tag">minecraft</span><span class="tag">redstone</span><span class="tag">world data</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="pwn"
+  data-difficulty="hard"
+  data-title="kumbernetes"
+  data-points="1000"
+  data-search="kumbernetes binary exploitation hard solved a kubernetes namespace, a c++ csi driver and a check-then-mount race. flip a symlink until kubelet mounts the node root. kubernetes csi toctou container escape alphactf{madirch_rohk_fahm_w_tktb_kuberernetes_plugins_whdk} derrm"
+  style="--cat:#ff5555">
+  <a class="card-link" href="writeups/kumbernetes.html" aria-label="Read kumbernetes writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff5555"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="10" rx="4"/><path d="M9 5.5 10.5 8M15 5.5 13.5 8M8 11H5M19 11h-3M8 15H5M19 15h-3M9 19l2-2M15 19l-2-2"/></svg><span>Binary Exploitation</span></span>
+      <span class="card-points">1,000<small>pts</small></span>
+    </div>
+    <h3 class="card-title">kumbernetes</h3>
+    <p class="card-excerpt">A Kubernetes namespace, a C++ CSI driver and a check-then-mount race. Flip a symlink until kubelet mounts the node root.</p>
+    <div class="card-tags"><span class="tag">kubernetes</span><span class="tag">csi</span><span class="tag">toctou</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="web"
+  data-difficulty="hard"
+  data-title="cite 6 resto"
+  data-points="1000"
+  data-search="cite 6 resto web hard solved a custom http/2-to-http/1.1 proxy with request smuggling, then an xss on the staff review flow to steal the real flag. http/2 request smuggling xss path traversal alphactf{i_thought_cite_6_resto_is_unhackable_but_apparently_you_are_a_rael_hacker} f0dh1l"
+  style="--cat:#5bd6ff">
+  <a class="card-link" href="writeups/cite-6-resto.html" aria-label="Read Cite 6 Resto writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
+      <span class="card-points">1,000<small>pts</small></span>
+    </div>
+    <h3 class="card-title">Cite 6 Resto</h3>
+    <p class="card-excerpt">A custom HTTP/2-to-HTTP/1.1 proxy with request smuggling, then an XSS on the staff review flow to steal the real flag.</p>
+    <div class="card-tags"><span class="tag">http/2</span><span class="tag">request smuggling</span><span class="tag">xss</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>10 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="game"
+  data-difficulty="hard"
+  data-title="ghostline"
+  data-points="500"
+  data-search="ghostline game hard solved a godot driving game with 16 junctions. unpack the pck, recover the route table and write an autopilot that the dispatch server accepts. godot game hacking autopilot reverse engineering alphactf{s1xt33n_b34r1ngs_0n3_s4f3_h4rb0ur} 4ym3nn"
+  style="--cat:#f1fa8c">
+  <a class="card-link" href="writeups/ghostline.html" aria-label="Read Ghostline writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#f1fa8c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7 10v4M5 12h4M16.5 11h.01M18.5 13h.01"/></svg><span>Game</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <h3 class="card-title">Ghostline</h3>
+    <p class="card-excerpt">A Godot driving game with 16 junctions. Unpack the PCK, recover the route table and write an autopilot that the dispatch server accepts.</p>
+    <div class="card-tags"><span class="tag">godot</span><span class="tag">game hacking</span><span class="tag">autopilot</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>12 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="game"
+  data-difficulty="hard"
+  data-title="ghostline revenge"
+  data-points="500"
+  data-search="ghostline revenge game hard solved the sequel moves the route check into native code and changes the gates. diff the exports, reverse the new logic, reuse the autopilot. godot native reversing autopilot reverse engineering alphactf{night_dispatch_bb038ff552e561c2a6895d5f} 4ym3nn"
+  style="--cat:#f1fa8c">
+  <a class="card-link" href="writeups/ghostline-revenge.html" aria-label="Read Ghostline Revenge writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#f1fa8c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7 10v4M5 12h4M16.5 11h.01M18.5 13h.01"/></svg><span>Game</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <h3 class="card-title">Ghostline Revenge</h3>
+    <p class="card-excerpt">The sequel moves the route check into native code and changes the gates. Diff the exports, reverse the new logic, reuse the autopilot.</p>
+    <div class="card-tags"><span class="tag">godot</span><span class="tag">native reversing</span><span class="tag">autopilot</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="web"
+  data-difficulty="medium"
+  data-title="hidden"
+  data-points="500"
+  data-search="hidden web medium solved path traversal in a notes app leaks the nginx config, which reveals a hidden php vhost reachable by spoofing x-forwarded-for. lfi path traversal nginx php alphactf{lfi_to_rfi_like_a_real_hacker!!!!!!!!!!} f0dh1l"
+  style="--cat:#5bd6ff">
+  <a class="card-link" href="writeups/hidden.html" aria-label="Read Hidden writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <h3 class="card-title">Hidden</h3>
+    <p class="card-excerpt">Path traversal in a notes app leaks the nginx config, which reveals a hidden PHP vhost reachable by spoofing X-Forwarded-For.</p>
+    <div class="card-tags"><span class="tag">lfi</span><span class="tag">path traversal</span><span class="tag">nginx</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="web"
+  data-difficulty="medium"
+  data-title="whispers in the air"
+  data-points="500"
+  data-search="whispers in the air web medium solved an ssrf endpoint blocks private addresses, but an ipv4-mapped ipv6 literal with a zone identifier walks straight past the filter. ssrf ipv6 filter bypass alphactf{j0hn50n_huang_w1sp3r_w1th_c1rcl3d_d1g1ts} denzeno"
+  style="--cat:#5bd6ff">
+  <a class="card-link" href="writeups/whispers-in-the-air.html" aria-label="Read Whispers in the air writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <h3 class="card-title">Whispers in the air</h3>
+    <p class="card-excerpt">An SSRF endpoint blocks private addresses, but an IPv4-mapped IPv6 literal with a zone identifier walks straight past the filter.</p>
+    <div class="card-tags"><span class="tag">ssrf</span><span class="tag">ipv6</span><span class="tag">filter bypass</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="misc"
+  data-difficulty="medium"
+  data-title="overcast"
+  data-points="500"
+  data-search="overcast misc medium solved xss in a pdf renderer leads to imds credentials, an agentcore code interpreter, a golden-image hijack and a secrets manager flag. cloud aws imds privesc alphactf{d1d_j00_3nj0y_th3_r1d3} kanyo"
+  style="--cat:#c792ea">
+  <a class="card-link" href="writeups/overcast.html" aria-label="Read Overcast writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <h3 class="card-title">Overcast</h3>
+    <p class="card-excerpt">XSS in a PDF renderer leads to IMDS credentials, an AgentCore code interpreter, a golden-image hijack and a Secrets Manager flag.</p>
+    <div class="card-tags"><span class="tag">cloud</span><span class="tag">aws</span><span class="tag">imds</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="misc"
+  data-difficulty="easy"
+  data-title="alla hassiba"
+  data-points="500"
+  data-search="alla hassiba misc easy solved a python ast calculator jail. reach a dangerous subclass through allowed call/attribute/subscript nodes and break out of the sandbox. python ast jail sandbox escape alphactf{gg_you_broke_up_the_calculator} n0v4"
+  style="--cat:#c792ea">
+  <a class="card-link" href="writeups/alla-hassiba.html" aria-label="Read alla hassiba writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <h3 class="card-title">alla hassiba</h3>
+    <p class="card-excerpt">A Python AST calculator jail. Reach a dangerous subclass through allowed Call/Attribute/Subscript nodes and break out of the sandbox.</p>
+    <div class="card-tags"><span class="tag">python</span><span class="tag">ast jail</span><span class="tag">sandbox escape</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="crypto"
+  data-difficulty="medium"
+  data-title="1-2-switch"
+  data-points="362"
+  data-search="1-2-switch cryptography medium solved singular elliptic curves turn point counting into a quadratic-character exercise, and the 16 counts become the aes key. elliptic curves singular curve aes sage alphactf{heeeeh_~~__~~__} koyphshi"
+  style="--cat:#64d8cb">
+  <a class="card-link" href="writeups/1-2-switch.html" aria-label="Read 1-2-Switch writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
+      <span class="card-points">362<small>pts</small></span>
+    </div>
+    <h3 class="card-title">1-2-Switch</h3>
+    <p class="card-excerpt">Singular elliptic curves turn point counting into a quadratic-character exercise, and the 16 counts become the AES key.</p>
+    <div class="card-tags"><span class="tag">elliptic curves</span><span class="tag">singular curve</span><span class="tag">aes</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="crypto"
+  data-difficulty="medium"
+  data-title="talit"
+  data-points="458"
+  data-search="talit cryptography medium solved rabin with p and q handed over: four crt square roots, one readable message and three decoys. rabin crt number theory alphactf{1ts_b33333n_4_l0ng_d4y_w1th0ut_y0u_my_fr13nd_???????chall_sahl_khyii_roh_7al_la_casa_de_cifrado} b4k1r0u"
+  style="--cat:#64d8cb">
+  <a class="card-link" href="writeups/talit.html" aria-label="Read talit writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
+      <span class="card-points">458<small>pts</small></span>
+    </div>
+    <h3 class="card-title">talit</h3>
+    <p class="card-excerpt">Rabin with p and q handed over: four CRT square roots, one readable message and three decoys.</p>
+    <div class="card-tags"><span class="tag">rabin</span><span class="tag">crt</span><span class="tag">number theory</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>2 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="crypto"
+  data-difficulty="medium"
+  data-title="messabihi&#x27;s dillema"
+  data-points="458"
+  data-search="messabihi&#x27;s dillema cryptography medium solved a repeated eigenvalue and a jordan block turn the iteration counter into one linear equation. linear algebra jordan form eigenvalues alphactf{whos_jacob_anyways} derrm"
+  style="--cat:#64d8cb">
+  <a class="card-link" href="writeups/messabihis-dillema.html" aria-label="Read messabihi&#x27;s dillema writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
+      <span class="card-points">458<small>pts</small></span>
+    </div>
+    <h3 class="card-title">messabihi&#x27;s dillema</h3>
+    <p class="card-excerpt">A repeated eigenvalue and a Jordan block turn the iteration counter into one linear equation.</p>
+    <div class="card-tags"><span class="tag">linear algebra</span><span class="tag">jordan form</span><span class="tag">eigenvalues</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>2 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="crypto"
+  data-difficulty="medium"
+  data-title="mekri&#x27;s revenge"
+  data-points="458"
+  data-search="mekri&#x27;s revenge cryptography medium solved a projective transform with a double eigenvalue leaks the iteration count through its normalised coordinates. linear algebra jordan block projective alphactf{lifting_cords_to_the_limit} derrm"
+  style="--cat:#64d8cb">
+  <a class="card-link" href="writeups/mekris-revenge.html" aria-label="Read mekri&#x27;s revenge writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
+      <span class="card-points">458<small>pts</small></span>
+    </div>
+    <h3 class="card-title">mekri&#x27;s revenge</h3>
+    <p class="card-excerpt">A projective transform with a double eigenvalue leaks the iteration count through its normalised coordinates.</p>
+    <div class="card-tags"><span class="tag">linear algebra</span><span class="tag">jordan block</span><span class="tag">projective</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>2 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="crypto"
+  data-difficulty="medium"
+  data-title="la casa de cifrado"
+  data-points="415"
+  data-search="la casa de cifrado cryptography medium solved four missions, four classic mistakes: common modulus, ctr reuse, small-exponent rsa and a shared prime. rsa aes-ctr common modulus shared prime alphactf{th3_m0st_1mp0rt4nt_m0m3nts_4r3_wh3n_y0u_r34l1z3_th3r3_1s_n0_turn1ng_b4ck_y0u_h4v3_cr0ss3d_th3_1in3_4nd_th3r3_1s_n0_r3turn} b4k1r0u"
+  style="--cat:#64d8cb">
+  <a class="card-link" href="writeups/la-casa-de-cifrado.html" aria-label="Read La Casa de Cifrado writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
+      <span class="card-points">415<small>pts</small></span>
+    </div>
+    <h3 class="card-title">La Casa de Cifrado</h3>
+    <p class="card-excerpt">Four missions, four classic mistakes: common modulus, CTR reuse, small-exponent RSA and a shared prime.</p>
+    <div class="card-tags"><span class="tag">rsa</span><span class="tag">aes-ctr</span><span class="tag">common modulus</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>2 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="crypto"
+  data-difficulty="medium"
+  data-title="cinema"
+  data-points="396"
+  data-search="cinema cryptography medium solved a rockyou password unlocks the first bmp, then a reused aes-ctr keystream reveals the second. aes-cbc aes-ctr known plaintext rockyou alphactf{4s_m4ch14v3ll1_s41d_th3_3nd_just1f13s_th3_m34ns} b4k1r0u"
+  style="--cat:#64d8cb">
+  <a class="card-link" href="writeups/cinema.html" aria-label="Read cinema writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
+      <span class="card-points">396<small>pts</small></span>
+    </div>
+    <h3 class="card-title">cinema</h3>
+    <p class="card-excerpt">A RockYou password unlocks the first BMP, then a reused AES-CTR keystream reveals the second.</p>
+    <div class="card-tags"><span class="tag">aes-cbc</span><span class="tag">aes-ctr</span><span class="tag">known plaintext</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>2 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="rev"
+  data-difficulty="easy"
+  data-title="crazy encryptor"
+  data-points="500"
+  data-search="crazy encryptor reverse engineering easy solved the custom encryptor is aes-128-ecb with a static 16-byte key sitting in the binary. aes static key reverse engineering alphactf{simple_and_sweet} "
+  style="--cat:#ff6ac1">
+  <a class="card-link" href="writeups/crazy-encryptor.html" aria-label="Read Crazy Encryptor writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff6ac1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span>Reverse Engineering</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <h3 class="card-title">Crazy Encryptor</h3>
+    <p class="card-excerpt">The custom encryptor is AES-128-ECB with a static 16-byte key sitting in the binary.</p>
+    <div class="card-tags"><span class="tag">aes</span><span class="tag">static key</span><span class="tag">reverse engineering</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>2 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="rev"
+  data-difficulty="easy"
+  data-title="dead letter"
+  data-points="500"
+  data-search="dead letter reverse engineering easy solved a four-byte postmark xor key and a fixed permutation over 4-byte groups. inverting it is the whole challenge. xor permutation reverse engineering alphactf{p0stm4rk_m1xup} "
+  style="--cat:#ff6ac1">
+  <a class="card-link" href="writeups/dead-letter.html" aria-label="Read Dead Letter writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff6ac1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span>Reverse Engineering</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <h3 class="card-title">Dead Letter</h3>
+    <p class="card-excerpt">A four-byte postmark XOR key and a fixed permutation over 4-byte groups. Inverting it is the whole challenge.</p>
+    <div class="card-tags"><span class="tag">xor</span><span class="tag">permutation</span><span class="tag">reverse engineering</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>2 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="rev"
+  data-difficulty="medium"
+  data-title="torn ticket"
+  data-points="500"
+  data-search="torn ticket reverse engineering medium solved a core dump&#x27;s return addresses reconstruct the lost 200-bit input, one branch target at a time. core dump return addresses bit reconstruction alphactf{t0rn_at_seat_17} "
+  style="--cat:#ff6ac1">
+  <a class="card-link" href="writeups/torn-ticket.html" aria-label="Read Torn Ticket writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff6ac1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span>Reverse Engineering</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <h3 class="card-title">Torn Ticket</h3>
+    <p class="card-excerpt">A core dump&#x27;s return addresses reconstruct the lost 200-bit input, one branch target at a time.</p>
+    <div class="card-tags"><span class="tag">core dump</span><span class="tag">return addresses</span><span class="tag">bit reconstruction</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>2 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="misc"
+  data-difficulty="medium"
+  data-title="maynsach"
+  data-points="378"
+  data-search="maynsach misc medium solved a deleted commit, a stash and a dangling blob each hold one fragment of the flag. git dangling blobs stash fsck alphactf{git_m4_y3n5ach_w4l0u} n0v4"
+  style="--cat:#c792ea">
+  <a class="card-link" href="writeups/maynsach.html" aria-label="Read maynsach writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
+      <span class="card-points">378<small>pts</small></span>
+    </div>
+    <h3 class="card-title">maynsach</h3>
+    <p class="card-excerpt">A deleted commit, a stash and a dangling blob each hold one fragment of the flag.</p>
+    <div class="card-tags"><span class="tag">git</span><span class="tag">dangling blobs</span><span class="tag">stash</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>1 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="misc"
+  data-difficulty="medium"
+  data-title="gtlk maynsach"
+  data-points="415"
+  data-search="gtlk maynsach misc medium solved git replace, a packfile, an encrypted zip and a dangling tree hide the flag pieces from normal git commands. git git replace packfile zip alphactf{7sebt_kh14s?_g1t_m4_yns4ch} n0v4"
+  style="--cat:#c792ea">
+  <a class="card-link" href="writeups/gtlk-maynsach.html" aria-label="Read gtlk maynsach writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
+      <span class="card-points">415<small>pts</small></span>
+    </div>
+    <h3 class="card-title">gtlk maynsach</h3>
+    <p class="card-excerpt">git replace, a packfile, an encrypted ZIP and a dangling tree hide the flag pieces from normal Git commands.</p>
+    <div class="card-tags"><span class="tag">git</span><span class="tag">git replace</span><span class="tag">packfile</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>2 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="osint"
+  data-difficulty="medium"
+  data-title="familiar strangers"
+  data-points="362"
+  data-search="familiar strangers osint medium solved two games share an environment because both licensed the same abandoned-school asset. find the asset, publisher and demo date. osint game assets phasmophobia ghost watchers alphactf{ghost_watchers_phasmophobia_106665_not_lonely_20180109} bbt"
+  style="--cat:#5ef2b2">
+  <a class="card-link" href="writeups/familiar-strangers.html" aria-label="Read Familiar Strangers writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#5ef2b2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>OSINT</span></span>
+      <span class="card-points">362<small>pts</small></span>
+    </div>
+    <h3 class="card-title">Familiar Strangers</h3>
+    <p class="card-excerpt">Two games share an environment because both licensed the same abandoned-school asset. Find the asset, publisher and demo date.</p>
+    <div class="card-tags"><span class="tag">osint</span><span class="tag">game assets</span><span class="tag">phasmophobia</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>1 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="pwn"
+  data-difficulty="hard"
+  data-title="let me in"
+  data-points="481"
+  data-search="let me in binary exploitation hard open an unchecked negative offset turns a vault write into a buffer underwrite that reaches the tpm/nv handle. pwn buffer underwrite tpm nvram  derrm"
+  style="--cat:#ff5555">
+  <a class="card-link" href="writeups/let-me-in.html" aria-label="Read Let Me In writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff5555"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="10" rx="4"/><path d="M9 5.5 10.5 8M15 5.5 13.5 8M8 11H5M19 11h-3M8 15H5M19 15h-3M9 19l2-2M15 19l-2-2"/></svg><span>Binary Exploitation</span></span>
+      <span class="card-points">481<small>pts</small></span>
+    </div>
+    <h3 class="card-title">Let Me In</h3>
+    <p class="card-excerpt">An unchecked negative offset turns a vault write into a buffer underwrite that reaches the TPM/NV handle.</p>
+    <div class="card-tags"><span class="tag">pwn</span><span class="tag">buffer underwrite</span><span class="tag">tpm</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>2 min read</span>
+      <span class="status status-open"><span class="status-dot"></span>Investigation log</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="pwn"
+  data-difficulty="medium"
+  data-title="bofmystery"
+  data-points="458"
+  data-search="bofmystery binary exploitation medium open a stack overflow with a leaked rwx page: classic ret2shellcode, mapped out step by step. pwn ret2shellcode stack overflow rwx  nothoudaifa"
+  style="--cat:#ff5555">
+  <a class="card-link" href="writeups/bofmystery.html" aria-label="Read bofmystery writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff5555"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="10" rx="4"/><path d="M9 5.5 10.5 8M15 5.5 13.5 8M8 11H5M19 11h-3M8 15H5M19 15h-3M9 19l2-2M15 19l-2-2"/></svg><span>Binary Exploitation</span></span>
+      <span class="card-points">458<small>pts</small></span>
+    </div>
+    <h3 class="card-title">bofmystery</h3>
+    <p class="card-excerpt">A stack overflow with a leaked RWX page: classic ret2shellcode, mapped out step by step.</p>
+    <div class="card-tags"><span class="tag">pwn</span><span class="tag">ret2shellcode</span><span class="tag">stack overflow</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>2 min read</span>
+      <span class="status status-open"><span class="status-dot"></span>Investigation log</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="pwn"
+  data-difficulty="hard"
+  data-title="pwnpwnpwnpwnpwnpwnpwnpwn"
+  data-points="481"
+  data-search="pwnpwnpwnpwnpwnpwnpwnpwn binary exploitation hard open one hundred fresh elf binaries, one protocol, and a per-round ret2win with the canary preserved. pwn ret2win canary automation  nothoudaifa"
+  style="--cat:#ff5555">
+  <a class="card-link" href="writeups/pwnpwnpwnpwnpwnpwnpwnpwn.html" aria-label="Read pwnpwnpwnpwnpwnpwnpwnpwn writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff5555"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="10" rx="4"/><path d="M9 5.5 10.5 8M15 5.5 13.5 8M8 11H5M19 11h-3M8 15H5M19 15h-3M9 19l2-2M15 19l-2-2"/></svg><span>Binary Exploitation</span></span>
+      <span class="card-points">481<small>pts</small></span>
+    </div>
+    <h3 class="card-title">pwnpwnpwnpwnpwnpwnpwnpwn</h3>
+    <p class="card-excerpt">One hundred fresh ELF binaries, one protocol, and a per-round ret2win with the canary preserved.</p>
+    <div class="card-tags"><span class="tag">pwn</span><span class="tag">ret2win</span><span class="tag">canary</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>2 min read</span>
+      <span class="status status-open"><span class="status-dot"></span>Investigation log</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="forensics"
+  data-difficulty="insane"
+  data-title="bhop"
+  data-points="1000"
+  data-search="bhop forensics insane partial a live counter-strike 1.6 server hides flag fragments in a2s rules and scripted bot chat. two fragments recovered, one still missing. counter-strike network a2s game server  graychi"
+  style="--cat:#ffb86b">
+  <a class="card-link" href="writeups/bhop.html" aria-label="Read bhop writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ffb86b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 5.5v1M12 17.5v1M5.5 12h1M17.5 12h1"/></svg><span>Forensics</span></span>
+      <span class="card-points">1,000<small>pts</small></span>
+    </div>
+    <h3 class="card-title">bhop</h3>
+    <p class="card-excerpt">A live Counter-Strike 1.6 server hides flag fragments in A2S rules and scripted bot chat. Two fragments recovered, one still missing.</p>
+    <div class="card-tags"><span class="tag">counter-strike</span><span class="tag">network</span><span class="tag">a2s</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
+      <span class="status status-partial"><span class="status-dot"></span>Partial solve</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="misc"
+  data-difficulty="insane"
+  data-title="agent-fares"
+  data-points="500"
+  data-search="agent-fares misc insane open a mail-like flask app, an ai agent that reviews collaboration requests, and a password reused everywhere. a long investigation log — the final step is still open. ai agent flask prompt injection investigation  f0dh1l"
+  style="--cat:#c792ea">
+  <a class="card-link" href="writeups/agent-fares.html" aria-label="Read agent-fares writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <h3 class="card-title">agent-fares</h3>
+    <p class="card-excerpt">A mail-like Flask app, an AI agent that reviews collaboration requests, and a password reused everywhere. A long investigation log — the final step is still open.</p>
+    <div class="card-tags"><span class="tag">ai agent</span><span class="tag">flask</span><span class="tag">prompt injection</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>11 min read</span>
+      <span class="status status-open"><span class="status-dot"></span>Investigation log</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+      </div>
+
+      <div class="empty-state" id="empty-state" hidden>
+        <div class="empty-command">grep: no matching writeups</div>
+        <p>Try a different keyword, or reset the filters and start again.</p>
+        <button class="btn btn-ghost" type="button" data-reset>Reset filters</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section categories-section" id="categories">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Pick your battlefield</span>
+          <h2>Categories</h2>
+        </div>
+        <p class="section-lead">8 disciplines, one notebook. Start with the layer you like breaking most.</p>
+      </div>
+      <div class="cat-grid">
+        
+<a class="cat-card" href="categories/web.html" style="--cat:#5bd6ff">
+  <div class="cat-card-top">
+    <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg></span>
+    <span class="cat-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>
+  <h3>Web</h3>
+  <p>Auth bypasses, injection and trust issues in the browser-facing layer.</p>
+  <div class="cat-meta">
+    <span><strong>5</strong> writeups</span>
+    <span><strong>3,000</strong> pts</span>
+  </div>
+</a>
+<a class="cat-card" href="categories/forensics.html" style="--cat:#ffb86b">
+  <div class="cat-card-top">
+    <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 5.5v1M12 17.5v1M5.5 12h1M17.5 12h1"/></svg></span>
+    <span class="cat-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>
+  <h3>Forensics</h3>
+  <p>Memory dumps, registry hives, packet captures and the artifacts attackers leave behind.</p>
+  <div class="cat-meta">
+    <span><strong>5</strong> writeups</span>
+    <span><strong>2,798</strong> pts</span>
+  </div>
+</a>
+<a class="cat-card" href="categories/misc.html" style="--cat:#c792ea">
+  <div class="cat-card-top">
+    <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg></span>
+    <span class="cat-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>
+  <h3>Misc</h3>
+  <p>Jails, agents, weird logic and everything that refuses to fit a box.</p>
+  <div class="cat-meta">
+    <span><strong>6</strong> writeups</span>
+    <span><strong>2,793</strong> pts</span>
+  </div>
+</a>
+<a class="cat-card" href="categories/rev.html" style="--cat:#ff6ac1">
+  <div class="cat-card-top">
+    <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span>
+    <span class="cat-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>
+  <h3>Reverse Engineering</h3>
+  <p>APKs, binaries and Minecraft redstone — taking things apart to see how they think.</p>
+  <div class="cat-meta">
+    <span><strong>5</strong> writeups</span>
+    <span><strong>2,500</strong> pts</span>
+  </div>
+</a>
+<a class="cat-card" href="categories/crypto.html" style="--cat:#64d8cb">
+  <div class="cat-card-top">
+    <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg></span>
+    <span class="cat-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>
+  <h3>Cryptography</h3>
+  <p>RSA, AES, elliptic curves and the number theory behind the locks.</p>
+  <div class="cat-meta">
+    <span><strong>6</strong> writeups</span>
+    <span><strong>2,547</strong> pts</span>
+  </div>
+</a>
+<a class="cat-card" href="categories/pwn.html" style="--cat:#ff5555">
+  <div class="cat-card-top">
+    <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="10" rx="4"/><path d="M9 5.5 10.5 8M15 5.5 13.5 8M8 11H5M19 11h-3M8 15H5M19 15h-3M9 19l2-2M15 19l-2-2"/></svg></span>
+    <span class="cat-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>
+  <h3>Binary Exploitation</h3>
+  <p>Memory corruption, logic bugs and container escapes — getting code to run where it should not.</p>
+  <div class="cat-meta">
+    <span><strong>4</strong> writeups</span>
+    <span><strong>2,420</strong> pts</span>
+  </div>
+</a>
+<a class="cat-card" href="categories/game.html" style="--cat:#f1fa8c">
+  <div class="cat-card-top">
+    <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7 10v4M5 12h4M16.5 11h.01M18.5 13h.01"/></svg></span>
+    <span class="cat-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>
+  <h3>Game</h3>
+  <p>Custom engines, driving puzzles and automation — breaking games at their own rules.</p>
+  <div class="cat-meta">
+    <span><strong>2</strong> writeups</span>
+    <span><strong>1,000</strong> pts</span>
+  </div>
+</a>
+<a class="cat-card" href="categories/osint.html" style="--cat:#5ef2b2">
+  <div class="cat-card-top">
+    <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+    <span class="cat-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </div>
+  <h3>OSINT</h3>
+  <p>Following public footprints to the one thing that was never meant to be public.</p>
+  <div class="cat-meta">
+    <span><strong>2</strong> writeups</span>
+    <span><strong>862</strong> pts</span>
+  </div>
+</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section about-section" id="about">
+    <div class="container about-grid">
+      <div class="about-visual">
+        <div class="avatar-card">
+          <div class="avatar-ring"></div>
+          <div class="avatar-inner">
+            <span class="avatar-brace">{</span>
+            <span class="avatar-name">c0ff33</span>
+            <span class="avatar-brace">}</span>
+          </div>
+          <div class="avatar-caption"><span class="pulse"></span> brewing exploits &amp; coffee</div>
+        </div>
+      </div>
+      <div class="about-copy">
+        <span class="eyebrow">whoami</span>
+        <h2>Hey, I’m c0ff33.</h2>
+        <p>CTF player, security enthusiast, and chronic note-taker. I spend my time breaking web apps, pulling secrets out of memory dumps, reversing Android apps, and occasionally staring at a redstone circuit until it makes sense.</p>
+        <p>This site is where I keep the receipts. Each writeup is the real path — including the wrong turns — because the dead ends are usually the most useful part.</p>
+        <div class="skill-row">
+          <span>Web</span><span>Forensics</span><span>Reverse Engineering</span><span>OSINT</span><span>Python</span><span>Burp Suite</span><span>Volatility</span><span>Ghidra</span>
+        </div>
+        <div class="about-stats">
+          <div><strong>35</strong><span>writeups</span></div>
+          <div><strong>17,920</strong><span>points</span></div>
+          <div><strong>30</strong><span>flags</span></div>
+        </div>
+        <a class="btn btn-primary" href="#writeups">Read the archive <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a class="brand brand-sm" href="index.html"><span class="brand-prompt">~/</span><span class="brand-name">c0ff33</span></a>
+      <p>CTF writeups, lab notes and the occasional dead end.<br>Written by c0ff33, rendered for the web.</p>
+    </div>
+    <div class="footer-links">
+      <div>
+        <span class="footer-title">Explore</span>
+        <a href="index.html#writeups">All writeups</a>
+        <a href="index.html#categories">Categories</a>
+        <a href="index.html#about">About</a>
+      </div>
+      <div>
+        <span class="footer-title">Categories</span>
+        <a href="categories/web.html">Web</a>
+        <a href="categories/forensics.html">Forensics</a>
+        <a href="categories/misc.html">Misc</a>
+        <a href="categories/rev.html">Reverse Engineering</a>
+        <a href="categories/crypto.html">Cryptography</a>
+        <a href="categories/pwn.html">Binary Exploitation</a>
+        <a href="categories/game.html">Game</a>
+        <a href="categories/osint.html">OSINT</a>
+      </div>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© 2026 c0ff33. All flags captured ethically.</span>
+    <span class="footer-build">built with python + markdown <span class="accent">·</span> no trackers</span>
+  </div>
+</footer>
+<button class="to-top" id="to-top" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/js/app.js" defer></script>
+</body>
+</html>

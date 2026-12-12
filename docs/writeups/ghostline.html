@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ghostline — Game writeup | c0ff33</title>
+  <meta name="description" content="A Godot driving game with 16 junctions. Unpack the PCK, recover the route table and write an autopilot that the dispatch server accepts.">
+  <meta name="author" content="c0ff33">
+  <meta name="theme-color" content="#07100c">
+  <meta property="og:title" content="Ghostline — Game writeup | c0ff33">
+  <meta property="og:description" content="A Godot driving game with 16 junctions. Unpack the PCK, recover the route table and write an autopilot that the dispatch server accepts.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="c0ff33 — CTF Writeups">
+  <meta property="og:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ghostline — Game writeup | c0ff33">
+  <meta name="twitter:description" content="A Godot driving game with 16 junctions. Unpack the PCK, recover the route table and write an autopilot that the dispatch server accepts.">
+  <meta name="twitter:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+(function () {
+  try {
+    var stored = localStorage.getItem('c0ff33-theme');
+    var theme = stored || 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f3f6f1' : '#07100c');
+  } catch (e) {}
+})();
+</script>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  
+</head>
+<body id="top" class="article-page">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../index.html" aria-label="c0ff33 home">
+      <span class="brand-prompt">~/</span><span class="brand-name">c0ff33</span><span class="brand-caret" aria-hidden="true">_</span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="Main navigation">
+      <a href="../index.html#writeups" class="active">Writeups</a>
+      <a href="../index.html#categories">Categories</a>
+      <a href="../index.html#about">About</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-cta" href="../index.html#writeups">Browse archive</a>
+      <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+      <button class="icon-btn menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+<main id="main">
+  <header class="article-hero" style="--cat:#f1fa8c">
+    <div class="article-hero-grid" aria-hidden="true"></div>
+    <div class="container">
+      <a class="back-link" href="../index.html#writeups">← All writeups</a>
+      <div class="article-kicker">
+        <a class="badge badge-cat" href="../categories/game.html" style="--cat:#f1fa8c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7 10v4M5 12h4M16.5 11h.01M18.5 13h.01"/></svg><span>Game</span></a>
+        <span class="kicker-pill">500 pts</span>
+        <span class="badge badge-diff diff-hard">Hard</span>
+        <span class="kicker-pill">AlphaCTF 2026</span>
+      </div>
+      <h1>Ghostline</h1>
+      <p class="article-deck">A Godot driving game with 16 junctions. Unpack the PCK, recover the route table and write an autopilot that the dispatch server accepts.</p>
+      <div class="article-meta">
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>12 min read</span>
+        <span class="meta-item">challenge by <strong>4ym3nn</strong></span>
+        <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="container article-layout">
+    
+<aside class="article-side" aria-label="Table of contents">
+  <div class="toc-card">
+    <div class="toc-head"><span class="toc-dot"></span> On this page</div>
+    <ul class="toc-list"><li><a href="#1-the-challenge">1. The challenge</a></li><li><a href="#2-unpacking-the-godot-export">2. Unpacking the Godot export</a></li><li><a href="#3-understanding-the-game-flow">3. Understanding the game flow</a></li><li><a href="#4-the-route-problem">4. The route problem</a><ul class="toc-list"><li><a href="#41-what-the-game-exposed">4.1 What the game exposed</a></li><li><a href="#42-the-derived-route">4.2 The derived route</a></li></ul></li><li><a href="#5-first-attempts-at-driving">5. First attempts at driving</a><ul class="toc-list"><li><a href="#51-manual-play">5.1 Manual play?</a></li><li><a href="#52-writing-our-own-http-client">5.2 Writing our own HTTP client?</a></li><li><a href="#53-a-tiny-godot-test-project">5.3 A tiny Godot test project</a></li></ul></li><li><a href="#6-making-the-autopilot-actually-work">6. Making the autopilot actually work</a><ul class="toc-list"><li><a href="#61-the-naive-controller-orbiting-the-junction">6.1 The naive controller: orbiting the junction</a></li><li><a href="#62-following-the-road-centreline">6.2 Following the road centreline</a></li><li><a href="#63-junctions-are-not-open-plazas">6.3 Junctions are not open plazas</a></li><li><a href="#64-stuck-detection-and-recovery">6.4 Stuck detection and recovery</a></li><li><a href="#65-speed-tuning">6.5 Speed tuning</a></li><li><a href="#66-the-controller-in-one-paragraph">6.6 The controller in one paragraph</a></li></ul></li><li><a href="#7-putting-the-autopilot-into-the-real-game">7. Putting the autopilot into the real game</a></li><li><a href="#8-the-first-real-run-and-the-retry-patch">8. The first real run and the retry patch</a></li><li><a href="#9-final-run">9. Final run</a></li><li><a href="#10-flag">10. Flag</a></li><li><a href="#11-what-made-this-challenge-interesting">11. What made this challenge interesting</a></li></ul>
+    <a class="toc-top" href="#top">Back to top ↑</a>
+  </div>
+</aside>
+    <article class="prose" id="article">
+      
+<details class="toc-mobile">
+  <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
+  <ul class="toc-list"><li><a href="#1-the-challenge">1. The challenge</a></li><li><a href="#2-unpacking-the-godot-export">2. Unpacking the Godot export</a></li><li><a href="#3-understanding-the-game-flow">3. Understanding the game flow</a></li><li><a href="#4-the-route-problem">4. The route problem</a><ul class="toc-list"><li><a href="#41-what-the-game-exposed">4.1 What the game exposed</a></li><li><a href="#42-the-derived-route">4.2 The derived route</a></li></ul></li><li><a href="#5-first-attempts-at-driving">5. First attempts at driving</a><ul class="toc-list"><li><a href="#51-manual-play">5.1 Manual play?</a></li><li><a href="#52-writing-our-own-http-client">5.2 Writing our own HTTP client?</a></li><li><a href="#53-a-tiny-godot-test-project">5.3 A tiny Godot test project</a></li></ul></li><li><a href="#6-making-the-autopilot-actually-work">6. Making the autopilot actually work</a><ul class="toc-list"><li><a href="#61-the-naive-controller-orbiting-the-junction">6.1 The naive controller: orbiting the junction</a></li><li><a href="#62-following-the-road-centreline">6.2 Following the road centreline</a></li><li><a href="#63-junctions-are-not-open-plazas">6.3 Junctions are not open plazas</a></li><li><a href="#64-stuck-detection-and-recovery">6.4 Stuck detection and recovery</a></li><li><a href="#65-speed-tuning">6.5 Speed tuning</a></li><li><a href="#66-the-controller-in-one-paragraph">6.6 The controller in one paragraph</a></li></ul></li><li><a href="#7-putting-the-autopilot-into-the-real-game">7. Putting the autopilot into the real game</a></li><li><a href="#8-the-first-real-run-and-the-retry-patch">8. The first real run and the retry patch</a></li><li><a href="#9-final-run">9. Final run</a></li><li><a href="#10-flag">10. Flag</a></li><li><a href="#11-what-made-this-challenge-interesting">11. What made this challenge interesting</a></li></ul>
+</details>
+      
+<div class="flag-panel is-solved">
+  <div class="flag-head"><span class="flag-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span><span>FLAG</span><span class="flag-tag">captured</span></div>
+  <div class="flag-value">
+    <code>Alphactf{s1xt33n_b34r1ngs_0n3_s4f3_h4rb0ur}</code>
+    <button class="flag-copy" type="button" data-copy="Alphactf{s1xt33n_b34r1ngs_0n3_s4f3_h4rb0ur}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
+  </div>
+</div>
+      <h2 id="1-the-challenge">1. The challenge</h2>
+<p>The description was short:</p>
+<blockquote>
+<p>Drive from Lantern Square to the ferry terminal at Port Meridian.</p>
+</blockquote>
+<p>We were given <code>ghostline-terminal-linux.zip</code> (about 29 MB). The archive contained a Linux game:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>ghostline              # 70 MB Godot export
+ghostline.pck          # 4 MB game data
+libmeridian.so         # 826 KB GDExtension
+licenses/</code></pre></div>
+<p>This is a Godot 4.5.1 export. The <code>.pck</code> file holds the game assets and scripts, and <code>libmeridian.so</code> is a custom GDExtension loaded through <code>bin/meridian.gdextension</code>.</p>
+<p>The game itself is a top-down-ish driving puzzle. You drive a car through 16 junctions, choosing an exit at each one. A remote “dispatch” service audits the run and returns the flag if everything is correct.</p>
+<h2 id="2-unpacking-the-godot-export">2. Unpacking the Godot export</h2>
+<p>The PCK header showed <code>GDPC</code> with engine version 4.5.1. We used GDRETools:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>gdre_tools.x86_64<span class="w"> </span>--headless<span class="w"> </span>--list-files<span class="o">=</span>ghostline.pck
+gdre_tools.x86_64<span class="w"> </span>--headless<span class="w"> </span>--recover<span class="o">=</span>ghostline.pck<span class="w"> </span>--output<span class="o">=</span>recovered</code></pre></div>
+<p>The file list immediately showed the structure of the project:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>res://port.gd
+res://port.tscn
+res://route_book.gd
+res://course.gd
+res://harbour.gd
+res://yard.gd
+res://navigator.gd
+res://chart.gd
+res://atlas_view.gd
+res://bin/meridian.gdextension
+res://bin/libmeridian.so
+...</code></pre></div>
+<p>The best surprise was that the <code>.gd</code> files were not compiled bytecode. GDRETools recovered them as readable GDScript. That made the original version much easier than it could have been.</p>
+<p>The extension registration file was also readable:</p>
+<div class="code-block" data-lang="ini"><div class="code-head"><span class="code-lang">ini</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">[configuration]</span>
+<span class="na">entry_symbol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;meridian_init&quot;</span>
+<span class="na">compatibility_minimum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;4.5&quot;</span>
+<span class="k">[libraries]</span>
+<span class="na">linux.x86_64</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;res://bin/libmeridian.so&quot;</span></code></pre></div>
+<p>The global classes <code>FreightRecorder</code> and <code>HarbourDispatch</code> are implemented inside <code>libmeridian.so</code>.</p>
+<h2 id="3-understanding-the-game-flow">3. Understanding the game flow</h2>
+<p>The main scene is <code>port.tscn</code>, controlled by <code>port.gd</code>.</p>
+<p>The important pieces were:</p>
+<ul>
+<li><code>sim := RouteBook.new()</code> — the car simulation. <code>RouteBook</code> extends the native <code>FreightRecorder</code>.</li>
+<li><code>net := HarbourDispatch.new()</code> — the HTTP client that talks to the dispatch server.</li>
+<li><code>Course</code> — helper class that turns the native state into grid positions, road links, junction layouts, etc.</li>
+<li><code>yard</code> / <code>harbour</code> — 3D presentation. Not important for the solve.</li>
+</ul>
+<p>The game loop worked roughly like this:</p>
+<ol>
+<li><code>net.begin()</code> opens a session with the dispatch server.</li>
+<li>The server replies <code>READY &lt;session-token&gt; &lt;seed&gt;</code>.</li>
+<li><code>sim.start_session(seed)</code> initializes the local simulation.</li>
+<li>Each physics tick, <code>drive_tick(keys)</code> calls <code>sim.advance(keys)</code> and sends the input to the server through <code>net.enqueue(keys, event)</code>.</li>
+<li>When the car crosses a junction, the game records a signal reading and the crossing.</li>
+<li>Every four junctions the server audits a checkpoint.</li>
+<li>After the 16th junction, the server verifies the full run and returns the flag.</li>
+</ol>
+<p>The physics tick rate is 20 Hz. The input is a 4-bit mask:</p>
+<div class="code-block" data-lang="gdscript"><div class="code-head"><span class="code-lang">gdscript</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="c1"># bit 0 = A / left</span>
+<span class="c1"># bit 1 = D / right</span>
+<span class="c1"># bit 2 = W / accelerate</span>
+<span class="c1"># bit 3 = S / brake or reverse</span>
+<span class="k">var</span><span class="w"> </span><span class="n">keys</span><span class="w"> </span><span class="p">:</span><span class="o">=</span><span class="w"> </span><span class="nb nb-Type">int</span><span class="p">(</span><span class="n">left</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="o">*</span><span class="nb nb-Type">int</span><span class="p">(</span><span class="n">right</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">4</span><span class="o">*</span><span class="nb nb-Type">int</span><span class="p">(</span><span class="n">forward</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">8</span><span class="o">*</span><span class="nb nb-Type">int</span><span class="p">(</span><span class="n">back</span><span class="p">)</span></code></pre></div>
+<p><code>sim.readout()</code> returns a <code>PackedInt32Array</code> with the car state. The layout relevant to us was:</p>
+<div class="code-block" data-lang="gdscript"><div class="code-head"><span class="code-lang">gdscript</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">enum</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">LEVEL</span><span class="p">,</span><span class="w"> </span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="n">Z</span><span class="p">,</span><span class="w"> </span><span class="n">SPEED</span><span class="p">,</span><span class="w"> </span><span class="n">EXIT</span><span class="p">,</span><span class="w"> </span><span class="n">HUB_X</span><span class="p">,</span><span class="w"> </span><span class="n">HUB_Z</span><span class="p">,</span><span class="w"> </span><span class="n">YAW</span><span class="p">,</span>
+<span class="w">       </span><span class="n">LAST_EXIT</span><span class="p">,</span><span class="w"> </span><span class="n">STAMP</span><span class="p">,</span><span class="w"> </span><span class="n">EVENT</span><span class="p">,</span><span class="w"> </span><span class="n">STEER</span><span class="p">,</span><span class="w"> </span><span class="n">HEIGHT</span><span class="w"> </span><span class="p">}</span></code></pre></div>
+<p>Positions are in centimetres in a 200 m grid. <code>EXIT == 0</code> means “at the junction”; <code>EXIT &gt; 0</code> means “committed to gate EXIT-1”.</p>
+<h2 id="4-the-route-problem">4. The route problem</h2>
+<h3 id="41-what-the-game-exposed">4.1 What the game exposed</h3>
+<p><code>route_book.gd</code> contained the road names and, crucially, the target road for each terminal:</p>
+<div class="code-block" data-lang="gdscript"><div class="code-head"><span class="code-lang">gdscript</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">const</span><span class="w"> </span><span class="n">ROADS</span><span class="w"> </span><span class="p">:</span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">&quot;Anchor Way&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;Ballast Row&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;Beacon Road&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;Breakwater&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">&quot;Buoy Street&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;Cable Street&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;Capstan Way&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;Chandler Row&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">&quot;Coal Wharf&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;Compass Way&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;Crane Lane&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;Customs Road&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="o">...</span>
+<span class="p">]</span>
+
+<span class="k">const</span><span class="w"> </span><span class="n">TIDE_MARKS</span><span class="w"> </span><span class="p">:</span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">6</span><span class="p">,</span><span class="mi">21</span><span class="p">,</span><span class="mi">25</span><span class="p">,</span><span class="mi">14</span><span class="p">,</span><span class="mi">16</span><span class="p">,</span><span class="mi">26</span><span class="p">,</span><span class="mi">20</span><span class="p">,</span><span class="mi">28</span><span class="p">,</span><span class="mi">27</span><span class="p">,</span><span class="mi">24</span><span class="p">,</span><span class="mi">6</span><span class="p">,</span><span class="mi">25</span><span class="p">,</span><span class="mi">13</span><span class="p">,</span><span class="mi">6</span><span class="p">,</span><span class="mi">17</span><span class="p">,</span><span class="mi">25</span><span class="p">]</span>
+
+<span class="k">static</span><span class="w"> </span><span class="k">func</span><span class="w"> </span><span class="n">road_for_terminal</span><span class="p">(</span><span class="n">number</span><span class="p">:</span><span class="nb nb-Type">int</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">String</span><span class="p">:</span>
+<span class="w">    </span><span class="k">var</span><span class="w"> </span><span class="n">road_id</span><span class="p">:</span><span class="nb nb-Type">int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TIDE_MARKS</span><span class="p">[</span><span class="n">number</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">^</span><span class="w"> </span><span class="p">((</span><span class="mi">3</span><span class="o">*</span><span class="n">number</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mi">31</span><span class="p">)</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">ROADS</span><span class="p">[</span><span class="n">road_id</span><span class="p">]</span></code></pre></div>
+<p><code>number</code> is the 1-based level number, so for level 1 the required road is <code>TIDE_MARKS[0] ^ 3</code>, for level 2 it is <code>TIDE_MARKS[1] ^ 6</code>, and so on.</p>
+<p>The other half of the mapping is native. <code>exit_road_id(level, gate, entry)</code> is implemented in <code>libmeridian.so</code>. Reversing it showed a simple 16×8 table:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>level 0: [17, 5, 0, 8, 13, 6, 27, 19]
+level 1: [ 1, 0,17,24, 19,31, 11, 2]
+...
+level 15:[ 6,15, 9,18,  2,30, 16,13]</code></pre></div>
+<p>Before the lookup, the gate is adjusted to prevent a U-turn: if the requested gate is the “back” gate (<code>(level+4) % 8</code>) and it is not the entry gate, the lookup uses the entry gate instead. In our route this never mattered, because the correct gate was never the back gate.</p>
+<p>So the problem became: for each level, find the gate whose <code>exit_road_id</code> equals <code>road_for_terminal(level)</code>.</p>
+<h3 id="42-the-derived-route">4.2 The derived route</h3>
+<p>The target roads and gates for the original version were:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Level</th>
+<th style="text-align: right;">Target road ID</th>
+<th>Target road</th>
+<th style="text-align: right;">Gate (0-based)</th>
+<th style="text-align: right;">In-game exit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5</td>
+<td>Cable Street</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">02</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">19</td>
+<td>Grain Wharf</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">05</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">16</td>
+<td>Ferry Road</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">06</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+<td>Beacon Road</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">07</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">31</td>
+<td>Winch Lane</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">05</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">8</td>
+<td>Coal Wharf</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">05</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">1</td>
+<td>Ballast Row</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">04</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">4</td>
+<td>Buoy Street</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">05</td>
+</tr>
+<tr>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0</td>
+<td>Anchor Way</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">06</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">6</td>
+<td>Capstan Way</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">08</td>
+</tr>
+<tr>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">7</td>
+<td>Chandler Row</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">02</td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">29</td>
+<td>Tide Street</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">02</td>
+</tr>
+<tr>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">10</td>
+<td>Crane Lane</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">03</td>
+</tr>
+<tr>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">12</td>
+<td>Derrick Row</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">04</td>
+</tr>
+<tr>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">28</td>
+<td>Signal Road</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">01</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">9</td>
+<td>Compass Way</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">03</td>
+</tr>
+</tbody>
+</table></div>
+<p>In compact form, the gate sequence was:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[1, 4, 5, 6, 4, 4, 3, 4, 5, 7, 1, 1, 2, 3, 0, 2]</code></pre></div>
+<p>This part was deterministic and independent of the session seed. The hard part was actually driving the car through those gates.</p>
+<h2 id="5-first-attempts-at-driving">5. First attempts at driving</h2>
+<h3 id="51-manual-play">5.1 Manual play?</h3>
+<p>The obvious idea was to just play the game. That is fine for one or two junctions, but the run is 16 junctions long, the car is awkward to steer, and one mistake can invalidate a checkpoint. A full manual run would have been slow and fragile.</p>
+<h3 id="52-writing-our-own-http-client">5.2 Writing our own HTTP client?</h3>
+<p>The client talks to the dispatch server with plain-text bodies. A quick experiment showed:</p>
+<div class="code-block" data-lang="http"><div class="code-head"><span class="code-lang">http</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="err">POST /v9/session</span>
+<span class="err">Content-Type: text/plain</span>
+
+<span class="err">(empty body)</span></code></pre></div>
+<p>returned:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>READY &lt;48 hex characters&gt; &lt;seed&gt;</code></pre></div>
+<p>and</p>
+<div class="code-block" data-lang="http"><div class="code-head"><span class="code-lang">http</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="err">POST /v9/drive</span>
+<span class="err">Content-Type: text/plain</span>
+
+<span class="err">&lt;token&gt; &lt;acknowledged-ticks&gt; &lt;controls&gt;</span></code></pre></div>
+<p>returned messages such as:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>ACK 10 0 0</code></pre></div>
+<p>We could have generated the inputs ourselves and posted them directly, but the server also checks signal observations taken while the car is moving. The client records those through <code>observe_signal()</code> and attaches the crossing manifest. Reimplementing all of that outside the game would have been more work than driving the actual client, so we kept the game in the loop.</p>
+<h3 id="53-a-tiny-godot-test-project">5.3 A tiny Godot test project</h3>
+<p>To iterate quickly, we built a minimal Godot project containing:</p>
+<ul>
+<li><code>libmeridian.so</code></li>
+<li><code>meridian.gdextension</code></li>
+<li><code>.godot/extension_list.cfg</code></li>
+<li>a copy of <code>course.gd</code></li>
+<li>a copy of <code>route_book.gd</code></li>
+<li>a small <code>main.gd</code> test harness</li>
+</ul>
+<p>This let us call <code>RouteBook.new()</code>, <code>start_session(seed)</code>, and <code>advance(keys)</code> in a headless Godot process without rendering the game. We could run thousands of simulated ticks in seconds and print the car state.</p>
+<p>The test project was packaged with GDRETools:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>gdre_tools.x86_64<span class="w"> </span>--headless<span class="w"> </span>--pck-create<span class="o">=</span>.<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--pck-version<span class="o">=</span><span class="m">2</span><span class="w"> </span>--pck-engine-version<span class="o">=</span><span class="m">4</span>.5.1<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="o">=</span>test.pck</code></pre></div>
+<p>and run with the exported binary:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>./ghostline<span class="w"> </span>--headless<span class="w"> </span>--main-pack<span class="w"> </span>test.pck</code></pre></div>
+<p>This was the single most useful debugging tool in the challenge.</p>
+<h2 id="6-making-the-autopilot-actually-work">6. Making the autopilot actually work</h2>
+<h3 id="61-the-naive-controller-orbiting-the-junction">6.1 The naive controller: orbiting the junction</h3>
+<p>The first controller was very simple:</p>
+<ul>
+<li>compute the next hub from the current hub and the target gate;</li>
+<li>if far from the current hub, aim at the hub centre;</li>
+<li>otherwise aim at the next hub centre;</li>
+<li>steer with A/D and hold a target speed.</li>
+</ul>
+<p>This failed almost immediately. The car drove around the hub in a circle at roughly 18–22 m radius and never entered the correct exit.</p>
+<p>The problem was target switching. When the car was just outside the “near hub” radius, it aimed at the hub centre; when it came inside, it aimed at the next hub. It kept flipping between the two targets and settled into a stable orbit exactly at the switching radius.</p>
+<p>That was the first real lesson: a waypoint controller with a discontinuous target is not enough for this car model.</p>
+<h3 id="62-following-the-road-centreline">6.2 Following the road centreline</h3>
+<p>The next attempt used the actual link geometry:</p>
+<div class="code-block" data-lang="gdscript"><div class="code-head"><span class="code-lang">gdscript</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">var</span><span class="w"> </span><span class="n">road</span><span class="w"> </span><span class="p">:</span><span class="o">=</span><span class="w"> </span><span class="n">Course</span><span class="o">.</span><span class="n">link</span><span class="p">(</span><span class="n">hub</span><span class="p">,</span><span class="w"> </span><span class="n">gate</span><span class="p">)</span>
+<span class="c1"># points along the road: hc + road.point(along)</span></code></pre></div>
+<p>The path was built as:</p>
+<ol>
+<li>the entry road, sampled from far away towards the junction;</li>
+<li>the junction centre;</li>
+<li>the exit link, sampled from the junction outwards.</li>
+</ol>
+<p>The first version used the current position as the start of the path, which was another mistake: the closest point on the path was always “wherever we are”, and the lookahead target could point backwards. Once we switched to fixed path endpoints plus a pure-pursuit lookahead, the car started following roads instead of circling.</p>
+<p>This got us through the first level. Level 2 then got stuck.</p>
+<h3 id="63-junctions-are-not-open-plazas">6.3 Junctions are not open plazas</h3>
+<p>The car stopped at the second junction, pressed against something, with the position frozen while the throttle was still on. The straight-line path from the entry to the exit was cutting across a curb.</p>
+<p>The junction plan in <code>course.gd</code> is a real graph, not just a circle:</p>
+<div class="code-block" data-lang="gdscript"><div class="code-head"><span class="code-lang">gdscript</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">var</span><span class="w"> </span><span class="n">plan</span><span class="w"> </span><span class="p">:</span><span class="o">=</span><span class="w"> </span><span class="n">Course</span><span class="o">.</span><span class="n">layout</span><span class="p">(</span><span class="n">level</span><span class="p">)</span>
+<span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">plan</span><span class="o">.</span><span class="n">points</span><span class="o">.</span><span class="n">size</span><span class="p">():</span><span class="w"> </span><span class="n">graph</span><span class="o">.</span><span class="n">add_point</span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">plan</span><span class="o">.</span><span class="n">points</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+<span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">plan</span><span class="o">.</span><span class="n">edges</span><span class="o">.</span><span class="n">size</span><span class="p">(),</span><span class="w"> </span><span class="mi">2</span><span class="p">):</span>
+<span class="w">    </span><span class="n">graph</span><span class="o">.</span><span class="n">connect_points</span><span class="p">(</span><span class="n">plan</span><span class="o">.</span><span class="n">edges</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="n">plan</span><span class="o">.</span><span class="n">edges</span><span class="p">[</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">])</span></code></pre></div>
+<p>The first eight points are the eight gate mouths. The remaining points are internal lanes and forks. The correct path through a junction is obtained from the plan graph:</p>
+<div class="code-block" data-lang="gdscript"><div class="code-head"><span class="code-lang">gdscript</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">var</span><span class="w"> </span><span class="n">gp</span><span class="w"> </span><span class="p">:</span><span class="o">=</span><span class="w"> </span><span class="n">plan</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">get_point_path</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span><span class="w"> </span><span class="n">gate</span><span class="p">)</span></code></pre></div>
+<p>So the final path became:</p>
+<ol>
+<li>sample the entry road from its far end down to the junction mouth;</li>
+<li>follow the <code>AStar3D</code> path from the entry mouth to the exit mouth;</li>
+<li>sample the exit road from the mouth outwards.</li>
+</ol>
+<p>This was the fix that made all 16 maps navigable. The autopilot was no longer aiming at a point; it was following a road-and-lane graph.</p>
+<h3 id="64-stuck-detection-and-recovery">6.4 Stuck detection and recovery</h3>
+<p>Even with the graph, it was possible to clip a curb or get wedged. We added a stuck detector:</p>
+<ul>
+<li>remember the previous position;</li>
+<li>if the car has barely moved while still showing speed, count it as stuck;</li>
+<li>after several stuck ticks, reverse for a short time;</li>
+<li>wait a cooldown, then resume the path.</li>
+</ul>
+<p>The first version of this was too aggressive. It triggered at the initial start position because the car was only moving a few centimetres per tick at low speed. It went into a reverse loop and drove around the map backwards. After lowering the movement threshold, requiring a minimum speed, and adding a cooldown after the reverse, the recovery became a useful safety net rather than a source of chaos.</p>
+<h3 id="65-speed-tuning">6.5 Speed tuning</h3>
+<p>The baseline controller used:</p>
+<ul>
+<li>link speed: 18</li>
+<li>junction speed: 7</li>
+<li>lookahead: 18 m</li>
+<li>extra slow-down on large steering error</li>
+</ul>
+<p>That completed the run offline in about 46,000 ticks. We tried to speed it up:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Link speed</th>
+<th style="text-align: right;">Junction speed</th>
+<th style="text-align: right;">Lookahead</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">18</td>
+<td>works, ~46k ticks</td>
+</tr>
+<tr>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">20</td>
+<td>works, ~40k ticks</td>
+</tr>
+<tr>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">22</td>
+<td>works, ~38k ticks</td>
+</tr>
+<tr>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">24</td>
+<td>works, ~37k ticks</td>
+</tr>
+<tr>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">26</td>
+<td>fails at level 2</td>
+</tr>
+<tr>
+<td style="text-align: right;">30+</td>
+<td style="text-align: right;">10+</td>
+<td style="text-align: right;">30+</td>
+<td>fails at level 2</td>
+</tr>
+</tbody>
+</table></div>
+<p>The higher-speed runs were not necessarily failing because of raw physics. They were entering the tight junction-turn with too much speed, clipping a curb, and then the recovery tried to reverse out of a bad angle. We kept 24/8/24, which was a decent compromise between stability and run time.</p>
+<h3 id="66-the-controller-in-one-paragraph">6.6 The controller in one paragraph</h3>
+<p>At each tick:</p>
+<ol>
+<li>Build the level path: entry road → junction graph path → exit road.</li>
+<li>Find the closest point on that path and look ahead along it.</li>
+<li>Compute the desired heading from the car to the lookahead point.</li>
+<li>Press A or D based on the heading error.</li>
+<li>Set a target speed based on distance to the hub and the size of the steering error.</li>
+<li>Press W or S to move towards that target speed.</li>
+</ol>
+<p>That was enough. The native simulation handled all the actual physics and checkpoint stamping; we only provided the controls.</p>
+<h2 id="7-putting-the-autopilot-into-the-real-game">7. Putting the autopilot into the real game</h2>
+<p>We did not want to rewrite the whole game. <code>port.gd</code> already had all the correct glue:</p>
+<ul>
+<li>session startup;</li>
+<li><code>start_session(seed)</code>;</li>
+<li><code>drive_tick()</code>;</li>
+<li>signal observation;</li>
+<li>crossing recording;</li>
+<li>network queueing;</li>
+<li>checkpoint receipts;</li>
+<li>finish handling.</li>
+</ul>
+<p>So we patched <code>port.gd</code>:</p>
+<ol>
+<li>Add the autopilot functions (<code>auto_path_points</code>, <code>auto_target</code>, <code>auto_drive</code>).</li>
+<li>Start the session automatically at the end of <code>_ready()</code>.</li>
+<li>Replace the keyboard input block in <code>_physics_process()</code> with <code>drive_tick(auto_drive())</code>.</li>
+<li>Add a small amount of logging so we could watch the run.</li>
+</ol>
+<p>The patched script was inserted into the original PCK with GDRETools:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>gdre_tools.x86_64<span class="w"> </span>--headless<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--pck-patch<span class="o">=</span>ghostline.pck<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--patch-file<span class="o">=</span>port.gd<span class="o">=</span>res://port.gd<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="o">=</span>ghostline_patched.pck</code></pre></div>
+<p>Then:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>./ghostline<span class="w"> </span>--headless<span class="w"> </span>--main-pack<span class="w"> </span>ghostline_patched.pck</code></pre></div>
+<p>The game connected to the real dispatch server, started a session, and drove itself.</p>
+<h2 id="8-the-first-real-run-and-the-retry-patch">8. The first real run and the retry patch</h2>
+<p>The first long run reached level 3 after about 13 minutes and then printed:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>AUTO PROBLEM: Dispatch is unreachable. Check the connection and retry. expired=false</code></pre></div>
+<p>The game stopped at the “Connection interrupted” modal. The session was not expired; it was a transport failure. We added an automatic retry: when <code>_problem()</code> receives a non-expired error, wait two seconds and call the retry callback automatically. The retry resumed the same run instead of starting over.</p>
+<p>The second run completed.</p>
+<h2 id="9-final-run">9. Final run</h2>
+<p>The final run took roughly 33 minutes of wall-clock time because the server enforces a real-time race clock. The autopilot completed all 16 junctions, the server accepted the checkpoint audits, and the finish receipt arrived:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>AUTO RECEIPT audit=4 flag=Alphactf{s1xt33n_b34r1ngs_0n3_s4f3_h4rb0ur}</code></pre></div>
+<h2 id="10-flag">10. Flag</h2>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>Alphactf{s1xt33n_b34r1ngs_0n3_s4f3_h4rb0ur}</code></pre></div>
+<h2 id="11-what-made-this-challenge-interesting">11. What made this challenge interesting</h2>
+<ul>
+<li>The game data was readable, so the route logic was not hidden very deeply.</li>
+<li>The actual difficulty was control: the car model, the curved links, and the junction lane graph made a naïve autopilot fail in funny ways.</li>
+<li>The server was not just a rubber stamp: it replayed the inputs and checked the crossing manifest and signal observations. Using the real client as the driver avoided reimplementing all of that.</li>
+<li>The session was real-time, so once the autopilot was reliable, the solve still took over half an hour.</li>
+</ul>
+<p>The big debugging moments were:</p>
+<ol>
+<li>discovering the car orbited the hub because of target switching;</li>
+<li>discovering that junctions are graphs, not open areas;</li>
+<li>fixing the stuck-recovery thresholds;</li>
+<li>learning that higher speed was not automatically better.</li>
+</ol>
+<p>Once those were solved, the route table was just arithmetic.</p>
+
+      <div class="article-end">
+        <div class="article-end-line"></div>
+        <span class="mono">// end of writeup</span>
+      </div>
+
+      <nav class="post-nav" aria-label="Writeup navigation">
+        <a class="post-nav-link prev" href="cite-6-resto.html" style="--cat:#5bd6ff"><span class="post-nav-label">← Previous writeup</span><strong>Cite 6 Resto</strong><span class="post-nav-cat">Web</span></a>
+        <a class="post-nav-link next" href="ghostline-revenge.html" style="--cat:#f1fa8c"><span class="post-nav-label">→ Next writeup</span><strong>Ghostline Revenge</strong><span class="post-nav-cat">Game</span></a>
+      </nav>
+    </article>
+  </div>
+
+  <section class="section related-section">
+    <div class="container">
+      <div class="section-head related-head">
+        <div>
+          <span class="eyebrow">Keep reading</span>
+          <h2>More in Game</h2>
+        </div>
+        <a class="text-link" href="../categories/game.html">View category <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="mini-grid">
+        
+<a class="mini-card" href="../writeups/ghostline-revenge.html" style="--cat:#f1fa8c">
+  <span class="mini-cat">Game</span>
+  <span class="mini-title">Ghostline Revenge</span>
+  <span class="mini-foot">500 pts <span class="mini-arrow">→</span></span>
+</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a class="brand brand-sm" href="../index.html"><span class="brand-prompt">~/</span><span class="brand-name">c0ff33</span></a>
+      <p>CTF writeups, lab notes and the occasional dead end.<br>Written by c0ff33, rendered for the web.</p>
+    </div>
+    <div class="footer-links">
+      <div>
+        <span class="footer-title">Explore</span>
+        <a href="../index.html#writeups">All writeups</a>
+        <a href="../index.html#categories">Categories</a>
+        <a href="../index.html#about">About</a>
+      </div>
+      <div>
+        <span class="footer-title">Categories</span>
+        <a href="../categories/web.html">Web</a>
+        <a href="../categories/forensics.html">Forensics</a>
+        <a href="../categories/misc.html">Misc</a>
+        <a href="../categories/rev.html">Reverse Engineering</a>
+        <a href="../categories/crypto.html">Cryptography</a>
+        <a href="../categories/pwn.html">Binary Exploitation</a>
+        <a href="../categories/game.html">Game</a>
+        <a href="../categories/osint.html">OSINT</a>
+      </div>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© 2026 c0ff33. All flags captured ethically.</span>
+    <span class="footer-build">built with python + markdown <span class="accent">·</span> no trackers</span>
+  </div>
+</footer>
+<button class="to-top" id="to-top" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../assets/js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web writeups — c0ff33</title>
+  <meta name="description" content="Auth bypasses, injection and trust issues in the browser-facing layer. 5 AlphaCTF writeups by c0ff33.">
+  <meta name="author" content="c0ff33">
+  <meta name="theme-color" content="#07100c">
+  <meta property="og:title" content="Web writeups — c0ff33">
+  <meta property="og:description" content="Auth bypasses, injection and trust issues in the browser-facing layer. 5 AlphaCTF writeups by c0ff33.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="c0ff33 — CTF Writeups">
+  <meta property="og:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Web writeups — c0ff33">
+  <meta name="twitter:description" content="Auth bypasses, injection and trust issues in the browser-facing layer. 5 AlphaCTF writeups by c0ff33.">
+  <meta name="twitter:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+(function () {
+  try {
+    var stored = localStorage.getItem('c0ff33-theme');
+    var theme = stored || 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f3f6f1' : '#07100c');
+  } catch (e) {}
+})();
+</script>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  
+</head>
+<body id="top" class="category-page">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../index.html" aria-label="c0ff33 home">
+      <span class="brand-prompt">~/</span><span class="brand-name">c0ff33</span><span class="brand-caret" aria-hidden="true">_</span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="Main navigation">
+      <a href="../index.html#writeups">Writeups</a>
+      <a href="../index.html#categories" class="active">Categories</a>
+      <a href="../index.html#about">About</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-cta" href="../index.html#writeups">Browse archive</a>
+      <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+      <button class="icon-btn menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="cat-hero" style="--cat:#5bd6ff">
+    <div class="container cat-hero-inner">
+      <a class="back-link" href="../index.html#categories">← All categories</a>
+      <div class="cat-hero-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg></div>
+      <h1>Web</h1>
+      <p>Auth bypasses, injection and trust issues in the browser-facing layer.</p>
+      <div class="cat-hero-meta">
+        <span><strong>5</strong> writeups</span>
+        <span class="dot">·</span>
+        <span><strong>3,000</strong> points</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="toolbar toolbar-slim">
+        <label class="search-box" for="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" type="search" placeholder="Search in Web…" autocomplete="off" spellcheck="false">
+          <kbd>/</kbd>
+        </label>
+        <label class="select-wrap">
+          <span>Difficulty</span>
+          <select id="difficulty-filter">
+            <option value="all">All levels</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+            <option value="insane">Insane</option>
+          </select>
+        </label>
+      </div>
+      <div class="results-line">
+        <span id="results-count">5 writeups</span>
+        <button class="clear-btn" id="clear-filters" type="button" hidden>Clear filters ×</button>
+      </div>
+      <div class="cards" id="cards">
+        
+<article class="card" data-card
+  data-category="web"
+  data-difficulty="hard"
+  data-title="alerty"
+  data-points="500"
+  data-search="alerty web hard solved a tiny express app posts alerts to a discord webhook. what if the webhook is not discord? prototype pollution opens the door to the flag. express prototype pollution node.js flagsvc alphactf{pr0t0_p0llut10n_d37a5da5e614502e} hxuu"
+  style="--cat:#5bd6ff">
+  <a class="card-link" href="../writeups/alerty.html" aria-label="Read Alerty writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <h3 class="card-title">Alerty</h3>
+    <p class="card-excerpt">A tiny Express app posts alerts to a Discord webhook. What if the webhook is not Discord? Prototype pollution opens the door to the flag.</p>
+    <div class="card-tags"><span class="tag">express</span><span class="tag">prototype pollution</span><span class="tag">node.js</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>8 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="web"
+  data-difficulty="hard"
+  data-title="alpha-flix"
+  data-points="500"
+  data-search="alpha-flix web hard solved two plan trust issues and a sql injection in the catalog. upgrade to premium, leak the hidden episode 8, and grab the flag from a response header. sql injection api auth bypass spa alphactf{d0nt_y3ll_at_m3_n3tfl1x_d03s_1t_t00} denzeno"
+  style="--cat:#5bd6ff">
+  <a class="card-link" href="../writeups/alpha-flix.html" aria-label="Read Alpha-flix writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <h3 class="card-title">Alpha-flix</h3>
+    <p class="card-excerpt">Two plan trust issues and a SQL injection in the catalog. Upgrade to Premium, leak the hidden Episode 8, and grab the flag from a response header.</p>
+    <div class="card-tags"><span class="tag">sql injection</span><span class="tag">api</span><span class="tag">auth bypass</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="web"
+  data-difficulty="hard"
+  data-title="cite 6 resto"
+  data-points="1000"
+  data-search="cite 6 resto web hard solved a custom http/2-to-http/1.1 proxy with request smuggling, then an xss on the staff review flow to steal the real flag. http/2 request smuggling xss path traversal alphactf{i_thought_cite_6_resto_is_unhackable_but_apparently_you_are_a_rael_hacker} f0dh1l"
+  style="--cat:#5bd6ff">
+  <a class="card-link" href="../writeups/cite-6-resto.html" aria-label="Read Cite 6 Resto writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
+      <span class="card-points">1,000<small>pts</small></span>
+    </div>
+    <h3 class="card-title">Cite 6 Resto</h3>
+    <p class="card-excerpt">A custom HTTP/2-to-HTTP/1.1 proxy with request smuggling, then an XSS on the staff review flow to steal the real flag.</p>
+    <div class="card-tags"><span class="tag">http/2</span><span class="tag">request smuggling</span><span class="tag">xss</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>10 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="web"
+  data-difficulty="medium"
+  data-title="hidden"
+  data-points="500"
+  data-search="hidden web medium solved path traversal in a notes app leaks the nginx config, which reveals a hidden php vhost reachable by spoofing x-forwarded-for. lfi path traversal nginx php alphactf{lfi_to_rfi_like_a_real_hacker!!!!!!!!!!} f0dh1l"
+  style="--cat:#5bd6ff">
+  <a class="card-link" href="../writeups/hidden.html" aria-label="Read Hidden writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <h3 class="card-title">Hidden</h3>
+    <p class="card-excerpt">Path traversal in a notes app leaks the nginx config, which reveals a hidden PHP vhost reachable by spoofing X-Forwarded-For.</p>
+    <div class="card-tags"><span class="tag">lfi</span><span class="tag">path traversal</span><span class="tag">nginx</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="web"
+  data-difficulty="medium"
+  data-title="whispers in the air"
+  data-points="500"
+  data-search="whispers in the air web medium solved an ssrf endpoint blocks private addresses, but an ipv4-mapped ipv6 literal with a zone identifier walks straight past the filter. ssrf ipv6 filter bypass alphactf{j0hn50n_huang_w1sp3r_w1th_c1rcl3d_d1g1ts} denzeno"
+  style="--cat:#5bd6ff">
+  <a class="card-link" href="../writeups/whispers-in-the-air.html" aria-label="Read Whispers in the air writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <h3 class="card-title">Whispers in the air</h3>
+    <p class="card-excerpt">An SSRF endpoint blocks private addresses, but an IPv4-mapped IPv6 literal with a zone identifier walks straight past the filter.</p>
+    <div class="card-tags"><span class="tag">ssrf</span><span class="tag">ipv6</span><span class="tag">filter bypass</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+      </div>
+      <div class="empty-state" id="empty-state" hidden>
+        <div class="empty-command">grep: no matching writeups</div>
+        <p>Try a different keyword, or reset the search.</p>
+        <button class="btn btn-ghost" type="button" data-reset>Reset filters</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a class="brand brand-sm" href="../index.html"><span class="brand-prompt">~/</span><span class="brand-name">c0ff33</span></a>
+      <p>CTF writeups, lab notes and the occasional dead end.<br>Written by c0ff33, rendered for the web.</p>
+    </div>
+    <div class="footer-links">
+      <div>
+        <span class="footer-title">Explore</span>
+        <a href="../index.html#writeups">All writeups</a>
+        <a href="../index.html#categories">Categories</a>
+        <a href="../index.html#about">About</a>
+      </div>
+      <div>
+        <span class="footer-title">Categories</span>
+        <a href="../categories/web.html">Web</a>
+        <a href="../categories/forensics.html">Forensics</a>
+        <a href="../categories/misc.html">Misc</a>
+        <a href="../categories/rev.html">Reverse Engineering</a>
+        <a href="../categories/crypto.html">Cryptography</a>
+        <a href="../categories/pwn.html">Binary Exploitation</a>
+        <a href="../categories/game.html">Game</a>
+        <a href="../categories/osint.html">OSINT</a>
+      </div>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© 2026 c0ff33. All flags captured ethically.</span>
+    <span class="footer-build">built with python + markdown <span class="accent">·</span> no trackers</span>
+  </div>
+</footer>
+<button class="to-top" id="to-top" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../assets/js/app.js" defer></script>
+</body>
+</html>

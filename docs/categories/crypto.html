@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cryptography writeups — c0ff33</title>
+  <meta name="description" content="RSA, AES, elliptic curves and the number theory behind the locks. 6 AlphaCTF writeups by c0ff33.">
+  <meta name="author" content="c0ff33">
+  <meta name="theme-color" content="#07100c">
+  <meta property="og:title" content="Cryptography writeups — c0ff33">
+  <meta property="og:description" content="RSA, AES, elliptic curves and the number theory behind the locks. 6 AlphaCTF writeups by c0ff33.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="c0ff33 — CTF Writeups">
+  <meta property="og:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Cryptography writeups — c0ff33">
+  <meta name="twitter:description" content="RSA, AES, elliptic curves and the number theory behind the locks. 6 AlphaCTF writeups by c0ff33.">
+  <meta name="twitter:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+(function () {
+  try {
+    var stored = localStorage.getItem('c0ff33-theme');
+    var theme = stored || 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f3f6f1' : '#07100c');
+  } catch (e) {}
+})();
+</script>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  
+</head>
+<body id="top" class="category-page">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../index.html" aria-label="c0ff33 home">
+      <span class="brand-prompt">~/</span><span class="brand-name">c0ff33</span><span class="brand-caret" aria-hidden="true">_</span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="Main navigation">
+      <a href="../index.html#writeups">Writeups</a>
+      <a href="../index.html#categories" class="active">Categories</a>
+      <a href="../index.html#about">About</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-cta" href="../index.html#writeups">Browse archive</a>
+      <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+      <button class="icon-btn menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="cat-hero" style="--cat:#64d8cb">
+    <div class="container cat-hero-inner">
+      <a class="back-link" href="../index.html#categories">← All categories</a>
+      <div class="cat-hero-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg></div>
+      <h1>Cryptography</h1>
+      <p>RSA, AES, elliptic curves and the number theory behind the locks.</p>
+      <div class="cat-hero-meta">
+        <span><strong>6</strong> writeups</span>
+        <span class="dot">·</span>
+        <span><strong>2,547</strong> points</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="toolbar toolbar-slim">
+        <label class="search-box" for="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" type="search" placeholder="Search in Cryptography…" autocomplete="off" spellcheck="false">
+          <kbd>/</kbd>
+        </label>
+        <label class="select-wrap">
+          <span>Difficulty</span>
+          <select id="difficulty-filter">
+            <option value="all">All levels</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+            <option value="insane">Insane</option>
+          </select>
+        </label>
+      </div>
+      <div class="results-line">
+        <span id="results-count">6 writeups</span>
+        <button class="clear-btn" id="clear-filters" type="button" hidden>Clear filters ×</button>
+      </div>
+      <div class="cards" id="cards">
+        
+<article class="card" data-card
+  data-category="crypto"
+  data-difficulty="medium"
+  data-title="1-2-switch"
+  data-points="362"
+  data-search="1-2-switch cryptography medium solved singular elliptic curves turn point counting into a quadratic-character exercise, and the 16 counts become the aes key. elliptic curves singular curve aes sage alphactf{heeeeh_~~__~~__} koyphshi"
+  style="--cat:#64d8cb">
+  <a class="card-link" href="../writeups/1-2-switch.html" aria-label="Read 1-2-Switch writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
+      <span class="card-points">362<small>pts</small></span>
+    </div>
+    <h3 class="card-title">1-2-Switch</h3>
+    <p class="card-excerpt">Singular elliptic curves turn point counting into a quadratic-character exercise, and the 16 counts become the AES key.</p>
+    <div class="card-tags"><span class="tag">elliptic curves</span><span class="tag">singular curve</span><span class="tag">aes</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="crypto"
+  data-difficulty="medium"
+  data-title="talit"
+  data-points="458"
+  data-search="talit cryptography medium solved rabin with p and q handed over: four crt square roots, one readable message and three decoys. rabin crt number theory alphactf{1ts_b33333n_4_l0ng_d4y_w1th0ut_y0u_my_fr13nd_???????chall_sahl_khyii_roh_7al_la_casa_de_cifrado} b4k1r0u"
+  style="--cat:#64d8cb">
+  <a class="card-link" href="../writeups/talit.html" aria-label="Read talit writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
+      <span class="card-points">458<small>pts</small></span>
+    </div>
+    <h3 class="card-title">talit</h3>
+    <p class="card-excerpt">Rabin with p and q handed over: four CRT square roots, one readable message and three decoys.</p>
+    <div class="card-tags"><span class="tag">rabin</span><span class="tag">crt</span><span class="tag">number theory</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>2 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="crypto"
+  data-difficulty="medium"
+  data-title="messabihi&#x27;s dillema"
+  data-points="458"
+  data-search="messabihi&#x27;s dillema cryptography medium solved a repeated eigenvalue and a jordan block turn the iteration counter into one linear equation. linear algebra jordan form eigenvalues alphactf{whos_jacob_anyways} derrm"
+  style="--cat:#64d8cb">
+  <a class="card-link" href="../writeups/messabihis-dillema.html" aria-label="Read messabihi&#x27;s dillema writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
+      <span class="card-points">458<small>pts</small></span>
+    </div>
+    <h3 class="card-title">messabihi&#x27;s dillema</h3>
+    <p class="card-excerpt">A repeated eigenvalue and a Jordan block turn the iteration counter into one linear equation.</p>
+    <div class="card-tags"><span class="tag">linear algebra</span><span class="tag">jordan form</span><span class="tag">eigenvalues</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>2 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="crypto"
+  data-difficulty="medium"
+  data-title="mekri&#x27;s revenge"
+  data-points="458"
+  data-search="mekri&#x27;s revenge cryptography medium solved a projective transform with a double eigenvalue leaks the iteration count through its normalised coordinates. linear algebra jordan block projective alphactf{lifting_cords_to_the_limit} derrm"
+  style="--cat:#64d8cb">
+  <a class="card-link" href="../writeups/mekris-revenge.html" aria-label="Read mekri&#x27;s revenge writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
+      <span class="card-points">458<small>pts</small></span>
+    </div>
+    <h3 class="card-title">mekri&#x27;s revenge</h3>
+    <p class="card-excerpt">A projective transform with a double eigenvalue leaks the iteration count through its normalised coordinates.</p>
+    <div class="card-tags"><span class="tag">linear algebra</span><span class="tag">jordan block</span><span class="tag">projective</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>2 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="crypto"
+  data-difficulty="medium"
+  data-title="la casa de cifrado"
+  data-points="415"
+  data-search="la casa de cifrado cryptography medium solved four missions, four classic mistakes: common modulus, ctr reuse, small-exponent rsa and a shared prime. rsa aes-ctr common modulus shared prime alphactf{th3_m0st_1mp0rt4nt_m0m3nts_4r3_wh3n_y0u_r34l1z3_th3r3_1s_n0_turn1ng_b4ck_y0u_h4v3_cr0ss3d_th3_1in3_4nd_th3r3_1s_n0_r3turn} b4k1r0u"
+  style="--cat:#64d8cb">
+  <a class="card-link" href="../writeups/la-casa-de-cifrado.html" aria-label="Read La Casa de Cifrado writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
+      <span class="card-points">415<small>pts</small></span>
+    </div>
+    <h3 class="card-title">La Casa de Cifrado</h3>
+    <p class="card-excerpt">Four missions, four classic mistakes: common modulus, CTR reuse, small-exponent RSA and a shared prime.</p>
+    <div class="card-tags"><span class="tag">rsa</span><span class="tag">aes-ctr</span><span class="tag">common modulus</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>2 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="crypto"
+  data-difficulty="medium"
+  data-title="cinema"
+  data-points="396"
+  data-search="cinema cryptography medium solved a rockyou password unlocks the first bmp, then a reused aes-ctr keystream reveals the second. aes-cbc aes-ctr known plaintext rockyou alphactf{4s_m4ch14v3ll1_s41d_th3_3nd_just1f13s_th3_m34ns} b4k1r0u"
+  style="--cat:#64d8cb">
+  <a class="card-link" href="../writeups/cinema.html" aria-label="Read cinema writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
+      <span class="card-points">396<small>pts</small></span>
+    </div>
+    <h3 class="card-title">cinema</h3>
+    <p class="card-excerpt">A RockYou password unlocks the first BMP, then a reused AES-CTR keystream reveals the second.</p>
+    <div class="card-tags"><span class="tag">aes-cbc</span><span class="tag">aes-ctr</span><span class="tag">known plaintext</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>2 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+      </div>
+      <div class="empty-state" id="empty-state" hidden>
+        <div class="empty-command">grep: no matching writeups</div>
+        <p>Try a different keyword, or reset the search.</p>
+        <button class="btn btn-ghost" type="button" data-reset>Reset filters</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a class="brand brand-sm" href="../index.html"><span class="brand-prompt">~/</span><span class="brand-name">c0ff33</span></a>
+      <p>CTF writeups, lab notes and the occasional dead end.<br>Written by c0ff33, rendered for the web.</p>
+    </div>
+    <div class="footer-links">
+      <div>
+        <span class="footer-title">Explore</span>
+        <a href="../index.html#writeups">All writeups</a>
+        <a href="../index.html#categories">Categories</a>
+        <a href="../index.html#about">About</a>
+      </div>
+      <div>
+        <span class="footer-title">Categories</span>
+        <a href="../categories/web.html">Web</a>
+        <a href="../categories/forensics.html">Forensics</a>
+        <a href="../categories/misc.html">Misc</a>
+        <a href="../categories/rev.html">Reverse Engineering</a>
+        <a href="../categories/crypto.html">Cryptography</a>
+        <a href="../categories/pwn.html">Binary Exploitation</a>
+        <a href="../categories/game.html">Game</a>
+        <a href="../categories/osint.html">OSINT</a>
+      </div>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© 2026 c0ff33. All flags captured ethically.</span>
+    <span class="footer-build">built with python + markdown <span class="accent">·</span> no trackers</span>
+  </div>
+</footer>
+<button class="to-top" id="to-top" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../assets/js/app.js" defer></script>
+</body>
+</html>
