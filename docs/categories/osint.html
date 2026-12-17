@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OSINT writeups — c0ff33</title>
-  <meta name="description" content="Following public footprints to the one thing that was never meant to be public. 2 AlphaCTF writeups by c0ff33.">
+  <meta name="description" content="Following public footprints to the one thing that was never meant to be public. 2 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta name="author" content="c0ff33">
   <meta name="theme-color" content="#07100c">
   <meta property="og:title" content="OSINT writeups — c0ff33">
-  <meta property="og:description" content="Following public footprints to the one thing that was never meant to be public. 2 AlphaCTF writeups by c0ff33.">
+  <meta property="og:description" content="Following public footprints to the one thing that was never meant to be public. 2 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="c0ff33 — CTF Writeups">
   <meta property="og:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="OSINT writeups — c0ff33">
-  <meta name="twitter:description" content="Following public footprints to the one thing that was never meant to be public. 2 AlphaCTF writeups by c0ff33.">
+  <meta name="twitter:description" content="Following public footprints to the one thing that was never meant to be public. 2 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta name="twitter:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,6 +46,7 @@
     </a>
     <nav class="nav" id="site-nav" aria-label="Main navigation">
       <a href="../index.html#writeups">Writeups</a>
+      <a href="../index.html#events">Events</a>
       <a href="../index.html#categories" class="active">Categories</a>
       <a href="../index.html#about">About</a>
     </nav>
@@ -84,6 +85,13 @@
           <input id="search" type="search" placeholder="Search in OSINT…" autocomplete="off" spellcheck="false">
           <kbd>/</kbd>
         </label>
+        
+          <label class="select-wrap">
+            <span>Event</span>
+            <select id="event-filter">
+              <option value="all">All events</option><option value="bsides-2k26">BSides Algiers 2k26</option><option value="alphactf-2026">AlphaCTF 2026</option>
+            </select>
+          </label>
         <label class="select-wrap">
           <span>Difficulty</span>
           <select id="difficulty-filter">
@@ -103,6 +111,7 @@
         
 <article class="card" data-card
   data-category="osint"
+  data-event="alphactf-2026"
   data-difficulty="medium"
   data-title="hackback"
   data-points="500"
@@ -114,6 +123,7 @@
       <span class="badge badge-cat" style="--cat:#5ef2b2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>OSINT</span></span>
       <span class="card-points">500<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">HackBack</h3>
     <p class="card-excerpt">A ransom note signed “Toyor Al Jannah” turns into an OSINT trail: an exposed .git directory and a deleted flag.txt in the first commit.</p>
     <div class="card-tags"><span class="tag">osint</span><span class="tag">git</span><span class="tag">pythonanywhere</span></div>
@@ -126,6 +136,7 @@
 </article>
 <article class="card" data-card
   data-category="osint"
+  data-event="alphactf-2026"
   data-difficulty="medium"
   data-title="familiar strangers"
   data-points="362"
@@ -137,6 +148,7 @@
       <span class="badge badge-cat" style="--cat:#5ef2b2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>OSINT</span></span>
       <span class="card-points">362<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">Familiar Strangers</h3>
     <p class="card-excerpt">Two games share an environment because both licensed the same abandoned-school asset. Find the asset, publisher and demo date.</p>
     <div class="card-tags"><span class="tag">osint</span><span class="tag">game assets</span><span class="tag">phasmophobia</span></div>
@@ -167,6 +179,7 @@
       <div>
         <span class="footer-title">Explore</span>
         <a href="../index.html#writeups">All writeups</a>
+        <a href="../index.html#events">Events</a>
         <a href="../index.html#categories">Categories</a>
         <a href="../index.html#about">About</a>
       </div>
@@ -178,6 +191,7 @@
         <a href="../categories/rev.html">Reverse Engineering</a>
         <a href="../categories/crypto.html">Cryptography</a>
         <a href="../categories/pwn.html">Binary Exploitation</a>
+        <a href="../categories/blockchain.html">Blockchain</a>
         <a href="../categories/game.html">Game</a>
         <a href="../categories/osint.html">OSINT</a>
       </div>

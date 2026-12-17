@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Binary Exploitation writeups — c0ff33</title>
-  <meta name="description" content="Memory corruption, logic bugs and container escapes — getting code to run where it should not. 4 AlphaCTF writeups by c0ff33.">
+  <meta name="description" content="Memory corruption, logic bugs and container escapes — getting code to run where it should not. 10 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta name="author" content="c0ff33">
   <meta name="theme-color" content="#07100c">
   <meta property="og:title" content="Binary Exploitation writeups — c0ff33">
-  <meta property="og:description" content="Memory corruption, logic bugs and container escapes — getting code to run where it should not. 4 AlphaCTF writeups by c0ff33.">
+  <meta property="og:description" content="Memory corruption, logic bugs and container escapes — getting code to run where it should not. 10 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="c0ff33 — CTF Writeups">
   <meta property="og:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Binary Exploitation writeups — c0ff33">
-  <meta name="twitter:description" content="Memory corruption, logic bugs and container escapes — getting code to run where it should not. 4 AlphaCTF writeups by c0ff33.">
+  <meta name="twitter:description" content="Memory corruption, logic bugs and container escapes — getting code to run where it should not. 10 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta name="twitter:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,6 +46,7 @@
     </a>
     <nav class="nav" id="site-nav" aria-label="Main navigation">
       <a href="../index.html#writeups">Writeups</a>
+      <a href="../index.html#events">Events</a>
       <a href="../index.html#categories" class="active">Categories</a>
       <a href="../index.html#about">About</a>
     </nav>
@@ -69,9 +70,9 @@
       <h1>Binary Exploitation</h1>
       <p>Memory corruption, logic bugs and container escapes — getting code to run where it should not.</p>
       <div class="cat-hero-meta">
-        <span><strong>4</strong> writeups</span>
+        <span><strong>10</strong> writeups</span>
         <span class="dot">·</span>
-        <span><strong>2,420</strong> points</span>
+        <span><strong>4,670</strong> points</span>
       </div>
     </div>
   </section>
@@ -84,6 +85,13 @@
           <input id="search" type="search" placeholder="Search in Binary Exploitation…" autocomplete="off" spellcheck="false">
           <kbd>/</kbd>
         </label>
+        
+          <label class="select-wrap">
+            <span>Event</span>
+            <select id="event-filter">
+              <option value="all">All events</option><option value="bsides-2k26">BSides Algiers 2k26</option><option value="alphactf-2026">AlphaCTF 2026</option>
+            </select>
+          </label>
         <label class="select-wrap">
           <span>Difficulty</span>
           <select id="difficulty-filter">
@@ -96,13 +104,14 @@
         </label>
       </div>
       <div class="results-line">
-        <span id="results-count">4 writeups</span>
+        <span id="results-count">10 writeups</span>
         <button class="clear-btn" id="clear-filters" type="button" hidden>Clear filters ×</button>
       </div>
       <div class="cards" id="cards">
         
 <article class="card" data-card
   data-category="pwn"
+  data-event="alphactf-2026"
   data-difficulty="hard"
   data-title="kumbernetes"
   data-points="1000"
@@ -114,6 +123,7 @@
       <span class="badge badge-cat" style="--cat:#ff5555"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="10" rx="4"/><path d="M9 5.5 10.5 8M15 5.5 13.5 8M8 11H5M19 11h-3M8 15H5M19 15h-3M9 19l2-2M15 19l-2-2"/></svg><span>Binary Exploitation</span></span>
       <span class="card-points">1,000<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">kumbernetes</h3>
     <p class="card-excerpt">A Kubernetes namespace, a C++ CSI driver and a check-then-mount race. Flip a symlink until kubelet mounts the node root.</p>
     <div class="card-tags"><span class="tag">kubernetes</span><span class="tag">csi</span><span class="tag">toctou</span></div>
@@ -126,6 +136,7 @@
 </article>
 <article class="card" data-card
   data-category="pwn"
+  data-event="alphactf-2026"
   data-difficulty="hard"
   data-title="let me in"
   data-points="481"
@@ -137,6 +148,7 @@
       <span class="badge badge-cat" style="--cat:#ff5555"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="10" rx="4"/><path d="M9 5.5 10.5 8M15 5.5 13.5 8M8 11H5M19 11h-3M8 15H5M19 15h-3M9 19l2-2M15 19l-2-2"/></svg><span>Binary Exploitation</span></span>
       <span class="card-points">481<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">Let Me In</h3>
     <p class="card-excerpt">An unchecked negative offset turns a vault write into a buffer underwrite that reaches the TPM/NV handle.</p>
     <div class="card-tags"><span class="tag">pwn</span><span class="tag">buffer underwrite</span><span class="tag">tpm</span></div>
@@ -149,6 +161,7 @@
 </article>
 <article class="card" data-card
   data-category="pwn"
+  data-event="alphactf-2026"
   data-difficulty="medium"
   data-title="bofmystery"
   data-points="458"
@@ -160,6 +173,7 @@
       <span class="badge badge-cat" style="--cat:#ff5555"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="10" rx="4"/><path d="M9 5.5 10.5 8M15 5.5 13.5 8M8 11H5M19 11h-3M8 15H5M19 15h-3M9 19l2-2M15 19l-2-2"/></svg><span>Binary Exploitation</span></span>
       <span class="card-points">458<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">bofmystery</h3>
     <p class="card-excerpt">A stack overflow with a leaked RWX page: classic ret2shellcode, mapped out step by step.</p>
     <div class="card-tags"><span class="tag">pwn</span><span class="tag">ret2shellcode</span><span class="tag">stack overflow</span></div>
@@ -172,6 +186,7 @@
 </article>
 <article class="card" data-card
   data-category="pwn"
+  data-event="alphactf-2026"
   data-difficulty="hard"
   data-title="pwnpwnpwnpwnpwnpwnpwnpwn"
   data-points="481"
@@ -183,12 +198,163 @@
       <span class="badge badge-cat" style="--cat:#ff5555"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="10" rx="4"/><path d="M9 5.5 10.5 8M15 5.5 13.5 8M8 11H5M19 11h-3M8 15H5M19 15h-3M9 19l2-2M15 19l-2-2"/></svg><span>Binary Exploitation</span></span>
       <span class="card-points">481<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">pwnpwnpwnpwnpwnpwnpwnpwn</h3>
     <p class="card-excerpt">One hundred fresh ELF binaries, one protocol, and a per-round ret2win with the canary preserved.</p>
     <div class="card-tags"><span class="tag">pwn</span><span class="tag">ret2win</span><span class="tag">canary</span></div>
     <div class="card-foot">
       <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>2 min read</span>
       <span class="status status-open"><span class="status-dot"></span>Investigation log</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="pwn"
+  data-event="bsides-2k26"
+  data-difficulty="easy"
+  data-title="babybof"
+  data-points="250"
+  data-search="babybof binary exploitation easy solved un débordement de name[32] dans une structure qui contient aussi le champ admin : il suffit d&#x27;écrire une valeur non nulle. buffer overflow struct warmup shellmates{st4ck_n31ghb0urs_c4n_b3_n01sy} "
+  style="--cat:#ff5555">
+  <a class="card-link" href="../writeups/babybof.html" aria-label="Read BabyBof writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff5555"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="10" rx="4"/><path d="M9 5.5 10.5 8M15 5.5 13.5 8M8 11H5M19 11h-3M8 15H5M19 15h-3M9 19l2-2M15 19l-2-2"/></svg><span>Binary Exploitation</span></span>
+      <span class="card-points">250<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">BabyBof</h3>
+    <p class="card-excerpt">Un débordement de name[32] dans une structure qui contient aussi le champ admin : il suffit d&#x27;écrire une valeur non nulle.</p>
+    <div class="card-tags"><span class="tag">buffer overflow</span><span class="tag">struct</span><span class="tag">warmup</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="pwn"
+  data-event="bsides-2k26"
+  data-difficulty="easy"
+  data-title="babyheap"
+  data-points="250"
+  data-search="babyheap binary exploitation easy solved un bio trop court déborde jusqu&#x27;au pointeur user situé à l&#x27;offset 0x30 : on écrit « admin » et win() affiche le flag. heap overflow struct glibc warmup shellmates{h34p_chunks_l1v3_n3xt_d00r_t00} "
+  style="--cat:#ff5555">
+  <a class="card-link" href="../writeups/babyheap.html" aria-label="Read BabyHeap writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff5555"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="10" rx="4"/><path d="M9 5.5 10.5 8M15 5.5 13.5 8M8 11H5M19 11h-3M8 15H5M19 15h-3M9 19l2-2M15 19l-2-2"/></svg><span>Binary Exploitation</span></span>
+      <span class="card-points">250<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">BabyHeap</h3>
+    <p class="card-excerpt">Un bio trop court déborde jusqu&#x27;au pointeur user situé à l&#x27;offset 0x30 : on écrit « admin » et win() affiche le flag.</p>
+    <div class="card-tags"><span class="tag">heap overflow</span><span class="tag">struct</span><span class="tag">glibc</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="pwn"
+  data-event="bsides-2k26"
+  data-difficulty="easy"
+  data-title="babyret2win"
+  data-points="250"
+  data-search="babyret2win binary exploitation easy solved le grand classique : une fonction win() jamais appelée, un buffer de 32 octets, et un gadget ret pour l&#x27;alignement. ret2win rop warmup shellmates{r3turn_t0_s3nd3r_r3turn_t0_w1n} "
+  style="--cat:#ff5555">
+  <a class="card-link" href="../writeups/babyret2win.html" aria-label="Read BabyRet2Win writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff5555"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="10" rx="4"/><path d="M9 5.5 10.5 8M15 5.5 13.5 8M8 11H5M19 11h-3M8 15H5M19 15h-3M9 19l2-2M15 19l-2-2"/></svg><span>Binary Exploitation</span></span>
+      <span class="card-points">250<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">BabyRet2Win</h3>
+    <p class="card-excerpt">Le grand classique : une fonction win() jamais appelée, un buffer de 32 octets, et un gadget ret pour l&#x27;alignement.</p>
+    <div class="card-tags"><span class="tag">ret2win</span><span class="tag">rop</span><span class="tag">warmup</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="pwn"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="ndayresearcher"
+  data-points="500"
+  data-search="ndayresearcher binary exploitation hard solved un binaire setuid et un format string contrôlé par la locale : output_charset transforme le token en %s et vide /root/flag.txt. setuid locale format string n-day shellmates{0utput_ch4rs3t_turn5_k4t4k4n4_1nt0_f0rm4t_str1ng5} "
+  style="--cat:#ff5555">
+  <a class="card-link" href="../writeups/ndayresearcher.html" aria-label="Read NDayResearcher writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff5555"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="10" rx="4"/><path d="M9 5.5 10.5 8M15 5.5 13.5 8M8 11H5M19 11h-3M8 15H5M19 15h-3M9 19l2-2M15 19l-2-2"/></svg><span>Binary Exploitation</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">NDayResearcher</h3>
+    <p class="card-excerpt">Un binaire setuid et un format string contrôlé par la locale : OUTPUT_CHARSET transforme le token en %s et vide /root/flag.txt.</p>
+    <div class="card-tags"><span class="tag">setuid</span><span class="tag">locale</span><span class="tag">format string</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="pwn"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="notfound"
+  data-points="500"
+  data-search="notfound binary exploitation hard solved pas de libc : off-by-one pour fuiter le canary, pivot vers la bss et ret2dlresolve pour appeler system sans libc. ret2dlresolve canary rop bss pivot shellmates{m1r4g3_l1bc_sp0tt3d_by_1ts_l4st_n1bbl3s} "
+  style="--cat:#ff5555">
+  <a class="card-link" href="../writeups/notfound.html" aria-label="Read NotFound writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff5555"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="10" rx="4"/><path d="M9 5.5 10.5 8M15 5.5 13.5 8M8 11H5M19 11h-3M8 15H5M19 15h-3M9 19l2-2M15 19l-2-2"/></svg><span>Binary Exploitation</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">NotFound</h3>
+    <p class="card-excerpt">Pas de libc : off-by-one pour fuiter le canary, pivot vers la BSS et ret2dlresolve pour appeler system sans libc.</p>
+    <div class="card-tags"><span class="tag">ret2dlresolve</span><span class="tag">canary</span><span class="tag">rop</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="pwn"
+  data-event="bsides-2k26"
+  data-difficulty="medium"
+  data-title="readwritewhat"
+  data-points="500"
+  data-search="readwritewhat binary exploitation medium solved un éditeur de fichiers qui interdit flag.txt : /proc/self/maps fuite la base pie et /proc/self/mem réécrit la chaîne .rodata. proc/self/mem pie leak file editor shellmates{pr0c_s3lf_m3m_d03snt_c4r3_4b0ut_p3rm1ss10ns} "
+  style="--cat:#ff5555">
+  <a class="card-link" href="../writeups/readwritewhat.html" aria-label="Read ReadWriteWhat writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff5555"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="10" rx="4"/><path d="M9 5.5 10.5 8M15 5.5 13.5 8M8 11H5M19 11h-3M8 15H5M19 15h-3M9 19l2-2M15 19l-2-2"/></svg><span>Binary Exploitation</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">ReadWriteWhat</h3>
+    <p class="card-excerpt">Un éditeur de fichiers qui interdit flag.txt : /proc/self/maps fuite la base PIE et /proc/self/mem réécrit la chaîne .rodata.</p>
+    <div class="card-tags"><span class="tag">proc/self/mem</span><span class="tag">pie leak</span><span class="tag">file editor</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
   </a>
@@ -213,6 +379,7 @@
       <div>
         <span class="footer-title">Explore</span>
         <a href="../index.html#writeups">All writeups</a>
+        <a href="../index.html#events">Events</a>
         <a href="../index.html#categories">Categories</a>
         <a href="../index.html#about">About</a>
       </div>
@@ -224,6 +391,7 @@
         <a href="../categories/rev.html">Reverse Engineering</a>
         <a href="../categories/crypto.html">Cryptography</a>
         <a href="../categories/pwn.html">Binary Exploitation</a>
+        <a href="../categories/blockchain.html">Blockchain</a>
         <a href="../categories/game.html">Game</a>
         <a href="../categories/osint.html">OSINT</a>
       </div>

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blockchain writeups — c0ff33</title>
+  <meta name="description" content="Smart contracts, local EVMs, proof-of-work and on-chain secrets. 1 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
+  <meta name="author" content="c0ff33">
+  <meta name="theme-color" content="#07100c">
+  <meta property="og:title" content="Blockchain writeups — c0ff33">
+  <meta property="og:description" content="Smart contracts, local EVMs, proof-of-work and on-chain secrets. 1 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="c0ff33 — CTF Writeups">
+  <meta property="og:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Blockchain writeups — c0ff33">
+  <meta name="twitter:description" content="Smart contracts, local EVMs, proof-of-work and on-chain secrets. 1 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
+  <meta name="twitter:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+(function () {
+  try {
+    var stored = localStorage.getItem('c0ff33-theme');
+    var theme = stored || 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f3f6f1' : '#07100c');
+  } catch (e) {}
+})();
+</script>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  
+</head>
+<body id="top" class="category-page">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../index.html" aria-label="c0ff33 home">
+      <span class="brand-prompt">~/</span><span class="brand-name">c0ff33</span><span class="brand-caret" aria-hidden="true">_</span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="Main navigation">
+      <a href="../index.html#writeups">Writeups</a>
+      <a href="../index.html#events">Events</a>
+      <a href="../index.html#categories" class="active">Categories</a>
+      <a href="../index.html#about">About</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-cta" href="../index.html#writeups">Browse archive</a>
+      <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+      <button class="icon-btn menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="cat-hero" style="--cat:#f5c2e7">
+    <div class="container cat-hero-inner">
+      <a class="back-link" href="../index.html#categories">← All categories</a>
+      <div class="cat-hero-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg></div>
+      <h1>Blockchain</h1>
+      <p>Smart contracts, local EVMs, proof-of-work and on-chain secrets.</p>
+      <div class="cat-hero-meta">
+        <span><strong>1</strong> writeup</span>
+        <span class="dot">·</span>
+        <span><strong>500</strong> points</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="toolbar toolbar-slim">
+        <label class="search-box" for="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" type="search" placeholder="Search in Blockchain…" autocomplete="off" spellcheck="false">
+          <kbd>/</kbd>
+        </label>
+        
+          <label class="select-wrap">
+            <span>Event</span>
+            <select id="event-filter">
+              <option value="all">All events</option><option value="bsides-2k26">BSides Algiers 2k26</option><option value="alphactf-2026">AlphaCTF 2026</option>
+            </select>
+          </label>
+        <label class="select-wrap">
+          <span>Difficulty</span>
+          <select id="difficulty-filter">
+            <option value="all">All levels</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+            <option value="insane">Insane</option>
+          </select>
+        </label>
+      </div>
+      <div class="results-line">
+        <span id="results-count">1 writeup</span>
+        <button class="clear-btn" id="clear-filters" type="button" hidden>Clear filters ×</button>
+      </div>
+      <div class="cards" id="cards">
+        
+<article class="card" data-card
+  data-category="blockchain"
+  data-event="bsides-2k26"
+  data-difficulty="medium"
+  data-title="the bsides secret"
+  data-points="500"
+  data-search="the bsides secret blockchain medium solved un contrat solidity, un pow pwn.red et une clé de 16 bits à brute-forcer : on prouve la propriété du secret via talk(key). solidity anvil pow keccak shellmates{trust_byt3cod3_not_comp1ler_prom1ses} "
+  style="--cat:#f5c2e7">
+  <a class="card-link" href="../writeups/the-bsides-secret.html" aria-label="Read The BSides Secret writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#f5c2e7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg><span>Blockchain</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">The BSides Secret</h3>
+    <p class="card-excerpt">Un contrat Solidity, un PoW pwn.red et une clé de 16 bits à brute-forcer : on prouve la propriété du secret via talk(key).</p>
+    <div class="card-tags"><span class="tag">solidity</span><span class="tag">anvil</span><span class="tag">pow</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+      </div>
+      <div class="empty-state" id="empty-state" hidden>
+        <div class="empty-command">grep: no matching writeups</div>
+        <p>Try a different keyword, or reset the search.</p>
+        <button class="btn btn-ghost" type="button" data-reset>Reset filters</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a class="brand brand-sm" href="../index.html"><span class="brand-prompt">~/</span><span class="brand-name">c0ff33</span></a>
+      <p>CTF writeups, lab notes and the occasional dead end.<br>Written by c0ff33, rendered for the web.</p>
+    </div>
+    <div class="footer-links">
+      <div>
+        <span class="footer-title">Explore</span>
+        <a href="../index.html#writeups">All writeups</a>
+        <a href="../index.html#events">Events</a>
+        <a href="../index.html#categories">Categories</a>
+        <a href="../index.html#about">About</a>
+      </div>
+      <div>
+        <span class="footer-title">Categories</span>
+        <a href="../categories/web.html">Web</a>
+        <a href="../categories/forensics.html">Forensics</a>
+        <a href="../categories/misc.html">Misc</a>
+        <a href="../categories/rev.html">Reverse Engineering</a>
+        <a href="../categories/crypto.html">Cryptography</a>
+        <a href="../categories/pwn.html">Binary Exploitation</a>
+        <a href="../categories/blockchain.html">Blockchain</a>
+        <a href="../categories/game.html">Game</a>
+        <a href="../categories/osint.html">OSINT</a>
+      </div>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© 2026 c0ff33. All flags captured ethically.</span>
+    <span class="footer-build">built with python + markdown <span class="accent">·</span> no trackers</span>
+  </div>
+</footer>
+<button class="to-top" id="to-top" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../assets/js/app.js" defer></script>
+</body>
+</html>

@@ -19,7 +19,7 @@ python3 build.py
 
 rm -rf docs
 mkdir -p docs
-cp -R index.html 404.html robots.txt assets writeups categories docs/
+cp -R index.html 404.html robots.txt assets writeups categories events docs/
 touch docs/.nojekyll
 
 echo

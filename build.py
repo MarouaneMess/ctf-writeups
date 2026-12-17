@@ -28,6 +28,10 @@ from pygments.util import ClassNotFound
 
 ROOT = Path(__file__).resolve().parent
 CONTENT_DIR = ROOT / "content" / "writeups"
+try:
+    from events_data import BSIDES_CHALLENGES
+except ImportError:
+    BSIDES_CHALLENGES = []
 SITE_URL = os.environ.get(
     "SITE_URL", "https://marouanemess.github.io/ctf-writeups"
 ).rstrip("/")  # e.g. https://c0ff33.github.io/ctf-writeups
@@ -40,11 +44,11 @@ SITE = {
         "CTF writeups by c0ff33 — web exploitation, forensics, reverse engineering, "
         "OSINT and misc. Real paths, dead ends included."
     ),
-    "event": "AlphaCTF 2026",
+    "event": "AlphaCTF 2026 · BSides Algiers 2k26",
     "year": 2026,
 }
 
-CATEGORY_ORDER = ["web", "forensics", "misc", "rev", "crypto", "pwn", "game", "osint"]
+CATEGORY_ORDER = ["web", "forensics", "misc", "rev", "crypto", "pwn", "blockchain", "game", "osint"]
 
 CATEGORIES = {
     "web": {
@@ -94,6 +98,12 @@ CATEGORIES = {
         "color": "#f1fa8c",
         "icon": "gamepad",
         "blurb": "Custom engines, driving puzzles and automation — breaking games at their own rules.",
+    },
+    "blockchain": {
+        "name": "Blockchain",
+        "color": "#f5c2e7",
+        "icon": "chain",
+        "blurb": "Smart contracts, local EVMs, proof-of-work and on-chain secrets.",
     },
 }
 
@@ -713,6 +723,56 @@ CHALLENGES = [
     },
 ]
 
+# --------------------------------------------------------------------------- #
+# Events
+# --------------------------------------------------------------------------- #
+
+EVENTS = {
+    "alphactf-2026": {
+        "slug": "alphactf-2026",
+        "name": "AlphaCTF 2026",
+        "aliases": ["AlphaCTF 2026", "AlphaCTF 4.0"],
+        "year": "2026",
+        "date": "2026",
+        "color": "#ffb86b",
+        "kicker": "Previous event",
+        "blurb": "The first archive on the notebook: web, forensics, OSINT, pwn, reverse, crypto and game challenges from AlphaCTF 2026 (including the AlphaCTF 4.0 investigation log).",
+    },
+    "bsides-2k26": {
+        "slug": "bsides-2k26",
+        "name": "BSides Algiers 2k26",
+        "aliases": ["BSides Algiers 2k26"],
+        "year": "2026",
+        "date": "17–19 December 2026",
+        "color": "#5bd6ff",
+        "kicker": "Latest event",
+        "blurb": "The full BSides Algiers 2k26 run — 34/34 local solves across warmup, crypto, pwn, reverse, web, forensics, blockchain and misc, with Ghidra and hexdump captures.",
+    },
+}
+EVENT_ORDER = ["bsides-2k26", "alphactf-2026"]
+
+
+def event_slug(event_name: str) -> str:
+    for key, ev in EVENTS.items():
+        if event_name in ev["aliases"]:
+            return key
+    return "other"
+
+
+def event_of(ch: dict) -> dict:
+    return EVENTS.get(event_slug(ch.get("event", "")), EVENTS["alphactf-2026"])
+
+
+def event_url(event_key: str, base: str = "") -> str:
+    return f"{base}events/{event_key}.html"
+
+
+def event_name(event_key: str) -> str:
+    return EVENTS[event_key]["name"]
+
+
+CHALLENGES += BSIDES_CHALLENGES
+
 STATUS_LABELS = {
     "solved": ("Flag captured", "solved"),
     "partial": ("Partial solve", "partial"),
@@ -800,6 +860,13 @@ ICONS = {
         '<path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/>'
         '<path d="M17 9h1.5a2.5 2.5 0 0 1 0 5H17M7 4v1M11 3v2M15 4v1"/>'
     ),
+    "chain": (
+        '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/>'
+        '<path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/>'
+    ),
+    "flag": (
+        '<path d="M5 21V4M5 4h11l-1.8 3.5L16 11H5"/>'
+    ),
 }
 
 
@@ -865,6 +932,15 @@ DUP_METADATA_KEYS = {
     "solves",
     "solves at the time",
     "solves at the time of writing",
+    "statut",
+    "catégorie",
+    "difficulté",
+    "points",
+    "auteur",
+    "service",
+    "connexion",
+    "fichier fourni",
+    "fichiers fournis",
 }
 
 
@@ -1033,6 +1109,7 @@ def header(base: str, active: str = "") -> str:
     </a>
     <nav class="nav" id="site-nav" aria-label="Main navigation">
       <a href="{base}index.html#writeups"{cls("writeups")}>Writeups</a>
+      <a href="{base}index.html#events"{cls("events")}>Events</a>
       <a href="{base}index.html#categories"{cls("categories")}>Categories</a>
       <a href="{base}index.html#about"{cls("about")}>About</a>
     </nav>
@@ -1066,6 +1143,7 @@ def footer(base: str) -> str:
       <div>
         <span class="footer-title">Explore</span>
         <a href="{base}index.html#writeups">All writeups</a>
+        <a href="{base}index.html#events">Events</a>
         <a href="{base}index.html#categories">Categories</a>
         <a href="{base}index.html#about">About</a>
       </div>
@@ -1112,6 +1190,7 @@ def challenge_card(ch: dict, base: str = "") -> str:
     return f"""
 <article class="card" data-card
   data-category="{cat}"
+  data-event="{event_slug(ch['event'])}"
   data-difficulty="{ch["difficulty"].lower()}"
   data-title="{esc(ch["title"].lower())}"
   data-points="{ch["points"]}"
@@ -1123,6 +1202,7 @@ def challenge_card(ch: dict, base: str = "") -> str:
       {badge_category(cat)}
       <span class="card-points">{points_label(ch["points"])}<small>pts</small></span>
     </div>
+    <div class="card-event">{esc(ch["event"])}</div>
     <h3 class="card-title">{esc(ch["title"])}</h3>
     <p class="card-excerpt">{esc(ch["excerpt"])}</p>
     <div class="card-tags">{tags}</div>
@@ -1164,6 +1244,45 @@ def category_card(key: str, base: str = "") -> str:
 </a>"""
 
 
+def event_card(key: str, base: str = "") -> str:
+    ev = EVENTS[key]
+    items = [c for c in CHALLENGES if event_slug(c["event"]) == key]
+    pts = sum(c["points"] for c in items)
+    cats = []
+    for c in items:
+        if c["category"] not in cats:
+            cats.append(c["category"])
+    cat_names = " · ".join(CATEGORIES[c]["name"] for c in cats[:6])
+    return f"""
+<a class="event-card" href="{event_url(key, base)}" style="--ev:{ev["color"]}">
+  <div class="event-card-top">
+    <span class="event-kicker">{esc(ev["kicker"])}</span>
+    <span class="event-arrow" aria-hidden="true">{icon("arrow")}</span>
+  </div>
+  <h3>{esc(ev["name"])}</h3>
+  <p class="event-date">{esc(ev["date"])}</p>
+  <p class="event-blurb">{esc(ev["blurb"])}</p>
+  <div class="event-cats">{esc(cat_names)}</div>
+  <div class="event-meta">
+    <span><strong>{len(items)}</strong> writeups</span>
+    <span><strong>{points_label(pts)}</strong> pts</span>
+  </div>
+</a>"""
+
+
+def event_select() -> str:
+    opts = ['<option value="all">All events</option>']
+    for key in EVENT_ORDER:
+        opts.append(f'<option value="{key}">{esc(EVENTS[key]["name"])}</option>')
+    return f"""
+          <label class="select-wrap">
+            <span>Event</span>
+            <select id="event-filter">
+              {''.join(opts)}
+            </select>
+          </label>"""
+
+
 # --------------------------------------------------------------------------- #
 # Page builders
 # --------------------------------------------------------------------------- #
@@ -1186,6 +1305,7 @@ def build_index() -> str:
 
     cards = "".join(challenge_card(ch) for ch in CHALLENGES)
     cat_cards = "".join(category_card(key) for key in CATEGORY_ORDER)
+    ev_cards = "".join(event_card(key) for key in EVENT_ORDER)
 
     terminal_lines = [
         ("cmd", "whoami"),
@@ -1265,6 +1385,21 @@ def build_index() -> str:
     </div>
   </section>
 
+  <section class="section events-section" id="events">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Event archives</span>
+          <h2>Separated by competition</h2>
+        </div>
+        <p class="section-lead">Two CTFs, two separate archives. Pick an event to browse its writeups, or filter the global archive below.</p>
+      </div>
+      <div class="event-grid">
+        {ev_cards}
+      </div>
+    </div>
+  </section>
+
   <section class="section writeups-section" id="writeups">
     <div class="container">
       <div class="section-head">
@@ -1272,7 +1407,7 @@ def build_index() -> str:
           <span class="eyebrow">The archive</span>
           <h2>All writeups</h2>
         </div>
-        <p class="section-lead">Search by challenge, category, technique or flag. Filter it down until only the interesting stuff is left.</p>
+        <p class="section-lead">Search by challenge, category, event, technique or flag. Filter it down until only the interesting stuff is left.</p>
       </div>
 
       <div class="toolbar">
@@ -1282,6 +1417,7 @@ def build_index() -> str:
           <kbd>/</kbd>
         </label>
         <div class="toolbar-selects">
+          {event_select()}
           <label class="select-wrap">
             <span>Difficulty</span>
             <select id="difficulty-filter">
@@ -1381,7 +1517,7 @@ def build_category_page(key: str) -> str:
     pts = sum(c["points"] for c in items)
     cards = "".join(challenge_card(ch, "../") for ch in items)
     title = f'{cat["name"]} writeups — c0ff33'
-    desc = f'{cat["blurb"]} {len(items)} AlphaCTF writeups by c0ff33.'
+    desc = f'{cat["blurb"]} {len(items)} CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.'
     html_doc = head(title, desc, "../", "category-page")
     html_doc += header("../", "categories")
     html_doc += f"""
@@ -1406,6 +1542,79 @@ def build_category_page(key: str) -> str:
         <label class="search-box" for="search">
           {icon("search")}
           <input id="search" type="search" placeholder="Search in {esc(cat["name"])}…" autocomplete="off" spellcheck="false">
+          <kbd>/</kbd>
+        </label>
+        {event_select()}
+        <label class="select-wrap">
+          <span>Difficulty</span>
+          <select id="difficulty-filter">
+            <option value="all">All levels</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+            <option value="insane">Insane</option>
+          </select>
+        </label>
+      </div>
+      <div class="results-line">
+        <span id="results-count">{len(items)} writeup{"s" if len(items) != 1 else ""}</span>
+        <button class="clear-btn" id="clear-filters" type="button" hidden>Clear filters ×</button>
+      </div>
+      <div class="cards" id="cards">
+        {cards}
+      </div>
+      <div class="empty-state" id="empty-state" hidden>
+        <div class="empty-command">grep: no matching writeups</div>
+        <p>Try a different keyword, or reset the search.</p>
+        <button class="btn btn-ghost" type="button" data-reset>Reset filters</button>
+      </div>
+    </div>
+  </section>
+</main>
+"""
+    html_doc += footer("../")
+    return html_doc
+
+
+def build_event_page(key: str) -> str:
+    ev = EVENTS[key]
+    items = [c for c in CHALLENGES if event_slug(c.get("event", "")) == key]
+    pts = sum(c["points"] for c in items)
+    cards = "".join(challenge_card(ch, "../") for ch in items)
+    other_links = "".join(
+        f'<a class="text-link" href="{other}.html">{esc(EVENTS[other]["name"])} {icon("arrow")}</a>'
+        for other in EVENT_ORDER if other != key
+    )
+    title = f'{ev["name"]} writeups — c0ff33'
+    desc = f'{ev["blurb"]} {len(items)} writeups by c0ff33.'
+    html_doc = head(title, desc, "../", "event-page")
+    html_doc += header("../", "events")
+    html_doc += f"""
+<main id="main">
+  <section class="cat-hero" style="--cat:{ev["color"]}">
+    <div class="container cat-hero-inner">
+      <a class="back-link" href="../index.html#events">← All events</a>
+      <div class="cat-hero-icon">{icon("flag")}</div>
+      <span class="event-kicker">{esc(ev["kicker"])}</span>
+      <h1>{esc(ev["name"])}</h1>
+      <p>{esc(ev["blurb"])}</p>
+      <div class="cat-hero-meta">
+        <span><strong>{len(items)}</strong> writeup{"s" if len(items) != 1 else ""}</span>
+        <span class="dot">·</span>
+        <span><strong>{points_label(pts)}</strong> points</span>
+        <span class="dot">·</span>
+        <span>{esc(ev["date"])}</span>
+      </div>
+      <div class="event-other">{other_links}</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="toolbar toolbar-slim">
+        <label class="search-box" for="search">
+          {icon("search")}
+          <input id="search" type="search" placeholder="Search in {esc(ev["name"])}…" autocomplete="off" spellcheck="false">
           <kbd>/</kbd>
         </label>
         <label class="select-wrap">
@@ -1479,8 +1688,12 @@ def build_article(ch: dict, index: int) -> str:
         else ""
     )
 
-    prev_ch = CHALLENGES[index - 1] if index > 0 else None
-    next_ch = CHALLENGES[index + 1] if index + 1 < len(CHALLENGES) else None
+    same_event = [
+        c for c in CHALLENGES if event_slug(c.get("event", "")) == event_slug(ch.get("event", ""))
+    ]
+    ev_index = same_event.index(ch) if ch in same_event else index
+    prev_ch = same_event[ev_index - 1] if ev_index > 0 else None
+    next_ch = same_event[ev_index + 1] if ev_index + 1 < len(same_event) else None
 
     def nav_card(item: dict | None, direction: str) -> str:
         if not item:
@@ -1496,16 +1709,20 @@ def build_article(ch: dict, index: int) -> str:
         )
 
     related = [
-        c for c in CHALLENGES if c["category"] == ch["category"] and c["slug"] != ch["slug"]
+        c for c in same_event if c["category"] == ch["category"] and c["slug"] != ch["slug"]
     ][:3]
     related_title = f'More in {cat["name"]}'
     related_cta_url = category_url(ch["category"], "../")
     related_cta_label = "View category"
     if not related:
-        related = [c for c in CHALLENGES if c["slug"] != ch["slug"]][:3]
+        related = [
+            c for c in CHALLENGES if c["category"] == ch["category"] and c["slug"] != ch["slug"]
+        ][:3]
+    if not related:
+        related = [c for c in same_event if c["slug"] != ch["slug"]][:3]
         related_title = "More writeups"
-        related_cta_url = "../index.html#writeups"
-        related_cta_label = "View all writeups"
+        related_cta_url = event_url(event_slug(ch.get("event", "")), "../")
+        related_cta_label = "View event"
     related_html = "".join(mini_card(c, "../") for c in related)
 
     toc_mobile = (
@@ -1545,7 +1762,7 @@ def build_article(ch: dict, index: int) -> str:
         {badge_category(ch["category"], linked=True, base="../")}
         <span class="kicker-pill">{points_label(ch["points"])} pts</span>
         {difficulty_badge(ch["difficulty"])}
-        <span class="kicker-pill">{esc(ch["event"])}</span>
+        <a class="kicker-pill event-pill" href="../events/{event_slug(ch['event'])}.html">{esc(ch["event"])}</a>
       </div>
       <h1>{esc(ch["title"])}</h1>
       <p class="article-deck">{esc(ch["excerpt"])}</p>
@@ -1641,6 +1858,8 @@ def main() -> None:
     write(ROOT / "index.html", build_index())
     for key in CATEGORY_ORDER:
         write(ROOT / "categories" / f"{key}.html", build_category_page(key))
+    for key in EVENT_ORDER:
+        write(ROOT / "events" / f"{key}.html", build_event_page(key))
     for i, ch in enumerate(CHALLENGES):
         write(ROOT / "writeups" / f"{ch['slug']}.html", build_article(ch, i))
     write(ROOT / "404.html", build_404())

@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Web writeups — c0ff33</title>
-  <meta name="description" content="Auth bypasses, injection and trust issues in the browser-facing layer. 5 AlphaCTF writeups by c0ff33.">
+  <meta name="description" content="Auth bypasses, injection and trust issues in the browser-facing layer. 12 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta name="author" content="c0ff33">
   <meta name="theme-color" content="#07100c">
   <meta property="og:title" content="Web writeups — c0ff33">
-  <meta property="og:description" content="Auth bypasses, injection and trust issues in the browser-facing layer. 5 AlphaCTF writeups by c0ff33.">
+  <meta property="og:description" content="Auth bypasses, injection and trust issues in the browser-facing layer. 12 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="c0ff33 — CTF Writeups">
   <meta property="og:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Web writeups — c0ff33">
-  <meta name="twitter:description" content="Auth bypasses, injection and trust issues in the browser-facing layer. 5 AlphaCTF writeups by c0ff33.">
+  <meta name="twitter:description" content="Auth bypasses, injection and trust issues in the browser-facing layer. 12 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta name="twitter:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,6 +46,7 @@
     </a>
     <nav class="nav" id="site-nav" aria-label="Main navigation">
       <a href="../index.html#writeups">Writeups</a>
+      <a href="../index.html#events">Events</a>
       <a href="../index.html#categories" class="active">Categories</a>
       <a href="../index.html#about">About</a>
     </nav>
@@ -69,9 +70,9 @@
       <h1>Web</h1>
       <p>Auth bypasses, injection and trust issues in the browser-facing layer.</p>
       <div class="cat-hero-meta">
-        <span><strong>5</strong> writeups</span>
+        <span><strong>12</strong> writeups</span>
         <span class="dot">·</span>
-        <span><strong>3,000</strong> points</span>
+        <span><strong>6,000</strong> points</span>
       </div>
     </div>
   </section>
@@ -84,6 +85,13 @@
           <input id="search" type="search" placeholder="Search in Web…" autocomplete="off" spellcheck="false">
           <kbd>/</kbd>
         </label>
+        
+          <label class="select-wrap">
+            <span>Event</span>
+            <select id="event-filter">
+              <option value="all">All events</option><option value="bsides-2k26">BSides Algiers 2k26</option><option value="alphactf-2026">AlphaCTF 2026</option>
+            </select>
+          </label>
         <label class="select-wrap">
           <span>Difficulty</span>
           <select id="difficulty-filter">
@@ -96,13 +104,14 @@
         </label>
       </div>
       <div class="results-line">
-        <span id="results-count">5 writeups</span>
+        <span id="results-count">12 writeups</span>
         <button class="clear-btn" id="clear-filters" type="button" hidden>Clear filters ×</button>
       </div>
       <div class="cards" id="cards">
         
 <article class="card" data-card
   data-category="web"
+  data-event="alphactf-2026"
   data-difficulty="hard"
   data-title="alerty"
   data-points="500"
@@ -114,6 +123,7 @@
       <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
       <span class="card-points">500<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">Alerty</h3>
     <p class="card-excerpt">A tiny Express app posts alerts to a Discord webhook. What if the webhook is not Discord? Prototype pollution opens the door to the flag.</p>
     <div class="card-tags"><span class="tag">express</span><span class="tag">prototype pollution</span><span class="tag">node.js</span></div>
@@ -126,6 +136,7 @@
 </article>
 <article class="card" data-card
   data-category="web"
+  data-event="alphactf-2026"
   data-difficulty="hard"
   data-title="alpha-flix"
   data-points="500"
@@ -137,6 +148,7 @@
       <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
       <span class="card-points">500<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">Alpha-flix</h3>
     <p class="card-excerpt">Two plan trust issues and a SQL injection in the catalog. Upgrade to Premium, leak the hidden Episode 8, and grab the flag from a response header.</p>
     <div class="card-tags"><span class="tag">sql injection</span><span class="tag">api</span><span class="tag">auth bypass</span></div>
@@ -149,6 +161,7 @@
 </article>
 <article class="card" data-card
   data-category="web"
+  data-event="alphactf-2026"
   data-difficulty="hard"
   data-title="cite 6 resto"
   data-points="1000"
@@ -160,6 +173,7 @@
       <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
       <span class="card-points">1,000<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">Cite 6 Resto</h3>
     <p class="card-excerpt">A custom HTTP/2-to-HTTP/1.1 proxy with request smuggling, then an XSS on the staff review flow to steal the real flag.</p>
     <div class="card-tags"><span class="tag">http/2</span><span class="tag">request smuggling</span><span class="tag">xss</span></div>
@@ -172,6 +186,7 @@
 </article>
 <article class="card" data-card
   data-category="web"
+  data-event="alphactf-2026"
   data-difficulty="medium"
   data-title="hidden"
   data-points="500"
@@ -183,6 +198,7 @@
       <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
       <span class="card-points">500<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">Hidden</h3>
     <p class="card-excerpt">Path traversal in a notes app leaks the nginx config, which reveals a hidden PHP vhost reachable by spoofing X-Forwarded-For.</p>
     <div class="card-tags"><span class="tag">lfi</span><span class="tag">path traversal</span><span class="tag">nginx</span></div>
@@ -195,6 +211,7 @@
 </article>
 <article class="card" data-card
   data-category="web"
+  data-event="alphactf-2026"
   data-difficulty="medium"
   data-title="whispers in the air"
   data-points="500"
@@ -206,11 +223,187 @@
       <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
       <span class="card-points">500<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">Whispers in the air</h3>
     <p class="card-excerpt">An SSRF endpoint blocks private addresses, but an IPv4-mapped IPv6 literal with a zone identifier walks straight past the filter.</p>
     <div class="card-tags"><span class="tag">ssrf</span><span class="tag">ipv6</span><span class="tag">filter bypass</span></div>
     <div class="card-foot">
       <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="web"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="cursor parallax"
+  data-points="500"
+  data-search="cursor parallax web hard solved pas de javascript côté bot : une police ttf à ligatures transforme la largeur du flag en décalage d&#x27;iframe, lue par la télémétrie du curseur. css exfil opentype ttf font ligatures shellmates{th3_curs0r_kn0ws_th3_w4y} "
+  style="--cat:#5bd6ff">
+  <a class="card-link" href="../writeups/cursor-parallax.html" aria-label="Read Cursor Parallax writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Cursor Parallax</h3>
+    <p class="card-excerpt">Pas de JavaScript côté bot : une police TTF à ligatures transforme la largeur du flag en décalage d&#x27;iframe, lue par la télémétrie du curseur.</p>
+    <div class="card-tags"><span class="tag">css exfil</span><span class="tag">opentype</span><span class="tag">ttf</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="web"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="elden lord: the forge"
+  data-points="500"
+  data-search="elden lord: the forge web hard solved trois fragments à forger : une simulation caelid à rejouer, un endpoint de patch caché et une course sur margit. game logic race condition hidden endpoint web shellmates{dr4g0n_sl4y3r_b0rn_ch0s3n_f3ll_0m3n} "
+  style="--cat:#5bd6ff">
+  <a class="card-link" href="../writeups/elden-lord-the-forge.html" aria-label="Read Elden Lord: The Forge writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Elden Lord: The Forge</h3>
+    <p class="card-excerpt">Trois fragments à forger : une simulation Caelid à rejouer, un endpoint de patch caché et une course sur Margit.</p>
+    <div class="card-tags"><span class="tag">game logic</span><span class="tag">race condition</span><span class="tag">hidden endpoint</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="web"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="elden lord: the two halves"
+  data-points="500"
+  data-search="elden lord: the two halves web hard solved injection de filtre prisma dans /api/filter : la relation seller transforme les objets en oracle booléen pour extraire le mot de passe de radagon. prisma injection boolean oracle web shellmates{5a7390f597380ac8de3c62da69ec5623} "
+  style="--cat:#5bd6ff">
+  <a class="card-link" href="../writeups/elden-lord-the-two-halves.html" aria-label="Read Elden Lord: The Two Halves writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Elden Lord: The Two Halves</h3>
+    <p class="card-excerpt">Injection de filtre Prisma dans /api/filter : la relation seller transforme les objets en oracle booléen pour extraire le mot de passe de Radagon.</p>
+    <div class="card-tags"><span class="tag">prisma injection</span><span class="tag">boolean oracle</span><span class="tag">web</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="web"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="libraryvault"
+  data-points="500"
+  data-search="libraryvault web hard solved un oracle d&#x27;ordre sur order by passwordhash et des sondes md5 pour balayer 10^9 mots de passe emp-######### jusqu&#x27;au compte admin. sqlite oracle md5 bruteforce shellmates{s0rt3d_by_h4sh_l34ks_th3_h34d_l1br4r14n} "
+  style="--cat:#5bd6ff">
+  <a class="card-link" href="../writeups/libraryvault.html" aria-label="Read LibraryVault writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">LibraryVault</h3>
+    <p class="card-excerpt">Un oracle d&#x27;ordre sur ORDER BY passwordhash et des sondes MD5 pour balayer 10^9 mots de passe EMP-######### jusqu&#x27;au compte admin.</p>
+    <div class="card-tags"><span class="tag">sqlite</span><span class="tag">oracle</span><span class="tag">md5</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="web"
+  data-event="bsides-2k26"
+  data-difficulty="easy"
+  data-title="mechanical keyboard"
+  data-points="250"
+  data-search="mechanical keyboard web easy solved des leurres unicode invisibles dans une app de clavier gaming, et un endpoint /api/result qui fait trop confiance au client. unicode tags api warmup shellmates{my_keyb04rd_h4s_m0re_h0rsep0wer_than_y0ur_ent1re_gam1ng_setup} "
+  style="--cat:#5bd6ff">
+  <a class="card-link" href="../writeups/mechanical-keyboard.html" aria-label="Read mechanical keyboard writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
+      <span class="card-points">250<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">mechanical keyboard</h3>
+    <p class="card-excerpt">Des leurres Unicode invisibles dans une app de clavier gaming, et un endpoint /api/result qui fait trop confiance au client.</p>
+    <div class="card-tags"><span class="tag">unicode</span><span class="tag">tags</span><span class="tag">api</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="web"
+  data-event="bsides-2k26"
+  data-difficulty="easy"
+  data-title="rock paper scammed"
+  data-points="250"
+  data-search="rock paper scammed web easy solved un jeu de pierre-feuille-ciseaux en ligne qui triche : l&#x27;endpoint /api/spectate laisse fuiter le coup de la maison. api spectate logic bug warmup shellmates{1_came_t0_play_r0ck_paper_sc1ss0rs_and_left_w1th_a_degree_1n_f1nanc1al_fraud} "
+  style="--cat:#5bd6ff">
+  <a class="card-link" href="../writeups/rock-paper-scammed.html" aria-label="Read rock paper scammed writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
+      <span class="card-points">250<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">rock paper scammed</h3>
+    <p class="card-excerpt">Un jeu de pierre-feuille-ciseaux en ligne qui triche : l&#x27;endpoint /api/spectate laisse fuiter le coup de la maison.</p>
+    <div class="card-tags"><span class="tag">api</span><span class="tag">spectate</span><span class="tag">logic bug</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>2 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="web"
+  data-event="bsides-2k26"
+  data-difficulty="medium"
+  data-title="sing the access"
+  data-points="500"
+  data-search="sing the access web medium solved un convertisseur de présentations en ligne : une référence odp vers /var/log/conversion.log mène au log worker puis à un idor sur les résultats. odp ssrf idor file read shellmates{gh0stwr1t3r_sa1d_y0ur_d0cum3nts_w3r3_c0nf1d3nt1al} "
+  style="--cat:#5bd6ff">
+  <a class="card-link" href="../writeups/sing-the-access.html" aria-label="Read Sing the Access writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Sing the Access</h3>
+    <p class="card-excerpt">Un convertisseur de présentations en ligne : une référence ODP vers /var/log/conversion.log mène au log worker puis à un IDOR sur les résultats.</p>
+    <div class="card-tags"><span class="tag">odp</span><span class="tag">ssrf</span><span class="tag">idor</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -236,6 +429,7 @@
       <div>
         <span class="footer-title">Explore</span>
         <a href="../index.html#writeups">All writeups</a>
+        <a href="../index.html#events">Events</a>
         <a href="../index.html#categories">Categories</a>
         <a href="../index.html#about">About</a>
       </div>
@@ -247,6 +441,7 @@
         <a href="../categories/rev.html">Reverse Engineering</a>
         <a href="../categories/crypto.html">Cryptography</a>
         <a href="../categories/pwn.html">Binary Exploitation</a>
+        <a href="../categories/blockchain.html">Blockchain</a>
         <a href="../categories/game.html">Game</a>
         <a href="../categories/osint.html">OSINT</a>
       </div>

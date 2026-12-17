@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Boneh Appetit — Cryptography writeup | c0ff33</title>
+  <meta name="description" content="Un oracle Diffie-Hellman transformé en Hidden Number Problem : 32 tickets, LLL puis Coppersmith degré 3.">
+  <meta name="author" content="c0ff33">
+  <meta name="theme-color" content="#07100c">
+  <meta property="og:title" content="Boneh Appetit — Cryptography writeup | c0ff33">
+  <meta property="og:description" content="Un oracle Diffie-Hellman transformé en Hidden Number Problem : 32 tickets, LLL puis Coppersmith degré 3.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="c0ff33 — CTF Writeups">
+  <meta property="og:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Boneh Appetit — Cryptography writeup | c0ff33">
+  <meta name="twitter:description" content="Un oracle Diffie-Hellman transformé en Hidden Number Problem : 32 tickets, LLL puis Coppersmith degré 3.">
+  <meta name="twitter:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+(function () {
+  try {
+    var stored = localStorage.getItem('c0ff33-theme');
+    var theme = stored || 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f3f6f1' : '#07100c');
+  } catch (e) {}
+})();
+</script>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  
+</head>
+<body id="top" class="article-page">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../index.html" aria-label="c0ff33 home">
+      <span class="brand-prompt">~/</span><span class="brand-name">c0ff33</span><span class="brand-caret" aria-hidden="true">_</span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="Main navigation">
+      <a href="../index.html#writeups" class="active">Writeups</a>
+      <a href="../index.html#events">Events</a>
+      <a href="../index.html#categories">Categories</a>
+      <a href="../index.html#about">About</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-cta" href="../index.html#writeups">Browse archive</a>
+      <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+      <button class="icon-btn menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+<main id="main">
+  <header class="article-hero" style="--cat:#64d8cb">
+    <div class="article-hero-grid" aria-hidden="true"></div>
+    <div class="container">
+      <a class="back-link" href="../index.html#writeups">← All writeups</a>
+      <div class="article-kicker">
+        <a class="badge badge-cat" href="../categories/crypto.html" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></a>
+        <span class="kicker-pill">500 pts</span>
+        <span class="badge badge-diff diff-insane">Insane</span>
+        <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
+      </div>
+      <h1>Boneh Appetit</h1>
+      <p class="article-deck">Un oracle Diffie-Hellman transformé en Hidden Number Problem : 32 tickets, LLL puis Coppersmith degré 3.</p>
+      <div class="article-meta">
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+        
+        <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="container article-layout">
+    
+<aside class="article-side" aria-label="Table of contents">
+  <div class="toc-card">
+    <div class="toc-head"><span class="toc-dot"></span> On this page</div>
+    <ul class="toc-list"><li><a href="#contexte-et-enonce">Contexte et énoncé</a></li><li><a href="#analyse">Analyse</a><ul class="toc-list"><li><a href="#1-comprendre-loracle-de-diffie-hellman">1. Comprendre l&rsquo;oracle de Diffie-Hellman</a></li><li><a href="#2-pourquoi-32-echantillons-suffisent">2. Pourquoi 32 échantillons suffisent</a></li><li><a href="#3-construction-du-reseau-hnp">3. Construction du réseau (HNP)</a></li><li><a href="#4-retrouver-le-flag-racine-de-polynome-de-petit-degre">4. Retrouver le flag : racine de polynôme de petit degré</a></li></ul></li><li><a href="#resolution">Résolution</a></li><li><a href="#flag">Flag</a></li><li><a href="#pourquoi-ca-marche-lecons">Pourquoi ça marche / leçons</a></li></ul>
+    <a class="toc-top" href="#top">Back to top ↑</a>
+  </div>
+</aside>
+    <article class="prose" id="article">
+      
+<details class="toc-mobile">
+  <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
+  <ul class="toc-list"><li><a href="#contexte-et-enonce">Contexte et énoncé</a></li><li><a href="#analyse">Analyse</a><ul class="toc-list"><li><a href="#1-comprendre-loracle-de-diffie-hellman">1. Comprendre l&rsquo;oracle de Diffie-Hellman</a></li><li><a href="#2-pourquoi-32-echantillons-suffisent">2. Pourquoi 32 échantillons suffisent</a></li><li><a href="#3-construction-du-reseau-hnp">3. Construction du réseau (HNP)</a></li><li><a href="#4-retrouver-le-flag-racine-de-polynome-de-petit-degre">4. Retrouver le flag : racine de polynôme de petit degré</a></li></ul></li><li><a href="#resolution">Résolution</a></li><li><a href="#flag">Flag</a></li><li><a href="#pourquoi-ca-marche-lecons">Pourquoi ça marche / leçons</a></li></ul>
+</details>
+      
+<div class="flag-panel is-solved">
+  <div class="flag-head"><span class="flag-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span><span>FLAG</span><span class="flag-tag">captured</span></div>
+  <div class="flag-value">
+    <code>shellmates{3v3n_th3_w4lls_h4v3_34rs}</code>
+    <button class="flag-copy" type="button" data-copy="shellmates{3v3n_th3_w4lls_h4v3_34rs}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
+  </div>
+</div>
+      <h2 id="contexte-et-enonce">Contexte et énoncé</h2>
+<ul>
+<li><strong>Nom :</strong> Boneh Appetit</li>
+<li><strong>Catégorie :</strong> crypto</li>
+<li><strong>Auteur :</strong> sp1n0z4</li>
+<li><strong>Énoncé :</strong> « well, that&rsquo;s on you »</li>
+<li><strong>Connexion :</strong> <code>nc crypto-boneh-appetit.challenges.bsides.shellmates.club 11101</code></li>
+<li><strong>Fichier fourni :</strong> <code>server.py</code> (dans <code>challenges/crypto/boneh-appetit/dist.zip</code>)</li>
+</ul>
+<p>Le serveur :</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">FLAG</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;FLAG&quot;</span><span class="p">,</span> <span class="s2">&quot;shellmates</span><span class="si">{dummy_flag}</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">()</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">FLAG</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">36</span>
+<span class="n">N</span> <span class="o">=</span> <span class="n">getPrime</span><span class="p">(</span><span class="mi">512</span><span class="p">)</span> <span class="o">*</span> <span class="n">getPrime</span><span class="p">(</span><span class="mi">512</span><span class="p">)</span>
+<span class="n">g</span><span class="p">,</span> <span class="n">a</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span> <span class="n">randbelow</span><span class="p">(</span><span class="n">N</span><span class="p">)</span>
+<span class="n">f</span> <span class="o">=</span> <span class="p">[</span><span class="n">randbelow</span><span class="p">(</span><span class="n">N</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)]</span>
+<span class="n">lucky</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">c</span> <span class="o">*</span> <span class="n">bytes_to_long</span><span class="p">(</span><span class="n">FLAG</span><span class="p">)</span> <span class="o">**</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">f</span><span class="p">))</span> <span class="o">%</span> <span class="n">N</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">N</span><span class="w"> </span><span class="si">= }</span><span class="se">\n</span><span class="si">{</span><span class="n">g</span><span class="w"> </span><span class="si">= }</span><span class="se">\n</span><span class="s2">A = </span><span class="si">{</span><span class="nb">pow</span><span class="p">(</span><span class="n">g</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">N</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="si">{</span><span class="n">f</span><span class="w"> </span><span class="si">= }</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Alice hides her lucky number f(flag) behind our Diffie-Hellman secret. Try your luck!&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">32</span><span class="p">):</span>
+    <span class="n">X</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">(</span><span class="s2">&quot;your public key &gt; &quot;</span><span class="p">))</span>
+    <span class="k">assert</span> <span class="mi">1</span> <span class="o">&lt;</span> <span class="n">X</span> <span class="o">&lt;</span> <span class="n">N</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;ticket = </span><span class="si">{</span><span class="n">lucky</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">pow</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">N</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">N</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">N</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span></code></pre></div>
+<p>Le serveur n&rsquo;affiche jamais le flag : il joue le rôle d&rsquo;un <strong>oracle</strong> pendant 32 requêtes. Il faut donc retrouver <code>lucky = f(flag) mod N</code>, puis résoudre <code>f(flag) ≡ lucky (mod N)</code> pour le petit entier <code>flag</code> (≤ 36 octets, donc &lt; 2^288).</p>
+<h2 id="analyse">Analyse</h2>
+<h3 id="1-comprendre-loracle-de-diffie-hellman">1. Comprendre l&rsquo;oracle de Diffie-Hellman</h3>
+<p>On connaît <code>N</code>, <code>g = 4</code>, <code>A = g^a mod N</code>, et les coefficients <code>f[0..3]</code>. Pour chaque requête, on choisit une clé publique <code>X</code> et le serveur nous renvoie :</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>ticket = (lucky * X^a mod N) / N</code></pre></div>
+<p>C&rsquo;est un <strong>nombre flottant</strong> entre 0 et 1. En Python, la division <code>/</code> de deux entiers produit un <code>float</code> IEEE 754 double précision (~53 bits de mantisse). Donc <code>ticket</code> nous révèle les <strong>~53 bits de poids fort</strong> du résidu <code>lucky * X^a mod N</code>, avec une erreur relative d&rsquo;au plus <code>2^-53</code>.</p>
+<p>La difficulté est que <code>X^a mod N</code> dépend du secret <code>a</code>, inconnu. Mais on peut choisir astucieusement <code>X</code> en utilisant <code>A = g^a mod N</code> :</p>
+<p>Si on choisit <code>X = g^r mod N</code> pour un <code>r</code> connu, alors :</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>X^a = (g^r)^a = g^(a*r) = (g^a)^r = A^r  (mod N)</code></pre></div>
+<p>Or <code>A^r mod N</code> est <strong>calculable localement</strong> ! On choisit donc pour chaque requête un <code>r_i</code> aléatoire, on envoie <code>X_i = g^{r_i} mod N</code>, et on note <code>alpha_i = A^{r_i} mod N</code>. Le serveur renvoie approximativement :</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>ticket_i ≈ (lucky * alpha_i mod N) / N</code></pre></div>
+<p>On est ramené à un <strong>Hidden Number Problem (HNP) avec oracle de bits de poids fort</strong> : on connaît <code>alpha_i</code> et les bits de poids fort de <code>lucky * alpha_i mod N</code>, pour 32 échantillons. C&rsquo;est un problème classique (Boneh–Venkatesan), qui se résout par réduction de réseau (LLL). Le nom du challenge y fait d&rsquo;ailleurs allusion.</p>
+<h3 id="2-pourquoi-32-echantillons-suffisent">2. Pourquoi 32 échantillons suffisent</h3>
+<p><code>N</code> fait 1024 bits. Chaque ticket révèle ~53 bits du produit modulaire. Avec <code>m = 32</code> échantillons, on connaît environ <code>32 × 53 = 1696</code> bits d&rsquo;information, soit bien plus que les 1024 bits de <code>lucky</code>. C&rsquo;est pour cela que 32 requêtes sont accordées.</p>
+<h3 id="3-construction-du-reseau-hnp">3. Construction du réseau (HNP)</h3>
+<p>Notons <code>u_i = round(ticket_i * N)</code> l&rsquo;approximation entière de <code>lucky * alpha_i mod N</code>. L&rsquo;erreur est bornée :</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>|lucky * alpha_i - k_i*N - u_i| &lt;= E,    avec E ≈ N / 2^52</code></pre></div>
+<p>On construit un réseau de dimension <code>m + 2 = 34</code> engendré par les lignes de la matrice suivante :</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[ N*S  0    ... 0    0   0 ]   (lignes 0..m-1, une par échantillon)
+[ 0    N*S  ... 0    0   0 ]
+[ ...                      ]
+[ alpha_0*S alpha_1*S ... alpha_{m-1}*S   1    0 ]
+[ u_0*S     u_1*S     ... u_{m-1}*S       0    N ]</code></pre></div>
+<p>avec un facteur d&rsquo;échelle <code>S = 2^54</code>.</p>
+<p>La combinaison <code>lucky * (ligne alpha) - (ligne u) - somme k_i*(lignes N*S)</code> donne le vecteur :</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>( (lucky*alpha_0 - k_0*N - u_0)*S, ..., (lucky*alpha_{m-1} - k_{m-1}*N - u_{m-1})*S,
+  lucky,  -N )</code></pre></div>
+<p>Chaque coordonnée d&rsquo;erreur multipliée par <code>S = 2^54</code> est de l&rsquo;ordre de <code>N</code>. La coordonnée <code>lucky</code> vaut <code>lucky</code>, de l&rsquo;ordre de <code>N</code>. La coordonnée constante vaut <code>N</code>. Ce vecteur est donc très court comparé aux vecteurs génériques du réseau, et <strong>LLL le fait apparaître</strong> parmi les vecteurs réduits. On récupère <code>lucky</code> dans l&rsquo;avant-dernière coordonnée du vecteur court, puis on vérifie que <code>alpha_i * lucky mod N</code> est bien proche de <code>u_i</code> pour les 32 échantillons.</p>
+<p>En pratique, on utilise <code>fpylll</code> (<code>pip install fpylll cysignals</code>). Le format <code>ticket = ...</code> est parsé par expression régulière et chaque flottant est converti en entier via <code>round(ticket * N)</code>.</p>
+<h3 id="4-retrouver-le-flag-racine-de-polynome-de-petit-degre">4. Retrouver le flag : racine de polynôme de petit degré</h3>
+<p>Une fois <code>lucky</code> connu, on a :</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>f[0] + f[1]*m + f[2]*m^2 + f[3]*m^3 ≡ lucky  (mod N)</code></pre></div>
+<p>où <code>m = bytes_to_long(flag)</code>. Comme <code>len(flag) &lt;= 36</code>, on a <code>m &lt; 2^288</code>. Or <code>N</code> fait 1024 bits, donc :</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>m &lt; 2^288 ≈ N^(0.281) &lt; N^(1/3)</code></pre></div>
+<p>C&rsquo;est exactement le domaine d&rsquo;application du <strong>théorème de Coppersmith</strong> pour trouver une petite racine d&rsquo;un polynôme de degré 3 modulo <code>N</code> (borne <code>N^(1/3)</code>). On rend le polynôme unitaire en multipliant par <code>f[3]^{-1} mod N</code> :</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>F(x) = f[3]^{-1} * (f[0] + f[1]*x + f[2]*x^2 + f[3]*x^3 - lucky) mod N</code></pre></div>
+<p>On construit le réseau de Coppersmith standard avec <code>m = 4</code>, <code>t = 1</code> :</p>
+<ul>
+<li>pour <code>i = 0..m-1</code> et <code>j = 0..d-1</code> : <code>x^j * N^{m-i} * F(x)^i</code></li>
+<li>pour <code>j = 0..t-1</code> : <code>x^j * F(x)^m</code></li>
+</ul>
+<p>avec <code>d = 3</code>, puis on remplace chaque coefficient de <code>x^k</code> par <code>coeff * X^k</code> avec <code>X = 2^288</code> (la borne sur la racine). Après réduction LLL, le vecteur court redonne un polynôme entier <code>h(x)</code> qui s&rsquo;annule en <code>m</code> sur <code>Z</code>. On extrait les racines entières avec <code>flint.fmpz_poly(coeffs).roots()</code> (<code>pip install python-flint</code>), et on vérifie <code>F(racine) ≡ 0 mod N</code> puis on convertit en octets.</p>
+<p>Avec <code>m = 4, t = 1</code>, la dimension du réseau est <code>m*d + t = 13</code> et la réduction LLL est quasi instantanée (~0,07 s). Des paramètres plus grands (<code>m=5, t=1</code>, etc.) fonctionnent aussi mais sont plus lents ; <code>m=4, t=1</code> suffit pour une racine de 288 bits.</p>
+<h2 id="resolution">Résolution</h2>
+<p>Le script complet est dans <code>challenges/crypto/boneh-appetit/solve.py</code>. Il :</p>
+<ol>
+<li>se connecte au service et lit <code>N</code>, <code>g</code>, <code>A</code>, <code>f</code> ;</li>
+<li>effectue 32 requêtes avec <code>X = g^r mod N</code> et stocke <code>alpha = A^r mod N</code> et <code>ticket</code> ;</li>
+<li>applique LLL sur la matrice HNP pour retrouver <code>lucky</code> ;</li>
+<li>applique Coppersmith pour retrouver <code>m = bytes_to_long(flag)</code> ;</li>
+<li>affiche le flag.</li>
+</ol>
+<p>Exécution :</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>$ cd challenges/crypto/boneh-appetit
+$ python3 solve.py
+[+] N bits=1024, g=4, f=[92350220524765105789062880190649878956338858158181052184743365586934871932028542779673883498370406324035099587307550993855565271236966826865897684292169446137567901013327272051241695603204608754398043314999250388794851810533002870455773686050406835410200019462591793747071104973442874733894343640113126862037, ...]
+[+] collected 32 tickets
+[+] lucky recovered: True
+shellmates{3v3n_th3_w4lls_h4v3_34rs}</code></pre></div>
+<h2 id="flag">Flag</h2>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{3v3n_th3_w4lls_h4v3_34rs}</code></pre></div>
+<h2 id="pourquoi-ca-marche-lecons">Pourquoi ça marche / leçons</h2>
+<ul>
+<li><strong>Choisir <code>X = g^r</code> transforme un oracle DH en oracle HNP</strong> : sans cela, <code>X^a</code> n&rsquo;est pas calculable et le ticket semble inutilisable. C&rsquo;est l&rsquo;astuce centrale : <code>X^a = (g^r)^a = (g^a)^r = A^r</code>.</li>
+<li><strong>La division entière <code>/</code> en Python sur des gros entiers renvoie un <code>float</code></strong>, donc fuite de ~53 bits de poids fort. C&rsquo;est un piège classique : un simple <code>print(a*b % N / N)</code> est une fuite d&rsquo;information massive.</li>
+<li><strong>HNP se résout par LLL</strong> : connaître les bits de poids fort de produits modulaires aléatoires permet de retrouver le secret avec assez d&rsquo;échantillons. Ici 32 × 53 &gt; 1024 bits.</li>
+<li><strong>Coppersmith complète l&rsquo;attaque</strong> : le flag est petit (≤ 36 octets) devant un modulus de 1024 bits, donc c&rsquo;est une petite racine d&rsquo;un polynôme de degré 3 modulo <code>N</code>. Sans Coppersmith, résoudre un cubique modulo un <code>N</code> RSA sans factorisation est difficile.</li>
+<li>Détail d&rsquo;implémentation : le facteur d&rsquo;échelle <code>S</code> dans la matrice HNP doit être choisi pour équilibrer l&rsquo;erreur (<code>E*S ≈ N</code>) et la coordonnée <code>lucky</code> ; ici <code>S = 2^54</code> fonctionne bien car l&rsquo;erreur du flottant est bornée par <code>N/2^52</code>. On peut vérifier le candidat en testant les 32 congruences avant de lancer Coppersmith.</li>
+<li>Pour extraire les racines du polynôme LLL, <code>sympy.nroots</code> sur des polynômes à coefficients gigantesques peut être très lent ; <code>flint.fmpz_poly(...).roots()</code> est beaucoup plus adapté et quasi instantané.</li>
+</ul>
+
+      <div class="article-end">
+        <div class="article-end-line"></div>
+        <span class="mono">// end of writeup</span>
+      </div>
+
+      <nav class="post-nav" aria-label="Writeup navigation">
+        <a class="post-nav-link prev" href="baby-rsa.html" style="--cat:#64d8cb"><span class="post-nav-label">← Previous writeup</span><strong>Baby RSA</strong><span class="post-nav-cat">Cryptography</span></a>
+        <a class="post-nav-link next" href="gauloises.html" style="--cat:#64d8cb"><span class="post-nav-label">→ Next writeup</span><strong>Gauloises</strong><span class="post-nav-cat">Cryptography</span></a>
+      </nav>
+    </article>
+  </div>
+
+  <section class="section related-section">
+    <div class="container">
+      <div class="section-head related-head">
+        <div>
+          <span class="eyebrow">Keep reading</span>
+          <h2>More in Cryptography</h2>
+        </div>
+        <a class="text-link" href="../categories/crypto.html">View category <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="mini-grid">
+        
+<a class="mini-card" href="../writeups/ad-infinitum.html" style="--cat:#64d8cb">
+  <span class="mini-cat">Cryptography</span>
+  <span class="mini-title">Ad Infinitum</span>
+  <span class="mini-foot">500 pts <span class="mini-arrow">→</span></span>
+</a>
+<a class="mini-card" href="../writeups/baby-ecc.html" style="--cat:#64d8cb">
+  <span class="mini-cat">Cryptography</span>
+  <span class="mini-title">Baby ECC</span>
+  <span class="mini-foot">250 pts <span class="mini-arrow">→</span></span>
+</a>
+<a class="mini-card" href="../writeups/baby-rsa.html" style="--cat:#64d8cb">
+  <span class="mini-cat">Cryptography</span>
+  <span class="mini-title">Baby RSA</span>
+  <span class="mini-foot">250 pts <span class="mini-arrow">→</span></span>
+</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a class="brand brand-sm" href="../index.html"><span class="brand-prompt">~/</span><span class="brand-name">c0ff33</span></a>
+      <p>CTF writeups, lab notes and the occasional dead end.<br>Written by c0ff33, rendered for the web.</p>
+    </div>
+    <div class="footer-links">
+      <div>
+        <span class="footer-title">Explore</span>
+        <a href="../index.html#writeups">All writeups</a>
+        <a href="../index.html#events">Events</a>
+        <a href="../index.html#categories">Categories</a>
+        <a href="../index.html#about">About</a>
+      </div>
+      <div>
+        <span class="footer-title">Categories</span>
+        <a href="../categories/web.html">Web</a>
+        <a href="../categories/forensics.html">Forensics</a>
+        <a href="../categories/misc.html">Misc</a>
+        <a href="../categories/rev.html">Reverse Engineering</a>
+        <a href="../categories/crypto.html">Cryptography</a>
+        <a href="../categories/pwn.html">Binary Exploitation</a>
+        <a href="../categories/blockchain.html">Blockchain</a>
+        <a href="../categories/game.html">Game</a>
+        <a href="../categories/osint.html">OSINT</a>
+      </div>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© 2026 c0ff33. All flags captured ethically.</span>
+    <span class="footer-build">built with python + markdown <span class="accent">·</span> no trackers</span>
+  </div>
+</footer>
+<button class="to-top" id="to-top" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../assets/js/app.js" defer></script>
+</body>
+</html>

@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Forensics writeups — c0ff33</title>
-  <meta name="description" content="Memory dumps, registry hives, packet captures and the artifacts attackers leave behind. 5 AlphaCTF writeups by c0ff33.">
+  <meta name="description" content="Memory dumps, registry hives, packet captures and the artifacts attackers leave behind. 10 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta name="author" content="c0ff33">
   <meta name="theme-color" content="#07100c">
   <meta property="og:title" content="Forensics writeups — c0ff33">
-  <meta property="og:description" content="Memory dumps, registry hives, packet captures and the artifacts attackers leave behind. 5 AlphaCTF writeups by c0ff33.">
+  <meta property="og:description" content="Memory dumps, registry hives, packet captures and the artifacts attackers leave behind. 10 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="c0ff33 — CTF Writeups">
   <meta property="og:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Forensics writeups — c0ff33">
-  <meta name="twitter:description" content="Memory dumps, registry hives, packet captures and the artifacts attackers leave behind. 5 AlphaCTF writeups by c0ff33.">
+  <meta name="twitter:description" content="Memory dumps, registry hives, packet captures and the artifacts attackers leave behind. 10 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta name="twitter:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,6 +46,7 @@
     </a>
     <nav class="nav" id="site-nav" aria-label="Main navigation">
       <a href="../index.html#writeups">Writeups</a>
+      <a href="../index.html#events">Events</a>
       <a href="../index.html#categories" class="active">Categories</a>
       <a href="../index.html#about">About</a>
     </nav>
@@ -69,9 +70,9 @@
       <h1>Forensics</h1>
       <p>Memory dumps, registry hives, packet captures and the artifacts attackers leave behind.</p>
       <div class="cat-hero-meta">
-        <span><strong>5</strong> writeups</span>
+        <span><strong>10</strong> writeups</span>
         <span class="dot">·</span>
-        <span><strong>2,798</strong> points</span>
+        <span><strong>5,298</strong> points</span>
       </div>
     </div>
   </section>
@@ -84,6 +85,13 @@
           <input id="search" type="search" placeholder="Search in Forensics…" autocomplete="off" spellcheck="false">
           <kbd>/</kbd>
         </label>
+        
+          <label class="select-wrap">
+            <span>Event</span>
+            <select id="event-filter">
+              <option value="all">All events</option><option value="bsides-2k26">BSides Algiers 2k26</option><option value="alphactf-2026">AlphaCTF 2026</option>
+            </select>
+          </label>
         <label class="select-wrap">
           <span>Difficulty</span>
           <select id="difficulty-filter">
@@ -96,13 +104,14 @@
         </label>
       </div>
       <div class="results-line">
-        <span id="results-count">5 writeups</span>
+        <span id="results-count">10 writeups</span>
         <button class="clear-btn" id="clear-filters" type="button" hidden>Clear filters ×</button>
       </div>
       <div class="cards" id="cards">
         
 <article class="card" data-card
   data-category="forensics"
+  data-event="alphactf-2026"
   data-difficulty="hard"
   data-title="unsaved masterpiece"
   data-points="500"
@@ -114,6 +123,7 @@
       <span class="badge badge-cat" style="--cat:#ffb86b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 5.5v1M12 17.5v1M5.5 12h1M17.5 12h1"/></svg><span>Forensics</span></span>
       <span class="card-points">500<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">Unsaved Masterpiece</h3>
     <p class="card-excerpt">A Windows 10 crash dump hides an unsaved MS Paint drawing. Volatility, a 5.72 MB bitmap buffer, and a bottom-up DIB flipped to reveal the flag.</p>
     <div class="card-tags"><span class="tag">memory forensics</span><span class="tag">volatility</span><span class="tag">mspaint</span></div>
@@ -126,6 +136,7 @@
 </article>
 <article class="card" data-card
   data-category="forensics"
+  data-event="alphactf-2026"
   data-difficulty="medium"
   data-title="the case"
   data-points="436"
@@ -137,6 +148,7 @@
       <span class="badge badge-cat" style="--cat:#ffb86b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 5.5v1M12 17.5v1M5.5 12h1M17.5 12h1"/></svg><span>Forensics</span></span>
       <span class="card-points">436<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">The Case</h3>
     <p class="card-excerpt">A compromised workstation, a hijacked Edge update task, a password spray and a C2 beacon. Fifteen forensic questions, one case server, one flag.</p>
     <div class="card-tags"><span class="tag">windows forensics</span><span class="tag">evtx</span><span class="tag">scheduled tasks</span></div>
@@ -149,6 +161,7 @@
 </article>
 <article class="card" data-card
   data-category="forensics"
+  data-event="alphactf-2026"
   data-difficulty="medium"
   data-title="catch them all"
   data-points="362"
@@ -160,6 +173,7 @@
       <span class="badge badge-cat" style="--cat:#ffb86b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 5.5v1M12 17.5v1M5.5 12h1M17.5 12h1"/></svg><span>Forensics</span></span>
       <span class="card-points">362<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">Catch Them All</h3>
     <p class="card-excerpt">A password-protected MEGA link leads to a Modbus/TCP capture. Shuffled register writes, sorted by address and decoded as big-endian ASCII.</p>
     <div class="card-tags"><span class="tag">modbus</span><span class="tag">pcap</span><span class="tag">plc</span></div>
@@ -172,6 +186,7 @@
 </article>
 <article class="card" data-card
   data-category="forensics"
+  data-event="alphactf-2026"
   data-difficulty="hard"
   data-title="hmph"
   data-points="500"
@@ -183,6 +198,7 @@
       <span class="badge badge-cat" style="--cat:#ffb86b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 5.5v1M12 17.5v1M5.5 12h1M17.5 12h1"/></svg><span>Forensics</span></span>
       <span class="card-points">500<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">Hmph</h3>
     <p class="card-excerpt">The EDR deleted the binary, but Amcache remembers its hash. ANY.RUN holds the sample, and the C2 holds the flag.</p>
     <div class="card-tags"><span class="tag">amcache</span><span class="tag">malware</span><span class="tag">any.run</span></div>
@@ -195,6 +211,7 @@
 </article>
 <article class="card" data-card
   data-category="forensics"
+  data-event="alphactf-2026"
   data-difficulty="insane"
   data-title="bhop"
   data-points="1000"
@@ -206,12 +223,138 @@
       <span class="badge badge-cat" style="--cat:#ffb86b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 5.5v1M12 17.5v1M5.5 12h1M17.5 12h1"/></svg><span>Forensics</span></span>
       <span class="card-points">1,000<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">bhop</h3>
     <p class="card-excerpt">A live Counter-Strike 1.6 server hides flag fragments in A2S rules and scripted bot chat. Two fragments recovered, one still missing.</p>
     <div class="card-tags"><span class="tag">counter-strike</span><span class="tag">network</span><span class="tag">a2s</span></div>
     <div class="card-foot">
       <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
       <span class="status status-partial"><span class="status-dot"></span>Partial solve</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="forensics"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="grand theft auto viix"
+  data-points="500"
+  data-search="grand theft auto viix forensics hard solved un dump mémoire de client v2x : les cam décodés en uper et les quatre bits bas d&#x27;exteriorlights cachent le flag en hexadécimal. core dump uper asn.1 v2x shellmates{gr4nd_th3ft_4ut0_thr0ugh_th3_3xt3r10r_l1ghts_r3sp3ct+} "
+  style="--cat:#ffb86b">
+  <a class="card-link" href="../writeups/grand-theft-auto-viix.html" aria-label="Read Grand Theft Auto VIIX writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ffb86b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 5.5v1M12 17.5v1M5.5 12h1M17.5 12h1"/></svg><span>Forensics</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Grand Theft Auto VIIX</h3>
+    <p class="card-excerpt">Un dump mémoire de client V2X : les CAM décodés en UPER et les quatre bits bas d&#x27;exteriorLights cachent le flag en hexadécimal.</p>
+    <div class="card-tags"><span class="tag">core dump</span><span class="tag">uper</span><span class="tag">asn.1</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>8 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="forensics"
+  data-event="bsides-2k26"
+  data-difficulty="medium"
+  data-title="policies"
+  data-points="500"
+  data-search="policies forensics medium solved un cpassword gpp déchiffré avec la clé aes publique, puis le mot de passe réutilisé pour ouvrir une archive winzip aes. gpp cpassword zip winzip aes shellmates{qu1ck_d0p4m1n3_b3f0r3_r34l1ty_h1t} "
+  style="--cat:#ffb86b">
+  <a class="card-link" href="../writeups/policies.html" aria-label="Read Policies writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ffb86b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 5.5v1M12 17.5v1M5.5 12h1M17.5 12h1"/></svg><span>Forensics</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Policies</h3>
+    <p class="card-excerpt">Un cpassword GPP déchiffré avec la clé AES publique, puis le mot de passe réutilisé pour ouvrir une archive WinZip AES.</p>
+    <div class="card-tags"><span class="tag">gpp</span><span class="tag">cpassword</span><span class="tag">zip</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="forensics"
+  data-event="bsides-2k26"
+  data-difficulty="insane"
+  data-title="tidb ayayay"
+  data-points="500"
+  data-search="tidb ayayay forensics insane solved une enquête soc sur un cluster tidb partagé : capture réseau, logs serveur et image ext4 pour identifier un principal global non provisionné. tidb pcap logs ext4 shellmates{c-739904_2099704_st-ac73d0_69691} "
+  style="--cat:#ffb86b">
+  <a class="card-link" href="../writeups/tidb-ayayay.html" aria-label="Read tidb ayayay writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ffb86b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 5.5v1M12 17.5v1M5.5 12h1M17.5 12h1"/></svg><span>Forensics</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">tidb ayayay</h3>
+    <p class="card-excerpt">Une enquête SOC sur un cluster TiDB partagé : capture réseau, logs serveur et image ext4 pour identifier un principal global non provisionné.</p>
+    <div class="card-tags"><span class="tag">tidb</span><span class="tag">pcap</span><span class="tag">logs</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>17 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="forensics"
+  data-event="bsides-2k26"
+  data-difficulty="insane"
+  data-title="untrusted plugin"
+  data-points="500"
+  data-search="untrusted plugin forensics insane solved une image ext4 de /var : le journal révèle une requête non approuvée, un conteneur, un site et un fichier supprimé exécuté sur le nœud. ext4 journal docker carving shellmates{set-template-autoupdate_7cd8c517-f0f7-443a-8a2e-c8a392e55dfd_7712c972-ccd2-43b4-a30a-81f95b1c3845_0b4b3b31-b846-47bd-b013-56cc23857efa} "
+  style="--cat:#ffb86b">
+  <a class="card-link" href="../writeups/untrusted-plugin.html" aria-label="Read untrusted plugin writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ffb86b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 5.5v1M12 17.5v1M5.5 12h1M17.5 12h1"/></svg><span>Forensics</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">untrusted plugin</h3>
+    <p class="card-excerpt">Une image ext4 de /var : le journal révèle une requête non approuvée, un conteneur, un site et un fichier supprimé exécuté sur le nœud.</p>
+    <div class="card-tags"><span class="tag">ext4</span><span class="tag">journal</span><span class="tag">docker</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>10 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="forensics"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="zippet2"
+  data-points="500"
+  data-search="zippet2 forensics hard solved un en-tête zip local et un répertoire central qui ne sont pas d&#x27;accord : 47 octets cachés forment un flux deflate qui utilise data.bin comme dictionnaire. zip deflate zdict rot13 shellmates{n0w_m4yb3_u_kn0w_m00r3_4b0u7_z1p_f1l35} "
+  style="--cat:#ffb86b">
+  <a class="card-link" href="../writeups/zippet2.html" aria-label="Read Zippet2 writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ffb86b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 5.5v1M12 17.5v1M5.5 12h1M17.5 12h1"/></svg><span>Forensics</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Zippet2</h3>
+    <p class="card-excerpt">Un en-tête ZIP local et un répertoire central qui ne sont pas d&#x27;accord : 47 octets cachés forment un flux deflate qui utilise data.bin comme dictionnaire.</p>
+    <div class="card-tags"><span class="tag">zip</span><span class="tag">deflate</span><span class="tag">zdict</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
   </a>
@@ -236,6 +379,7 @@
       <div>
         <span class="footer-title">Explore</span>
         <a href="../index.html#writeups">All writeups</a>
+        <a href="../index.html#events">Events</a>
         <a href="../index.html#categories">Categories</a>
         <a href="../index.html#about">About</a>
       </div>
@@ -247,6 +391,7 @@
         <a href="../categories/rev.html">Reverse Engineering</a>
         <a href="../categories/crypto.html">Cryptography</a>
         <a href="../categories/pwn.html">Binary Exploitation</a>
+        <a href="../categories/blockchain.html">Blockchain</a>
         <a href="../categories/game.html">Game</a>
         <a href="../categories/osint.html">OSINT</a>
       </div>

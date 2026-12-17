@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cryptography writeups — c0ff33</title>
-  <meta name="description" content="RSA, AES, elliptic curves and the number theory behind the locks. 6 AlphaCTF writeups by c0ff33.">
+  <meta name="description" content="RSA, AES, elliptic curves and the number theory behind the locks. 12 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta name="author" content="c0ff33">
   <meta name="theme-color" content="#07100c">
   <meta property="og:title" content="Cryptography writeups — c0ff33">
-  <meta property="og:description" content="RSA, AES, elliptic curves and the number theory behind the locks. 6 AlphaCTF writeups by c0ff33.">
+  <meta property="og:description" content="RSA, AES, elliptic curves and the number theory behind the locks. 12 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="c0ff33 — CTF Writeups">
   <meta property="og:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Cryptography writeups — c0ff33">
-  <meta name="twitter:description" content="RSA, AES, elliptic curves and the number theory behind the locks. 6 AlphaCTF writeups by c0ff33.">
+  <meta name="twitter:description" content="RSA, AES, elliptic curves and the number theory behind the locks. 12 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta name="twitter:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,6 +46,7 @@
     </a>
     <nav class="nav" id="site-nav" aria-label="Main navigation">
       <a href="../index.html#writeups">Writeups</a>
+      <a href="../index.html#events">Events</a>
       <a href="../index.html#categories" class="active">Categories</a>
       <a href="../index.html#about">About</a>
     </nav>
@@ -69,9 +70,9 @@
       <h1>Cryptography</h1>
       <p>RSA, AES, elliptic curves and the number theory behind the locks.</p>
       <div class="cat-hero-meta">
-        <span><strong>6</strong> writeups</span>
+        <span><strong>12</strong> writeups</span>
         <span class="dot">·</span>
-        <span><strong>2,547</strong> points</span>
+        <span><strong>5,047</strong> points</span>
       </div>
     </div>
   </section>
@@ -84,6 +85,13 @@
           <input id="search" type="search" placeholder="Search in Cryptography…" autocomplete="off" spellcheck="false">
           <kbd>/</kbd>
         </label>
+        
+          <label class="select-wrap">
+            <span>Event</span>
+            <select id="event-filter">
+              <option value="all">All events</option><option value="bsides-2k26">BSides Algiers 2k26</option><option value="alphactf-2026">AlphaCTF 2026</option>
+            </select>
+          </label>
         <label class="select-wrap">
           <span>Difficulty</span>
           <select id="difficulty-filter">
@@ -96,13 +104,14 @@
         </label>
       </div>
       <div class="results-line">
-        <span id="results-count">6 writeups</span>
+        <span id="results-count">12 writeups</span>
         <button class="clear-btn" id="clear-filters" type="button" hidden>Clear filters ×</button>
       </div>
       <div class="cards" id="cards">
         
 <article class="card" data-card
   data-category="crypto"
+  data-event="alphactf-2026"
   data-difficulty="medium"
   data-title="1-2-switch"
   data-points="362"
@@ -114,6 +123,7 @@
       <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
       <span class="card-points">362<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">1-2-Switch</h3>
     <p class="card-excerpt">Singular elliptic curves turn point counting into a quadratic-character exercise, and the 16 counts become the AES key.</p>
     <div class="card-tags"><span class="tag">elliptic curves</span><span class="tag">singular curve</span><span class="tag">aes</span></div>
@@ -126,6 +136,7 @@
 </article>
 <article class="card" data-card
   data-category="crypto"
+  data-event="alphactf-2026"
   data-difficulty="medium"
   data-title="talit"
   data-points="458"
@@ -137,6 +148,7 @@
       <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
       <span class="card-points">458<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">talit</h3>
     <p class="card-excerpt">Rabin with p and q handed over: four CRT square roots, one readable message and three decoys.</p>
     <div class="card-tags"><span class="tag">rabin</span><span class="tag">crt</span><span class="tag">number theory</span></div>
@@ -149,6 +161,7 @@
 </article>
 <article class="card" data-card
   data-category="crypto"
+  data-event="alphactf-2026"
   data-difficulty="medium"
   data-title="messabihi&#x27;s dillema"
   data-points="458"
@@ -160,6 +173,7 @@
       <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
       <span class="card-points">458<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">messabihi&#x27;s dillema</h3>
     <p class="card-excerpt">A repeated eigenvalue and a Jordan block turn the iteration counter into one linear equation.</p>
     <div class="card-tags"><span class="tag">linear algebra</span><span class="tag">jordan form</span><span class="tag">eigenvalues</span></div>
@@ -172,6 +186,7 @@
 </article>
 <article class="card" data-card
   data-category="crypto"
+  data-event="alphactf-2026"
   data-difficulty="medium"
   data-title="mekri&#x27;s revenge"
   data-points="458"
@@ -183,6 +198,7 @@
       <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
       <span class="card-points">458<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">mekri&#x27;s revenge</h3>
     <p class="card-excerpt">A projective transform with a double eigenvalue leaks the iteration count through its normalised coordinates.</p>
     <div class="card-tags"><span class="tag">linear algebra</span><span class="tag">jordan block</span><span class="tag">projective</span></div>
@@ -195,6 +211,7 @@
 </article>
 <article class="card" data-card
   data-category="crypto"
+  data-event="alphactf-2026"
   data-difficulty="medium"
   data-title="la casa de cifrado"
   data-points="415"
@@ -206,6 +223,7 @@
       <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
       <span class="card-points">415<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">La Casa de Cifrado</h3>
     <p class="card-excerpt">Four missions, four classic mistakes: common modulus, CTR reuse, small-exponent RSA and a shared prime.</p>
     <div class="card-tags"><span class="tag">rsa</span><span class="tag">aes-ctr</span><span class="tag">common modulus</span></div>
@@ -218,6 +236,7 @@
 </article>
 <article class="card" data-card
   data-category="crypto"
+  data-event="alphactf-2026"
   data-difficulty="medium"
   data-title="cinema"
   data-points="396"
@@ -229,11 +248,162 @@
       <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
       <span class="card-points">396<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">cinema</h3>
     <p class="card-excerpt">A RockYou password unlocks the first BMP, then a reused AES-CTR keystream reveals the second.</p>
     <div class="card-tags"><span class="tag">aes-cbc</span><span class="tag">aes-ctr</span><span class="tag">known plaintext</span></div>
     <div class="card-foot">
       <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>2 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="crypto"
+  data-event="bsides-2k26"
+  data-difficulty="medium"
+  data-title="ad infinitum"
+  data-points="500"
+  data-search="ad infinitum cryptography medium solved un nombre quadratique périodique et son développement en fraction continue : la période livre directement le flag. continued fractions quadratic irrational number theory shellmates{n0th1ng_n3w_und3r_th3_sun} "
+  style="--cat:#64d8cb">
+  <a class="card-link" href="../writeups/ad-infinitum.html" aria-label="Read Ad Infinitum writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Ad Infinitum</h3>
+    <p class="card-excerpt">Un nombre quadratique périodique et son développement en fraction continue : la période livre directement le flag.</p>
+    <div class="card-tags"><span class="tag">continued fractions</span><span class="tag">quadratic irrational</span><span class="tag">number theory</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="crypto"
+  data-event="bsides-2k26"
+  data-difficulty="easy"
+  data-title="baby ecc"
+  data-points="250"
+  data-search="baby ecc cryptography easy solved réutilisation de nonce ecdsa sur secp256k1 : on retrouve la clé privée à partir de deux signatures qui partagent le même k. ecdsa nonce reuse elliptic curves warmup shellmates{h4d_a_n1c3_w4rmup?} "
+  style="--cat:#64d8cb">
+  <a class="card-link" href="../writeups/baby-ecc.html" aria-label="Read Baby ECC writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
+      <span class="card-points">250<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Baby ECC</h3>
+    <p class="card-excerpt">Réutilisation de nonce ECDSA sur secp256k1 : on retrouve la clé privée à partir de deux signatures qui partagent le même k.</p>
+    <div class="card-tags"><span class="tag">ecdsa</span><span class="tag">nonce reuse</span><span class="tag">elliptic curves</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="crypto"
+  data-event="bsides-2k26"
+  data-difficulty="easy"
+  data-title="baby rsa"
+  data-points="250"
+  data-search="baby rsa cryptography easy solved deux facteurs rsa trop proches : la factorisation de fermat tombe en une itération, puis le déchiffrement donne le flag. rsa fermat warmup shellmates{4a530388554fdd65e793139981cdd4fb} "
+  style="--cat:#64d8cb">
+  <a class="card-link" href="../writeups/baby-rsa.html" aria-label="Read Baby RSA writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
+      <span class="card-points">250<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Baby RSA</h3>
+    <p class="card-excerpt">Deux facteurs RSA trop proches : la factorisation de Fermat tombe en une itération, puis le déchiffrement donne le flag.</p>
+    <div class="card-tags"><span class="tag">rsa</span><span class="tag">fermat</span><span class="tag">warmup</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="crypto"
+  data-event="bsides-2k26"
+  data-difficulty="insane"
+  data-title="boneh appetit"
+  data-points="500"
+  data-search="boneh appetit cryptography insane solved un oracle diffie-hellman transformé en hidden number problem : 32 tickets, lll puis coppersmith degré 3. hnp lll coppersmith dh oracle shellmates{3v3n_th3_w4lls_h4v3_34rs} "
+  style="--cat:#64d8cb">
+  <a class="card-link" href="../writeups/boneh-appetit.html" aria-label="Read Boneh Appetit writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Boneh Appetit</h3>
+    <p class="card-excerpt">Un oracle Diffie-Hellman transformé en Hidden Number Problem : 32 tickets, LLL puis Coppersmith degré 3.</p>
+    <div class="card-tags"><span class="tag">hnp</span><span class="tag">lll</span><span class="tag">coppersmith</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="crypto"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="gauloises"
+  data-points="500"
+  data-search="gauloises cryptography hard solved un oracle rsa qui expose dp et des mots de p et q : on reconstruit les facteurs bit par bit à partir de n = p*q. rsa dp leak lattice oracle shellmates{4f02cb4cdb34fdd82694cc260a153fcc} "
+  style="--cat:#64d8cb">
+  <a class="card-link" href="../writeups/gauloises.html" aria-label="Read Gauloises writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Gauloises</h3>
+    <p class="card-excerpt">Un oracle RSA qui expose dp et des mots de p et q : on reconstruit les facteurs bit par bit à partir de n = p*q.</p>
+    <div class="card-tags"><span class="tag">rsa</span><span class="tag">dp leak</span><span class="tag">lattice</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="crypto"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="the rains of castamere"
+  data-points="500"
+  data-search="the rains of castamere cryptography hard solved cinq hints tronqués d&#x27;un même masque b : on élimine b par différences et on résout un système entier par lll + cvp. lattice hnp lll cvp truncated shellmates{dcd4eac106f7ec1c93aebae019fe8068} "
+  style="--cat:#64d8cb">
+  <a class="card-link" href="../writeups/the-rains-of-castamere.html" aria-label="Read The Rains of Castamere writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">The Rains of Castamere</h3>
+    <p class="card-excerpt">Cinq hints tronqués d&#x27;un même masque b : on élimine b par différences et on résout un système entier par LLL + CVP.</p>
+    <div class="card-tags"><span class="tag">lattice</span><span class="tag">hnp</span><span class="tag">lll</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -259,6 +429,7 @@
       <div>
         <span class="footer-title">Explore</span>
         <a href="../index.html#writeups">All writeups</a>
+        <a href="../index.html#events">Events</a>
         <a href="../index.html#categories">Categories</a>
         <a href="../index.html#about">About</a>
       </div>
@@ -270,6 +441,7 @@
         <a href="../categories/rev.html">Reverse Engineering</a>
         <a href="../categories/crypto.html">Cryptography</a>
         <a href="../categories/pwn.html">Binary Exploitation</a>
+        <a href="../categories/blockchain.html">Blockchain</a>
         <a href="../categories/game.html">Game</a>
         <a href="../categories/osint.html">OSINT</a>
       </div>

@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elden Lord: The Forge — Web writeup | c0ff33</title>
+  <meta name="description" content="Trois fragments à forger : une simulation Caelid à rejouer, un endpoint de patch caché et une course sur Margit.">
+  <meta name="author" content="c0ff33">
+  <meta name="theme-color" content="#07100c">
+  <meta property="og:title" content="Elden Lord: The Forge — Web writeup | c0ff33">
+  <meta property="og:description" content="Trois fragments à forger : une simulation Caelid à rejouer, un endpoint de patch caché et une course sur Margit.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="c0ff33 — CTF Writeups">
+  <meta property="og:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Elden Lord: The Forge — Web writeup | c0ff33">
+  <meta name="twitter:description" content="Trois fragments à forger : une simulation Caelid à rejouer, un endpoint de patch caché et une course sur Margit.">
+  <meta name="twitter:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+(function () {
+  try {
+    var stored = localStorage.getItem('c0ff33-theme');
+    var theme = stored || 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f3f6f1' : '#07100c');
+  } catch (e) {}
+})();
+</script>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  
+</head>
+<body id="top" class="article-page">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../index.html" aria-label="c0ff33 home">
+      <span class="brand-prompt">~/</span><span class="brand-name">c0ff33</span><span class="brand-caret" aria-hidden="true">_</span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="Main navigation">
+      <a href="../index.html#writeups" class="active">Writeups</a>
+      <a href="../index.html#events">Events</a>
+      <a href="../index.html#categories">Categories</a>
+      <a href="../index.html#about">About</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-cta" href="../index.html#writeups">Browse archive</a>
+      <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+      <button class="icon-btn menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+<main id="main">
+  <header class="article-hero" style="--cat:#5bd6ff">
+    <div class="article-hero-grid" aria-hidden="true"></div>
+    <div class="container">
+      <a class="back-link" href="../index.html#writeups">← All writeups</a>
+      <div class="article-kicker">
+        <a class="badge badge-cat" href="../categories/web.html" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></a>
+        <span class="kicker-pill">500 pts</span>
+        <span class="badge badge-diff diff-hard">Hard</span>
+        <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
+      </div>
+      <h1>Elden Lord: The Forge</h1>
+      <p class="article-deck">Trois fragments à forger : une simulation Caelid à rejouer, un endpoint de patch caché et une course sur Margit.</p>
+      <div class="article-meta">
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+        
+        <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="container article-layout">
+    
+<aside class="article-side" aria-label="Table of contents">
+  <div class="toc-card">
+    <div class="toc-head"><span class="toc-dot"></span> On this page</div>
+    <ul class="toc-list"><li><a href="#contexte-et-enonce">Contexte et énoncé</a></li><li><a href="#reconnaissance">Reconnaissance</a></li><li><a href="#etape-1-caelid-gagner-le-greatsword-fragment-i">Étape 1 — Caelid : gagner le Greatsword (Fragment I)</a></li><li><a href="#etape-2-loath-de-patches-fragment-ii">Étape 2 — L&rsquo;oath de Patches (Fragment II)</a></li><li><a href="#etape-3-reclamer-les-objets-au-roundtable-et-forger-chez-hewg">Étape 3 — Réclamer les objets au Roundtable et forger chez Hewg</a></li><li><a href="#etape-4-margit-le-fell-omen-fragment-iii">Étape 4 — Margit, le Fell Omen (Fragment III)</a></li><li><a href="#assemblage-final">Assemblage final</a></li><li><a href="#flag">Flag</a></li><li><a href="#pourquoi-ca-marche-lecons-debutant">Pourquoi ça marche / leçons débutant</a></li></ul>
+    <a class="toc-top" href="#top">Back to top ↑</a>
+  </div>
+</aside>
+    <article class="prose" id="article">
+      
+<details class="toc-mobile">
+  <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
+  <ul class="toc-list"><li><a href="#contexte-et-enonce">Contexte et énoncé</a></li><li><a href="#reconnaissance">Reconnaissance</a></li><li><a href="#etape-1-caelid-gagner-le-greatsword-fragment-i">Étape 1 — Caelid : gagner le Greatsword (Fragment I)</a></li><li><a href="#etape-2-loath-de-patches-fragment-ii">Étape 2 — L&rsquo;oath de Patches (Fragment II)</a></li><li><a href="#etape-3-reclamer-les-objets-au-roundtable-et-forger-chez-hewg">Étape 3 — Réclamer les objets au Roundtable et forger chez Hewg</a></li><li><a href="#etape-4-margit-le-fell-omen-fragment-iii">Étape 4 — Margit, le Fell Omen (Fragment III)</a></li><li><a href="#assemblage-final">Assemblage final</a></li><li><a href="#flag">Flag</a></li><li><a href="#pourquoi-ca-marche-lecons-debutant">Pourquoi ça marche / leçons débutant</a></li></ul>
+</details>
+      
+<div class="flag-panel is-solved">
+  <div class="flag-head"><span class="flag-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span><span>FLAG</span><span class="flag-tag">captured</span></div>
+  <div class="flag-value">
+    <code>shellmates{dr4g0n_sl4y3r_b0rn_ch0s3n_f3ll_0m3n}</code>
+    <button class="flag-copy" type="button" data-copy="shellmates{dr4g0n_sl4y3r_b0rn_ch0s3n_f3ll_0m3n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
+  </div>
+</div>
+      <h2 id="contexte-et-enonce">Contexte et énoncé</h2>
+<blockquote>
+<p>Arise now, ye Tarnished, ye dead who yet live.
+Win the iron too great to be called a sword in Caelid, wring a thief&rsquo;s forgotten oath
+from his silence, and fell the Fell Omen at Stormveil&rsquo;s gate. Forge the three fragments into one.</p>
+</blockquote>
+<p><strong>Auteur :</strong> al coach<br>
+<strong>Service :</strong> https://web-elden-lord.challenges.bsides.shellmates.club</p>
+<p>L&rsquo;application est un RPG web thématisé Elden Ring / Berserk. Après inscription et un prologue, on explore une carte (<code>/home</code>), un marchand (<code>/murkwater</code> : Patches), une forge (<code>/hewg</code>), le Roundtable (<code>/roundtable</code>) et un boss (<code>/margit</code>). L&rsquo;objectif est de récupérer trois <strong>fragments</strong> (des mots en leetspeak) puis de les forger en un seul flag.</p>
+<h2 id="reconnaissance">Reconnaissance</h2>
+<ul>
+<li><code>/register</code> puis <code>/prologue</code> ; <code>POST /api/prologue/complete</code> marque le prologue comme vu.</li>
+<li>Les pages et scripts client révèlent les endpoints :</li>
+<li><code>/game/caelid-client.js</code> + <code>/game/caelid-sim.js</code> : simulation Caelid ;</li>
+<li><code>/api/patches/menu</code>, <code>/api/patches/line/&lt;id&gt;</code> : dialogue de Patches ;</li>
+<li><code>/api/hewg/hone</code> : forge de l&rsquo;épée ;</li>
+<li><code>/api/margit/provoke</code>, <code>/api/margit/strike</code> : combat de Margit ;</li>
+<li><code>/api/roundtable/redeem</code> : échange des mots du Roundtable ;</li>
+<li><code>/api/rune/submit</code> : soumission de Great Runes (hors périmètre de ce flag).</li>
+</ul>
+<h2 id="etape-1-caelid-gagner-le-greatsword-fragment-i">Étape 1 — Caelid : gagner le Greatsword (Fragment I)</h2>
+<p><code>/api/caelid/begin</code> renvoie un <code>runId</code> et un <code>seed</code>. Le serveur rejoue ensuite le fichier <strong><code>/game/caelid-sim.js</code></strong> (le même que le client) avec les entrées fournies à <code>/api/caelid/finish</code>. Le commentaire du fichier le dit explicitement :</p>
+<div class="code-block" data-lang="js"><div class="code-head"><span class="code-lang">js</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="c1">// This file is the whole game *logic*. The browser runs it to play; the server</span>
+<span class="c1">// runs the very same file to replay a submitted run and decide whether the</span>
+<span class="c1">// Greatsword is earned.</span></code></pre></div>
+<p>La simulation est déterministe à partir du <code>seed</code> (PRNG mulberry32) et le client n&rsquo;envoie que les boutons tenus à chaque tick (log RLE + hash d&rsquo;état). On peut donc exécuter <strong>le même module JS dans Node</strong>, mais avec un avantage : on voit l&rsquo;état interne <code>sim.atk</code> (temps du saut <code>leap</code>/<code>strike</code>, côté, etc.) au lieu de seulement entendre les grognements.</p>
+<p>Scripts sauvegardés :</p>
+<ul>
+<li><code>challenges/web/elden-lord-the-forge/caelid-sim.mjs</code> : copie du module serveur/client ;</li>
+<li><code>challenges/web/elden-lord-the-forge/caelid_solve.mjs</code> : solveur local.</li>
+</ul>
+<p>Stratégie de <code>caelid_solve.mjs</code> :</p>
+<ul>
+<li>sprinter tant que l&rsquo;endurance le permet ;</li>
+<li>quand une attaque est en cours, déclencher le roll pour que <code>s.roll</code> soit dans les i-frames au tick <code>strike</code> (on vise <code>strike - 8</code>, soit 7 ticks de roll au moment de l&rsquo;impact), avec la direction <code>needed(kind, side)</code> (chien : roll à l&rsquo;opposé ; corbeau : roll vers lui ; feintes gérées automatiquement puisqu&rsquo;on lit <code>a.strike</code>) ;</li>
+<li>au coffre, alterner <code>ACT</code> (rising edge) pour mâcher 18 fois avant la fin du timer ;</li>
+<li>au boss final, presser <code>ACT</code> au tick <code>leap + 4</code> pour que <code>strike - swing</code> soit dans la fenêtre <code>[8, 26]</code> (cleave).</li>
+</ul>
+<p>Le serveur vérifie aussi que <strong>le temps réel écoulé</strong> est cohérent avec le nombre de ticks joués (60 Hz). La première tentative sans attendre a donné :</p>
+<div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span><span class="nt">&quot;ok&quot;</span><span class="p">:</span><span class="kc">false</span><span class="p">,</span><span class="nt">&quot;error&quot;</span><span class="p">:</span><span class="s2">&quot;Time ran too fast in Caelid. The grace does not answer haste.&quot;</span><span class="p">}</span></code></pre></div>
+<p>Il suffit donc d&rsquo;attendre <code>ticks / 60 + 2</code> secondes avant de poster <code>/api/caelid/finish</code> :</p>
+<div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span><span class="nt">&quot;ok&quot;</span><span class="p">:</span><span class="kc">true</span><span class="p">,</span><span class="nt">&quot;ticks&quot;</span><span class="p">:</span><span class="mi">2128</span><span class="p">,</span><span class="nt">&quot;hp&quot;</span><span class="p">:</span><span class="mi">100</span><span class="p">,</span><span class="nt">&quot;firstTime&quot;</span><span class="p">:</span><span class="kc">true</span><span class="p">,</span><span class="nt">&quot;fragment&quot;</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="nt">&quot;words&quot;</span><span class="p">:</span><span class="s2">&quot;dr4g0n_sl4y3r&quot;</span><span class="p">}</span></code></pre></div>
+<p>→ <strong>Fragment I : <code>dr4g0n_sl4y3r</code></strong></p>
+<h2 id="etape-2-loath-de-patches-fragment-ii">Étape 2 — L&rsquo;oath de Patches (Fragment II)</h2>
+<p>Patches, dans <code>/murkwater</code>, ment et se dérobe. <code>GET /api/patches/line/7</code> révèle un dialogue spécial avec trois questions (lore Berserk / Guts) :</p>
+<div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;questions&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">&quot;The woman who lifted thee out of the mire, beneath the hanging tree. What name did she give thee?&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">&quot;The mercenaries carried a name of thee to every battlefield. A blade as black as thy temper. What do they call thee?&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">&quot;The knight&#39;s house had a saying. He whispered it to the very end. &#39;Thou who art born of death, art...&#39; Finish it.&quot;</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span></code></pre></div>
+<p>Le client n&rsquo;utilise que <code>GET /api/patches/line/7</code>, mais un <code>OPTIONS</code> montre que la route accepte aussi <strong><code>POST</code></strong>. Le POST attend <code>{"answers": [...]}</code> (les indices renvoyés par une requête vide aident : <code>{"hint":"{ \"answers\": ? }"}</code>).</p>
+<p>Les réponses attendues (le prologue VTT donne la troisième : <em>« Thou who art born of death, art chosen »</em>) :</p>
+<ol>
+<li><code>Guts</code></li>
+<li><code>Black Swordsman</code></li>
+<li><code>chosen</code></li>
+</ol>
+<div class="code-block" data-lang="http"><div class="code-head"><span class="code-lang">http</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="err">POST /api/patches/line/7</span>
+<span class="err">{&quot;answers&quot;:[&quot;Guts&quot;,&quot;Black Swordsman&quot;,&quot;chosen&quot;]}</span></code></pre></div>
+<p>Réponse :</p>
+<div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;ok&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;fragment&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;words&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;b0rn_ch0s3n&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;text&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;... Take it anyway: a stone keeps ... The merchants of the Roundtable hold it now, and they will ask thee for a word before they part with it. These words.&quot;</span>
+<span class="p">}</span></code></pre></div>
+<p>→ <strong>Fragment II : <code>b0rn_ch0s3n</code></strong></p>
+<h2 id="etape-3-reclamer-les-objets-au-roundtable-et-forger-chez-hewg">Étape 3 — Réclamer les objets au Roundtable et forger chez Hewg</h2>
+<p>La route <code>POST /api/roundtable/redeem</code> accepte <code>{"code": "&lt;mot&gt;"}</code> avec un cooldown d&rsquo;environ 5 secondes entre deux requêtes (« The Husks are still listening to thy last word. ») :</p>
+<ol>
+<li><code>dr4g0n_sl4y3r</code> → donne le <strong>Greatsword</strong> :</li>
+</ol>
+<div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span><span class="nt">&quot;ok&quot;</span><span class="p">:</span><span class="kc">true</span><span class="p">,</span><span class="nt">&quot;item&quot;</span><span class="p">:</span><span class="s2">&quot;Greatsword&quot;</span><span class="p">,</span><span class="nt">&quot;again&quot;</span><span class="p">:</span><span class="kc">false</span><span class="p">,</span><span class="nt">&quot;text&quot;</span><span class="p">:</span><span class="s2">&quot;The Twin Maiden Husks bow. The Greatsword is brought from the carriage, and laid in thy keeping.&quot;</span><span class="p">}</span></code></pre></div>
+<ol start="2">
+<li>Après ~6 s, <code>b0rn_ch0s3n</code> → donne l&rsquo;<strong>Ancient Dragon Smithing Stone</strong> :</li>
+</ol>
+<div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span><span class="nt">&quot;ok&quot;</span><span class="p">:</span><span class="kc">true</span><span class="p">,</span><span class="nt">&quot;item&quot;</span><span class="p">:</span><span class="s2">&quot;Ancient Dragon Smithing Stone&quot;</span><span class="p">,</span><span class="nt">&quot;again&quot;</span><span class="p">:</span><span class="kc">false</span><span class="p">,</span><span class="err">...</span><span class="p">}</span></code></pre></div>
+<ol start="3">
+<li>Ensuite <code>POST /api/hewg/hone</code> avec <code>{}</code> forge l&rsquo;épée en <code>+25</code> et débloque Margit :</li>
+</ol>
+<div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span><span class="nt">&quot;ok&quot;</span><span class="p">:</span><span class="kc">true</span><span class="p">,</span><span class="nt">&quot;honed&quot;</span><span class="p">:</span><span class="kc">true</span><span class="p">,</span><span class="nt">&quot;text&quot;</span><span class="p">:</span><span class="s2">&quot;A dragon&#39;s stone. I&#39;ve not struck one in an age... Plus twenty-five ... It wants blood, Tarnished, not an anvil. Bear it to the Fell Omen at Stormveil&#39;s gate...&quot;</span><span class="p">}</span></code></pre></div>
+<p>La page <code>/margit</code> passe de <code>data-state="locked"</code> à <code>data-state="open"</code>.</p>
+<h2 id="etape-4-margit-le-fell-omen-fragment-iii">Étape 4 — Margit, le Fell Omen (Fragment III)</h2>
+<p>Le commentaire de <code>/js/margit.js</code> explique la mécanique (et la faille) :</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>// This page is an HONEST duel: one provoke opens his guard for a single strike,
+// and he is made whole the moment thou provokest again — so clicking fair, one
+// blow at a time, never fells him. ...
+// His guard yields only to blows that land FASTER than one opening should allow:
+// the stagger is checked, then the blade bites, and nothing binds the two.
+// Strike him in parallel and every blow in that one breath lands.</code></pre></div>
+<p>Expérimentalement :</p>
+<ul>
+<li><code>POST /api/margit/provoke</code> remet les PV à 500 et passe <code>staggered: true</code> ;</li>
+<li>un <code>POST /api/margit/strike</code> inflige 180 dégâts puis repasse <code>staggered: false</code> ;</li>
+<li>re-provoquer remet les PV à 500.</li>
+</ul>
+<p>Il faut donc envoyer <strong>plusieurs strikes en parallèle</strong> juste après un <code>provoke</code>, pendant que la garde est encore considérée ouverte par les handlers concurrents. On utilise 12 threads synchronisés par une <code>Barrier</code> :</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">r</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/api/margit/provoke&quot;</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="p">{})</span>
+<span class="c1"># ... 12 threads font POST /api/margit/strike simultanément ...</span></code></pre></div>
+<p>Résultats réels : plusieurs requêtes voient encore <code>staggered=true</code> et appliquent leurs dégâts ; l&rsquo;une renvoie :</p>
+<div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span><span class="nt">&quot;ok&quot;</span><span class="p">:</span><span class="kc">true</span><span class="p">,</span><span class="nt">&quot;done&quot;</span><span class="p">:</span><span class="kc">true</span><span class="p">,</span><span class="nt">&quot;won&quot;</span><span class="p">:</span><span class="kc">true</span><span class="p">,</span><span class="nt">&quot;hp&quot;</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span><span class="nt">&quot;fragment&quot;</span><span class="p">:</span><span class="mi">3</span><span class="p">,</span><span class="nt">&quot;words&quot;</span><span class="p">:</span><span class="s2">&quot;f3ll_0m3n&quot;</span><span class="p">,</span><span class="nt">&quot;text&quot;</span><span class="p">:</span><span class="s2">&quot;Whoever bears this sword, know that it was not forged for thee alone. The last of what was promised is written here: the note, gone sticky and red, falls open in thy hand.&quot;</span><span class="p">}</span></code></pre></div>
+<p>→ <strong>Fragment III : <code>f3ll_0m3n</code></strong></p>
+<p>Le script complet <code>challenges/web/elden-lord-the-forge/solve.py</code> enchaîne toutes les étapes (inscription, prologue, Caelid avec attente, oath Patches, redeem, hone, race Margit).</p>
+<h2 id="assemblage-final">Assemblage final</h2>
+<p>Le profil (<code>/profile</code>, section « Fragments of the Forge ») affiche les trois fragments dans l&rsquo;ordre :</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Fragment</th>
+<th>Source</th>
+<th>Mots</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I</td>
+<td>The carriage in Caelid</td>
+<td><code>dr4g0n_sl4y3r</code></td>
+</tr>
+<tr>
+<td>II</td>
+<td>Patches, keeping an oath</td>
+<td><code>b0rn_ch0s3n</code></td>
+</tr>
+<tr>
+<td>III</td>
+<td>The note, opened on Margit at Stormveil</td>
+<td><code>f3ll_0m3n</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>L&rsquo;énoncé demande de « forger les trois fragments en un seul » : on les concatène dans l&rsquo;ordre I → II → III avec <code>_</code> comme séparateur, dans le format standard <code>shellmates{...}</code> :</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{dr4g0n_sl4y3r_b0rn_ch0s3n_f3ll_0m3n}</code></pre></div>
+<h2 id="flag">Flag</h2>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{dr4g0n_sl4y3r_b0rn_ch0s3n_f3ll_0m3n}</code></pre></div>
+<h2 id="pourquoi-ca-marche-lecons-debutant">Pourquoi ça marche / leçons débutant</h2>
+<ul>
+<li><strong>Simulation côté client = code réutilisable côté serveur</strong> : quand le serveur rejoue le même fichier JS pour valider, on peut l&rsquo;exécuter localement et utiliser l&rsquo;état interne (non visible par un joueur normal) pour calculer une séquence gagnante optimale. Le seed fourni par le serveur ne protège pas contre ça.</li>
+<li><strong>Le temps réel minimal</strong> est une vérification à ne pas oublier : un run instantané est rejeté.</li>
+<li><strong>Les routes cachées existent</strong> : un <code>OPTIONS</code> sur <code>/api/patches/line/7</code> révèle le POST qui accepte les réponses, alors que le client ne fait que des GET.</li>
+<li><strong>Race condition</strong> : le serveur vérifie <code>staggered</code> puis applique les dégâts sans transaction/verrou ; des requêtes concurrentes passent toutes. En environnement réel, il faudrait une mise à jour atomique conditionnelle (ex. <code>UPDATE ... SET hp = hp - 180 WHERE staggered = true</code>).</li>
+<li><strong>Cooldown</strong> : <code>/api/roundtable/redeem</code> limite les appels rapprochés ; il faut attendre entre deux codes.</li>
+</ul>
+
+      <div class="article-end">
+        <div class="article-end-line"></div>
+        <span class="mono">// end of writeup</span>
+      </div>
+
+      <nav class="post-nav" aria-label="Writeup navigation">
+        <a class="post-nav-link prev" href="cursor-parallax.html" style="--cat:#5bd6ff"><span class="post-nav-label">← Previous writeup</span><strong>Cursor Parallax</strong><span class="post-nav-cat">Web</span></a>
+        <a class="post-nav-link next" href="elden-lord-the-two-halves.html" style="--cat:#5bd6ff"><span class="post-nav-label">→ Next writeup</span><strong>Elden Lord: The Two Halves</strong><span class="post-nav-cat">Web</span></a>
+      </nav>
+    </article>
+  </div>
+
+  <section class="section related-section">
+    <div class="container">
+      <div class="section-head related-head">
+        <div>
+          <span class="eyebrow">Keep reading</span>
+          <h2>More in Web</h2>
+        </div>
+        <a class="text-link" href="../categories/web.html">View category <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="mini-grid">
+        
+<a class="mini-card" href="../writeups/cursor-parallax.html" style="--cat:#5bd6ff">
+  <span class="mini-cat">Web</span>
+  <span class="mini-title">Cursor Parallax</span>
+  <span class="mini-foot">500 pts <span class="mini-arrow">→</span></span>
+</a>
+<a class="mini-card" href="../writeups/elden-lord-the-two-halves.html" style="--cat:#5bd6ff">
+  <span class="mini-cat">Web</span>
+  <span class="mini-title">Elden Lord: The Two Halves</span>
+  <span class="mini-foot">500 pts <span class="mini-arrow">→</span></span>
+</a>
+<a class="mini-card" href="../writeups/libraryvault.html" style="--cat:#5bd6ff">
+  <span class="mini-cat">Web</span>
+  <span class="mini-title">LibraryVault</span>
+  <span class="mini-foot">500 pts <span class="mini-arrow">→</span></span>
+</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a class="brand brand-sm" href="../index.html"><span class="brand-prompt">~/</span><span class="brand-name">c0ff33</span></a>
+      <p>CTF writeups, lab notes and the occasional dead end.<br>Written by c0ff33, rendered for the web.</p>
+    </div>
+    <div class="footer-links">
+      <div>
+        <span class="footer-title">Explore</span>
+        <a href="../index.html#writeups">All writeups</a>
+        <a href="../index.html#events">Events</a>
+        <a href="../index.html#categories">Categories</a>
+        <a href="../index.html#about">About</a>
+      </div>
+      <div>
+        <span class="footer-title">Categories</span>
+        <a href="../categories/web.html">Web</a>
+        <a href="../categories/forensics.html">Forensics</a>
+        <a href="../categories/misc.html">Misc</a>
+        <a href="../categories/rev.html">Reverse Engineering</a>
+        <a href="../categories/crypto.html">Cryptography</a>
+        <a href="../categories/pwn.html">Binary Exploitation</a>
+        <a href="../categories/blockchain.html">Blockchain</a>
+        <a href="../categories/game.html">Game</a>
+        <a href="../categories/osint.html">OSINT</a>
+      </div>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© 2026 c0ff33. All flags captured ethically.</span>
+    <span class="footer-build">built with python + markdown <span class="accent">·</span> no trackers</span>
+  </div>
+</footer>
+<button class="to-top" id="to-top" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../assets/js/app.js" defer></script>
+</body>
+</html>

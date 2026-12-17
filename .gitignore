@@ -7,3 +7,6 @@ __pycache__/
 /404.html
 /writeups/
 /categories/
+
+# Generated locally by build.py; the public copy lives in docs/
+/events/

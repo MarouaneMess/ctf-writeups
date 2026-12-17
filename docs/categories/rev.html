@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Reverse Engineering writeups — c0ff33</title>
-  <meta name="description" content="APKs, binaries and Minecraft redstone — taking things apart to see how they think. 5 AlphaCTF writeups by c0ff33.">
+  <meta name="description" content="APKs, binaries and Minecraft redstone — taking things apart to see how they think. 11 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta name="author" content="c0ff33">
   <meta name="theme-color" content="#07100c">
   <meta property="og:title" content="Reverse Engineering writeups — c0ff33">
-  <meta property="og:description" content="APKs, binaries and Minecraft redstone — taking things apart to see how they think. 5 AlphaCTF writeups by c0ff33.">
+  <meta property="og:description" content="APKs, binaries and Minecraft redstone — taking things apart to see how they think. 11 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="c0ff33 — CTF Writeups">
   <meta property="og:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Reverse Engineering writeups — c0ff33">
-  <meta name="twitter:description" content="APKs, binaries and Minecraft redstone — taking things apart to see how they think. 5 AlphaCTF writeups by c0ff33.">
+  <meta name="twitter:description" content="APKs, binaries and Minecraft redstone — taking things apart to see how they think. 11 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta name="twitter:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,6 +46,7 @@
     </a>
     <nav class="nav" id="site-nav" aria-label="Main navigation">
       <a href="../index.html#writeups">Writeups</a>
+      <a href="../index.html#events">Events</a>
       <a href="../index.html#categories" class="active">Categories</a>
       <a href="../index.html#about">About</a>
     </nav>
@@ -69,9 +70,9 @@
       <h1>Reverse Engineering</h1>
       <p>APKs, binaries and Minecraft redstone — taking things apart to see how they think.</p>
       <div class="cat-hero-meta">
-        <span><strong>5</strong> writeups</span>
+        <span><strong>11</strong> writeups</span>
         <span class="dot">·</span>
-        <span><strong>2,500</strong> points</span>
+        <span><strong>4,750</strong> points</span>
       </div>
     </div>
   </section>
@@ -84,6 +85,13 @@
           <input id="search" type="search" placeholder="Search in Reverse Engineering…" autocomplete="off" spellcheck="false">
           <kbd>/</kbd>
         </label>
+        
+          <label class="select-wrap">
+            <span>Event</span>
+            <select id="event-filter">
+              <option value="all">All events</option><option value="bsides-2k26">BSides Algiers 2k26</option><option value="alphactf-2026">AlphaCTF 2026</option>
+            </select>
+          </label>
         <label class="select-wrap">
           <span>Difficulty</span>
           <select id="difficulty-filter">
@@ -96,13 +104,14 @@
         </label>
       </div>
       <div class="results-line">
-        <span id="results-count">5 writeups</span>
+        <span id="results-count">11 writeups</span>
         <button class="clear-btn" id="clear-filters" type="button" hidden>Clear filters ×</button>
       </div>
       <div class="cards" id="cards">
         
 <article class="card" data-card
   data-category="rev"
+  data-event="alphactf-2026"
   data-difficulty="hard"
   data-title="echofeed"
   data-points="500"
@@ -114,6 +123,7 @@
       <span class="badge badge-cat" style="--cat:#ff6ac1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span>Reverse Engineering</span></span>
       <span class="card-points">500<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">EchoFeed</h3>
     <p class="card-excerpt">An Android group-chat app where everyone sees the public feed but not private messages. Decompile the APK, understand auth, and read more than allowed.</p>
     <div class="card-tags"><span class="tag">android</span><span class="tag">apk</span><span class="tag">jadx</span></div>
@@ -126,6 +136,7 @@
 </article>
 <article class="card" data-card
   data-category="rev"
+  data-event="alphactf-2026"
   data-difficulty="easy"
   data-title="noobvsprovshacker"
   data-points="500"
@@ -137,6 +148,7 @@
       <span class="badge badge-cat" style="--cat:#ff6ac1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span>Reverse Engineering</span></span>
       <span class="card-points">500<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">noobvsprovshacker</h3>
     <p class="card-excerpt">A Minecraft 26.3 world with a redstone circuit. Show off your redstone skills, read the binary, and decode the flag.</p>
     <div class="card-tags"><span class="tag">minecraft</span><span class="tag">redstone</span><span class="tag">world data</span></div>
@@ -149,6 +161,7 @@
 </article>
 <article class="card" data-card
   data-category="rev"
+  data-event="alphactf-2026"
   data-difficulty="easy"
   data-title="crazy encryptor"
   data-points="500"
@@ -160,6 +173,7 @@
       <span class="badge badge-cat" style="--cat:#ff6ac1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span>Reverse Engineering</span></span>
       <span class="card-points">500<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">Crazy Encryptor</h3>
     <p class="card-excerpt">The custom encryptor is AES-128-ECB with a static 16-byte key sitting in the binary.</p>
     <div class="card-tags"><span class="tag">aes</span><span class="tag">static key</span><span class="tag">reverse engineering</span></div>
@@ -172,6 +186,7 @@
 </article>
 <article class="card" data-card
   data-category="rev"
+  data-event="alphactf-2026"
   data-difficulty="easy"
   data-title="dead letter"
   data-points="500"
@@ -183,6 +198,7 @@
       <span class="badge badge-cat" style="--cat:#ff6ac1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span>Reverse Engineering</span></span>
       <span class="card-points">500<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">Dead Letter</h3>
     <p class="card-excerpt">A four-byte postmark XOR key and a fixed permutation over 4-byte groups. Inverting it is the whole challenge.</p>
     <div class="card-tags"><span class="tag">xor</span><span class="tag">permutation</span><span class="tag">reverse engineering</span></div>
@@ -195,6 +211,7 @@
 </article>
 <article class="card" data-card
   data-category="rev"
+  data-event="alphactf-2026"
   data-difficulty="medium"
   data-title="torn ticket"
   data-points="500"
@@ -206,11 +223,162 @@
       <span class="badge badge-cat" style="--cat:#ff6ac1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span>Reverse Engineering</span></span>
       <span class="card-points">500<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">Torn Ticket</h3>
     <p class="card-excerpt">A core dump&#x27;s return addresses reconstruct the lost 200-bit input, one branch target at a time.</p>
     <div class="card-tags"><span class="tag">core dump</span><span class="tag">return addresses</span><span class="tag">bit reconstruction</span></div>
     <div class="card-foot">
       <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>2 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="rev"
+  data-event="bsides-2k26"
+  data-difficulty="medium"
+  data-title="chained wordle"
+  data-points="500"
+  data-search="chained wordle reverse engineering medium solved quatre sections elf chiffrées par xorshift32 et une chaîne de hashs md5 : les trois mots du flag se retrouvent par variantes leet. elf xorshift32 md5 bruteforce shellmates{3x3cut3_th3n_d3crypt} "
+  style="--cat:#ff6ac1">
+  <a class="card-link" href="../writeups/chained-wordle.html" aria-label="Read Chained Wordle writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff6ac1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span>Reverse Engineering</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Chained Wordle</h3>
+    <p class="card-excerpt">Quatre sections ELF chiffrées par xorshift32 et une chaîne de hashs MD5 : les trois mots du flag se retrouvent par variantes leet.</p>
+    <div class="card-tags"><span class="tag">elf</span><span class="tag">xorshift32</span><span class="tag">md5</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="rev"
+  data-event="bsides-2k26"
+  data-difficulty="easy"
+  data-title="codecracker"
+  data-points="250"
+  data-search="codecracker reverse engineering easy solved une appimage electron à reconstituer depuis deux morceaux : le code de la safe est caché dans renderer.js derrière un xor. electron appimage xor warmup shellmates{w3lc0m3_t0_th3_cr3w_r00k13} "
+  style="--cat:#ff6ac1">
+  <a class="card-link" href="../writeups/codecracker.html" aria-label="Read CodeCracker writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff6ac1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span>Reverse Engineering</span></span>
+      <span class="card-points">250<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">CodeCracker</h3>
+    <p class="card-excerpt">Une AppImage Electron à reconstituer depuis deux morceaux : le code de la safe est caché dans renderer.js derrière un XOR.</p>
+    <div class="card-tags"><span class="tag">electron</span><span class="tag">appimage</span><span class="tag">xor</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="rev"
+  data-event="bsides-2k26"
+  data-difficulty="medium"
+  data-title="lastmission"
+  data-points="250"
+  data-search="lastmission reverse engineering medium solved une appimage upxée, une séquence de six actions à retrouver dans recovery_tape, puis aes-gcm pour révéler la photo du port. appimage upx aes-gcm forensics visuelle shellmates{th3_l4st_fr4m3_n3v3r_l13s} "
+  style="--cat:#ff6ac1">
+  <a class="card-link" href="../writeups/lastmission.html" aria-label="Read LastMission writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff6ac1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span>Reverse Engineering</span></span>
+      <span class="card-points">250<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">LastMission</h3>
+    <p class="card-excerpt">Une AppImage UPXée, une séquence de six actions à retrouver dans recovery_tape, puis AES-GCM pour révéler la photo du port.</p>
+    <div class="card-tags"><span class="tag">appimage</span><span class="tag">upx</span><span class="tag">aes-gcm</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="rev"
+  data-event="bsides-2k26"
+  data-difficulty="insane"
+  data-title="old and not reliable"
+  data-points="500"
+  data-search="old and not reliable reverse engineering insane solved un format d&#x27;image arim piégé : le chunk cmt déborde la pile, le chunk pix est un loader qui déchiffre un elf upx via memfd. arim rop upx memfd aes-ctr shellmates{m3mfd_3x3c_th3_l4st_f4ult_n3v3r_r4n} "
+  style="--cat:#ff6ac1">
+  <a class="card-link" href="../writeups/old-and-not-reliable.html" aria-label="Read Old and Not Reliable writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff6ac1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span>Reverse Engineering</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Old and Not Reliable</h3>
+    <p class="card-excerpt">Un format d&#x27;image ARIM piégé : le chunk CMT déborde la pile, le chunk PIX est un loader qui déchiffre un ELF UPX via memfd.</p>
+    <div class="card-tags"><span class="tag">arim</span><span class="tag">rop</span><span class="tag">upx</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="rev"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="signalta3bladi"
+  data-points="500"
+  data-search="signalta3bladi reverse engineering hard solved un téléphone android et une app de messagerie type signal : le link code traîne dans un snapshot, puis hkdf et chacha20 livrent les messages. android react-native hermes chacha20 shellmates{w4sl4_s34l3d_bu7_n07_s3cr37} "
+  style="--cat:#ff6ac1">
+  <a class="card-link" href="../writeups/signalta3bladi.html" aria-label="Read SignalTa3Bladi writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff6ac1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span>Reverse Engineering</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">SignalTa3Bladi</h3>
+    <p class="card-excerpt">Un téléphone Android et une app de messagerie type Signal : le link code traîne dans un snapshot, puis HKDF et ChaCha20 livrent les messages.</p>
+    <div class="card-tags"><span class="tag">android</span><span class="tag">react-native</span><span class="tag">hermes</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="rev"
+  data-event="bsides-2k26"
+  data-difficulty="easy"
+  data-title="theescape"
+  data-points="250"
+  data-search="theescape reverse engineering easy solved quatre bornes radio et un jeu d&#x27;évasion : on reproduit receive(), on dérive la clé aes-gcm et on déchiffre le flag. aes-gcm python radio warmup shellmates{n0_r04dbl0ck_st0ps_th3_cr3w} "
+  style="--cat:#ff6ac1">
+  <a class="card-link" href="../writeups/theescape.html" aria-label="Read TheEscape writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff6ac1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span>Reverse Engineering</span></span>
+      <span class="card-points">250<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">TheEscape</h3>
+    <p class="card-excerpt">Quatre bornes radio et un jeu d&#x27;évasion : on reproduit receive(), on dérive la clé AES-GCM et on déchiffre le flag.</p>
+    <div class="card-tags"><span class="tag">aes-gcm</span><span class="tag">python</span><span class="tag">radio</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -236,6 +404,7 @@
       <div>
         <span class="footer-title">Explore</span>
         <a href="../index.html#writeups">All writeups</a>
+        <a href="../index.html#events">Events</a>
         <a href="../index.html#categories">Categories</a>
         <a href="../index.html#about">About</a>
       </div>
@@ -247,6 +416,7 @@
         <a href="../categories/rev.html">Reverse Engineering</a>
         <a href="../categories/crypto.html">Cryptography</a>
         <a href="../categories/pwn.html">Binary Exploitation</a>
+        <a href="../categories/blockchain.html">Blockchain</a>
         <a href="../categories/game.html">Game</a>
         <a href="../categories/osint.html">OSINT</a>
       </div>

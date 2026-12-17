@@ -283,10 +283,12 @@
   var emptyState = document.getElementById("empty-state");
   var clearButton = document.getElementById("clear-filters");
   var difficultySelect = document.getElementById("difficulty-filter");
+  var eventSelect = document.getElementById("event-filter");
   var sortSelect = document.getElementById("sort-select");
   var chips = Array.prototype.slice.call(document.querySelectorAll("[data-filter]"));
   var cards = Array.prototype.slice.call(document.querySelectorAll("[data-card]"));
   var activeCategory = "all";
+  var activeEvent = "all";
   var originalCards = cards.slice();
 
   function plural(count, singular, pluralWord) {
@@ -298,13 +300,16 @@
 
     var query = searchInput ? searchInput.value.trim().toLowerCase() : "";
     var difficulty = difficultySelect ? difficultySelect.value : "all";
+    var eventValue = eventSelect ? eventSelect.value : activeEvent;
+    activeEvent = eventValue;
     var shown = 0;
 
     cards.forEach(function (card) {
       var matchesQuery = !query || (card.getAttribute("data-search") || "").indexOf(query) !== -1;
       var matchesCategory = activeCategory === "all" || card.getAttribute("data-category") === activeCategory;
       var matchesDifficulty = difficulty === "all" || card.getAttribute("data-difficulty") === difficulty;
-      var visible = matchesQuery && matchesCategory && matchesDifficulty;
+      var matchesEvent = eventValue === "all" || card.getAttribute("data-event") === eventValue;
+      var visible = matchesQuery && matchesCategory && matchesDifficulty && matchesEvent;
 
       card.hidden = !visible;
       if (visible) {
@@ -322,7 +327,7 @@
     }
 
     if (clearButton) {
-      clearButton.hidden = !(query || activeCategory !== "all" || difficulty !== "all");
+      clearButton.hidden = !(query || activeCategory !== "all" || difficulty !== "all" || eventValue !== "all");
     }
 
     updateUrl(query, difficulty);
@@ -339,6 +344,9 @@
 
     if (difficulty !== "all") url.searchParams.set("diff", difficulty);
     else url.searchParams.delete("diff");
+
+    if (eventValue !== "all") url.searchParams.set("event", eventValue);
+    else url.searchParams.delete("event");
 
     try {
       history.replaceState(null, "", url.toString());
@@ -398,6 +406,13 @@
       difficultySelect.addEventListener("change", filterCards);
     }
 
+    if (eventSelect) {
+      eventSelect.addEventListener("change", function () {
+        activeEvent = eventSelect.value;
+        filterCards();
+      });
+    }
+
     if (sortSelect) {
       sortSelect.addEventListener("change", function () {
         sortCards(sortSelect.value);
@@ -414,6 +429,8 @@
           chip.setAttribute("aria-pressed", active ? "true" : "false");
         });
         if (difficultySelect) difficultySelect.value = "all";
+        if (eventSelect) eventSelect.value = "all";
+        activeEvent = "all";
         filterCards();
         if (searchInput) searchInput.focus();
       });
@@ -429,17 +446,32 @@
           chip.setAttribute("aria-pressed", active ? "true" : "false");
         });
         if (difficultySelect) difficultySelect.value = "all";
+        if (eventSelect) eventSelect.value = "all";
+        activeEvent = "all";
         filterCards();
       });
     });
 
-    // Restore state from ?q=, ?cat= and ?diff=
+    // Restore state from ?q=, ?cat=, ?diff= and ?event=
     var params = new URLSearchParams(window.location.search);
     var initialQuery = params.get("q");
     var initialCategory = params.get("cat");
     var initialDifficulty = params.get("diff");
+    var initialEvent = params.get("event");
 
     if (initialQuery && searchInput) searchInput.value = initialQuery;
+    if (initialEvent && eventSelect) {
+      var knownEvent = Array.prototype.some.call(
+        eventSelect.options,
+        function (option) {
+          return option.value === initialEvent;
+        }
+      );
+      if (knownEvent) {
+        eventSelect.value = initialEvent;
+        activeEvent = initialEvent;
+      }
+    }
     if (initialDifficulty && difficultySelect) {
       var knownDifficulty = Array.prototype.some.call(
         difficultySelect.options,

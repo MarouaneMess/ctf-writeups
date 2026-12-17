@@ -26,12 +26,14 @@ python3 -m http.server 8080
 ```
 .
 ├── build.py                 # static site generator
-├── content/writeups/        # source Markdown (safe to edit)
+├── content/writeups/        # source Markdown (safe to edit; bsides-2k26/ = BSides Algiers writeups)
+├── events_data.py           # metadata for the BSides Algiers 2k26 event
 ├── assets/
 │   ├── css/style.css        # theme + article typography
 │   ├── js/app.js            # search, filters, TOC, theme, terminal
 │   └── img/                 # screenshots and recovered images
 ├── writeups/                # generated challenge pages
+├── events/                  # generated event archive pages (alphactf-2026, bsides-2k26)
 ├── categories/              # generated category pages
 ├── index.html               # generated home page
 ├── 404.html                 # generated not-found page

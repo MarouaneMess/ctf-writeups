@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Misc writeups — c0ff33</title>
-  <meta name="description" content="Jails, agents, weird logic and everything that refuses to fit a box. 6 AlphaCTF writeups by c0ff33.">
+  <meta name="description" content="Jails, agents, weird logic and everything that refuses to fit a box. 9 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta name="author" content="c0ff33">
   <meta name="theme-color" content="#07100c">
   <meta property="og:title" content="Misc writeups — c0ff33">
-  <meta property="og:description" content="Jails, agents, weird logic and everything that refuses to fit a box. 6 AlphaCTF writeups by c0ff33.">
+  <meta property="og:description" content="Jails, agents, weird logic and everything that refuses to fit a box. 9 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="c0ff33 — CTF Writeups">
   <meta property="og:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Misc writeups — c0ff33">
-  <meta name="twitter:description" content="Jails, agents, weird logic and everything that refuses to fit a box. 6 AlphaCTF writeups by c0ff33.">
+  <meta name="twitter:description" content="Jails, agents, weird logic and everything that refuses to fit a box. 9 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta name="twitter:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,6 +46,7 @@
     </a>
     <nav class="nav" id="site-nav" aria-label="Main navigation">
       <a href="../index.html#writeups">Writeups</a>
+      <a href="../index.html#events">Events</a>
       <a href="../index.html#categories" class="active">Categories</a>
       <a href="../index.html#about">About</a>
     </nav>
@@ -69,9 +70,9 @@
       <h1>Misc</h1>
       <p>Jails, agents, weird logic and everything that refuses to fit a box.</p>
       <div class="cat-hero-meta">
-        <span><strong>6</strong> writeups</span>
+        <span><strong>9</strong> writeups</span>
         <span class="dot">·</span>
-        <span><strong>2,793</strong> points</span>
+        <span><strong>3,843</strong> points</span>
       </div>
     </div>
   </section>
@@ -84,6 +85,13 @@
           <input id="search" type="search" placeholder="Search in Misc…" autocomplete="off" spellcheck="false">
           <kbd>/</kbd>
         </label>
+        
+          <label class="select-wrap">
+            <span>Event</span>
+            <select id="event-filter">
+              <option value="all">All events</option><option value="bsides-2k26">BSides Algiers 2k26</option><option value="alphactf-2026">AlphaCTF 2026</option>
+            </select>
+          </label>
         <label class="select-wrap">
           <span>Difficulty</span>
           <select id="difficulty-filter">
@@ -96,13 +104,14 @@
         </label>
       </div>
       <div class="results-line">
-        <span id="results-count">6 writeups</span>
+        <span id="results-count">9 writeups</span>
         <button class="clear-btn" id="clear-filters" type="button" hidden>Clear filters ×</button>
       </div>
       <div class="cards" id="cards">
         
 <article class="card" data-card
   data-category="misc"
+  data-event="alphactf-2026"
   data-difficulty="hard"
   data-title="chouf w ma touchich"
   data-points="500"
@@ -114,6 +123,7 @@
       <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
       <span class="card-points">500<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">chouf w ma touchich</h3>
     <p class="card-excerpt">A Python AST jail strips every function call and import, then runs your code with empty builtins. Look at the interpreter, but don’t touch it.</p>
     <div class="card-tags"><span class="tag">python</span><span class="tag">ast jail</span><span class="tag">sandbox escape</span></div>
@@ -126,6 +136,7 @@
 </article>
 <article class="card" data-card
   data-category="misc"
+  data-event="alphactf-2026"
   data-difficulty="medium"
   data-title="overcast"
   data-points="500"
@@ -137,6 +148,7 @@
       <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
       <span class="card-points">500<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">Overcast</h3>
     <p class="card-excerpt">XSS in a PDF renderer leads to IMDS credentials, an AgentCore code interpreter, a golden-image hijack and a Secrets Manager flag.</p>
     <div class="card-tags"><span class="tag">cloud</span><span class="tag">aws</span><span class="tag">imds</span></div>
@@ -149,6 +161,7 @@
 </article>
 <article class="card" data-card
   data-category="misc"
+  data-event="alphactf-2026"
   data-difficulty="easy"
   data-title="alla hassiba"
   data-points="500"
@@ -160,6 +173,7 @@
       <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
       <span class="card-points">500<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">alla hassiba</h3>
     <p class="card-excerpt">A Python AST calculator jail. Reach a dangerous subclass through allowed Call/Attribute/Subscript nodes and break out of the sandbox.</p>
     <div class="card-tags"><span class="tag">python</span><span class="tag">ast jail</span><span class="tag">sandbox escape</span></div>
@@ -172,6 +186,7 @@
 </article>
 <article class="card" data-card
   data-category="misc"
+  data-event="alphactf-2026"
   data-difficulty="medium"
   data-title="maynsach"
   data-points="378"
@@ -183,6 +198,7 @@
       <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
       <span class="card-points">378<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">maynsach</h3>
     <p class="card-excerpt">A deleted commit, a stash and a dangling blob each hold one fragment of the flag.</p>
     <div class="card-tags"><span class="tag">git</span><span class="tag">dangling blobs</span><span class="tag">stash</span></div>
@@ -195,6 +211,7 @@
 </article>
 <article class="card" data-card
   data-category="misc"
+  data-event="alphactf-2026"
   data-difficulty="medium"
   data-title="gtlk maynsach"
   data-points="415"
@@ -206,6 +223,7 @@
       <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
       <span class="card-points">415<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 2026</div>
     <h3 class="card-title">gtlk maynsach</h3>
     <p class="card-excerpt">git replace, a packfile, an encrypted ZIP and a dangling tree hide the flag pieces from normal Git commands.</p>
     <div class="card-tags"><span class="tag">git</span><span class="tag">git replace</span><span class="tag">packfile</span></div>
@@ -218,6 +236,7 @@
 </article>
 <article class="card" data-card
   data-category="misc"
+  data-event="alphactf-2026"
   data-difficulty="insane"
   data-title="agent-fares"
   data-points="500"
@@ -229,12 +248,88 @@
       <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
       <span class="card-points">500<small>pts</small></span>
     </div>
+    <div class="card-event">AlphaCTF 4.0</div>
     <h3 class="card-title">agent-fares</h3>
     <p class="card-excerpt">A mail-like Flask app, an AI agent that reviews collaboration requests, and a password reused everywhere. A long investigation log — the final step is still open.</p>
     <div class="card-tags"><span class="tag">ai agent</span><span class="tag">flask</span><span class="tag">prompt injection</span></div>
     <div class="card-foot">
       <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>11 min read</span>
       <span class="status status-open"><span class="status-dot"></span>Investigation log</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="misc"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="pivot"
+  data-points="500"
+  data-search="pivot misc hard solved path traversal encodé, ssrf sur 127.1 et zip-slip dans un hook : une chaîne complète du conteneur jusqu&#x27;au flag root. path traversal ssrf zip slip docker shellmates{r34d_f3tch_p1v0t_z1p_sl1p_r00t} "
+  style="--cat:#c792ea">
+  <a class="card-link" href="../writeups/pivot.html" aria-label="Read Pivot writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Pivot</h3>
+    <p class="card-excerpt">Path traversal encodé, SSRF sur 127.1 et zip-slip dans un hook : une chaîne complète du conteneur jusqu&#x27;au flag root.</p>
+    <div class="card-tags"><span class="tag">path traversal</span><span class="tag">ssrf</span><span class="tag">zip slip</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="misc"
+  data-event="bsides-2k26"
+  data-difficulty="medium"
+  data-title="polyglot"
+  data-points="500"
+  data-search="polyglot misc medium solved un fichier de 229 octets valide en python, node, ruby et bash : les différences de chaînes et commentaires font imprimer le token. polyglot python node ruby bash shellmates{0n3_f1l3_f0ur_t0ngu3s_r34l_p0lygl0t} "
+  style="--cat:#c792ea">
+  <a class="card-link" href="../writeups/polyglot.html" aria-label="Read Polyglot writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Polyglot</h3>
+    <p class="card-excerpt">Un fichier de 229 octets valide en Python, Node, Ruby et Bash : les différences de chaînes et commentaires font imprimer le token.</p>
+    <div class="card-tags"><span class="tag">polyglot</span><span class="tag">python</span><span class="tag">node</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="misc"
+  data-event="bsides-2k26"
+  data-difficulty="easy"
+  data-title="sanity check"
+  data-points="50"
+  data-search="sanity check misc easy solved le welcome classique : rejoindre le discord officiel et lire le salon des annonces — en évitant le placeholder du règlement. discord sanity-check warmup shellmates{th4nk5_f0r_j01n1ng_0ur_d1sc0rd} "
+  style="--cat:#c792ea">
+  <a class="card-link" href="../writeups/sanity-check.html" aria-label="Read Sanity Check writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
+      <span class="card-points">50<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Sanity Check</h3>
+    <p class="card-excerpt">Le welcome classique : rejoindre le Discord officiel et lire le salon des annonces — en évitant le placeholder du règlement.</p>
+    <div class="card-tags"><span class="tag">discord</span><span class="tag">sanity-check</span><span class="tag">warmup</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
   </a>
@@ -259,6 +354,7 @@
       <div>
         <span class="footer-title">Explore</span>
         <a href="../index.html#writeups">All writeups</a>
+        <a href="../index.html#events">Events</a>
         <a href="../index.html#categories">Categories</a>
         <a href="../index.html#about">About</a>
       </div>
@@ -270,6 +366,7 @@
         <a href="../categories/rev.html">Reverse Engineering</a>
         <a href="../categories/crypto.html">Cryptography</a>
         <a href="../categories/pwn.html">Binary Exploitation</a>
+        <a href="../categories/blockchain.html">Blockchain</a>
         <a href="../categories/game.html">Game</a>
         <a href="../categories/osint.html">OSINT</a>
       </div>
