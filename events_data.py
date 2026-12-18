@@ -142,8 +142,8 @@ BSIDES_CHALLENGES = [
         'tags': ['lattice', 'hnp', 'lll', 'cvp', 'truncated'],
     },
     {
-        'slug': 'trails',
-        'file': 'bsides-2k26/trails.md',
+        'slug': 'trails-123',
+        'file': 'bsides-2k26/trails-123.md',
         'title': 'Trails',
         'category': 'crypto',
         'points': 500,
@@ -151,9 +151,9 @@ BSIDES_CHALLENGES = [
         'author': 'krypt00',
         'event': 'BSides Algiers 2k26',
         'status': 'solved',
-        'flag': 'shellmates{49512127861f5e4d6f0e7d2012374532}',
-        'excerpt': 'Un RSA dont il manque x, y et z : les valeurs conservées permettent de reconstruire p et q et de déchiffrer le flag.',
-        'tags': ['rsa', 'trails', 'number theory'],
+        'flag': 'shellmates{f3272c9f33b998f0c8b270486ef2cd46}',
+        'excerpt': 'La version corrigée de Trails : retrouver x, y, z via une cubique modulo g (PGCD, Cantor-Zassenhaus, Tonelli-Shanks), puis reconstruire p et q.',
+        'tags': ['rsa', 'trails', 'finite fields', 'cantor-zassenhaus', 'tonelli-shanks'],
     },
     {
         'slug': 'zucker',
