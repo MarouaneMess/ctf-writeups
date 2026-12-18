@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Web writeups — c0ff33</title>
-  <meta name="description" content="Auth bypasses, injection and trust issues in the browser-facing layer. 12 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
+  <meta name="description" content="Auth bypasses, injection and trust issues in the browser-facing layer. 16 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta name="author" content="c0ff33">
   <meta name="theme-color" content="#07100c">
   <meta property="og:title" content="Web writeups — c0ff33">
-  <meta property="og:description" content="Auth bypasses, injection and trust issues in the browser-facing layer. 12 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
+  <meta property="og:description" content="Auth bypasses, injection and trust issues in the browser-facing layer. 16 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="c0ff33 — CTF Writeups">
   <meta property="og:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Web writeups — c0ff33">
-  <meta name="twitter:description" content="Auth bypasses, injection and trust issues in the browser-facing layer. 12 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
+  <meta name="twitter:description" content="Auth bypasses, injection and trust issues in the browser-facing layer. 16 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta name="twitter:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -74,9 +74,9 @@
       <h1>Web</h1>
       <p>Auth bypasses, injection and trust issues in the browser-facing layer.</p>
       <div class="cat-hero-meta">
-        <span><strong>12</strong> writeups</span>
+        <span><strong>16</strong> writeups</span>
         <span class="dot">·</span>
-        <span><strong>6,000</strong> points</span>
+        <span><strong>8,000</strong> points</span>
       </div>
     </div>
   </section>
@@ -108,7 +108,7 @@
         </label>
       </div>
       <div class="results-line">
-        <span id="results-count">12 writeups</span>
+        <span id="results-count">16 writeups</span>
         <button class="clear-btn" id="clear-filters" type="button" hidden>Clear filters ×</button>
       </div>
       <div class="cards" id="cards">
@@ -266,6 +266,31 @@
 <article class="card" data-card
   data-category="web"
   data-event="bsides-2k26"
+  data-difficulty="insane"
+  data-title="elden lord: messmer the impaler"
+  data-points="500"
+  data-search="elden lord: messmer the impaler web insane solved ssti jinja2 non sandboxée sur /decree avec blacklist : {% print(...) %}, request et attributs dynamiques permettent d’atteindre open et de lire /srv/flag.txt. jinja2 ssti blacklist bypass shadow keep shellmates{m3ssm3r_th3_1mp4l3rs_fl4m3} al coach"
+  style="--cat:#5bd6ff">
+  <a class="card-link" href="../writeups/elden-lord-messmer-the-impaler.html" aria-label="Read Elden Lord: Messmer the Impaler writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Elden Lord: Messmer the Impaler</h3>
+    <p class="card-excerpt">SSTI Jinja2 non sandboxée sur /decree avec blacklist : {% print(...) %}, request et attributs dynamiques permettent d’atteindre open et de lire /srv/flag.txt.</p>
+    <div class="card-tags"><span class="tag">jinja2</span><span class="tag">ssti</span><span class="tag">blacklist bypass</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>8 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="web"
+  data-event="bsides-2k26"
   data-difficulty="hard"
   data-title="elden lord: the forge"
   data-points="500"
@@ -283,6 +308,56 @@
     <div class="card-tags"><span class="tag">game logic</span><span class="tag">race condition</span><span class="tag">hidden endpoint</span></div>
     <div class="card-foot">
       <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="web"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="elden lord: the hidden dimension"
+  data-points="500"
+  data-search="elden lord: the hidden dimension web hard solved le proxy go bloque /hidden-dimension par substring mais laisse passer une seconde requête pipelinée dans le corps bufferisé : smuggling vers le backend qui renvoie le flag dans un png. request smuggling go proxy http pipeline hidden dimension shellmates{sl1pp3d_thr0ugh_th3_s34ms} al coach"
+  style="--cat:#5bd6ff">
+  <a class="card-link" href="../writeups/elden-lord-the-hidden-dimension.html" aria-label="Read Elden Lord: The Hidden Dimension writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Elden Lord: The Hidden Dimension</h3>
+    <p class="card-excerpt">Le proxy Go bloque /hidden-dimension par substring mais laisse passer une seconde requête pipelinée dans le corps bufferisé : smuggling vers le backend qui renvoie le flag dans un PNG.</p>
+    <div class="card-tags"><span class="tag">request smuggling</span><span class="tag">go proxy</span><span class="tag">http pipeline</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="web"
+  data-event="bsides-2k26"
+  data-difficulty="insane"
+  data-title="elden lord: the protectors of the erdtree"
+  data-points="500"
+  data-search="elden lord: the protectors of the erdtree web insane solved prototype pollution via deepmerge sur /morgott/configure pour obtenir firsthalf, puis rce handlebars 4.7.8 (constructor → function → process.env.radagon_flag) pour secondhalf. prototype pollution handlebars rce deepmerge shellmates{y0u_4r3_th3_3ld3n_l0rd_54c21bdf2075} al coach"
+  style="--cat:#5bd6ff">
+  <a class="card-link" href="../writeups/elden-lord-the-protectors-of-the-erdtree.html" aria-label="Read Elden Lord: The Protectors of the Erdtree writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Elden Lord: The Protectors of the Erdtree</h3>
+    <p class="card-excerpt">Prototype pollution via deepMerge sur /morgott/configure pour obtenir firstHalf, puis RCE Handlebars 4.7.8 (constructor → Function → process.env.RADAGON_FLAG) pour secondHalf.</p>
+    <div class="card-tags"><span class="tag">prototype pollution</span><span class="tag">handlebars</span><span class="tag">rce</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>8 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -333,6 +408,31 @@
     <div class="card-tags"><span class="tag">sqlite</span><span class="tag">oracle</span><span class="tag">md5</span></div>
     <div class="card-foot">
       <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="web"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="margin call"
+  data-points="500"
+  data-search="margin call web hard solved un bot playwright de revue staff : ancrage css + titre rtl + container queries détournent tab+enter vers « send reply » au lieu de « save internal », publiant le brouillon contenant le flag. playwright css anchor positioning bot rtl ui confusion shellmates{th3_m4rg1n_m4d3_th3_c4ll} opxp"
+  style="--cat:#5bd6ff">
+  <a class="card-link" href="../writeups/margin-call.html" aria-label="Read Margin Call writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#5bd6ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3Z"/></svg><span>Web</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Margin Call</h3>
+    <p class="card-excerpt">Un bot Playwright de revue staff : ancrage CSS + titre RTL + container queries détournent Tab+Enter vers « Send reply » au lieu de « Save internal », publiant le brouillon contenant le flag.</p>
+    <div class="card-tags"><span class="tag">playwright</span><span class="tag">css anchor positioning</span><span class="tag">bot</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
