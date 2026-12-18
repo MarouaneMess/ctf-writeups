@@ -95,11 +95,11 @@
   <section class="stats" aria-label="Site statistics">
     <div class="container stats-grid">
       <div class="stat">
-        <span class="stat-value" data-count="80">80</span>
+        <span class="stat-value" data-count="83">83</span>
         <span class="stat-label">writeups</span>
       </div>
       <div class="stat">
-        <span class="stat-value" data-count="37920" data-format="comma">37,920</span>
+        <span class="stat-value" data-count="39420" data-format="comma">39,420</span>
         <span class="stat-label">points documented</span>
       </div>
       <div class="stat">
@@ -107,7 +107,7 @@
         <span class="stat-label">categories</span>
       </div>
       <div class="stat">
-        <span class="stat-value" data-count="75">75</span>
+        <span class="stat-value" data-count="78">78</span>
         <span class="stat-label">flags captured</span>
       </div>
     </div>
@@ -134,8 +134,8 @@
   <p class="event-blurb">The BSides Algiers 2k26 archive — warmup, crypto, pwn, reverse, web, forensics, blockchain and misc challenges, with Ghidra, tshark and hexdump captures.</p>
   <div class="event-cats">Blockchain · Cryptography · Forensics · Misc · Binary Exploitation · Reverse Engineering</div>
   <div class="event-meta">
-    <span><strong>45</strong> writeups</span>
-    <span><strong>20,000</strong> pts</span>
+    <span><strong>48</strong> writeups</span>
+    <span><strong>21,500</strong> pts</span>
   </div>
 </a>
 <a class="event-card" href="events/alphactf-2026.html" style="--ev:#ffb86b">
@@ -202,11 +202,11 @@
       </div>
 
       <div class="filters" id="filters" role="group" aria-label="Filter by category">
-        <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">All <span>80</span></button><button class="chip" type="button" data-filter="web" aria-pressed="false" style="--cat:#5bd6ff">Web <span>12</span></button><button class="chip" type="button" data-filter="forensics" aria-pressed="false" style="--cat:#ffb86b">Forensics <span>11</span></button><button class="chip" type="button" data-filter="misc" aria-pressed="false" style="--cat:#c792ea">Misc <span>9</span></button><button class="chip" type="button" data-filter="rev" aria-pressed="false" style="--cat:#ff6ac1">Reverse Engineering <span>14</span></button><button class="chip" type="button" data-filter="crypto" aria-pressed="false" style="--cat:#64d8cb">Cryptography <span>16</span></button><button class="chip" type="button" data-filter="pwn" aria-pressed="false" style="--cat:#ff5555">Binary Exploitation <span>12</span></button><button class="chip" type="button" data-filter="blockchain" aria-pressed="false" style="--cat:#f5c2e7">Blockchain <span>2</span></button><button class="chip" type="button" data-filter="game" aria-pressed="false" style="--cat:#f1fa8c">Game <span>2</span></button><button class="chip" type="button" data-filter="osint" aria-pressed="false" style="--cat:#5ef2b2">OSINT <span>2</span></button>
+        <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">All <span>83</span></button><button class="chip" type="button" data-filter="web" aria-pressed="false" style="--cat:#5bd6ff">Web <span>12</span></button><button class="chip" type="button" data-filter="forensics" aria-pressed="false" style="--cat:#ffb86b">Forensics <span>11</span></button><button class="chip" type="button" data-filter="misc" aria-pressed="false" style="--cat:#c792ea">Misc <span>12</span></button><button class="chip" type="button" data-filter="rev" aria-pressed="false" style="--cat:#ff6ac1">Reverse Engineering <span>14</span></button><button class="chip" type="button" data-filter="crypto" aria-pressed="false" style="--cat:#64d8cb">Cryptography <span>16</span></button><button class="chip" type="button" data-filter="pwn" aria-pressed="false" style="--cat:#ff5555">Binary Exploitation <span>12</span></button><button class="chip" type="button" data-filter="blockchain" aria-pressed="false" style="--cat:#f5c2e7">Blockchain <span>2</span></button><button class="chip" type="button" data-filter="game" aria-pressed="false" style="--cat:#f1fa8c">Game <span>2</span></button><button class="chip" type="button" data-filter="osint" aria-pressed="false" style="--cat:#5ef2b2">OSINT <span>2</span></button>
       </div>
 
       <div class="results-line">
-        <span id="results-count">80 writeups</span>
+        <span id="results-count">83 writeups</span>
         <button class="clear-btn" id="clear-filters" type="button" hidden>Clear filters ×</button>
       </div>
 
@@ -1541,6 +1541,81 @@
   data-category="misc"
   data-event="bsides-2k26"
   data-difficulty="hard"
+  data-title="dead air"
+  data-points="500"
+  data-search="dead air misc hard solved 64 connexions http/2 lentes : 56 leurres d’attaque, mais 8 connexions covert encodent des symboles quaternaires dans les délais entre trames continuation. http/2 pcap hpack covert channel shellmates{th3_g4ps_sp34k_l0ud3r_th4n_th3_b1ts} l&#x27;coach"
+  style="--cat:#c792ea">
+  <a class="card-link" href="writeups/dead-air.html" aria-label="Read Dead Air writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Dead Air</h3>
+    <p class="card-excerpt">64 connexions HTTP/2 lentes : 56 leurres d’attaque, mais 8 connexions covert encodent des symboles quaternaires dans les délais entre trames CONTINUATION.</p>
+    <div class="card-tags"><span class="tag">http/2</span><span class="tag">pcap</span><span class="tag">hpack</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="misc"
+  data-event="bsides-2k26"
+  data-difficulty="insane"
+  data-title="patchwork"
+  data-points="500"
+  data-search="patchwork misc insane solved dix clients ont entraîné un lenet ensemble sans partager d’images : l’inversion des gradients par l-bfgs reconstruit les patchs 32x32 et révèle la phrase. federated learning gradient inversion lenet l-bfgs shellmates{gr4d13nts_n3v3r_f0rg3t} l&#x27;coach"
+  style="--cat:#c792ea">
+  <a class="card-link" href="writeups/patchwork.html" aria-label="Read Patchwork writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Patchwork</h3>
+    <p class="card-excerpt">Dix clients ont entraîné un LeNet ensemble sans partager d’images : l’inversion des gradients par L-BFGS reconstruit les patchs 32x32 et révèle la phrase.</p>
+    <div class="card-tags"><span class="tag">federated learning</span><span class="tag">gradient inversion</span><span class="tag">lenet</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="misc"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="pickle forge"
+  data-points="500"
+  data-search="pickle forge misc hard solved un cookie de session flask signé contenant un objet pickle : le client_secret sso réutilisé comme secret_key permet de re-signer un pickle malveillant et d’exfiltrer /flag.txt. flask pickle oauth session forgery shellmates{p1ckl3_f0rg3d_s3ss10n_rc3} h4ds"
+  style="--cat:#c792ea">
+  <a class="card-link" href="writeups/pickle-forge.html" aria-label="Read Pickle Forge writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Pickle Forge</h3>
+    <p class="card-excerpt">Un cookie de session Flask signé contenant un objet pickle : le client_secret SSO réutilisé comme SECRET_KEY permet de re-signer un pickle malveillant et d’exfiltrer /flag.txt.</p>
+    <div class="card-tags"><span class="tag">flask</span><span class="tag">pickle</span><span class="tag">oauth</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="misc"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
   data-title="pivot"
   data-points="500"
   data-search="pivot misc hard solved path traversal encodé, ssrf sur 127.1 et zip-slip dans un hook : une chaîne complète du conteneur jusqu&#x27;au flag root. path traversal ssrf zip slip docker shellmates{r34d_f3tch_p1v0t_z1p_sl1p_r00t} "
@@ -2265,8 +2340,8 @@
   <h3>Misc</h3>
   <p>Jails, agents, weird logic and everything that refuses to fit a box.</p>
   <div class="cat-meta">
-    <span><strong>9</strong> writeups</span>
-    <span><strong>4,293</strong> pts</span>
+    <span><strong>12</strong> writeups</span>
+    <span><strong>5,793</strong> pts</span>
   </div>
 </a>
 <a class="cat-card" href="categories/rev.html" style="--cat:#ff6ac1">
@@ -2367,9 +2442,9 @@
           <span>Web</span><span>Forensics</span><span>Reverse Engineering</span><span>OSINT</span><span>Python</span><span>Burp Suite</span><span>Volatility</span><span>Ghidra</span>
         </div>
         <div class="about-stats">
-          <div><strong>80</strong><span>writeups</span></div>
-          <div><strong>37,920</strong><span>points</span></div>
-          <div><strong>75</strong><span>flags</span></div>
+          <div><strong>83</strong><span>writeups</span></div>
+          <div><strong>39,420</strong><span>points</span></div>
+          <div><strong>78</strong><span>flags</span></div>
         </div>
         <a class="btn btn-primary" href="#writeups">Read the archive <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>

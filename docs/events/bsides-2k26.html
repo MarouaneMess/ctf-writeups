@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BSides Algiers 2k26 writeups — c0ff33</title>
-  <meta name="description" content="The BSides Algiers 2k26 archive — warmup, crypto, pwn, reverse, web, forensics, blockchain and misc challenges, with Ghidra, tshark and hexdump captures. 45 writeups by c0ff33.">
+  <meta name="description" content="The BSides Algiers 2k26 archive — warmup, crypto, pwn, reverse, web, forensics, blockchain and misc challenges, with Ghidra, tshark and hexdump captures. 48 writeups by c0ff33.">
   <meta name="author" content="c0ff33">
   <meta name="theme-color" content="#07100c">
   <meta property="og:title" content="BSides Algiers 2k26 writeups — c0ff33">
-  <meta property="og:description" content="The BSides Algiers 2k26 archive — warmup, crypto, pwn, reverse, web, forensics, blockchain and misc challenges, with Ghidra, tshark and hexdump captures. 45 writeups by c0ff33.">
+  <meta property="og:description" content="The BSides Algiers 2k26 archive — warmup, crypto, pwn, reverse, web, forensics, blockchain and misc challenges, with Ghidra, tshark and hexdump captures. 48 writeups by c0ff33.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="c0ff33 — CTF Writeups">
   <meta property="og:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="BSides Algiers 2k26 writeups — c0ff33">
-  <meta name="twitter:description" content="The BSides Algiers 2k26 archive — warmup, crypto, pwn, reverse, web, forensics, blockchain and misc challenges, with Ghidra, tshark and hexdump captures. 45 writeups by c0ff33.">
+  <meta name="twitter:description" content="The BSides Algiers 2k26 archive — warmup, crypto, pwn, reverse, web, forensics, blockchain and misc challenges, with Ghidra, tshark and hexdump captures. 48 writeups by c0ff33.">
   <meta name="twitter:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -75,9 +75,9 @@
       <h1>BSides Algiers 2k26</h1>
       <p>The BSides Algiers 2k26 archive — warmup, crypto, pwn, reverse, web, forensics, blockchain and misc challenges, with Ghidra, tshark and hexdump captures.</p>
       <div class="cat-hero-meta">
-        <span><strong>45</strong> writeups</span>
+        <span><strong>48</strong> writeups</span>
         <span class="dot">·</span>
-        <span><strong>20,000</strong> points</span>
+        <span><strong>21,500</strong> points</span>
         <span class="dot">·</span>
         <span>17–19 December 2026</span>
       </div>
@@ -105,7 +105,7 @@
         </label>
       </div>
       <div class="results-line">
-        <span id="results-count">45 writeups</span>
+        <span id="results-count">48 writeups</span>
         <button class="clear-btn" id="clear-filters" type="button" hidden>Clear filters ×</button>
       </div>
       <div class="cards" id="cards">
@@ -553,6 +553,81 @@
     <h3 class="card-title">Zippet2</h3>
     <p class="card-excerpt">Un en-tête ZIP local et un répertoire central qui ne sont pas d&#x27;accord : 47 octets cachés forment un flux deflate qui utilise data.bin comme dictionnaire.</p>
     <div class="card-tags"><span class="tag">zip</span><span class="tag">deflate</span><span class="tag">zdict</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="misc"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="dead air"
+  data-points="500"
+  data-search="dead air misc hard solved 64 connexions http/2 lentes : 56 leurres d’attaque, mais 8 connexions covert encodent des symboles quaternaires dans les délais entre trames continuation. http/2 pcap hpack covert channel shellmates{th3_g4ps_sp34k_l0ud3r_th4n_th3_b1ts} l&#x27;coach"
+  style="--cat:#c792ea">
+  <a class="card-link" href="../writeups/dead-air.html" aria-label="Read Dead Air writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Dead Air</h3>
+    <p class="card-excerpt">64 connexions HTTP/2 lentes : 56 leurres d’attaque, mais 8 connexions covert encodent des symboles quaternaires dans les délais entre trames CONTINUATION.</p>
+    <div class="card-tags"><span class="tag">http/2</span><span class="tag">pcap</span><span class="tag">hpack</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="misc"
+  data-event="bsides-2k26"
+  data-difficulty="insane"
+  data-title="patchwork"
+  data-points="500"
+  data-search="patchwork misc insane solved dix clients ont entraîné un lenet ensemble sans partager d’images : l’inversion des gradients par l-bfgs reconstruit les patchs 32x32 et révèle la phrase. federated learning gradient inversion lenet l-bfgs shellmates{gr4d13nts_n3v3r_f0rg3t} l&#x27;coach"
+  style="--cat:#c792ea">
+  <a class="card-link" href="../writeups/patchwork.html" aria-label="Read Patchwork writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Patchwork</h3>
+    <p class="card-excerpt">Dix clients ont entraîné un LeNet ensemble sans partager d’images : l’inversion des gradients par L-BFGS reconstruit les patchs 32x32 et révèle la phrase.</p>
+    <div class="card-tags"><span class="tag">federated learning</span><span class="tag">gradient inversion</span><span class="tag">lenet</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="misc"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="pickle forge"
+  data-points="500"
+  data-search="pickle forge misc hard solved un cookie de session flask signé contenant un objet pickle : le client_secret sso réutilisé comme secret_key permet de re-signer un pickle malveillant et d’exfiltrer /flag.txt. flask pickle oauth session forgery shellmates{p1ckl3_f0rg3d_s3ss10n_rc3} h4ds"
+  style="--cat:#c792ea">
+  <a class="card-link" href="../writeups/pickle-forge.html" aria-label="Read Pickle Forge writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Pickle Forge</h3>
+    <p class="card-excerpt">Un cookie de session Flask signé contenant un objet pickle : le client_secret SSO réutilisé comme SECRET_KEY permet de re-signer un pickle malveillant et d’exfiltrer /flag.txt.</p>
+    <div class="card-tags"><span class="tag">flask</span><span class="tag">pickle</span><span class="tag">oauth</span></div>
     <div class="card-foot">
       <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
