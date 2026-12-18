@@ -8,6 +8,14 @@
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   root.classList.add("js");
 
+  function uiLang() {
+    return (window.c0ff33I18n && window.c0ff33I18n.lang) || "en";
+  }
+
+  function tr(en, fr) {
+    return uiLang() === "fr" ? fr : en;
+  }
+
   /* ------------------------------------------------------------------------
      Theme
      ------------------------------------------------------------------------ */
@@ -21,11 +29,11 @@
       themeMeta.setAttribute("content", theme === "light" ? "#f3f6f1" : "#07100c");
     }
     if (themeToggle) {
-      themeToggle.setAttribute(
-        "aria-label",
-        theme === "light" ? "Switch to dark theme" : "Switch to light theme"
-      );
-      themeToggle.setAttribute("title", theme === "light" ? "Switch to dark theme" : "Switch to light theme");
+      var themeLabel = theme === "light"
+        ? tr("Switch to dark theme", "Passer au thème sombre")
+        : tr("Switch to light theme", "Passer au thème clair");
+      themeToggle.setAttribute("aria-label", themeLabel);
+      themeToggle.setAttribute("title", themeLabel);
     }
     try {
       localStorage.setItem("c0ff33-theme", theme);
@@ -51,7 +59,7 @@
     siteNav.classList.remove("open");
     document.body.classList.remove("menu-open");
     menuToggle.setAttribute("aria-expanded", "false");
-    menuToggle.setAttribute("aria-label", "Open menu");
+    menuToggle.setAttribute("aria-label", tr("Open menu", "Ouvrir le menu"));
   }
 
   if (menuToggle && siteNav) {
@@ -59,7 +67,7 @@
       var open = siteNav.classList.toggle("open");
       document.body.classList.toggle("menu-open", open);
       menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
-      menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      menuToggle.setAttribute("aria-label", open ? tr("Close menu", "Fermer le menu") : tr("Open menu", "Ouvrir le menu"));
     });
 
     siteNav.querySelectorAll("a").forEach(function (link) {
@@ -153,13 +161,15 @@
     terminal.appendChild(cursorRow);
   }
 
+  function terminalLines() {
+    if (!terminalHost) return [];
+    var raw = uiLang() === "fr" ? terminalHost.getAttribute("data-lines-fr") : null;
+    if (!raw) raw = terminalHost.getAttribute("data-lines") || "[]";
+    try { return JSON.parse(raw); } catch (e) { return []; }
+  }
+
   if (terminal && terminalHost) {
-    var lines = [];
-    try {
-      lines = JSON.parse(terminalHost.getAttribute("data-lines") || "[]");
-    } catch (e) {
-      lines = [];
-    }
+    var lines = terminalLines();
     if (lines.length) {
       if (reduceMotion) {
         renderTerminalStatic(lines);
@@ -169,6 +179,10 @@
         }, 120);
       }
     }
+    document.addEventListener("c0ff33:langchange", function () {
+      var refreshed = terminalLines();
+      if (refreshed.length) renderTerminalStatic(refreshed);
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -554,11 +568,11 @@
       if (!code) return;
       copyText(code.textContent).then(function (ok) {
         if (ok === false) {
-          showToast("Copy failed — select the code manually");
+          showToast(tr("Copy failed — select the code manually", "Échec de la copie — sélectionne le code manuellement"));
           return;
         }
-        flashButton(button, "copied");
-        showToast("Code copied to clipboard");
+        flashButton(button, tr("copied", "copié"));
+        showToast(tr("Code copied to clipboard", "Code copié dans le presse-papiers"));
       });
     });
   });
@@ -568,11 +582,11 @@
       var text = button.getAttribute("data-copy") || "";
       copyText(text).then(function (ok) {
         if (ok === false) {
-          showToast("Copy failed — select the flag manually");
+          showToast(tr("Copy failed — select the flag manually", "Échec de la copie — sélectionne le flag manuellement"));
           return;
         }
-        flashButton(button, "copied");
-        showToast("Flag copied to clipboard");
+        flashButton(button, tr("copied", "copié"));
+        showToast(tr("Flag copied to clipboard", "Flag copié dans le presse-papiers"));
       });
     });
   });
@@ -588,21 +602,22 @@
     lightbox.className = "lightbox";
     lightbox.setAttribute("role", "dialog");
     lightbox.setAttribute("aria-modal", "true");
-    lightbox.setAttribute("aria-label", "Image preview");
+    lightbox.setAttribute("aria-label", tr("Image preview", "Aperçu de l’image"));
     lightbox.innerHTML =
-      '<button class="lightbox-close" type="button" aria-label="Close image preview">×</button>' +
+      '<button class="lightbox-close" type="button" aria-label="' + tr("Close image preview", "Fermer l’aperçu de l’image") + '">×</button>' +
       '<img alt="">' +
-      '<span class="lightbox-hint">click anywhere or press Esc to close</span>';
+      '<span class="lightbox-hint">' + tr("click anywhere or press Esc to close", "clique n’importe où ou appuie sur Échap pour fermer") + '</span>';
     document.body.appendChild(lightbox);
 
     var lightboxImage = lightbox.querySelector("img");
     var lightboxClose = lightbox.querySelector(".lightbox-close");
+    var lightboxHint = lightbox.querySelector(".lightbox-hint");
     var lastFocused = null;
 
     function openLightbox(image) {
       lastFocused = document.activeElement;
       lightboxImage.src = image.currentSrc || image.src;
-      lightboxImage.alt = image.alt || "Writeup image";
+      lightboxImage.alt = image.alt || tr("Writeup image", "Image du writeup");
       lightbox.classList.add("open");
       document.body.classList.add("lightbox-open");
       lightboxClose.focus();
@@ -617,11 +632,20 @@
       }
     }
 
+    function refreshLightboxLabels() {
+      lightbox.setAttribute("aria-label", tr("Image preview", "Aperçu de l’image"));
+      lightboxClose.setAttribute("aria-label", tr("Close image preview", "Fermer l’aperçu de l’image"));
+      lightboxHint.textContent = tr("click anywhere or press Esc to close", "clique n’importe où ou appuie sur Échap pour fermer");
+      contentImages.forEach(function (image) {
+        image.setAttribute("aria-label", tr("Open image: ", "Ouvrir l’image : ") + (image.alt || tr("writeup image", "image du writeup")));
+      });
+    }
+
     contentImages.forEach(function (image) {
       image.classList.add("is-zoomable");
       image.tabIndex = 0;
       image.setAttribute("role", "button");
-      image.setAttribute("aria-label", "Open image: " + (image.alt || "writeup image"));
+      image.setAttribute("aria-label", tr("Open image: ", "Ouvrir l’image : ") + (image.alt || tr("writeup image", "image du writeup")));
 
       image.addEventListener("click", function () {
         openLightbox(image);
@@ -645,7 +669,18 @@
         closeLightbox();
       }
     });
+    document.addEventListener("c0ff33:langchange", refreshLightboxLabels);
   }
+
+  document.addEventListener("c0ff33:langchange", function () {
+    applyTheme(root.getAttribute("data-theme") || "dark");
+    if (menuToggle && siteNav) {
+      menuToggle.setAttribute(
+        "aria-label",
+        siteNav.classList.contains("open") ? tr("Close menu", "Fermer le menu") : tr("Open menu", "Ouvrir le menu")
+      );
+    }
+  });
 
   /* ------------------------------------------------------------------------
      Article: TOC scrollspy, reading progress, heading anchors

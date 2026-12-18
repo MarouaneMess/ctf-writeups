@@ -1115,6 +1115,10 @@ def header(base: str, active: str = "") -> str:
     </nav>
     <div class="header-actions">
       <a class="header-cta" href="{base}index.html#writeups">Browse archive</a>
+      <div class="lang-switch" role="group" aria-label="Language / Langue">
+        <button class="lang-btn" type="button" data-lang="fr" aria-pressed="false">FR</button>
+        <button class="lang-btn is-active" type="button" data-lang="en" aria-pressed="true">EN</button>
+      </div>
       <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
         {icon("sun", "icon-sun")}{icon("moon", "icon-moon")}
       </button>
@@ -1160,6 +1164,7 @@ def footer(base: str) -> str:
 </footer>
 <button class="to-top" id="to-top" type="button" aria-label="Back to top">{icon("up")}</button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="{base}assets/js/i18n.js" defer></script>
 <script src="{base}assets/js/app.js" defer></script>
 </body>
 </html>
@@ -1315,8 +1320,17 @@ def build_index() -> str:
         ("cmd", "cat mission.txt"),
         ("out", "Document every step. Dead ends included."),
     ]
+    terminal_lines_fr = [
+        ("cmd", "whoami"),
+        ("out", "c0ff33 — joueur CTF & auteur de writeups"),
+        ("cmd", "ls ~/writeups"),
+        ("out", "web/  forensics/  misc/  rev/  crypto/  pwn/  game/  osint/"),
+        ("cmd", "cat mission.txt"),
+        ("out", "Documente chaque étape. Les impasses aussi."),
+    ]
     # Store the script as JSON in a data attribute so the JS can type it out.
     terminal_attr = esc(json.dumps(terminal_lines))
+    terminal_attr_fr = esc(json.dumps(terminal_lines_fr))
     static_rows = []
     for kind, value in terminal_lines:
         if kind == "cmd":
@@ -1352,7 +1366,7 @@ def build_index() -> str:
         <div class="hero-note"><span class="mono">//</span> Every writeup documents the actual path taken — not the cleaned-up version.</div>
       </div>
       <div class="terminal-wrap">
-        <div class="terminal" data-lines="{terminal_attr}" aria-hidden="true">
+        <div class="terminal" data-lines="{terminal_attr}" data-lines-fr="{terminal_attr_fr}" aria-hidden="true">
           <div class="terminal-bar">
             <span class="dots"><i></i><i></i><i></i></span>
             <span class="terminal-title">c0ff33@alpha: ~/writeups</span>
@@ -1779,7 +1793,9 @@ def build_article(ch: dict, index: int) -> str:
     <article class="prose" id="article">
       {toc_mobile}
       {flag_panel}
+      <div class="article-body">
       {content}
+      </div>
 
       <div class="article-end">
         <div class="article-end-line"></div>
