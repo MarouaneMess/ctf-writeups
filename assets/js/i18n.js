@@ -76,6 +76,8 @@
     "17–19 December 2026": "17–19 décembre 2026",
     "The first archive on the notebook: web, forensics, OSINT, pwn, reverse, crypto and game challenges from AlphaCTF 2026 (including the AlphaCTF 4.0 investigation log).":
       "La première archive du carnet : web, forensics, OSINT, pwn, reverse, crypto et game issus d’AlphaCTF 2026 (y compris le journal d’investigation AlphaCTF 4.0).",
+    "The BSides Algiers 2k26 archive — warmup, crypto, pwn, reverse, web, forensics, blockchain and misc challenges, with Ghidra, tshark and hexdump captures.":
+      "L’archive BSides Algiers 2k26 — challenges warmup, crypto, pwn, reverse, web, forensics, blockchain et misc, avec captures Ghidra, tshark et hexdump.",
     "The BSides Algiers 2k26 archive — 33 writeups across warmup, crypto, pwn, reverse, web, forensics, blockchain and misc, with Ghidra and hexdump captures.":
       "L’archive BSides Algiers 2k26 — 33 writeups couvrant warmup, crypto, pwn, reverse, web, forensics, blockchain et misc, avec captures Ghidra et hexdump.",
     "Blockchain · Cryptography · Forensics · Misc · Binary Exploitation · Reverse Engineering":

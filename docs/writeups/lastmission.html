@@ -366,8 +366,8 @@ tag   = 7601c5948d31fc048d65b43000ae7dd7</code></pre></div>
 <p>Le PNG obtenu est identique (SHA-256) à celui produit par le binaire lui-même via le mode console : le tag GCM valide garantit que la clé et le ciphertext sont les bons.</p>
 <h2 id="6-lecture-du-flag-dans-la-photo">6. Lecture du flag dans la photo</h2>
 <p><img loading="lazy" decoding="async" alt="Photo récupérée par AES-GCM" src="../assets/img/bsides/lastmission-recovered.png"></p>
-<p><img loading="lazy" decoding="async" alt="Zoom sur le flag dans la photo" src="../assets/img/bsides/lastmission-flagcrop.png"></p>
 <p><em>L&rsquo;image déchiffrée par le solveur : le texte du dock affiche le flag.</em></p>
+<p><img loading="lazy" decoding="async" alt="Zoom sur le flag dans la photo" src="../assets/img/bsides/lastmission-flagcrop.png"></p>
 <p><code>recovered.png</code> est une image PNG de 1280×744. En bas de l&rsquo;image, sur une bande claire, le flag est écrit en gros caractères italiques :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{th3_l4st_fr4m3_n3v3r_l13s}</code></pre></div>
 <p>On peut le lire visuellement (c&rsquo;est le plus fiable) ou avec un OCR après recadrage de la zone du bas :</p>
@@ -406,7 +406,7 @@ tesseract<span class="w"> </span>flagcrop.png<span class="w"> </span>stdout<span
       </div>
 
       <nav class="post-nav" aria-label="Writeup navigation">
-        <a class="post-nav-link prev" href="codecracker.html" style="--cat:#ff6ac1"><span class="post-nav-label">← Previous writeup</span><strong>CodeCracker</strong><span class="post-nav-cat">Reverse Engineering</span></a>
+        <a class="post-nav-link prev" href="edge-echo.html" style="--cat:#ff6ac1"><span class="post-nav-label">← Previous writeup</span><strong>Edge_echo</strong><span class="post-nav-cat">Reverse Engineering</span></a>
         <a class="post-nav-link next" href="old-and-not-reliable.html" style="--cat:#ff6ac1"><span class="post-nav-label">→ Next writeup</span><strong>Old and Not Reliable</strong><span class="post-nav-cat">Reverse Engineering</span></a>
       </nav>
     </article>
@@ -433,9 +433,9 @@ tesseract<span class="w"> </span>flagcrop.png<span class="w"> </span>stdout<span
   <span class="mini-title">CodeCracker</span>
   <span class="mini-foot">250 pts <span class="mini-arrow">→</span></span>
 </a>
-<a class="mini-card" href="../writeups/old-and-not-reliable.html" style="--cat:#ff6ac1">
+<a class="mini-card" href="../writeups/edge-echo.html" style="--cat:#ff6ac1">
   <span class="mini-cat">Reverse Engineering</span>
-  <span class="mini-title">Old and Not Reliable</span>
+  <span class="mini-title">Edge_echo</span>
   <span class="mini-foot">500 pts <span class="mini-arrow">→</span></span>
 </a>
       </div>

@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edge_echo — Reverse Engineering writeup | c0ff33</title>
+  <meta name="description" content="Un module qui parle via Microsoft Edge : shellcode XORé, blob xorshift32 et clé RC4 déchiffrent le flag statiquement.">
+  <meta name="author" content="c0ff33">
+  <meta name="theme-color" content="#07100c">
+  <meta property="og:title" content="Edge_echo — Reverse Engineering writeup | c0ff33">
+  <meta property="og:description" content="Un module qui parle via Microsoft Edge : shellcode XORé, blob xorshift32 et clé RC4 déchiffrent le flag statiquement.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="c0ff33 — CTF Writeups">
+  <meta property="og:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Edge_echo — Reverse Engineering writeup | c0ff33">
+  <meta name="twitter:description" content="Un module qui parle via Microsoft Edge : shellcode XORé, blob xorshift32 et clé RC4 déchiffrent le flag statiquement.">
+  <meta name="twitter:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+(function () {
+  try {
+    var stored = localStorage.getItem('c0ff33-theme');
+    var theme = stored || 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f3f6f1' : '#07100c');
+  } catch (e) {}
+})();
+</script>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  
+</head>
+<body id="top" class="article-page">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../index.html" aria-label="c0ff33 home">
+      <span class="brand-prompt">~/</span><span class="brand-name">c0ff33</span><span class="brand-caret" aria-hidden="true">_</span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="Main navigation">
+      <a href="../index.html#writeups" class="active">Writeups</a>
+      <a href="../index.html#events">Events</a>
+      <a href="../index.html#categories">Categories</a>
+      <a href="../index.html#about">About</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-cta" href="../index.html#writeups">Browse archive</a>
+      <div class="lang-switch" role="group" aria-label="Language / Langue">
+        <button class="lang-btn" type="button" data-lang="fr" aria-pressed="false">FR</button>
+        <button class="lang-btn is-active" type="button" data-lang="en" aria-pressed="true">EN</button>
+      </div>
+      <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+      <button class="icon-btn menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+<main id="main">
+  <header class="article-hero" style="--cat:#ff6ac1">
+    <div class="article-hero-grid" aria-hidden="true"></div>
+    <div class="container">
+      <a class="back-link" href="../index.html#writeups">← All writeups</a>
+      <div class="article-kicker">
+        <a class="badge badge-cat" href="../categories/rev.html" style="--cat:#ff6ac1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span>Reverse Engineering</span></a>
+        <span class="kicker-pill">500 pts</span>
+        <span class="badge badge-diff diff-hard">Hard</span>
+        <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
+      </div>
+      <h1>Edge_echo</h1>
+      <p class="article-deck">Un module qui parle via Microsoft Edge : shellcode XORé, blob xorshift32 et clé RC4 déchiffrent le flag statiquement.</p>
+      <div class="article-meta">
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+        <span class="meta-item">challenge by <strong>H4ds</strong></span>
+        <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="container article-layout">
+    
+<aside class="article-side" aria-label="Table of contents">
+  <div class="toc-card">
+    <div class="toc-head"><span class="toc-dot"></span> On this page</div>
+    <ul class="toc-list"><li><a href="#1-contexte-et-enonce">1. Contexte et énoncé</a></li><li><a href="#2-premiere-analyse-statique">2. Première analyse statique</a></li><li><a href="#3-comprendre-linjecteur-main">3. Comprendre l&rsquo;injecteur (main)</a><ul class="toc-list"><li><a href="#31-dechiffrement-xor-du-module">3.1 Déchiffrement XOR du « module »</a></li><li><a href="#32-injection-dans-msedgeexe">3.2 Injection dans msedge.exe</a></li></ul></li><li><a href="#4-analyse-du-shellcode">4. Analyse du shellcode</a><ul class="toc-list"><li><a href="#41-resolution-dynamique-dapi">4.1 Résolution dynamique d&rsquo;API</a></li><li><a href="#42-ce-que-fait-le-module-dans-edge">4.2 Ce que fait le module dans Edge</a></li><li><a href="#43-le-blob-de-46-octets-cache-dans-le-shellcode">4.3 Le blob de 46 octets caché dans le shellcode</a></li></ul></li><li><a href="#5-resolution">5. Résolution</a></li><li><a href="#6-pourquoi-ca-marche-lecons">6. Pourquoi ça marche / leçons</a></li></ul>
+    <a class="toc-top" href="#top">Back to top ↑</a>
+  </div>
+</aside>
+    <article class="prose" id="article">
+      
+<details class="toc-mobile">
+  <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
+  <ul class="toc-list"><li><a href="#1-contexte-et-enonce">1. Contexte et énoncé</a></li><li><a href="#2-premiere-analyse-statique">2. Première analyse statique</a></li><li><a href="#3-comprendre-linjecteur-main">3. Comprendre l&rsquo;injecteur (main)</a><ul class="toc-list"><li><a href="#31-dechiffrement-xor-du-module">3.1 Déchiffrement XOR du « module »</a></li><li><a href="#32-injection-dans-msedgeexe">3.2 Injection dans msedge.exe</a></li></ul></li><li><a href="#4-analyse-du-shellcode">4. Analyse du shellcode</a><ul class="toc-list"><li><a href="#41-resolution-dynamique-dapi">4.1 Résolution dynamique d&rsquo;API</a></li><li><a href="#42-ce-que-fait-le-module-dans-edge">4.2 Ce que fait le module dans Edge</a></li><li><a href="#43-le-blob-de-46-octets-cache-dans-le-shellcode">4.3 Le blob de 46 octets caché dans le shellcode</a></li></ul></li><li><a href="#5-resolution">5. Résolution</a></li><li><a href="#6-pourquoi-ca-marche-lecons">6. Pourquoi ça marche / leçons</a></li></ul>
+</details>
+      
+<div class="flag-panel is-solved">
+  <div class="flag-head"><span class="flag-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span><span>FLAG</span><span class="flag-tag">captured</span></div>
+  <div class="flag-value">
+    <code>shellmates{3dg3_3ch03s_p0st_1337}</code>
+    <button class="flag-copy" type="button" data-copy="shellmates{3dg3_3ch03s_p0st_1337}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
+  </div>
+</div>
+      <div class="article-body">
+      <ul>
+<li><strong>ID</strong> : 63</li>
+<li><strong>Catégorie</strong> : Reverse</li>
+<li><strong>Auteur</strong> : H4ds</li>
+<li><strong>Fichier fourni</strong> : <code>edge_echo.exe</code> (PE32+ Windows x86-64)</li>
+<li><strong>Flag</strong> : <code>shellmates{3dg3_3ch03s_p0st_1337}</code></li>
+</ul>
+<hr>
+<h2 id="1-contexte-et-enonce">1. Contexte et énoncé</h2>
+<blockquote>
+<p><em>A strange module has started speaking through Microsoft Edge. Find out what it says.</em></p>
+</blockquote>
+<p>On nous donne un exécutable Windows 64 bits nommé <code>edge_echo.exe</code>, sans symboles. Le texte parle d&rsquo;un « module étrange » qui « parle à travers Microsoft Edge ». L&rsquo;objectif est de retrouver ce qu&rsquo;il dit, c&rsquo;est-à-dire le flag caché dans son fonctionnement.</p>
+<p>Réflexe de base : un binaire Windows qui mentionne Edge est souvent soit un injecteur, soit un module qui interagit avec le réseau/les processus. On va d&rsquo;abord regarder sa surface (sections, imports, chaînes), puis désosser sa logique.</p>
+<hr>
+<h2 id="2-premiere-analyse-statique">2. Première analyse statique</h2>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>file<span class="w"> </span>edge_echo.exe
+objdump<span class="w"> </span>-h<span class="w"> </span>edge_echo.exe
+objdump<span class="w"> </span>-p<span class="w"> </span>edge_echo.exe<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A40<span class="w"> </span><span class="s1">&#39;DLL Name&#39;</span>
+strings<span class="w"> </span>-a<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w"> </span>edge_echo.exe<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s1">&#39;edge|flag|shell|http|pipe|dll|str&#39;</span></code></pre></div>
+<p>On obtient :</p>
+<ul>
+<li>un <strong>PE32+</strong> (x86-64) avec seulement <code>KERNEL32.dll</code> en import ;</li>
+<li>des imports très révélateurs :</li>
+</ul>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>OpenProcess
+VirtualAllocEx
+VirtualProtectEx
+WriteProcessMemory
+CreateRemoteThread
+CreateToolhelp32Snapshot
+Process32First
+Process32Next
+WaitForSingleObject
+CloseHandle</code></pre></div>
+<p>C&rsquo;est la recette classique d&rsquo;une <strong>injection de code dans un processus distant</strong> (ici <code>msedge.exe</code>, on trouve la chaîne <code>msedge.exe</code> dans <code>.rdata</code>).</p>
+<p>La section <code>.rdata</code> est assez grosse (<code>0x5230</code> octets) et contient énormément de données qui, passées à <code>strings</code>, ressemblent à du code ou à des chaînes bruitées. Signe qu&rsquo;il y a une couche d&rsquo;obfuscation/déchiffrement.</p>
+<hr>
+<h2 id="3-comprendre-linjecteur-main">3. Comprendre l&rsquo;injecteur (<code>main</code>)</h2>
+<p>Le point d&rsquo;entrée logique est autour de <code>0x140001020</code> (l&rsquo;image a pour base <code>0x140000000</code>). En désassemblant :</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>objdump<span class="w"> </span>-d<span class="w"> </span>-M<span class="w"> </span>intel<span class="w"> </span>edge_echo.exe<span class="w"> </span>--start-address<span class="o">=</span>0x140001020<span class="w"> </span>--stop-address<span class="o">=</span>0x1400012a0</code></pre></div>
+<p>On voit immédiatement deux choses intéressantes.</p>
+<h3 id="31-dechiffrement-xor-du-module">3.1 Déchiffrement XOR du « module »</h3>
+<p>Au début de la fonction :</p>
+<div class="code-block" data-lang="asm"><div class="code-head"><span class="code-lang">asm</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nf">movdqu</span><span class="w"> </span><span class="no">xmm1</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="mi">0x140002000</span><span class="p">]</span><span class="w">     </span><span class="c1">; 16 octets de clé</span>
+<span class="nf">lea</span><span class="w">    </span><span class="no">rdx</span><span class="p">,</span><span class="w">  </span><span class="p">[</span><span class="mi">0x140002030</span><span class="p">]</span><span class="w">     </span><span class="c1">; données chiffrées</span>
+<span class="na">...</span>
+<span class="nf">movdqu</span><span class="w"> </span><span class="no">xmm0</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">rdx</span><span class="w"> </span><span class="err">+</span><span class="w"> </span><span class="no">rax</span><span class="p">]</span>
+<span class="nf">pxor</span><span class="w">   </span><span class="no">xmm0</span><span class="p">,</span><span class="w"> </span><span class="no">xmm1</span>
+<span class="nf">movups</span><span class="w"> </span><span class="p">[</span><span class="no">rbx</span><span class="w"> </span><span class="err">+</span><span class="w"> </span><span class="no">rax</span><span class="p">],</span><span class="w"> </span><span class="no">xmm0</span><span class="w">       </span><span class="c1">; buffer clair alloué</span>
+<span class="nf">add</span><span class="w">    </span><span class="no">rax</span><span class="p">,</span><span class="w"> </span><span class="mi">0x10</span>
+<span class="nf">cmp</span><span class="w">    </span><span class="no">rax</span><span class="p">,</span><span class="w"> </span><span class="mi">0x51e0</span></code></pre></div>
+<p>Le binaire alloue <code>0x51e0</code> octets et déchiffre <code>0x51e0</code> octets situés à <code>0x140002030</code> en les XORant avec les 16 octets à <code>0x140002000</code>, répétés en boucle.</p>
+<p>Avec l&rsquo;analyse PE, on retrouve :</p>
+<ul>
+<li>clé XOR : <code>72 72 72 72 72 72 72 72 72 72 72 72 72 72 72 72</code> (<code>"rrrrrrrrrrrrrrrr"</code>) ;</li>
+<li>données chiffrées : <code>0x51e0</code> octets à partir de <code>.rdata + 0x30</code>.</li>
+</ul>
+<p>On peut extraire et déchiffrer ce shellcode en Python (voir <code>solve.py</code>). Une fois déchiffré, on voit du code x86-64 valide et plein de chaînes utiles :</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>VirtualAlloc
+VirtualProtect
+FlushInstructionCache
+CreateToolhelp32Snapshot
+Thread32First
+Thread32Next
+OpenThread
+SuspendThread
+ResumeThread
+GetThreadContext
+SetThreadContext
+...
+ws2_32.dll
+WSAStartup
+socket
+connect
+sendto
+send
+WSASend
+0123456789abcdef
+POST rc4_flag:
+POST rc4_key:</code></pre></div>
+<h3 id="32-injection-dans-msedgeexe">3.2 Injection dans <code>msedge.exe</code></h3>
+<p>Le reste de la fonction parcourt la liste des processus avec <code>CreateToolhelp32Snapshot</code> / <code>Process32First</code> / <code>Process32Next</code>, cherche <code>msedge.exe</code>, ouvre le processus, alloue de la mémoire avec <code>VirtualAllocEx</code>, copie le shellcode avec <code>WriteProcessMemory</code>, passe la page en exécutable avec <code>VirtualProtectEx</code>, puis appelle :</p>
+<div class="code-block" data-lang="asm"><div class="code-head"><span class="code-lang">asm</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="c1">; CreateRemoteThread(hProcess, NULL, 0, startAddress, NULL, 0, NULL)</span></code></pre></div>
+<p>Dans le code, l&rsquo;adresse de départ n&rsquo;est <strong>pas</strong> la base du buffer alloué, mais <code>base + 0x254</code> :</p>
+<div class="code-block" data-lang="asm"><div class="code-head"><span class="code-lang">asm</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nf">lea</span><span class="w"> </span><span class="no">r9</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">rdx</span><span class="err">+</span><span class="mi">0x254</span><span class="p">]</span><span class="w">      </span><span class="c1">; rdx = base allouée, r9 = adresse de départ</span>
+<span class="na">...</span>
+<span class="nf">call</span><span class="w"> </span><span class="no">CreateRemoteThread</span></code></pre></div>
+<p>C&rsquo;est une information capitale : le shellcode réel commence à l&rsquo;offset <code>0x254</code> du blob déchiffré. Le début du blob contient des helpers (résolution d&rsquo;API, fonctions de copie, etc.).</p>
+<hr>
+<h2 id="4-analyse-du-shellcode">4. Analyse du shellcode</h2>
+<h3 id="41-resolution-dynamique-dapi">4.1 Résolution dynamique d&rsquo;API</h3>
+<p>Le shellcode est position-independent et ne dépend pas d&rsquo;une table d&rsquo;imports. Il résout ses fonctions à la main :</p>
+<ul>
+<li>une routine parcourt la liste des modules chargés via le PEB (<code>gs:[0x30]</code> → TEB → PEB → <code>Ldr</code> → <code>InMemoryOrderModuleList</code>) ;</li>
+<li>elle calcule un <strong>CRC32C</strong> (polynôme réfléchi <code>0x82f63b78</code>) sur les noms de modules/exports et compare à des hashes codés en dur ;</li>
+<li>un des hashes d&rsquo;export utilisés est <code>0xbc553b82</code>, qui correspond exactement à la chaîne <code>GetProcAddress</code> (CRC32C sans XOR final), ce qui confirme la méthode.</li>
+</ul>
+<p>Ensuite, il récupère <code>GetProcAddress</code>, charge <code>ws2_32.dll</code> via <code>LoadLibraryA</code>, puis résout les API réseau (<code>WSAStartup</code>, <code>socket</code>, <code>connect</code>, <code>sendto</code>, <code>send</code>, <code>WSASend</code>) et les API de manipulation de threads/mémoire (<code>VirtualAlloc</code>, <code>VirtualProtect</code>, <code>FlushInstructionCache</code>, <code>CreateToolhelp32Snapshot</code>, <code>OpenThread</code>, <code>SuspendThread</code>, <code>GetThreadContext</code>, <code>SetThreadContext</code>, etc.).</p>
+<h3 id="42-ce-que-fait-le-module-dans-edge">4.2 Ce que fait le module dans Edge</h3>
+<p>Le shellcode installe des <em>hooks</em> sur les fonctions d&rsquo;envoi réseau d&rsquo;Edge (<code>send</code> et <code>WSASend</code>). Les callbacks de hook vérifient si le buffer commence par <code>POST</code> ; si oui, ils transforment le buffer et en envoient une copie via UDP vers <code>127.0.0.1:1337</code>, puis rendent la main à la fonction originale.</p>
+<p>Mais surtout, le module prépare et envoie deux messages particuliers vers <code>127.0.0.1:31337</code> (UDP, <code>socket(AF_INET, SOCK_DGRAM, 0)</code> sous Windows où <code>SOCK_DGRAM = 2</code>) :</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>POST rc4_key:3dg3_3ch0_k3y\n
+POST rc4_flag:&lt;66 caractères hexadécimaux&gt;\n</code></pre></div>
+<p>On retrouve ces deux préfixes en clair aux adresses <code>0x5118</code> (<code>POST rc4_key:</code>) et <code>0x5108</code> (<code>POST rc4_flag:</code>) du shellcode déchiffré.</p>
+<h3 id="43-le-blob-de-46-octets-cache-dans-le-shellcode">4.3 Le blob de 46 octets caché dans le shellcode</h3>
+<p>Avant de construire ces messages, le shellcode déchiffre un petit blob interne de <code>0x2e</code> (46) octets :</p>
+<ul>
+<li>graine xorshift32 : dword à l&rsquo;offset <code>0x51a8</code> du shellcode ;</li>
+<li>données chiffrées : <code>0x2e</code> octets à l&rsquo;offset <code>0x51ac</code> ;</li>
+<li>le déchiffrement combine un xorshift32 et une petite transformation de chaque octet (rotation à droite de 3 bits, soustraction de l&rsquo;index, XOR avec l&rsquo;octet bas de l&rsquo;état).</li>
+</ul>
+<p>Le pseudo-code exact, reconstitué depuis le désassemblage, est :</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">s</span> <span class="o">=</span> <span class="n">seed</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">ct</span><span class="p">):</span>
+    <span class="n">s</span> <span class="o">^=</span> <span class="p">(</span><span class="n">s</span> <span class="o">&lt;&lt;</span> <span class="mi">13</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xffffffff</span>
+    <span class="n">s</span> <span class="o">^=</span> <span class="n">s</span> <span class="o">&gt;&gt;</span> <span class="mi">17</span>
+    <span class="n">s</span> <span class="o">^=</span> <span class="p">(</span><span class="n">s</span> <span class="o">&lt;&lt;</span> <span class="mi">5</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xffffffff</span>
+    <span class="n">ror3</span> <span class="o">=</span> <span class="p">((</span><span class="n">c</span> <span class="o">&gt;&gt;</span> <span class="mi">3</span><span class="p">)</span> <span class="o">|</span> <span class="p">((</span><span class="n">c</span> <span class="o">&amp;</span> <span class="mi">7</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="mi">5</span><span class="p">))</span> <span class="o">&amp;</span> <span class="mh">0xff</span>
+    <span class="n">out</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="p">((</span><span class="n">ror3</span> <span class="o">-</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xff</span><span class="p">)</span> <span class="o">^</span> <span class="p">(</span><span class="n">s</span> <span class="o">&amp;</span> <span class="mh">0xff</span><span class="p">)</span></code></pre></div>
+<p>Résultat :</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>3dg3_3ch0_k3y  +  72 2f d6 68 97 5d e4 cd 80 b0 4f bf f2 b4 e3 dd
+                  b3 de 0b 4c 35 60 af 93 6f e0 ff 0f 20 8b fa e0 75</code></pre></div>
+<p>Les 13 premiers octets sont la clé RC4 <code>3dg3_3ch0_k3y</code> ; les 33 octets suivants sont le <strong>flag chiffré en RC4</strong> (le shellcode les convertit en hexadécimal et les envoie dans le message <code>POST rc4_flag:</code>).</p>
+<hr>
+<h2 id="5-resolution">5. Résolution</h2>
+<p>Il suffit de faire l&rsquo;inverse : RC4 étant symétrique, on déchiffre les 33 octets avec la clé <code>3dg3_3ch0_k3y</code>.</p>
+<p>Le script <code>solve.py</code> (sauvegardé dans le dossier du challenge) fait toute la chaîne en partant du PE :</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nb">cd</span><span class="w"> </span>challenges/Reverse/edge-echo
+python3<span class="w"> </span>solve.py</code></pre></div>
+<p>Sortie :</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[*] clé XOR externe      : 72727272727272727272727272727272
+[*] shellcode dé-XORé    : 20960 octets
+[*] clé RC4 (13 octets)  : b&#39;3dg3_3ch0_k3y&#39;
+[*] flag chiffré (hex)   : 722fd668975de4cd80b04fbff2b4e3ddb3de0b4c3560af936fe0ff0f208bfae075
+[+] FLAG                 : shellmates{3dg3_3ch03s_p0st_1337}</code></pre></div>
+<p>Le flag est donc :</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{3dg3_3ch03s_p0st_1337}</code></pre></div>
+<p>Vérification par recoupement : le script ré-chiffre le flag avec la même clé RC4 et retrouve exactement les 33 octets d&rsquo;origine ; le texte obtenu est un flag bien formé, de longueur 33, qui fait un clin d&rsquo;œil aux messages <code>POST</code> et au port <code>1337</code>.</p>
+<hr>
+<h2 id="6-pourquoi-ca-marche-lecons">6. Pourquoi ça marche / leçons</h2>
+<ul>
+<li><strong>Chaîne d&rsquo;obfuscation en deux couches</strong> : le PE cache un shellcode par XOR 16 octets ; le shellcode cache à son tour un petit blob par xorshift32 ; ce blob contient une clé RC4 et le flag chiffré. Chaque couche se voit quand on regarde les bonnes constantes/offsets.</li>
+<li><strong>Ne pas se fier au point d&rsquo;entrée du buffer injecté</strong> : ici <code>CreateRemoteThread</code> démarre à <code>base + 0x254</code>, pas à <code>base</code>. Toujours vérifier les arguments réels de l&rsquo;appel.</li>
+<li><strong>Reconnaître les API Windows</strong> : <code>VirtualAllocEx</code> + <code>WriteProcessMemory</code> + <code>CreateRemoteThread</code> = injection ; <code>ws2_32.dll</code> + <code>send</code>/<code>WSASend</code> = hooks réseau.</li>
+<li><strong>Erreur de débutant classique</strong> : lancer <code>strings</code> sur le PE et s&rsquo;arrêter là. Le flag n&rsquo;est jamais en clair : il faut suivre le flux de déchiffrement (XOR → shellcode → blob xorshift → RC4).</li>
+<li><strong>Astuce d&rsquo;analyse</strong> : le CRC32C avec polynôme <code>0x82f63b78</code> et XOR final est très courant dans le résolution d&rsquo;API par hash ; on peut identifier <code>GetProcAddress</code> en calculant les hashes de noms connus.</li>
+</ul>
+<p>Fichiers produits dans <code>challenges/Reverse/edge-echo/</code> :</p>
+<ul>
+<li><code>solve.py</code> : solveur complet et vérification ;</li>
+<li><code>terminal_capture.txt</code> : trace de l&rsquo;exécution du solveur.</li>
+</ul>
+      </div>
+
+      <div class="article-end">
+        <div class="article-end-line"></div>
+        <span class="mono">// end of writeup</span>
+      </div>
+
+      <nav class="post-nav" aria-label="Writeup navigation">
+        <a class="post-nav-link prev" href="codecracker.html" style="--cat:#ff6ac1"><span class="post-nav-label">← Previous writeup</span><strong>CodeCracker</strong><span class="post-nav-cat">Reverse Engineering</span></a>
+        <a class="post-nav-link next" href="lastmission.html" style="--cat:#ff6ac1"><span class="post-nav-label">→ Next writeup</span><strong>LastMission</strong><span class="post-nav-cat">Reverse Engineering</span></a>
+      </nav>
+    </article>
+  </div>
+
+  <section class="section related-section">
+    <div class="container">
+      <div class="section-head related-head">
+        <div>
+          <span class="eyebrow">Keep reading</span>
+          <h2>More in Reverse Engineering</h2>
+        </div>
+        <a class="text-link" href="../categories/rev.html">View category <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="mini-grid">
+        
+<a class="mini-card" href="../writeups/chained-wordle.html" style="--cat:#ff6ac1">
+  <span class="mini-cat">Reverse Engineering</span>
+  <span class="mini-title">Chained Wordle</span>
+  <span class="mini-foot">500 pts <span class="mini-arrow">→</span></span>
+</a>
+<a class="mini-card" href="../writeups/codecracker.html" style="--cat:#ff6ac1">
+  <span class="mini-cat">Reverse Engineering</span>
+  <span class="mini-title">CodeCracker</span>
+  <span class="mini-foot">250 pts <span class="mini-arrow">→</span></span>
+</a>
+<a class="mini-card" href="../writeups/lastmission.html" style="--cat:#ff6ac1">
+  <span class="mini-cat">Reverse Engineering</span>
+  <span class="mini-title">LastMission</span>
+  <span class="mini-foot">250 pts <span class="mini-arrow">→</span></span>
+</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a class="brand brand-sm" href="../index.html"><span class="brand-prompt">~/</span><span class="brand-name">c0ff33</span></a>
+      <p>CTF writeups, lab notes and the occasional dead end.<br>Written by c0ff33, rendered for the web.</p>
+    </div>
+    <div class="footer-links">
+      <div>
+        <span class="footer-title">Explore</span>
+        <a href="../index.html#writeups">All writeups</a>
+        <a href="../index.html#events">Events</a>
+        <a href="../index.html#categories">Categories</a>
+        <a href="../index.html#about">About</a>
+      </div>
+      <div>
+        <span class="footer-title">Categories</span>
+        <a href="../categories/web.html">Web</a>
+        <a href="../categories/forensics.html">Forensics</a>
+        <a href="../categories/misc.html">Misc</a>
+        <a href="../categories/rev.html">Reverse Engineering</a>
+        <a href="../categories/crypto.html">Cryptography</a>
+        <a href="../categories/pwn.html">Binary Exploitation</a>
+        <a href="../categories/blockchain.html">Blockchain</a>
+        <a href="../categories/game.html">Game</a>
+        <a href="../categories/osint.html">OSINT</a>
+      </div>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© 2026 c0ff33. All flags captured ethically.</span>
+    <span class="footer-build">built with python + markdown <span class="accent">·</span> no trackers</span>
+  </div>
+</footer>
+<button class="to-top" id="to-top" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../assets/js/i18n.js" defer></script>
+<script src="../assets/js/app.js" defer></script>
+</body>
+</html>

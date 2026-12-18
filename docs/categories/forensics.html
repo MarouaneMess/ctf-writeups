@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Forensics writeups — c0ff33</title>
-  <meta name="description" content="Memory dumps, registry hives, packet captures and the artifacts attackers leave behind. 10 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
+  <meta name="description" content="Memory dumps, registry hives, packet captures and the artifacts attackers leave behind. 11 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta name="author" content="c0ff33">
   <meta name="theme-color" content="#07100c">
   <meta property="og:title" content="Forensics writeups — c0ff33">
-  <meta property="og:description" content="Memory dumps, registry hives, packet captures and the artifacts attackers leave behind. 10 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
+  <meta property="og:description" content="Memory dumps, registry hives, packet captures and the artifacts attackers leave behind. 11 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="c0ff33 — CTF Writeups">
   <meta property="og:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Forensics writeups — c0ff33">
-  <meta name="twitter:description" content="Memory dumps, registry hives, packet captures and the artifacts attackers leave behind. 10 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
+  <meta name="twitter:description" content="Memory dumps, registry hives, packet captures and the artifacts attackers leave behind. 11 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta name="twitter:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -74,9 +74,9 @@
       <h1>Forensics</h1>
       <p>Memory dumps, registry hives, packet captures and the artifacts attackers leave behind.</p>
       <div class="cat-hero-meta">
-        <span><strong>10</strong> writeups</span>
+        <span><strong>11</strong> writeups</span>
         <span class="dot">·</span>
-        <span><strong>5,298</strong> points</span>
+        <span><strong>5,798</strong> points</span>
       </div>
     </div>
   </section>
@@ -108,7 +108,7 @@
         </label>
       </div>
       <div class="results-line">
-        <span id="results-count">10 writeups</span>
+        <span id="results-count">11 writeups</span>
         <button class="clear-btn" id="clear-filters" type="button" hidden>Clear filters ×</button>
       </div>
       <div class="cards" id="cards">
@@ -234,6 +234,31 @@
     <div class="card-foot">
       <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
       <span class="status status-partial"><span class="status-dot"></span>Partial solve</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="forensics"
+  data-event="bsides-2k26"
+  data-difficulty="insane"
+  data-title="anonymous launch"
+  data-points="500"
+  data-search="anonymous launch forensics insane solved une exfiltration tls via un worker compromis : le keylog est carvé dans l’image ext4, tshark déchiffre le flux et révèle credentials et clé de signature. tls pcap ext4 keylog tshark shellmates{s3://ec3-stage-6ae736f7/keytable-974347_svc-lakespan-etl:bpkgtbqrl7hcxbfkwli7v99xae9upqcjgklj_0ddfd562af3ad46486cc12b7fbc1bd209fe8fffc244e121e3ed20a9d98840237} tarek-ait"
+  style="--cat:#ffb86b">
+  <a class="card-link" href="../writeups/anonymous-launch.html" aria-label="Read anonymous launch writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ffb86b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 5.5v1M12 17.5v1M5.5 12h1M17.5 12h1"/></svg><span>Forensics</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">anonymous launch</h3>
+    <p class="card-excerpt">Une exfiltration TLS via un worker compromis : le keylog est carvé dans l’image ext4, tshark déchiffre le flux et révèle credentials et clé de signature.</p>
+    <div class="card-tags"><span class="tag">tls</span><span class="tag">pcap</span><span class="tag">ext4</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>16 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
   </a>

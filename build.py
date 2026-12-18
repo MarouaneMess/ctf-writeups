@@ -746,7 +746,7 @@ EVENTS = {
         "date": "17–19 December 2026",
         "color": "#5bd6ff",
         "kicker": "Latest event",
-        "blurb": "The BSides Algiers 2k26 archive — 33 writeups across warmup, crypto, pwn, reverse, web, forensics, blockchain and misc, with Ghidra and hexdump captures.",
+        "blurb": "The BSides Algiers 2k26 archive — warmup, crypto, pwn, reverse, web, forensics, blockchain and misc challenges, with Ghidra, tshark and hexdump captures.",
     },
 }
 EVENT_ORDER = ["bsides-2k26", "alphactf-2026"]

@@ -265,10 +265,10 @@ Le PNG obtenu est identique (SHA-256) à celui produit par le binaire lui-même 
 
 ![Photo récupérée par AES-GCM](img/bsides/lastmission-recovered.png)
 
+*L'image déchiffrée par le solveur : le texte du dock affiche le flag.*
+
 ![Zoom sur le flag dans la photo](img/bsides/lastmission-flagcrop.png)
 
-
-*L'image déchiffrée par le solveur : le texte du dock affiche le flag.*
 
 
 `recovered.png` est une image PNG de 1280×744. En bas de l'image, sur une bande claire, le flag est écrit en gros caractères italiques :

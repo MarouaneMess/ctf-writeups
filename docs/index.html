@@ -95,11 +95,11 @@
   <section class="stats" aria-label="Site statistics">
     <div class="container stats-grid">
       <div class="stat">
-        <span class="stat-value" data-count="68">68</span>
+        <span class="stat-value" data-count="79">79</span>
         <span class="stat-label">writeups</span>
       </div>
       <div class="stat">
-        <span class="stat-value" data-count="31920" data-format="comma">31,920</span>
+        <span class="stat-value" data-count="37420" data-format="comma">37,420</span>
         <span class="stat-label">points documented</span>
       </div>
       <div class="stat">
@@ -107,7 +107,7 @@
         <span class="stat-label">categories</span>
       </div>
       <div class="stat">
-        <span class="stat-value" data-count="63">63</span>
+        <span class="stat-value" data-count="74">74</span>
         <span class="stat-label">flags captured</span>
       </div>
     </div>
@@ -131,11 +131,11 @@
   </div>
   <h3>BSides Algiers 2k26</h3>
   <p class="event-date">17–19 December 2026</p>
-  <p class="event-blurb">The BSides Algiers 2k26 archive — 33 writeups across warmup, crypto, pwn, reverse, web, forensics, blockchain and misc, with Ghidra and hexdump captures.</p>
+  <p class="event-blurb">The BSides Algiers 2k26 archive — warmup, crypto, pwn, reverse, web, forensics, blockchain and misc challenges, with Ghidra, tshark and hexdump captures.</p>
   <div class="event-cats">Blockchain · Cryptography · Forensics · Misc · Binary Exploitation · Reverse Engineering</div>
   <div class="event-meta">
-    <span><strong>33</strong> writeups</span>
-    <span><strong>14,000</strong> pts</span>
+    <span><strong>44</strong> writeups</span>
+    <span><strong>19,500</strong> pts</span>
   </div>
 </a>
 <a class="event-card" href="events/alphactf-2026.html" style="--ev:#ffb86b">
@@ -202,11 +202,11 @@
       </div>
 
       <div class="filters" id="filters" role="group" aria-label="Filter by category">
-        <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">All <span>68</span></button><button class="chip" type="button" data-filter="web" aria-pressed="false" style="--cat:#5bd6ff">Web <span>12</span></button><button class="chip" type="button" data-filter="forensics" aria-pressed="false" style="--cat:#ffb86b">Forensics <span>10</span></button><button class="chip" type="button" data-filter="misc" aria-pressed="false" style="--cat:#c792ea">Misc <span>8</span></button><button class="chip" type="button" data-filter="rev" aria-pressed="false" style="--cat:#ff6ac1">Reverse Engineering <span>11</span></button><button class="chip" type="button" data-filter="crypto" aria-pressed="false" style="--cat:#64d8cb">Cryptography <span>12</span></button><button class="chip" type="button" data-filter="pwn" aria-pressed="false" style="--cat:#ff5555">Binary Exploitation <span>10</span></button><button class="chip" type="button" data-filter="blockchain" aria-pressed="false" style="--cat:#f5c2e7">Blockchain <span>1</span></button><button class="chip" type="button" data-filter="game" aria-pressed="false" style="--cat:#f1fa8c">Game <span>2</span></button><button class="chip" type="button" data-filter="osint" aria-pressed="false" style="--cat:#5ef2b2">OSINT <span>2</span></button>
+        <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">All <span>79</span></button><button class="chip" type="button" data-filter="web" aria-pressed="false" style="--cat:#5bd6ff">Web <span>12</span></button><button class="chip" type="button" data-filter="forensics" aria-pressed="false" style="--cat:#ffb86b">Forensics <span>11</span></button><button class="chip" type="button" data-filter="misc" aria-pressed="false" style="--cat:#c792ea">Misc <span>8</span></button><button class="chip" type="button" data-filter="rev" aria-pressed="false" style="--cat:#ff6ac1">Reverse Engineering <span>14</span></button><button class="chip" type="button" data-filter="crypto" aria-pressed="false" style="--cat:#64d8cb">Cryptography <span>16</span></button><button class="chip" type="button" data-filter="pwn" aria-pressed="false" style="--cat:#ff5555">Binary Exploitation <span>12</span></button><button class="chip" type="button" data-filter="blockchain" aria-pressed="false" style="--cat:#f5c2e7">Blockchain <span>2</span></button><button class="chip" type="button" data-filter="game" aria-pressed="false" style="--cat:#f1fa8c">Game <span>2</span></button><button class="chip" type="button" data-filter="osint" aria-pressed="false" style="--cat:#5ef2b2">OSINT <span>2</span></button>
       </div>
 
       <div class="results-line">
-        <span id="results-count">68 writeups</span>
+        <span id="results-count">79 writeups</span>
         <button class="clear-btn" id="clear-filters" type="button" hidden>Clear filters ×</button>
       </div>
 
@@ -1113,6 +1113,31 @@
   </a>
 </article>
 <article class="card" data-card
+  data-category="blockchain"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="the casbah wraith"
+  data-points="500"
+  data-search="the casbah wraith blockchain hard solved deux verrous solidity à ouvrir : contournement de tx.origin via contrat attaquant, puis copie storage d’un tableau dynamique qui efface ward et seal pour vider la réserve. solidity anvil tx.origin storage corruption shellmates{trust_byt3cod3_not_comp1ler_prom1ses} 0xkryvon"
+  style="--cat:#f5c2e7">
+  <a class="card-link" href="writeups/the-casbah-wraith.html" aria-label="Read The Casbah Wraith writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#f5c2e7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg><span>Blockchain</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">The Casbah Wraith</h3>
+    <p class="card-excerpt">Deux verrous Solidity à ouvrir : contournement de tx.origin via contrat attaquant, puis copie storage d’un tableau dynamique qui efface ward et seal pour vider la réserve.</p>
+    <div class="card-tags"><span class="tag">solidity</span><span class="tag">anvil</span><span class="tag">tx.origin</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>11 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
   data-category="crypto"
   data-event="bsides-2k26"
   data-difficulty="medium"
@@ -1216,6 +1241,56 @@
   data-category="crypto"
   data-event="bsides-2k26"
   data-difficulty="hard"
+  data-title="camel"
+  data-points="500"
+  data-search="camel cryptography hard solved un système d’approximations rationnelles simultanées : réduction lll pour retrouver a puis validation par les équations et la primalité. lll rational approximation number theory shellmates{b4by_lll_3ich_ya_galil} y8w3ly"
+  style="--cat:#64d8cb">
+  <a class="card-link" href="writeups/camel.html" aria-label="Read Camel writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Camel</h3>
+    <p class="card-excerpt">Un système d’approximations rationnelles simultanées : réduction LLL pour retrouver a puis validation par les équations et la primalité.</p>
+    <div class="card-tags"><span class="tag">lll</span><span class="tag">rational approximation</span><span class="tag">number theory</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="crypto"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="four of a kind"
+  data-points="500"
+  data-search="four of a kind cryptography hard solved un oracle de hash tronqué à 64 bits : une attaque de wagner 4-xor retrouve quatre entrées de xor nul en quelques secondes. wagner xor sha256 birthday shellmates{th3_4byss_g4z3s_b4ck} sp1n0z4"
+  style="--cat:#64d8cb">
+  <a class="card-link" href="writeups/four-of-a-kind.html" aria-label="Read Four Of A Kind writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Four Of A Kind</h3>
+    <p class="card-excerpt">Un oracle de hash tronqué à 64 bits : une attaque de Wagner 4-XOR retrouve quatre entrées de XOR nul en quelques secondes.</p>
+    <div class="card-tags"><span class="tag">wagner</span><span class="tag">xor</span><span class="tag">sha256</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="crypto"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
   data-title="gauloises"
   data-points="500"
   data-search="gauloises cryptography hard solved un oracle rsa qui expose dp et des mots de p et q : on reconstruit les facteurs bit par bit à partir de n = p*q. rsa dp leak lattice oracle shellmates{4f02cb4cdb34fdd82694cc260a153fcc} "
@@ -1257,6 +1332,81 @@
     <div class="card-tags"><span class="tag">lattice</span><span class="tag">hnp</span><span class="tag">lll</span></div>
     <div class="card-foot">
       <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="crypto"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="trails"
+  data-points="500"
+  data-search="trails cryptography hard solved un rsa dont il manque x, y et z : les valeurs conservées permettent de reconstruire p et q et de déchiffrer le flag. rsa trails number theory shellmates{49512127861f5e4d6f0e7d2012374532} krypt00"
+  style="--cat:#64d8cb">
+  <a class="card-link" href="writeups/trails.html" aria-label="Read Trails writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Trails</h3>
+    <p class="card-excerpt">Un RSA dont il manque x, y et z : les valeurs conservées permettent de reconstruire p et q et de déchiffrer le flag.</p>
+    <div class="card-tags"><span class="tag">rsa</span><span class="tag">trails</span><span class="tag">number theory</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="crypto"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="zucker"
+  data-points="500"
+  data-search="zucker cryptography hard solved un rsa avec préfixe et suffixe connus : coppersmith univarié (lll) retrouve le message puis vérifie les deux chiffrés. rsa coppersmith lll shellmates{h1dd3n_h4rm0ny_b34ts_th3_0bv10us} sp1n0z4"
+  style="--cat:#64d8cb">
+  <a class="card-link" href="writeups/zucker.html" aria-label="Read Zucker writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#64d8cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg><span>Cryptography</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Zucker</h3>
+    <p class="card-excerpt">Un RSA avec préfixe et suffixe connus : Coppersmith univarié (LLL) retrouve le message puis vérifie les deux chiffrés.</p>
+    <div class="card-tags"><span class="tag">rsa</span><span class="tag">coppersmith</span><span class="tag">lll</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="forensics"
+  data-event="bsides-2k26"
+  data-difficulty="insane"
+  data-title="anonymous launch"
+  data-points="500"
+  data-search="anonymous launch forensics insane solved une exfiltration tls via un worker compromis : le keylog est carvé dans l’image ext4, tshark déchiffre le flux et révèle credentials et clé de signature. tls pcap ext4 keylog tshark shellmates{s3://ec3-stage-6ae736f7/keytable-974347_svc-lakespan-etl:bpkgtbqrl7hcxbfkwli7v99xae9upqcjgklj_0ddfd562af3ad46486cc12b7fbc1bd209fe8fffc244e121e3ed20a9d98840237} tarek-ait"
+  style="--cat:#ffb86b">
+  <a class="card-link" href="writeups/anonymous-launch.html" aria-label="Read anonymous launch writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ffb86b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 5.5v1M12 17.5v1M5.5 12h1M17.5 12h1"/></svg><span>Forensics</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">anonymous launch</h3>
+    <p class="card-excerpt">Une exfiltration TLS via un worker compromis : le keylog est carvé dans l’image ext4, tshark déchiffre le flux et révèle credentials et clé de signature.</p>
+    <div class="card-tags"><span class="tag">tls</span><span class="tag">pcap</span><span class="tag">ext4</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>16 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -1440,6 +1590,31 @@
 <article class="card" data-card
   data-category="pwn"
   data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="64towhat"
+  data-points="500"
+  data-search="64towhat binary exploitation hard solved un filtre seccomp qui vérifie les numéros de syscall sans vérifier l’architecture : un shellcode i386 de 40 octets passe par int 0x80. seccomp i386 shellcode syscall shellmates{r3tf_t0_0x23_0ld_sch00l_sysc4lls} t4k1"
+  style="--cat:#ff5555">
+  <a class="card-link" href="writeups/64towhat.html" aria-label="Read 64ToWhat writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff5555"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="10" rx="4"/><path d="M9 5.5 10.5 8M15 5.5 13.5 8M8 11H5M19 11h-3M8 15H5M19 15h-3M9 19l2-2M15 19l-2-2"/></svg><span>Binary Exploitation</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">64ToWhat</h3>
+    <p class="card-excerpt">Un filtre seccomp qui vérifie les numéros de syscall sans vérifier l’architecture : un shellcode i386 de 40 octets passe par int 0x80.</p>
+    <div class="card-tags"><span class="tag">seccomp</span><span class="tag">i386</span><span class="tag">shellcode</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="pwn"
+  data-event="bsides-2k26"
   data-difficulty="easy"
   data-title="babybof"
   data-points="250"
@@ -1507,6 +1682,31 @@
     <div class="card-tags"><span class="tag">ret2win</span><span class="tag">rop</span><span class="tag">warmup</span></div>
     <div class="card-foot">
       <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="pwn"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="fauxpassport"
+  data-points="500"
+  data-search="fauxpassport binary exploitation hard solved un passeport et un tampon : un off-by-one fixe le stamp, puis un fastbin dup écrit cleared=0x1337 pour afficher le flag. heap fastbin dup glibc 2.23 off-by-one shellmates{0ff_by_0n3_s1gn4tur3_f0rg3d_th3_st4mp} t4k1"
+  style="--cat:#ff5555">
+  <a class="card-link" href="writeups/fauxpassport.html" aria-label="Read FauxPassport writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff5555"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="10" rx="4"/><path d="M9 5.5 10.5 8M15 5.5 13.5 8M8 11H5M19 11h-3M8 15H5M19 15h-3M9 19l2-2M15 19l-2-2"/></svg><span>Binary Exploitation</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">FauxPassport</h3>
+    <p class="card-excerpt">Un passeport et un tampon : un off-by-one fixe le stamp, puis un fastbin dup écrit cleared=0x1337 pour afficher le flag.</p>
+    <div class="card-tags"><span class="tag">heap</span><span class="tag">fastbin dup</span><span class="tag">glibc 2.23</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -1640,6 +1840,31 @@
 <article class="card" data-card
   data-category="rev"
   data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="edge_echo"
+  data-points="500"
+  data-search="edge_echo reverse engineering hard solved un module qui parle via microsoft edge : shellcode xoré, blob xorshift32 et clé rc4 déchiffrent le flag statiquement. pe shellcode rc4 xorshift32 shellmates{3dg3_3ch03s_p0st_1337} h4ds"
+  style="--cat:#ff6ac1">
+  <a class="card-link" href="writeups/edge-echo.html" aria-label="Read Edge_echo writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff6ac1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span>Reverse Engineering</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Edge_echo</h3>
+    <p class="card-excerpt">Un module qui parle via Microsoft Edge : shellcode XORé, blob xorshift32 et clé RC4 déchiffrent le flag statiquement.</p>
+    <div class="card-tags"><span class="tag">pe</span><span class="tag">shellcode</span><span class="tag">rc4</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="rev"
+  data-event="bsides-2k26"
   data-difficulty="medium"
   data-title="lastmission"
   data-points="250"
@@ -1715,6 +1940,31 @@
 <article class="card" data-card
   data-category="rev"
   data-event="bsides-2k26"
+  data-difficulty="medium"
+  data-title="space miner"
+  data-points="500"
+  data-search="space miner reverse engineering medium solved un client de minage spatial : get /token puis post /score avec score=1000 renvoie directement le flag en json. http client reverse api shellmates{m1n3_1000_1s_just_4_sugg3st10n} h4ds"
+  style="--cat:#ff6ac1">
+  <a class="card-link" href="writeups/space-miner.html" aria-label="Read Space Miner writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff6ac1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span>Reverse Engineering</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Space Miner</h3>
+    <p class="card-excerpt">Un client de minage spatial : GET /token puis POST /score avec score=1000 renvoie directement le flag en JSON.</p>
+    <div class="card-tags"><span class="tag">http client</span><span class="tag">reverse</span><span class="tag">api</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="rev"
+  data-event="bsides-2k26"
   data-difficulty="easy"
   data-title="theescape"
   data-points="250"
@@ -1732,6 +1982,31 @@
     <div class="card-tags"><span class="tag">aes-gcm</span><span class="tag">python</span><span class="tag">radio</span></div>
     <div class="card-foot">
       <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="rev"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="trickytricks"
+  data-points="500"
+  data-search="trickytricks reverse engineering hard solved anti-debug et section .tricky chiffrée : la clé rc4 dérive du champ name de /etc/os-release (bazzite) et déchiffre flag.enc. anti-debug xor rc4 sha256 shellmates{4n07h3r_7r1ck_up_my_sl33v3} h4ds"
+  style="--cat:#ff6ac1">
+  <a class="card-link" href="writeups/trickytricks.html" aria-label="Read TrickyTricks writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff6ac1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span>Reverse Engineering</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">TrickyTricks</h3>
+    <p class="card-excerpt">Anti-debug et section .tricky chiffrée : la clé RC4 dérive du champ NAME de /etc/os-release (Bazzite) et déchiffre flag.enc.</p>
+    <div class="card-tags"><span class="tag">anti-debug</span><span class="tag">xor</span><span class="tag">rc4</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -1953,8 +2228,8 @@
   <h3>Forensics</h3>
   <p>Memory dumps, registry hives, packet captures and the artifacts attackers leave behind.</p>
   <div class="cat-meta">
-    <span><strong>10</strong> writeups</span>
-    <span><strong>5,298</strong> pts</span>
+    <span><strong>11</strong> writeups</span>
+    <span><strong>5,798</strong> pts</span>
   </div>
 </a>
 <a class="cat-card" href="categories/misc.html" style="--cat:#c792ea">
@@ -1977,8 +2252,8 @@
   <h3>Reverse Engineering</h3>
   <p>APKs, binaries and Minecraft redstone — taking things apart to see how they think.</p>
   <div class="cat-meta">
-    <span><strong>11</strong> writeups</span>
-    <span><strong>4,750</strong> pts</span>
+    <span><strong>14</strong> writeups</span>
+    <span><strong>6,250</strong> pts</span>
   </div>
 </a>
 <a class="cat-card" href="categories/crypto.html" style="--cat:#64d8cb">
@@ -1989,8 +2264,8 @@
   <h3>Cryptography</h3>
   <p>RSA, AES, elliptic curves and the number theory behind the locks.</p>
   <div class="cat-meta">
-    <span><strong>12</strong> writeups</span>
-    <span><strong>5,047</strong> pts</span>
+    <span><strong>16</strong> writeups</span>
+    <span><strong>7,047</strong> pts</span>
   </div>
 </a>
 <a class="cat-card" href="categories/pwn.html" style="--cat:#ff5555">
@@ -2001,8 +2276,8 @@
   <h3>Binary Exploitation</h3>
   <p>Memory corruption, logic bugs and container escapes — getting code to run where it should not.</p>
   <div class="cat-meta">
-    <span><strong>10</strong> writeups</span>
-    <span><strong>4,670</strong> pts</span>
+    <span><strong>12</strong> writeups</span>
+    <span><strong>5,670</strong> pts</span>
   </div>
 </a>
 <a class="cat-card" href="categories/blockchain.html" style="--cat:#f5c2e7">
@@ -2013,8 +2288,8 @@
   <h3>Blockchain</h3>
   <p>Smart contracts, local EVMs, proof-of-work and on-chain secrets.</p>
   <div class="cat-meta">
-    <span><strong>1</strong> writeup</span>
-    <span><strong>500</strong> pts</span>
+    <span><strong>2</strong> writeups</span>
+    <span><strong>1,000</strong> pts</span>
   </div>
 </a>
 <a class="cat-card" href="categories/game.html" style="--cat:#f1fa8c">
@@ -2067,9 +2342,9 @@
           <span>Web</span><span>Forensics</span><span>Reverse Engineering</span><span>OSINT</span><span>Python</span><span>Burp Suite</span><span>Volatility</span><span>Ghidra</span>
         </div>
         <div class="about-stats">
-          <div><strong>68</strong><span>writeups</span></div>
-          <div><strong>31,920</strong><span>points</span></div>
-          <div><strong>63</strong><span>flags</span></div>
+          <div><strong>79</strong><span>writeups</span></div>
+          <div><strong>37,420</strong><span>points</span></div>
+          <div><strong>74</strong><span>flags</span></div>
         </div>
         <a class="btn btn-primary" href="#writeups">Read the archive <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>

@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Reverse Engineering writeups — c0ff33</title>
-  <meta name="description" content="APKs, binaries and Minecraft redstone — taking things apart to see how they think. 11 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
+  <meta name="description" content="APKs, binaries and Minecraft redstone — taking things apart to see how they think. 14 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta name="author" content="c0ff33">
   <meta name="theme-color" content="#07100c">
   <meta property="og:title" content="Reverse Engineering writeups — c0ff33">
-  <meta property="og:description" content="APKs, binaries and Minecraft redstone — taking things apart to see how they think. 11 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
+  <meta property="og:description" content="APKs, binaries and Minecraft redstone — taking things apart to see how they think. 14 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="c0ff33 — CTF Writeups">
   <meta property="og:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Reverse Engineering writeups — c0ff33">
-  <meta name="twitter:description" content="APKs, binaries and Minecraft redstone — taking things apart to see how they think. 11 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
+  <meta name="twitter:description" content="APKs, binaries and Minecraft redstone — taking things apart to see how they think. 14 CTF writeups by c0ff33 across AlphaCTF 2026 and BSides Algiers 2k26.">
   <meta name="twitter:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -74,9 +74,9 @@
       <h1>Reverse Engineering</h1>
       <p>APKs, binaries and Minecraft redstone — taking things apart to see how they think.</p>
       <div class="cat-hero-meta">
-        <span><strong>11</strong> writeups</span>
+        <span><strong>14</strong> writeups</span>
         <span class="dot">·</span>
-        <span><strong>4,750</strong> points</span>
+        <span><strong>6,250</strong> points</span>
       </div>
     </div>
   </section>
@@ -108,7 +108,7 @@
         </label>
       </div>
       <div class="results-line">
-        <span id="results-count">11 writeups</span>
+        <span id="results-count">14 writeups</span>
         <button class="clear-btn" id="clear-filters" type="button" hidden>Clear filters ×</button>
       </div>
       <div class="cards" id="cards">
@@ -291,6 +291,31 @@
 <article class="card" data-card
   data-category="rev"
   data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="edge_echo"
+  data-points="500"
+  data-search="edge_echo reverse engineering hard solved un module qui parle via microsoft edge : shellcode xoré, blob xorshift32 et clé rc4 déchiffrent le flag statiquement. pe shellcode rc4 xorshift32 shellmates{3dg3_3ch03s_p0st_1337} h4ds"
+  style="--cat:#ff6ac1">
+  <a class="card-link" href="../writeups/edge-echo.html" aria-label="Read Edge_echo writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff6ac1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span>Reverse Engineering</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Edge_echo</h3>
+    <p class="card-excerpt">Un module qui parle via Microsoft Edge : shellcode XORé, blob xorshift32 et clé RC4 déchiffrent le flag statiquement.</p>
+    <div class="card-tags"><span class="tag">pe</span><span class="tag">shellcode</span><span class="tag">rc4</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="rev"
+  data-event="bsides-2k26"
   data-difficulty="medium"
   data-title="lastmission"
   data-points="250"
@@ -366,6 +391,31 @@
 <article class="card" data-card
   data-category="rev"
   data-event="bsides-2k26"
+  data-difficulty="medium"
+  data-title="space miner"
+  data-points="500"
+  data-search="space miner reverse engineering medium solved un client de minage spatial : get /token puis post /score avec score=1000 renvoie directement le flag en json. http client reverse api shellmates{m1n3_1000_1s_just_4_sugg3st10n} h4ds"
+  style="--cat:#ff6ac1">
+  <a class="card-link" href="../writeups/space-miner.html" aria-label="Read Space Miner writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff6ac1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span>Reverse Engineering</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Space Miner</h3>
+    <p class="card-excerpt">Un client de minage spatial : GET /token puis POST /score avec score=1000 renvoie directement le flag en JSON.</p>
+    <div class="card-tags"><span class="tag">http client</span><span class="tag">reverse</span><span class="tag">api</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="rev"
+  data-event="bsides-2k26"
   data-difficulty="easy"
   data-title="theescape"
   data-points="250"
@@ -383,6 +433,31 @@
     <div class="card-tags"><span class="tag">aes-gcm</span><span class="tag">python</span><span class="tag">radio</span></div>
     <div class="card-foot">
       <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="rev"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="trickytricks"
+  data-points="500"
+  data-search="trickytricks reverse engineering hard solved anti-debug et section .tricky chiffrée : la clé rc4 dérive du champ name de /etc/os-release (bazzite) et déchiffre flag.enc. anti-debug xor rc4 sha256 shellmates{4n07h3r_7r1ck_up_my_sl33v3} h4ds"
+  style="--cat:#ff6ac1">
+  <a class="card-link" href="../writeups/trickytricks.html" aria-label="Read TrickyTricks writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff6ac1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><span>Reverse Engineering</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">TrickyTricks</h3>
+    <p class="card-excerpt">Anti-debug et section .tricky chiffrée : la clé RC4 dérive du champ NAME de /etc/os-release (Bazzite) et déchiffre flag.enc.</p>
+    <div class="card-tags"><span class="tag">anti-debug</span><span class="tag">xor</span><span class="tag">rc4</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
