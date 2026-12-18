@@ -95,11 +95,11 @@
   <section class="stats" aria-label="Site statistics">
     <div class="container stats-grid">
       <div class="stat">
-        <span class="stat-value" data-count="85">85</span>
+        <span class="stat-value" data-count="86">86</span>
         <span class="stat-label">writeups</span>
       </div>
       <div class="stat">
-        <span class="stat-value" data-count="40420" data-format="comma">40,420</span>
+        <span class="stat-value" data-count="40920" data-format="comma">40,920</span>
         <span class="stat-label">points documented</span>
       </div>
       <div class="stat">
@@ -107,7 +107,7 @@
         <span class="stat-label">categories</span>
       </div>
       <div class="stat">
-        <span class="stat-value" data-count="80">80</span>
+        <span class="stat-value" data-count="81">81</span>
         <span class="stat-label">flags captured</span>
       </div>
     </div>
@@ -134,8 +134,8 @@
   <p class="event-blurb">The BSides Algiers 2k26 archive — warmup, crypto, pwn, reverse, web, forensics, blockchain and misc challenges, with Ghidra, tshark and hexdump captures.</p>
   <div class="event-cats">Blockchain · Cryptography · Forensics · Misc · Binary Exploitation · Reverse Engineering</div>
   <div class="event-meta">
-    <span><strong>50</strong> writeups</span>
-    <span><strong>22,500</strong> pts</span>
+    <span><strong>51</strong> writeups</span>
+    <span><strong>23,000</strong> pts</span>
   </div>
 </a>
 <a class="event-card" href="events/alphactf-2026.html" style="--ev:#ffb86b">
@@ -202,11 +202,11 @@
       </div>
 
       <div class="filters" id="filters" role="group" aria-label="Filter by category">
-        <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">All <span>85</span></button><button class="chip" type="button" data-filter="web" aria-pressed="false" style="--cat:#5bd6ff">Web <span>12</span></button><button class="chip" type="button" data-filter="forensics" aria-pressed="false" style="--cat:#ffb86b">Forensics <span>11</span></button><button class="chip" type="button" data-filter="misc" aria-pressed="false" style="--cat:#c792ea">Misc <span>12</span></button><button class="chip" type="button" data-filter="rev" aria-pressed="false" style="--cat:#ff6ac1">Reverse Engineering <span>14</span></button><button class="chip" type="button" data-filter="crypto" aria-pressed="false" style="--cat:#64d8cb">Cryptography <span>17</span></button><button class="chip" type="button" data-filter="pwn" aria-pressed="false" style="--cat:#ff5555">Binary Exploitation <span>12</span></button><button class="chip" type="button" data-filter="blockchain" aria-pressed="false" style="--cat:#f5c2e7">Blockchain <span>3</span></button><button class="chip" type="button" data-filter="game" aria-pressed="false" style="--cat:#f1fa8c">Game <span>2</span></button><button class="chip" type="button" data-filter="osint" aria-pressed="false" style="--cat:#5ef2b2">OSINT <span>2</span></button>
+        <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">All <span>86</span></button><button class="chip" type="button" data-filter="web" aria-pressed="false" style="--cat:#5bd6ff">Web <span>12</span></button><button class="chip" type="button" data-filter="forensics" aria-pressed="false" style="--cat:#ffb86b">Forensics <span>11</span></button><button class="chip" type="button" data-filter="misc" aria-pressed="false" style="--cat:#c792ea">Misc <span>12</span></button><button class="chip" type="button" data-filter="rev" aria-pressed="false" style="--cat:#ff6ac1">Reverse Engineering <span>14</span></button><button class="chip" type="button" data-filter="crypto" aria-pressed="false" style="--cat:#64d8cb">Cryptography <span>17</span></button><button class="chip" type="button" data-filter="pwn" aria-pressed="false" style="--cat:#ff5555">Binary Exploitation <span>13</span></button><button class="chip" type="button" data-filter="blockchain" aria-pressed="false" style="--cat:#f5c2e7">Blockchain <span>3</span></button><button class="chip" type="button" data-filter="game" aria-pressed="false" style="--cat:#f1fa8c">Game <span>2</span></button><button class="chip" type="button" data-filter="osint" aria-pressed="false" style="--cat:#5ef2b2">OSINT <span>2</span></button>
       </div>
 
       <div class="results-line">
-        <span id="results-count">85 writeups</span>
+        <span id="results-count">86 writeups</span>
         <button class="clear-btn" id="clear-filters" type="button" hidden>Clear filters ×</button>
       </div>
 
@@ -1866,6 +1866,31 @@
   data-category="pwn"
   data-event="bsides-2k26"
   data-difficulty="hard"
+  data-title="heap quest"
+  data-points="500"
+  data-search="heap quest binary exploitation hard solved un coffre passé par valeur dont le destructeur libère items sans remettre le pointeur à null : uaf, leaks libc/pie/heap, faux vtable setcontext et system lit flag.txt. heap use-after-free libc leak setcontext vtable shellmates{l4rg3b1n_gr3w_th3_p4rty_0n_4_h34p_qu3st} al-wasmo"
+  style="--cat:#ff5555">
+  <a class="card-link" href="writeups/heap-quest.html" aria-label="Read Heap Quest writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff5555"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="10" rx="4"/><path d="M9 5.5 10.5 8M15 5.5 13.5 8M8 11H5M19 11h-3M8 15H5M19 15h-3M9 19l2-2M15 19l-2-2"/></svg><span>Binary Exploitation</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Heap Quest</h3>
+    <p class="card-excerpt">Un coffre passé par valeur dont le destructeur libère items sans remettre le pointeur à NULL : UAF, leaks libc/PIE/heap, faux vtable setcontext et system lit flag.txt.</p>
+    <div class="card-tags"><span class="tag">heap</span><span class="tag">use-after-free</span><span class="tag">libc leak</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="pwn"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
   data-title="ndayresearcher"
   data-points="500"
   data-search="ndayresearcher binary exploitation hard solved un binaire setuid et un format string contrôlé par la locale : output_charset transforme le token en %s et vide /root/flag.txt. setuid locale format string n-day shellmates{0utput_ch4rs3t_turn5_k4t4k4n4_1nt0_f0rm4t_str1ng5} "
@@ -2426,8 +2451,8 @@
   <h3>Binary Exploitation</h3>
   <p>Memory corruption, logic bugs and container escapes — getting code to run where it should not.</p>
   <div class="cat-meta">
-    <span><strong>12</strong> writeups</span>
-    <span><strong>5,670</strong> pts</span>
+    <span><strong>13</strong> writeups</span>
+    <span><strong>6,170</strong> pts</span>
   </div>
 </a>
 <a class="cat-card" href="categories/blockchain.html" style="--cat:#f5c2e7">
@@ -2492,9 +2517,9 @@
           <span>Web</span><span>Forensics</span><span>Reverse Engineering</span><span>OSINT</span><span>Python</span><span>Burp Suite</span><span>Volatility</span><span>Ghidra</span>
         </div>
         <div class="about-stats">
-          <div><strong>85</strong><span>writeups</span></div>
-          <div><strong>40,420</strong><span>points</span></div>
-          <div><strong>80</strong><span>flags</span></div>
+          <div><strong>86</strong><span>writeups</span></div>
+          <div><strong>40,920</strong><span>points</span></div>
+          <div><strong>81</strong><span>flags</span></div>
         </div>
         <a class="btn btn-primary" href="#writeups">Read the archive <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>

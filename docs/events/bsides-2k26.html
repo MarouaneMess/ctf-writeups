@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BSides Algiers 2k26 writeups — c0ff33</title>
-  <meta name="description" content="The BSides Algiers 2k26 archive — warmup, crypto, pwn, reverse, web, forensics, blockchain and misc challenges, with Ghidra, tshark and hexdump captures. 50 writeups by c0ff33.">
+  <meta name="description" content="The BSides Algiers 2k26 archive — warmup, crypto, pwn, reverse, web, forensics, blockchain and misc challenges, with Ghidra, tshark and hexdump captures. 51 writeups by c0ff33.">
   <meta name="author" content="c0ff33">
   <meta name="theme-color" content="#07100c">
   <meta property="og:title" content="BSides Algiers 2k26 writeups — c0ff33">
-  <meta property="og:description" content="The BSides Algiers 2k26 archive — warmup, crypto, pwn, reverse, web, forensics, blockchain and misc challenges, with Ghidra, tshark and hexdump captures. 50 writeups by c0ff33.">
+  <meta property="og:description" content="The BSides Algiers 2k26 archive — warmup, crypto, pwn, reverse, web, forensics, blockchain and misc challenges, with Ghidra, tshark and hexdump captures. 51 writeups by c0ff33.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="c0ff33 — CTF Writeups">
   <meta property="og:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="BSides Algiers 2k26 writeups — c0ff33">
-  <meta name="twitter:description" content="The BSides Algiers 2k26 archive — warmup, crypto, pwn, reverse, web, forensics, blockchain and misc challenges, with Ghidra, tshark and hexdump captures. 50 writeups by c0ff33.">
+  <meta name="twitter:description" content="The BSides Algiers 2k26 archive — warmup, crypto, pwn, reverse, web, forensics, blockchain and misc challenges, with Ghidra, tshark and hexdump captures. 51 writeups by c0ff33.">
   <meta name="twitter:image" content="https://marouanemess.github.io/ctf-writeups/assets/img/og.png">
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -75,9 +75,9 @@
       <h1>BSides Algiers 2k26</h1>
       <p>The BSides Algiers 2k26 archive — warmup, crypto, pwn, reverse, web, forensics, blockchain and misc challenges, with Ghidra, tshark and hexdump captures.</p>
       <div class="cat-hero-meta">
-        <span><strong>50</strong> writeups</span>
+        <span><strong>51</strong> writeups</span>
         <span class="dot">·</span>
-        <span><strong>22,500</strong> points</span>
+        <span><strong>23,000</strong> points</span>
         <span class="dot">·</span>
         <span>17–19 December 2026</span>
       </div>
@@ -105,7 +105,7 @@
         </label>
       </div>
       <div class="results-line">
-        <span id="results-count">50 writeups</span>
+        <span id="results-count">51 writeups</span>
         <button class="clear-btn" id="clear-filters" type="button" hidden>Clear filters ×</button>
       </div>
       <div class="cards" id="cards">
@@ -880,6 +880,31 @@
     <div class="card-tags"><span class="tag">heap</span><span class="tag">fastbin dup</span><span class="tag">glibc 2.23</span></div>
     <div class="card-foot">
       <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="pwn"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
+  data-title="heap quest"
+  data-points="500"
+  data-search="heap quest binary exploitation hard solved un coffre passé par valeur dont le destructeur libère items sans remettre le pointeur à null : uaf, leaks libc/pie/heap, faux vtable setcontext et system lit flag.txt. heap use-after-free libc leak setcontext vtable shellmates{l4rg3b1n_gr3w_th3_p4rty_0n_4_h34p_qu3st} al-wasmo"
+  style="--cat:#ff5555">
+  <a class="card-link" href="../writeups/heap-quest.html" aria-label="Read Heap Quest writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#ff5555"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="8" height="10" rx="4"/><path d="M9 5.5 10.5 8M15 5.5 13.5 8M8 11H5M19 11h-3M8 15H5M19 15h-3M9 19l2-2M15 19l-2-2"/></svg><span>Binary Exploitation</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Heap Quest</h3>
+    <p class="card-excerpt">Un coffre passé par valeur dont le destructeur libère items sans remettre le pointeur à NULL : UAF, leaks libc/PIE/heap, faux vtable setcontext et system lit flag.txt.</p>
+    <div class="card-tags"><span class="tag">heap</span><span class="tag">use-after-free</span><span class="tag">libc leak</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
