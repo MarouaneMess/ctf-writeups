@@ -2,6 +2,20 @@
 
 BSIDES_CHALLENGES = [
     {
+        'slug': 'dull-ride',
+        'file': 'bsides-2k26/dull-ride.md',
+        'title': 'Dull Ride',
+        'category': 'blockchain',
+        'points': 500,
+        'difficulty': 'Medium',
+        'author': '0xkryvon',
+        'event': 'BSides Algiers 2k26',
+        'status': 'solved',
+        'flag': 'shellmates{r4m4nuj4n_w0uld_b3_pr0ud}',
+        'excerpt': 'Un contrat qui stocke le hash d’un nombre et attend le plus petit nombre somme de deux cubes de deux façons : taxicab(2) = 1729. PoW, Anvil, guess(1729), flag.',
+        'tags': ['solidity', 'taxicab', 'keccak', 'anvil'],
+    },
+    {
         'slug': 'the-bsides-secret',
         'file': 'bsides-2k26/the-bsides-secret.md',
         'title': 'The BSides Secret',
