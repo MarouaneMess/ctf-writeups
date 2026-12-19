@@ -7,7 +7,7 @@
 - **Fichier fourni :** `LastMission-x86_64.AppImage`
 - **Flag :** `shellmates{th3_l4st_fr4m3_n3v3r_l13s}`
 
-## 1. Contexte et énoncé
+L'énoncé plante le décor :
 
 > One last job, Rockey. The crew made the ferry.
 > Find the flag in the dockside photo.
@@ -16,16 +16,11 @@
 > For the bench copy, run it with `--appimage-extract`. Inside, the technician
 > packed `usr/bin/LastMission` with stock UPX and kept the function names.
 
-Le challenge nous donne plusieurs indices précieux :
+Tout est dit : une AppImage, un binaire empaqueté avec UPX standard, des noms de fonctions conservés, et un flag à retrouver dans une photo de dock. L'application ressemble à un magnétoscope/caméra avec lequel on enregistre une séquence d'actions avant de pouvoir récupérer une image chiffrée.
 
-- c'est une AppImage ;
-- on peut l'extraire avec `--appimage-extract` ;
-- le binaire `usr/bin/LastMission` est packé avec **UPX** ;
-- les **noms de fonctions** ont été conservés (le binaire décompressé n'est donc pas stripped).
+## Extraire l'AppImage et regarder ce qu'elle contient
 
-L'objectif : récupérer le flag dans une photo (« dockside photo »). On s'attend à trouver une image chiffrée ou cachée dans l'application.
-
-## 2. Extraction de l'AppImage
+On rend d'abord l'AppImage exécutable et on l'extrait sans la lancer :
 
 ```bash
 chmod +x LastMission-x86_64.AppImage
@@ -40,15 +35,11 @@ LastMission
 qt.conf
 ```
 
-On a donc :
+Trois fichiers retiennent l'attention. `dock.png` est une photo PNG de 1000×580 — a priori la photo « normale » de l'application, pas la cible. `evidence.enc` pèse environ 1,58 Mo et commence par le magic `D4F1`, visible avec `xxd`. Enfin `LastMission` est un binaire ELF 64-bit PIE qui utilise Qt6 et OpenSSL.
 
-- `dock.png` : une photo PNG de 1000×580 ;
-- `evidence.enc` : un fichier de ~1,58 Mo qui commence par le magic `D4F1` (visible avec `xxd`) ;
-- `LastMission` : binaire ELF 64-bit PIE qui utilise Qt6 et OpenSSL.
+## Déballer le binaire UPX
 
-## 3. Décompression UPX et analyse du binaire
-
-Le README indique que le binaire est packé avec UPX standard :
+Le binaire fourni est packé avec UPX standard. On en garde une copie et on le décompresse :
 
 ```bash
 cd squashfs-root/usr/bin
@@ -63,7 +54,7 @@ dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, ...
 for GNU/Linux 3.2.0, not stripped
 ```
 
-Le binaire est maintenant lisible et non strippé. Un petit `nm` révèle tout de suite les fonctions intéressantes :
+Le binaire est maintenant lisible et surtout non strippé. Un `nm` fait surgir immédiatement les fonctions intéressantes :
 
 ```text
 $ nm LastMission.unpacked | grep -E 'check_recovery_order|decrypt_frame|from_key|recover|save_print|play_log|record|recorder_action|undo|short_name'
@@ -82,9 +73,7 @@ $ nm LastMission.unpacked | grep -E 'check_recovery_order|decrypt_frame|from_key
 000000000000a8f0 r recovery_tape
 ```
 
-Le nom `recovery_tape` et les messages de l'interface (`"Record six actions first."`, `"Tape rejected. U to undo, C to clear."`, `"Frame recovered."`) montrent que le programme fonctionne comme un magnétoscope/caméra : l'utilisateur enregistre une séquence de 6 actions (choix de caméra, rembobinage, lumière infrarouge…), et le programme déchiffre `evidence.enc` lorsque la séquence est la bonne.
-
-On peut même lancer le mode console pour voir l'interface textuelle :
+Le nom `recovery_tape` et les chaînes de l'interface (`"Record six actions first."`, `"Tape rejected. U to undo, C to clear."`, `"Frame recovered."`) racontent toute l'histoire : le programme enregistre une séquence de six actions (choix de caméra, rembobinage, lumière infrarouge…), et ne déchiffre `evidence.enc` que si cette séquence correspond à la « cassette » attendue. On peut d'ailleurs lancer le mode console pour visualiser l'interface textuelle :
 
 ```bash
 printf 'q' | ./LastMission.unpacked --console
@@ -95,32 +84,22 @@ DOCK 4 / RECORDER
 1-3 camera | R rewind | L light | U undo | C clear | T recover | S save | Q quit
 ```
 
-## 4. Reverse des fonctions clés
+Ce mode `--console` est pratique pour tester une séquence sans avoir besoin d'un serveur X, et l'analyse statique suffit de toute façon à retrouver l'ordre attendu.
+
+## La cassette de récupération dans check_recovery_order
 
 ![Ghidra — décompilation de check_recovery_order()](img/bsides/ghidra-lastmission.png)
 
 *Capture Ghidra du binaire décompressé (noms de fonctions conservés) : `check_recovery_order()` compare les actions à `recovery_tape`.*
 
-
-
-### 4.1. `check_recovery_order` et `recovery_tape`
-
-En désassemblant `check_recovery_order`, on voit qu'elle vérifie les **6 premiers octets** du buffer d'actions en parcourant une table `recovery_tape` située à l'adresse `0xa8f0` dans `.rodata`.
-
-La table contient 16 octets intéressants :
+En désassemblant `check_recovery_order`, on voit qu'elle compare les **six premiers octets** du buffer d'actions à une séquence obtenue en parcourant la table `recovery_tape` située à l'adresse `0xa8f0` dans `.rodata`. Les seize premiers octets de cette table sont :
 
 ```text
 a8f0: 04 11 ff 13 06 30 07 20 00 12 05 20 01 30 03 12
 a900: ff 00 ...
 ```
 
-L'algorithme démarre avec un indice `eax = 4`. À chaque étape :
-
-- la valeur attendue est `tape[2*idx + 1]` ;
-- l'indice suivant est `tape[2*idx + 2]` ;
-- on s'arrête quand l'indice suivant vaut `0xff` (après avoir comparé 6 octets).
-
-En suivant cette chaîne :
+L'algorithme démarre avec un indice initial `eax = 4`. À chaque étape, la valeur attendue est `tape[2*idx + 1]` et l'indice suivant est `tape[2*idx + 2]`. On s'arrête lorsque l'indice suivant vaut `0xff`, après avoir comparé six octets. En suivant la chaîne :
 
 | Étape | Indice courant | Valeur lue (`tape[2*idx+1]`) | Indice suivant (`tape[2*idx+2]`) |
 |------:|---------------:|-----------------------------:|--------------------------------:|
@@ -137,9 +116,9 @@ La séquence d'octets attendue dans le buffer d'actions est donc :
 12 20 13 30 20 11
 ```
 
-### 4.2. `from_key` : des touches vers les identifiants d'action
+## Traduire les octets en touches avec from_key
 
-La fonction `from_key` convertit un caractère tapé au clavier en un identifiant d'action (via des tables de saut). Les correspondances utiles sont :
+`from_key` convertit un caractère tapé au clavier en identifiant d'action via des tables de saut. Les correspondances utiles sont :
 
 | Touche | Identifiant | Nom affiché |
 |:------:|------------:|-------------|
@@ -153,9 +132,7 @@ La fonction `from_key` convertit un caractère tapé au clavier en un identifian
 | `u` | `0x01` | `undo` |
 | `c` | `0x03` | `clear` |
 
-Et `recorder_action` appelle `record()` pour les identifiants `0x11`, `0x12`, `0x13`, `0x20` et `0x30`.
-
-En remettant la séquence `12 20 13 30 20 11` en touches, on obtient :
+`recorder_action` appelle `record()` pour les identifiants `0x11`, `0x12`, `0x13`, `0x20` et `0x30`. En remettant la séquence `12 20 13 30 20 11` en touches, on obtient :
 
 ```text
 0x12 -> '2'
@@ -166,15 +143,11 @@ En remettant la séquence `12 20 13 30 20 11` en touches, on obtient :
 0x11 -> '1'
 ```
 
-Soit la séquence :
+Soit la séquence `2 r 3 l r 1`.
 
-```text
-2 r 3 l r 1
-```
+## Vérifier la séquence dans le mode console
 
-### 4.3. Vérification dans le mode console
-
-On peut tester directement la séquence suivie de `t` (recover) et `s` (save) :
+On peut tester directement cette séquence suivie de `t` (recover) et `s` (save) :
 
 ```bash
 printf '2r3lr1tsq' | ./LastMission.unpacked --console
@@ -193,26 +166,21 @@ DOCK 4 / RECORDER
 6/6 C2 RW C3 IR RW C1  Saved recovered.png.
 ```
 
-Le buffer d'actions contient bien les 6 octets `12 20 13 30 20 11`, et le programme produit `recovered.png`.
+Le buffer d'actions contient bien les six octets `12 20 13 30 20 11`, et le programme produit `recovered.png`. Le déchiffrement a donc fonctionné ; il ne reste plus qu'à comprendre précisément ce format pour pouvoir le refaire proprement dans un script.
 
-## 5. Comprendre `decrypt_frame` et `evidence.enc`
+## Le format de evidence.enc et son AES-GCM
 
-La fonction `decrypt_frame` nous donne le format exact de `evidence.enc` et la dérivation de clé :
+La fonction `decrypt_frame` donne le format exact du fichier chiffré et la dérivation de clé :
 
-1. Elle lit le fichier et vérifie les 4 premiers octets contre `"D4F1"` (`memcmp` avec la chaîne à `0xa67e`).
-2. Elle calcule :
+1. Elle lit le fichier et vérifie les quatre premiers octets contre `"D4F1"` (`memcmp` avec la chaîne à `0xa67e`).
+2. Elle calcule `SHA256(state, 6, digest)`, où `state` correspond aux six premiers octets du buffer d'actions enregistrées.
+3. La clé AES-128 est constituée des seize premiers octets de ce SHA-256.
+4. Le nonce GCM se trouve à l'offset `0x04`, sur 12 octets.
+5. Le tag GCM se trouve à l'offset `0x10`, sur 16 octets, et est fourni via `EVP_CIPHER_CTX_ctrl(..., EVP_CTRL_GCM_SET_TAG, 16, ...)`.
+6. Le ciphertext commence à l'offset `0x20` et va jusqu'à la fin du fichier.
+7. Le déchiffrement AES-128-GCM est effectué avec vérification du tag.
 
-```c
-SHA256(state, 6, digest);   // les 6 premiers octets = les actions enregistrées
-```
-
-3. La clé AES-128 est les 16 premiers octets de ce SHA-256.
-4. Le nonce GCM est à l'offset `0x04` (12 octets).
-5. Le tag GCM est à l'offset `0x10` (16 octets), posé avec `EVP_CIPHER_CTX_ctrl(..., EVP_CTRL_GCM_SET_TAG, 16, ...)`.
-6. Le ciphertext commence à l'offset `0x20` et va jusqu'à la fin.
-7. Déchiffrement AES-128-GCM avec vérification du tag.
-
-Layout du fichier :
+Le layout du fichier est donc :
 
 ```text
 offset  taille  contenu
@@ -222,7 +190,7 @@ offset  taille  contenu
 0x20    ...     ciphertext
 ```
 
-Avec les actions `12 20 13 30 20 11` :
+Avec les actions `12 20 13 30 20 11`, les paramètres se calculent ainsi :
 
 ```text
 key = SHA256(bytes.fromhex("122013302011"))[:16]
@@ -231,7 +199,7 @@ nonce = 95c1f2404b2aca4df159384a
 tag   = 7601c5948d31fc048d65b43000ae7dd7
 ```
 
-Le script [`solve.py`](../../challenges/warmup/lastmission/solve.py) réalise ce déchiffrement en Python :
+Un point important est que la clé est dérivée des six **octets d'action** (`12 20 13 30 20 11`), pas de la chaîne ASCII `"2r3lr1"`. Le déchiffrement complet tient en quelques lignes de Python :
 
 ```python
 from hashlib import sha256
@@ -246,7 +214,90 @@ png = cipher.decrypt_and_verify(ct, tag)
 open("recovered.png", "wb").write(png)
 ```
 
-Sortie :
+Le tag GCM valide garantit que la clé et le ciphertext sont les bons. Le PNG obtenu est identique, au SHA-256 près, à celui produit par le binaire lui-même via le mode console.
+
+## Le script complet
+
+Le script `solve.py` automatise l'extraction de l'AppImage dans un répertoire temporaire, lit `evidence.enc`, vérifie le magic, dérive la clé, déchiffre et authentifie l'image, puis écrit `recovered.png` :
+
+```python
+#!/usr/bin/env python3
+"""LastMission (id 82) — extraction AppImage + dechiffrement AES-128-GCM de evidence.enc.
+
+La sequence d'actions (C2, RW, C3, IR, RW, C1) a ete retrouvee par rétro-ingénierie
+de LastMission decompresse avec UPX (fonctions check_recovery_order / from_key /
+recorder_action). Les octets d'action enregistres sont :
+    0x12, 0x20, 0x13, 0x30, 0x20, 0x11
+La cle AES est SHA256(ces 6 octets)[:16].
+"""
+import argparse
+import hashlib
+import subprocess
+import tempfile
+from pathlib import Path
+
+from Crypto.Cipher import AES
+
+ACTION_SEQUENCE = "2r3lr1"
+ACTION_BYTES = bytes([0x12, 0x20, 0x13, 0x30, 0x20, 0x11])
+EXPECTED_SHA256 = "c45303bdbd146d5a08cb4cd21a7c15275fedf6dd47a1ab34446e74ce44af32aa"
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("-o", "--output", default="recovered.png", help="image PNG de sortie")
+    args = ap.parse_args()
+
+    base = Path(__file__).resolve().parent
+    appimage_src = base / "LastMission-x86_64.AppImage"
+
+    with tempfile.TemporaryDirectory(prefix="lastmission_") as td:
+        tmp = Path(td)
+        appimage = tmp / "LastMission-x86_64.AppImage"
+        appimage.write_bytes(appimage_src.read_bytes())
+        appimage.chmod(0o755)
+
+        print("[*] Extraction de l'AppImage...")
+        subprocess.run(
+            [str(appimage), "--appimage-extract"],
+            cwd=tmp,
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        enc_path = tmp / "squashfs-root" / "usr" / "bin" / "evidence.enc"
+        data = enc_path.read_bytes()
+
+    if data[:4] != b"D4F1":
+        raise SystemExit("Magic D4F1 inattendu")
+    nonce = data[4:16]
+    tag = data[16:32]
+    ciphertext = data[32:]
+
+    key = hashlib.sha256(ACTION_BYTES).digest()[:16]
+    print(f"[+] Sequence d'actions : {ACTION_SEQUENCE} -> {ACTION_BYTES.hex()}")
+    print(f"[+] Cle AES-128 : {key.hex()}")
+    print(f"[+] Nonce : {nonce.hex()} | Tag : {tag.hex()}")
+
+    cipher = AES.new(key, AES.MODE_GCM, nonce=nonce)
+    plaintext = cipher.decrypt_and_verify(ciphertext, tag)
+    if not plaintext.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise SystemExit("Le clair n'est pas un PNG")
+
+    out = Path(args.output)
+    out.write_bytes(plaintext)
+    digest = hashlib.sha256(plaintext).hexdigest()
+    print(f"[+] PNG recupere : {out} ({len(plaintext)} octets, sha256={digest})")
+    if digest == EXPECTED_SHA256:
+        print("[+] Hash conforme a l'image attendue.")
+    print("[+] Le flag est ecrit en bas de l'image : shellmates{th3_l4st_fr4m3_n3v3r_l13s}")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+Son exécution donne :
 
 ```text
 $ python3 solve.py
@@ -259,9 +310,7 @@ $ python3 solve.py
 [+] Le flag est ecrit en bas de l'image : shellmates{th3_l4st_fr4m3_n3v3r_l13s}
 ```
 
-Le PNG obtenu est identique (SHA-256) à celui produit par le binaire lui-même via le mode console : le tag GCM valide garantit que la clé et le ciphertext sont les bons.
-
-## 6. Lecture du flag dans la photo
+## Retrouver le flag sur la photo
 
 ![Photo récupérée par AES-GCM](img/bsides/lastmission-recovered.png)
 
@@ -269,15 +318,13 @@ Le PNG obtenu est identique (SHA-256) à celui produit par le binaire lui-même 
 
 ![Zoom sur le flag dans la photo](img/bsides/lastmission-flagcrop.png)
 
-
-
 `recovered.png` est une image PNG de 1280×744. En bas de l'image, sur une bande claire, le flag est écrit en gros caractères italiques :
 
 ```text
 shellmates{th3_l4st_fr4m3_n3v3r_l13s}
 ```
 
-On peut le lire visuellement (c'est le plus fiable) ou avec un OCR après recadrage de la zone du bas :
+On peut le lire visuellement, ce qui reste le plus fiable, ou recadrer la zone basse puis passer un OCR :
 
 ```bash
 python3 - <<'EOF'
@@ -288,31 +335,9 @@ EOF
 tesseract flagcrop.png stdout --psm 7
 ```
 
-L'OCR donne parfois `shellmates{th3 l4st fr4m3 n3v3r l13s}` (les underscores sont reconnus comme des espaces), mais le recadrage agrandi montre clairement les underscores et chaque caractère :
+L'OCR donne parfois `shellmates{th3 l4st fr4m3 n3v3r l13s}` car il confond les underscores avec des espaces, mais le recadrage agrandi montre clairement les underscores et chaque caractère. Le texte correspond au thème du challenge (« the last frame never lies » / la dernière image ne ment jamais) et aux deux fichiers présents dans l'AppImage : `dock.png` est la photo d'origine de l'application, tandis que le vrai flag se trouve dans l'image récupérée après déchiffrement de `evidence.enc`. Chercher des métadonnées dans `dock.png` avec `exiftool` ou `strings` ne mène donc nulle part.
 
-```text
-shellmates{th3_l4st_fr4m3_n3v3r_l13s}
-```
-
-Le texte est cohérent avec le thème du challenge (« the last frame never lies » / la dernière image ne ment jamais) et avec la présence de `dock.png` (la photo d'origine) et `evidence.enc` (la « preuve » chiffrée).
-
-## 7. Pourquoi ça marche (et ce qu'il faut retenir)
-
-- Les commentaires et le README disaient de ne pas se battre contre l'interface : le binaire contient tout ce qu'il faut. `--appimage-extract` + `upx -d` redonnent accès au code.
-- Les noms de fonctions non strippés (`check_recovery_order`, `decrypt_frame`, `from_key`, `recovery_tape`, etc.) permettent de comprendre la logique très rapidement.
-- La « cassette » d'actions est un simple buffer de 6 octets. La table `recovery_tape` est une petite liste chaînée encodée en octets qui donne l'ordre attendu.
-- `decrypt_frame` vérifie le magic `D4F1` et authentifie le déchiffrement avec AES-GCM : le tag valide sert de preuve cryptographique qu'on a la bonne clé.
-- `dock.png` est la photo « normale » de l'application ; le vrai flag se trouve dans l'image récupérée `recovered.png`.
-
-### Erreurs de débutant fréquentes
-
-- Chercher des métadonnées cachées (`exiftool`, `strings`) dans `dock.png` : ce n'est pas la bonne image. Le flag se trouve dans l'image chiffrée qu'il faut d'abord déchiffrer.
-- Essayer de lancer l'interface Qt sans serveur X et bloquer. Le binaire possède un mode `--console` parfait pour tester, et l'analyse statique suffit.
-- Oublier de décompresser le binaire avec UPX : le binaire packé rend l'analyse bien plus pénible, alors que `upx -d` est indiqué dans l'énoncé.
-- Se tromper dans le sens de lecture de `recovery_tape` : il faut suivre `tape[2*idx+1]` pour la valeur et `tape[2*idx+2]` pour l'indice suivant, en partant de l'indice 4.
-- Négliger le fait que la clé est dérivée des **octets d'action** (`12 20 13 30 20 11`) et non de la chaîne ASCII `"2r3lr1"`.
-
-## 8. Flag
+## Le flag
 
 ```text
 shellmates{th3_l4st_fr4m3_n3v3r_l13s}

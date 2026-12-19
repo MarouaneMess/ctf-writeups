@@ -79,9 +79,10 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>Easy Gauloises</h1>
-      <p class="article-deck">Version facile de Gauloises : reconstruction bit par bit de p et q par élimination de Gauss sur GF(2) à partir des équations a, b, c, puis déchiffrement RSA.</p>
+      <p class="article-deck" data-lang-deck="fr">Version facile de Gauloises : reconstruction bit par bit de p et q par élimination de Gauss sur GF(2) à partir des équations a, b, c, puis déchiffrement RSA.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>Easy Gauloises is the easy version of Gauloises (id 49), meant for onsite players, with the terse prompt &quot;This is just an easy version of the Gauloises challenges, mainly for onsite players&quot;. The author is krypt00, and the…</p>
       <div class="article-meta">
-        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>13 min read</span>
         <span class="meta-item">challenge by <strong>krypt00</strong></span>
         <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       </div>
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#contexte-et-enonce">Contexte et énoncé</a></li><li><a href="#analyse-du-probleme">Analyse du problème</a><ul class="toc-list"><li><a href="#pourquoi-on-ne-peut-pas-inverser-directement">Pourquoi on ne peut pas inverser directement</a></li><li><a href="#lidee-cle-lever-les-bits-de-poids-faible-vers-les-bits-de-poids-fort">L&rsquo;idée clé : lever les bits de poids faible vers les bits de poids fort</a></li><li><a href="#resolution-du-systeme-lineaire-a-chaque-bit">Résolution du système linéaire à chaque bit</a></li></ul></li><li><a href="#implementation">Implémentation</a><ul class="toc-list"><li><a href="#resolution-gf2">Résolution GF(2)</a></li><li><a href="#boucle-sur-les-32-positions-de-bit">Boucle sur les 32 positions de bit</a></li><li><a href="#reconstruction-finale">Reconstruction finale</a></li></ul></li><li><a href="#deroulement-de-lexecution">Déroulement de l&rsquo;exécution</a><ul class="toc-list"><li><a href="#verifications-effectuees-par-le-solveur">Vérifications effectuées par le solveur</a></li></ul></li><li><a href="#flag">Flag</a></li><li><a href="#pourquoi-ca-marche-lecons">Pourquoi ça marche / leçons</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#ce-que-le-generateur-laisse-filtrer">Ce que le générateur laisse filtrer</a></li><li><a href="#les-equations-publiees-mot-par-mot">Les équations publiées, mot par mot</a></li><li><a href="#remonter-les-bits-depuis-le-poids-faible">Remonter les bits depuis le poids faible</a></li><li><a href="#construire-la-resolution-bit-par-bit">Construire la résolution bit par bit</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#la-sortie-du-solveur-et-ses-controles">La sortie du solveur et ses contrôles</a></li><li><a href="#le-flag">Le flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-what-the-generator-leaks">What the generator leaks</a></li><li><a href="#en-the-published-equations-word-by-word">The published equations, word by word</a></li><li><a href="#en-climbing-up-from-the-least-significant-bits">Climbing up from the least significant bits</a></li><li><a href="#en-building-the-bit-by-bit-solver">Building the bit-by-bit solver</a></li><li><a href="#en-the-full-script">The full script</a></li><li><a href="#en-solver-output-and-sanity-checks">Solver output and sanity checks</a></li><li><a href="#en-the-flag">The flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#contexte-et-enonce">Contexte et énoncé</a></li><li><a href="#analyse-du-probleme">Analyse du problème</a><ul class="toc-list"><li><a href="#pourquoi-on-ne-peut-pas-inverser-directement">Pourquoi on ne peut pas inverser directement</a></li><li><a href="#lidee-cle-lever-les-bits-de-poids-faible-vers-les-bits-de-poids-fort">L&rsquo;idée clé : lever les bits de poids faible vers les bits de poids fort</a></li><li><a href="#resolution-du-systeme-lineaire-a-chaque-bit">Résolution du système linéaire à chaque bit</a></li></ul></li><li><a href="#implementation">Implémentation</a><ul class="toc-list"><li><a href="#resolution-gf2">Résolution GF(2)</a></li><li><a href="#boucle-sur-les-32-positions-de-bit">Boucle sur les 32 positions de bit</a></li><li><a href="#reconstruction-finale">Reconstruction finale</a></li></ul></li><li><a href="#deroulement-de-lexecution">Déroulement de l&rsquo;exécution</a><ul class="toc-list"><li><a href="#verifications-effectuees-par-le-solveur">Vérifications effectuées par le solveur</a></li></ul></li><li><a href="#flag">Flag</a></li><li><a href="#pourquoi-ca-marche-lecons">Pourquoi ça marche / leçons</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#ce-que-le-generateur-laisse-filtrer">Ce que le générateur laisse filtrer</a></li><li><a href="#les-equations-publiees-mot-par-mot">Les équations publiées, mot par mot</a></li><li><a href="#remonter-les-bits-depuis-le-poids-faible">Remonter les bits depuis le poids faible</a></li><li><a href="#construire-la-resolution-bit-par-bit">Construire la résolution bit par bit</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#la-sortie-du-solveur-et-ses-controles">La sortie du solveur et ses contrôles</a></li><li><a href="#le-flag">Le flag</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-what-the-generator-leaks">What the generator leaks</a></li><li><a href="#en-the-published-equations-word-by-word">The published equations, word by word</a></li><li><a href="#en-climbing-up-from-the-least-significant-bits">Climbing up from the least significant bits</a></li><li><a href="#en-building-the-bit-by-bit-solver">Building the bit-by-bit solver</a></li><li><a href="#en-the-full-script">The full script</a></li><li><a href="#en-solver-output-and-sanity-checks">Solver output and sanity checks</a></li><li><a href="#en-the-flag">The flag</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,24 +111,11 @@
     <button class="flag-copy" type="button" data-copy="shellmates{bff803a2847d28a5dc3f3befcfc27f90}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <h2 id="contexte-et-enonce">Contexte et énoncé</h2>
-<ul>
-<li><strong>Nom :</strong> Easy Gauloises</li>
-<li><strong>Catégorie :</strong> crypto</li>
-<li><strong>Auteur :</strong> krypt00</li>
-<li><strong>Type :</strong> dynamic (version facile du challenge Gauloises id 49, destinée aux joueurs onsite)</li>
-<li><strong>Fichiers fournis :</strong> <code>chall.py</code> et <code>output.txt</code> dans <code>dist.zip</code></li>
-</ul>
-<p>L&rsquo;énoncé précise simplement :</p>
-<blockquote>
-<p>This is just an easy version of the Gauloises challenges, mainly for onsite players</p>
-</blockquote>
-<p>Contrairement au challenge Gauloises original (id 49), qui utilisait <code>e = 17</code>, des
-inverses modulaires <code>dp</code>/<code>dq</code> et une contrainte de temps de 5 secondes, cette version
-« facile » utilise un RSA classique avec <code>e = 65537</code> mais <strong>divulgue 16 mots de 32 bits
-calculés à partir des mots de <code>p</code> et <code>q</code></strong>.</p>
-<p>Le script fourni :</p>
+      <div class="article-body" data-lang-body="fr">
+<p>Easy Gauloises est la version facile de Gauloises (id 49), pensée pour les joueurs onsite, avec l&rsquo;énoncé laconique « This is just an easy version of the Gauloises challenges, mainly for onsite players ». L&rsquo;auteur est <code>krypt00</code>, et l&rsquo;archive <code>dist.zip</code> contient deux fichiers : <code>chall.py</code> et <code>output.txt</code>.</p>
+<p>Là où le challenge original utilisait <code>e = 17</code>, des inverses modulaires <code>dp</code>/<code>dq</code> et un timeout de 5 secondes, cette variante reste sur un RSA classique avec <code>e = 65537</code>. La faiblesse est ailleurs : le générateur publie 16 mots de 32 bits calculés à partir de ceux de <code>p</code> et <code>q</code>.</p>
+<h2 id="ce-que-le-generateur-laisse-filtrer">Ce que le générateur laisse filtrer</h2>
+<p>Le script fourni ne fait rien de compliqué au premier regard :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">secrets</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Util.number</span><span class="w"> </span><span class="kn">import</span> <span class="n">getPrime</span><span class="p">,</span> <span class="n">bytes_to_long</span>
 
@@ -157,121 +144,248 @@ calculés à partir des mots de <code>p</code> et <code>q</code></strong>.</p>
     <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;a = </span><span class="si">{</span><span class="n">a</span><span class="si">}</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
     <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;b = </span><span class="si">{</span><span class="n">b</span><span class="si">}</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
     <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;c = </span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span></code></pre></div>
-<p><code>output.txt</code> contient donc <code>n</code>, <code>e = 65537</code>, <code>ct</code>, puis trois listes <code>a</code>, <code>b</code>, <code>c</code> de
-16 entiers de 32 bits chacun (parfois avec des zéros de tête implicites).</p>
-<h2 id="analyse-du-probleme">Analyse du problème</h2>
-<p>On note <code>A[i]</code> et <code>B[i]</code> les 16 mots de 32 bits de <code>p</code> et <code>q</code> (du poids faible au poids
-fort) :</p>
+<p><code>output.txt</code> contient donc <code>n</code>, <code>e = 65537</code>, <code>ct</code>, puis trois listes <code>a</code>, <code>b</code> et <code>c</code> de 16 entiers de 32 bits chacun (certains zéros de tête ne sont pas écrits explicitement).</p>
+<h2 id="les-equations-publiees-mot-par-mot">Les équations publiées, mot par mot</h2>
+<p>On découpe <code>p</code> et <code>q</code> en 16 mots de 32 bits, du poids faible au poids fort :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>p = sum_{i=0}^{15} A[i] * 2^(32i)
 q = sum_{i=0}^{15} B[i] * 2^(32i)</code></pre></div>
-<p>Les listes publiées donnent, pour <code>i = 0..15</code> (indices modulo 16) :</p>
-<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>a[i] = A[i] * B[i]                  mod 2^32
-b[i] = A[i] + B[(i + 3) % 16]       mod 2^32
+<p>Les listes publiées donnent alors, pour tout <code>i</code> de 0 à 15 (avec les indices modulo 16) :</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>a[i] = A[i] * B[i]              mod 2^32
+b[i] = A[i] + B[(i + 3) % 16]   mod 2^32
 c[i] = A[(i + 5) % 16] XOR B[i]</code></pre></div>
-<p>On a donc 32 inconnues de 32 bits (<code>A[0..15]</code>, <code>B[0..15]</code>) et 48 équations de 32 bits
-(mais elles sont mélangées : multiplication, addition avec retenue, XOR, décalages
-d&rsquo;indices 3 et 5).</p>
-<h3 id="pourquoi-on-ne-peut-pas-inverser-directement">Pourquoi on ne peut pas inverser directement</h3>
-<ul>
-<li>L&rsquo;équation <code>c[i]</code> donne <code>B[i]</code> si on connaît <code>A[(i+5)%16]</code>, mais l&rsquo;indice est décalé.</li>
-<li>L&rsquo;équation <code>b[i]</code> relie <code>A[i]</code> à un autre mot <code>B[i+3]</code>, avec une addition modulo <code>2^32</code>
-  (donc des retenues inconnues).</li>
-<li>L&rsquo;équation <code>a[i]</code> est un produit modulo <code>2^32</code>, non inversible en général (et <code>A[i]</code>
-  ou <code>B[i]</code> peuvent être pairs pour <code>i &gt; 0</code>).</li>
-<li>Les décalages cycliques <code>3</code> et <code>5</code> créent un système fortement couplé.</li>
-</ul>
-<h3 id="lidee-cle-lever-les-bits-de-poids-faible-vers-les-bits-de-poids-fort">L&rsquo;idée clé : lever les bits de poids faible vers les bits de poids fort</h3>
-<p>Toutes les opérations sont compatibles avec la réduction modulo <code>2^k</code> :</p>
-<ul>
-<li><code>(A[i] * B[i]) mod 2^k</code> ne dépend que de <code>A[i] mod 2^k</code> et <code>B[i] mod 2^k</code> ;</li>
-<li><code>(A[i] + B[j]) mod 2^k</code> ne dépend que des <code>k</code> bits de poids faible, avec une retenue
-  calculable à partir des bits déjà connus ;</li>
-<li>le XOR agit bit à bit sans retenue.</li>
-</ul>
-<p>On reconstruit donc les 32 mots <strong>bit par bit</strong>, en commençant par le bit 0 (poids
-faible) jusqu&rsquo;au bit 31.</p>
-<p>À l&rsquo;étape <code>k</code> (position du bit), on connaît déjà les <code>k</code> bits de poids faible de tous
-les <code>A[i]</code> et <code>B[i]</code>. Les seules inconnues à cette étape sont les 32 nouveaux bits :</p>
-<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>A[0][k], ..., A[15][k], B[0][k], ..., B[15][k]</code></pre></div>
-<p>(soit 32 variables binaires). Pour chaque <code>i</code>, on écrit les contraintes sur le bit <code>k</code> :</p>
-<h4 id="1-contrainte-c-xor-lineaire-sur-gf2">1. Contrainte <code>c</code> (XOR) — linéaire sur GF(2)</h4>
+<p>On a donc 32 inconnues de 32 bits (<code>A[0..15]</code> et <code>B[0..15]</code>) pour 48 équations de 32 bits. Le mélange est volontairement pénible : la multiplication dans <code>a</code>, l&rsquo;addition avec retenue dans <code>b</code>, le XOR dans <code>c</code>, et surtout des décalages cycliques de 3 et de 5.</p>
+<p>Inverser tout ça directement ne fonctionne pas. <code>c[i]</code> donnerait <code>B[i]</code> si on connaissait <code>A[(i+5)%16]</code>, mais l&rsquo;indice est décalé ; <code>b[i]</code> relie <code>A[i]</code> à un autre mot <code>B[i+3]</code> avec une addition modulo <code>2^32</code> dont les retenues sont inconnues ; et <code>a[i]</code> est un produit modulo <code>2^32</code>, non inversible en général puisque <code>A[i]</code> ou <code>B[i]</code> peut être pair pour <code>i &gt; 0</code>. Les décalages cycliques créent en plus un système fortement couplé.</p>
+<h2 id="remonter-les-bits-depuis-le-poids-faible">Remonter les bits depuis le poids faible</h2>
+<p>L&rsquo;idée qui débloque tout est que les trois opérations sont compatibles avec la réduction modulo <code>2^k</code>. Le produit <code>(A[i] * B[i]) mod 2^k</code> ne dépend que des <code>k</code> bits de poids faible de <code>A[i]</code> et <code>B[i]</code>. L&rsquo;addition <code>(A[i] + B[j]) mod 2^k</code> ne dépend elle aussi que des <code>k</code> bits de poids faible, la retenue étant calculable à partir de ces bits déjà connus. Le XOR, enfin, agit bit à bit sans retenue.</p>
+<p>On reconstruit donc les 32 mots bit par bit, en commençant par le bit 0 et en montant jusqu&rsquo;au bit 31. À l&rsquo;étape <code>k</code>, on connaît déjà les <code>k</code> bits de poids faible de tous les <code>A[i]</code> et <code>B[i]</code> ; les seules inconnues sont les 32 nouveaux bits <code>A[0][k]...A[15][k]</code> et <code>B[0][k]...B[15][k]</code>.</p>
+<p>Pour chaque <code>i</code>, on écrit trois contraintes sur le bit <code>k</code> :</p>
+<p>Pour <code>c</code>, c&rsquo;est directement linéaire sur GF(2) :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>A[(i+5)%16][k] XOR B[i][k] = bit_k(c[i])</code></pre></div>
-<h4 id="2-contrainte-b-addition-lineaire-sur-gf2">2. Contrainte <code>b</code> (addition) — linéaire sur GF(2)</h4>
-<p>La retenue entrant dans le bit <code>k</code> de l&rsquo;addition <code>A[i] + B[i+3]</code> est entièrement
-déterminée par les bits inférieurs déjà connus :</p>
+<p>Pour <code>b</code>, la retenue entrante dans le bit <code>k</code> de l&rsquo;addition <code>A[i] + B[i+3]</code> est entièrement déterminée par les bits inférieurs déjà connus :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>carry_b = ((A_lo[i] + B_lo[(i+3)%16]) &gt;&gt; k) &amp; 1</code></pre></div>
-<p>où <code>A_lo[i]</code> et <code>B_lo[j]</code> sont les valeurs déjà reconstruites modulo <code>2^k</code>. Alors :</p>
+<p>où <code>A_lo[i]</code> et <code>B_lo[j]</code> sont les valeurs déjà reconstruites modulo <code>2^k</code>. L&rsquo;équation devient linéaire :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>A[i][k] XOR B[(i+3)%16][k] = bit_k(b[i]) XOR carry_b</code></pre></div>
-<h4 id="3-contrainte-a-multiplication-lineaire-sur-gf2-pour-k-1">3. Contrainte <code>a</code> (multiplication) — linéaire sur GF(2) pour <code>k &gt;= 1</code></h4>
-<p>Écrivons <code>A = A_lo + A[k] * 2^k + ...</code> et <code>B = B_lo + B[k] * 2^k + ...</code>.
-Le bit <code>k</code> du produit (pour <code>k &gt;= 1</code>) vaut :</p>
+<p>Pour <code>a</code>, on écrit <code>A = A_lo + A[k] * 2^k + ...</code> et <code>B = B_lo + B[k] * 2^k + ...</code>. Pour <code>k &gt;= 1</code>, le bit <code>k</code> du produit vaut :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>bit_k(A * B) = ((A_lo * B_lo) &gt;&gt; k) &amp; 1
                XOR ((B_lo &amp; 1) &amp; A[k])
                XOR ((A_lo &amp; 1) &amp; B[k])</code></pre></div>
-<p>Le premier terme est une constante connue (les bits inférieurs), et les coefficients
-<code>(B_lo &amp; 1)</code> et <code>(A_lo &amp; 1)</code> sont des bits connus (0 ou 1). L&rsquo;équation est donc
-<strong>linéaire sur GF(2)</strong> en <code>A[k]</code> et <code>B[k]</code>.</p>
-<p>Pour <code>k = 0</code>, le bit 0 du produit est simplement <code>A[i][0] &amp; B[i][0]</code>, qui est non
-linéaire ; on traite ce cas à part après avoir résolu les équations linéaires <code>b</code>/<code>c</code>
-(il n&rsquo;y a que peu de solutions à énumérer).</p>
-<h3 id="resolution-du-systeme-lineaire-a-chaque-bit">Résolution du système linéaire à chaque bit</h3>
-<p>À chaque position <code>k</code>, on construit donc un système de 48 équations linéaires sur
-GF(2) en 32 variables (les 32 nouveaux bits), et on le résout par élimination de Gauss
-binaire. On obtient :</p>
-<ul>
-<li>une solution particulière ;</li>
-<li>une base du noyau (variables libres restantes).</li>
-</ul>
-<p>On énumère les solutions affines (en pratique la nullité est très faible grâce aux
-équations de produit <code>a</code>). On poursuit la descente bit par bit avec les états
-possibles, en mettant à jour les valeurs <code>A_lo</code>, <code>B_lo</code> et les retenues.</p>
-<p>Dans ce challenge, l&rsquo;arbre reste minuscule : <strong>2 états candidats à chaque niveau</strong>, et
-2 états finaux. La contrainte <code>p * q == n</code> (qui n&rsquo;a pas encore été utilisée pendant la
-descente) élimine le mauvais candidat et ne laisse qu&rsquo;une seule paire <code>(p, q)</code>.</p>
-<h2 id="implementation">Implémentation</h2>
-<p>Le solveur complet est dans <code>challenges/crypto/easy-gauloises/solve.py</code>. Il ne dépend
-que de la bibliothèque standard Python.</p>
-<h3 id="resolution-gf2">Résolution GF(2)</h3>
-<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">solve_gf2</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">nvars</span><span class="o">=</span><span class="mi">32</span><span class="p">):</span>
-    <span class="c1"># rows = [(mask, rhs), ...]</span>
-    <span class="c1"># élimination de Gauss-Jordan sur les bits, RHS stocké au bit nvars</span>
-    <span class="o">...</span>
-    <span class="k">return</span> <span class="n">partic</span><span class="p">,</span> <span class="n">basis</span>   <span class="c1"># ou None si incompatible</span></code></pre></div>
-<p>On énumère ensuite les solutions affines :</p>
+<p>Le premier terme est constant, et les coefficients <code>(B_lo &amp; 1)</code> et <code>(A_lo &amp; 1)</code> sont des bits connus. L&rsquo;équation est donc là aussi linéaire sur GF(2) en <code>A[k]</code> et <code>B[k]</code>. Le seul cas non linéaire est <code>k = 0</code>, où le bit 0 du produit est simplement <code>A[i][0] &amp; B[i][0]</code> : on traite ce niveau à part après avoir résolu les équations linéaires de <code>b</code> et <code>c</code>, en énumérant les quelques solutions compatibles.</p>
+<p>À chaque position <code>k</code>, on assemble donc un système de 48 équations linéaires sur GF(2) à 32 variables et on le résout par élimination de Gauss binaire. On obtient une solution particulière et une base du noyau ; on énumère les solutions affines correspondantes. En pratique la nullité est très faible grâce aux équations de produit <code>a</code> : l&rsquo;arbre reste minuscule, avec <strong>2 états candidats à chaque niveau</strong> et 2 états finaux. La contrainte <code>p * q == n</code>, gardée pour la fin, élimine le mauvais candidat et ne laisse qu&rsquo;une seule paire <code>(p, q)</code>.</p>
+<h2 id="construire-la-resolution-bit-par-bit">Construire la résolution bit par bit</h2>
+<p>Le solveur ne dépend que de la bibliothèque standard Python. La résolution GF(2) tient dans une fonction <code>solve_gf2(rows, nvars=32)</code> : chaque ligne est encodée par un masque de coefficients et un membre de droite stocké au bit <code>nvars</code>, puis on fait une élimination de Gauss-Jordan. La fonction renvoie la solution particulière et la base du noyau, ou <code>None</code> si le système est incompatible.</p>
+<p>L&rsquo;énumération des solutions affines se fait simplement en doublant la liste à chaque vecteur de base :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">affine_solutions</span><span class="p">(</span><span class="n">partic</span><span class="p">,</span> <span class="n">basis</span><span class="p">):</span>
     <span class="n">sols</span> <span class="o">=</span> <span class="p">[</span><span class="n">partic</span><span class="p">]</span>
     <span class="k">for</span> <span class="n">vec</span> <span class="ow">in</span> <span class="n">basis</span><span class="p">:</span>
         <span class="n">sols</span> <span class="o">=</span> <span class="n">sols</span> <span class="o">+</span> <span class="p">[</span><span class="n">s</span> <span class="o">^</span> <span class="n">vec</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sols</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">sols</span></code></pre></div>
-<h3 id="boucle-sur-les-32-positions-de-bit">Boucle sur les 32 positions de bit</h3>
-<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">32</span><span class="p">):</span>
-    <span class="k">for</span> <span class="n">A_lo</span><span class="p">,</span> <span class="n">B_lo</span> <span class="ow">in</span> <span class="n">states</span><span class="p">:</span>
-        <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="c1"># c : A_{i+5}[k] XOR B_i[k] = c_i[k]</span>
-        <span class="o">...</span>
-        <span class="c1"># b : A_i[k] XOR B_{i+3}[k] = b_i[k] XOR carry</span>
-        <span class="n">carry</span> <span class="o">=</span> <span class="p">((</span><span class="n">A_lo</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">B_lo</span><span class="p">[</span><span class="n">j</span><span class="p">])</span> <span class="o">&gt;&gt;</span> <span class="n">k</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span>
-        <span class="o">...</span>
-        <span class="c1"># a (si k &gt;= 1) : linéaire sur GF(2)</span>
-        <span class="k">if</span> <span class="n">k</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">carry</span> <span class="o">=</span> <span class="p">((</span><span class="n">A_lo</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">B_lo</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">&gt;&gt;</span> <span class="n">k</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span>
-            <span class="n">rhs</span> <span class="o">=</span> <span class="p">((</span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;&gt;</span> <span class="n">k</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">^</span> <span class="n">carry</span>
-            <span class="n">mask</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">i</span> <span class="k">if</span> <span class="p">(</span><span class="n">B_lo</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span> <span class="k">else</span> <span class="mi">0</span><span class="p">)</span> <span class="o">|</span> \
-                   <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="mi">16</span><span class="o">+</span><span class="n">i</span><span class="p">)</span> <span class="k">if</span> <span class="p">(</span><span class="n">A_lo</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span> <span class="k">else</span> <span class="mi">0</span><span class="p">)</span>
-            <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">mask</span><span class="p">,</span> <span class="n">rhs</span><span class="p">))</span>
-        <span class="o">...</span>
-        <span class="c1"># ajouter les nouveaux bits aux valeurs déjà reconstruites</span>
-        <span class="n">An</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span> <span class="o">|</span> <span class="p">(((</span><span class="n">s</span> <span class="o">&gt;&gt;</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">A_lo</span><span class="p">)]</span>
-        <span class="n">Bn</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span> <span class="o">|</span> <span class="p">(((</span><span class="n">s</span> <span class="o">&gt;&gt;</span> <span class="p">(</span><span class="mi">16</span><span class="o">+</span><span class="n">i</span><span class="p">))</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">B_lo</span><span class="p">)]</span></code></pre></div>
-<p>Pour <code>k == 0</code>, on filtre les solutions linéaires par la condition non linéaire
-<code>(A[i][0] &amp; B[i][0]) == (a[i] &amp; 1)</code>.</p>
-<h3 id="reconstruction-finale">Reconstruction finale</h3>
-<p>Après les 32 niveaux, chaque état donne un candidat <code>(p, q)</code> :</p>
+<p>La boucle principale parcourt <code>k</code> de 0 à 31. Pour chaque état <code>(A_lo, B_lo)</code> déjà construit, on ajoute les 16 équations <code>c</code>, les 16 équations <code>b</code> avec leur retenue, puis, si <code>k &gt; 0</code>, les 16 équations <code>a</code>. Pour <code>k == 0</code>, on filtre les solutions linéaires par la condition non linéaire <code>(A[i][0] &amp; B[i][0]) == (a[i] &amp; 1)</code>. Les nouveaux bits sont ensuite collés dans <code>A_lo</code> et <code>B_lo</code> via un OR avec <code>bit &lt;&lt; k</code>.</p>
+<p>Après les 32 niveaux, chaque état restant donne un candidat :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">p</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="mi">32</span> <span class="o">*</span> <span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">))</span>
-<span class="n">q</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">B</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="mi">32</span> <span class="o">*</span> <span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">))</span>
+<span class="n">q</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">Bw</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="mi">32</span> <span class="o">*</span> <span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">))</span>
 <span class="k">if</span> <span class="n">p</span> <span class="o">*</span> <span class="n">q</span> <span class="o">==</span> <span class="n">n</span><span class="p">:</span>
     <span class="n">solutions</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">p</span><span class="p">,</span> <span class="n">q</span><span class="p">))</span></code></pre></div>
-<h2 id="deroulement-de-lexecution">Déroulement de l&rsquo;exécution</h2>
+<p>Une résolution globale modulo <code>2^32</code> ou un solveur SMT directement sur les 1024 bits serait beaucoup plus lourd et inutile : le découpage bit à bit transforme le système non linéaire en 32 petits systèmes linéaires de 32 variables.</p>
+<h2 id="le-script-complet">Le script complet</h2>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Easy Gauloises (crypto, id 125) — solveur complet.</span>
+
+<span class="sd">On dispose de n=p*q, e=65537, ct, et de 16 mots de 32 bits :</span>
+<span class="sd">    a[i] = A[i] * B[i]            mod 2^32</span>
+<span class="sd">    b[i] = A[i] + B[(i+3) % 16]   mod 2^32</span>
+<span class="sd">    c[i] = A[(i+5) % 16] ^ B[i]</span>
+<span class="sd">où A[i], B[i] sont les mots de 32 bits de p et q.</span>
+
+<span class="sd">On reconstruit tous les bits des 32 mots (16 pour p, 16 pour q) du bit de poids</span>
+<span class="sd">faible vers le bit de poids fort. Pour chaque position k, les équations de b, c</span>
+<span class="sd">et a sont linéaires sur GF(2) si l&#39;on connaît déjà les bits &lt; k (les retenues</span>
+<span class="sd">de l&#39;addition et de la multiplication sont alors connues). On résout le système</span>
+<span class="sd">linéaire, on énumère les quelques solutions (nullité faible), et on poursuit.</span>
+<span class="sd">À la fin, p*q == n sélectionne l&#39;unique paire (p,q) correcte.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">gcd</span>
+
+<span class="n">B</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">32</span>
+<span class="n">MASK</span> <span class="o">=</span> <span class="n">B</span> <span class="o">-</span> <span class="mi">1</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">solve_gf2</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">nvars</span><span class="o">=</span><span class="mi">32</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Résout un système linéaire sur GF(2).</span>
+
+<span class="sd">    rows: liste de (mask, rhs) où mask encode les coefficients des nvars</span>
+<span class="sd">    variables dans ses bits 0..nvars-1. Retourne (particuliere, base_noyau)</span>
+<span class="sd">    ou None si le système est incompatible.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">mat</span> <span class="o">=</span> <span class="p">[</span><span class="n">mask</span> <span class="o">|</span> <span class="p">(</span><span class="n">rhs</span> <span class="o">&lt;&lt;</span> <span class="n">nvars</span><span class="p">)</span> <span class="k">for</span> <span class="n">mask</span><span class="p">,</span> <span class="n">rhs</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">]</span>
+    <span class="n">pivots</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># col -&gt; index de ligne</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nvars</span><span class="p">):</span>
+        <span class="n">piv</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">mat</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">mat</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;&gt;</span> <span class="n">col</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">piv</span> <span class="o">=</span> <span class="n">i</span>
+                <span class="k">break</span>
+        <span class="k">if</span> <span class="n">piv</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">mat</span><span class="p">[</span><span class="n">r</span><span class="p">],</span> <span class="n">mat</span><span class="p">[</span><span class="n">piv</span><span class="p">]</span> <span class="o">=</span> <span class="n">mat</span><span class="p">[</span><span class="n">piv</span><span class="p">],</span> <span class="n">mat</span><span class="p">[</span><span class="n">r</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">mat</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="n">i</span> <span class="o">!=</span> <span class="n">r</span> <span class="ow">and</span> <span class="p">((</span><span class="n">mat</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;&gt;</span> <span class="n">col</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">):</span>
+                <span class="n">mat</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">^=</span> <span class="n">mat</span><span class="p">[</span><span class="n">r</span><span class="p">]</span>
+        <span class="n">pivots</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">r</span>
+        <span class="n">r</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="n">full_mask</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">nvars</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">mat</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">mat</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&amp;</span> <span class="n">full_mask</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="p">((</span><span class="n">mat</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;&gt;</span> <span class="n">nvars</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="c1"># solution particulière : variables libres = 0</span>
+    <span class="n">partic</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">col</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">pivots</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">mat</span><span class="p">[</span><span class="n">row</span><span class="p">]</span> <span class="o">&gt;&gt;</span> <span class="n">nvars</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">partic</span> <span class="o">|=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">col</span>
+
+    <span class="c1"># base du noyau : une vector par variable libre</span>
+    <span class="n">free</span> <span class="o">=</span> <span class="p">[</span><span class="n">col</span> <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nvars</span><span class="p">)</span> <span class="k">if</span> <span class="n">col</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">pivots</span><span class="p">]</span>
+    <span class="n">basis</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">free</span><span class="p">:</span>
+        <span class="n">vec</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">f</span>
+        <span class="k">for</span> <span class="n">col</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">pivots</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">mat</span><span class="p">[</span><span class="n">row</span><span class="p">]</span> <span class="o">&gt;&gt;</span> <span class="n">f</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">vec</span> <span class="o">|=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">col</span>
+        <span class="n">basis</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">vec</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">partic</span><span class="p">,</span> <span class="n">basis</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">affine_solutions</span><span class="p">(</span><span class="n">partic</span><span class="p">,</span> <span class="n">basis</span><span class="p">):</span>
+    <span class="n">sols</span> <span class="o">=</span> <span class="p">[</span><span class="n">partic</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">vec</span> <span class="ow">in</span> <span class="n">basis</span><span class="p">:</span>
+        <span class="n">sols</span> <span class="o">=</span> <span class="n">sols</span> <span class="o">+</span> <span class="p">[</span><span class="n">s</span> <span class="o">^</span> <span class="n">vec</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sols</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">sols</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">solve_words</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Retrouve p et q à partir des mots a, b, c.&quot;&quot;&quot;</span>
+    <span class="c1"># Variables à chaque position de bit k :</span>
+    <span class="c1">#   bit i       (0..15)  : A_i[k]</span>
+    <span class="c1">#   bit 16+i    (0..15)  : B_i[k]</span>
+    <span class="n">states</span> <span class="o">=</span> <span class="p">[([</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">16</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">16</span><span class="p">)]</span>  <span class="c1"># (A_low, B_low) : bits &lt; k déjà fixés</span>
+
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">32</span><span class="p">):</span>
+        <span class="n">new_states</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">A_lo</span><span class="p">,</span> <span class="n">B_lo</span> <span class="ow">in</span> <span class="n">states</span><span class="p">:</span>
+            <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+
+            <span class="c1"># c[i] = A[i+5] XOR B[i]  -&gt;  A_{i+5}[k] XOR B_i[k] = c_i[k]</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">):</span>
+                <span class="n">ai5</span> <span class="o">=</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">5</span><span class="p">)</span> <span class="o">%</span> <span class="mi">16</span>
+                <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(((</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">ai5</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="mi">16</span> <span class="o">+</span> <span class="n">i</span><span class="p">)),</span> <span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;&gt;</span> <span class="n">k</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">))</span>
+
+            <span class="c1"># b[i] = A[i] + B[i+3] mod 2^32</span>
+            <span class="c1"># bit k : A_i[k] XOR B_{i+3}[k] XOR retenue = b_i[k]</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">):</span>
+                <span class="n">j</span> <span class="o">=</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">3</span><span class="p">)</span> <span class="o">%</span> <span class="mi">16</span>
+                <span class="n">carry</span> <span class="o">=</span> <span class="p">((</span><span class="n">A_lo</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">B_lo</span><span class="p">[</span><span class="n">j</span><span class="p">])</span> <span class="o">&gt;&gt;</span> <span class="n">k</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span>
+                <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(((</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">i</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="mi">16</span> <span class="o">+</span> <span class="n">j</span><span class="p">)),</span>
+                             <span class="p">((</span><span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;&gt;</span> <span class="n">k</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">^</span> <span class="n">carry</span><span class="p">))</span>
+
+            <span class="k">if</span> <span class="n">k</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="c1"># a[i] = A_i * B_i mod 2^32.</span>
+                <span class="c1"># Pour k&gt;=1, le bit k du produit vaut</span>
+                <span class="c1">#   (A_lo*B_lo &gt;&gt; k) + A_i[k]*(B_lo&amp;1) + B_i[k]*(A_lo&amp;1)  (mod 2)</span>
+                <span class="c1"># C&#39;est linéaire en A_i[k], B_i[k].</span>
+                <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">):</span>
+                    <span class="n">carry</span> <span class="o">=</span> <span class="p">((</span><span class="n">A_lo</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">B_lo</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">&gt;&gt;</span> <span class="n">k</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span>
+                    <span class="n">rhs</span> <span class="o">=</span> <span class="p">((</span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;&gt;</span> <span class="n">k</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">^</span> <span class="n">carry</span>
+                    <span class="n">A0</span> <span class="o">=</span> <span class="n">A_lo</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&amp;</span> <span class="mi">1</span>
+                    <span class="n">B0</span> <span class="o">=</span> <span class="n">B_lo</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&amp;</span> <span class="mi">1</span>
+                    <span class="n">mask</span> <span class="o">=</span> <span class="mi">0</span>
+                    <span class="k">if</span> <span class="n">B0</span><span class="p">:</span>
+                        <span class="n">mask</span> <span class="o">|=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">i</span>
+                    <span class="k">if</span> <span class="n">A0</span><span class="p">:</span>
+                        <span class="n">mask</span> <span class="o">|=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="mi">16</span> <span class="o">+</span> <span class="n">i</span><span class="p">)</span>
+                    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">mask</span><span class="p">,</span> <span class="n">rhs</span><span class="p">))</span>
+
+            <span class="n">sol</span> <span class="o">=</span> <span class="n">solve_gf2</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">sol</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">partic</span><span class="p">,</span> <span class="n">basis</span> <span class="o">=</span> <span class="n">sol</span>
+            <span class="n">sols</span> <span class="o">=</span> <span class="n">affine_solutions</span><span class="p">(</span><span class="n">partic</span><span class="p">,</span> <span class="n">basis</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">k</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="c1"># bit 0 du produit : A_i[0] &amp; B_i[0] = a_i[0] (non linéaire)</span>
+                <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sols</span><span class="p">:</span>
+                    <span class="n">ok</span> <span class="o">=</span> <span class="kc">True</span>
+                    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">):</span>
+                        <span class="n">abit</span> <span class="o">=</span> <span class="p">(</span><span class="n">s</span> <span class="o">&gt;&gt;</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span>
+                        <span class="n">bbit</span> <span class="o">=</span> <span class="p">(</span><span class="n">s</span> <span class="o">&gt;&gt;</span> <span class="p">(</span><span class="mi">16</span> <span class="o">+</span> <span class="n">i</span><span class="p">))</span> <span class="o">&amp;</span> <span class="mi">1</span>
+                        <span class="k">if</span> <span class="p">(</span><span class="n">abit</span> <span class="o">&amp;</span> <span class="n">bbit</span><span class="p">)</span> <span class="o">!=</span> <span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">):</span>
+                            <span class="n">ok</span> <span class="o">=</span> <span class="kc">False</span>
+                            <span class="k">break</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="n">ok</span><span class="p">:</span>
+                        <span class="k">continue</span>
+                    <span class="n">An</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span> <span class="o">|</span> <span class="p">(((</span><span class="n">s</span> <span class="o">&gt;&gt;</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">A_lo</span><span class="p">)]</span>
+                    <span class="n">Bn</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span> <span class="o">|</span> <span class="p">(((</span><span class="n">s</span> <span class="o">&gt;&gt;</span> <span class="p">(</span><span class="mi">16</span> <span class="o">+</span> <span class="n">i</span><span class="p">))</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">B_lo</span><span class="p">)]</span>
+                    <span class="n">new_states</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">An</span><span class="p">,</span> <span class="n">Bn</span><span class="p">))</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="c1"># en pratique la nullité est très faible (0 ou 1) grâce aux équations a</span>
+                <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sols</span><span class="p">:</span>
+                    <span class="n">An</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span> <span class="o">|</span> <span class="p">(((</span><span class="n">s</span> <span class="o">&gt;&gt;</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">A_lo</span><span class="p">)]</span>
+                    <span class="n">Bn</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span> <span class="o">|</span> <span class="p">(((</span><span class="n">s</span> <span class="o">&gt;&gt;</span> <span class="p">(</span><span class="mi">16</span> <span class="o">+</span> <span class="n">i</span><span class="p">))</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">B_lo</span><span class="p">)]</span>
+                    <span class="n">new_states</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">An</span><span class="p">,</span> <span class="n">Bn</span><span class="p">))</span>
+
+        <span class="n">states</span> <span class="o">=</span> <span class="n">new_states</span>
+        <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  bit </span><span class="si">{</span><span class="n">k</span><span class="si">:</span><span class="s2">2d</span><span class="si">}</span><span class="s2"> : </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">states</span><span class="p">)</span><span class="si">}</span><span class="s2"> état(s)&quot;</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="n">states</span><span class="p">,</span> <span class="s2">&quot;aucun candidat&quot;</span>
+
+    <span class="n">solutions</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">A</span><span class="p">,</span> <span class="n">Bw</span> <span class="ow">in</span> <span class="n">states</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="mi">32</span> <span class="o">*</span> <span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">))</span>
+        <span class="n">q</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">Bw</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="mi">32</span> <span class="o">*</span> <span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">p</span> <span class="o">*</span> <span class="n">q</span> <span class="o">==</span> <span class="n">n</span><span class="p">:</span>
+            <span class="n">solutions</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">p</span><span class="p">,</span> <span class="n">q</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">solutions</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">txt</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="s1">&#39;output.txt&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;n = (\d+)&#39;</span><span class="p">,</span> <span class="n">txt</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">e</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;e = (\d+)&#39;</span><span class="p">,</span> <span class="n">txt</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">ct</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;ct = (\d+)&#39;</span><span class="p">,</span> <span class="n">txt</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;a = (\[.*?\])&#39;</span><span class="p">,</span> <span class="n">txt</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;b = (\[.*?\])&#39;</span><span class="p">,</span> <span class="n">txt</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;c = (\[.*?\])&#39;</span><span class="p">,</span> <span class="n">txt</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+
+    <span class="c1"># Sanity check des données</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="o">==</span> <span class="mi">16</span>
+
+    <span class="n">sols</span> <span class="o">=</span> <span class="n">solve_words</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">sols</span><span class="p">)</span><span class="si">}</span><span class="s2"> paire(s) (p,q) vérifiant p*q == n&quot;</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">sols</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
+    <span class="n">p</span><span class="p">,</span> <span class="n">q</span> <span class="o">=</span> <span class="n">sols</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;p =&quot;</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;q =&quot;</span><span class="p">,</span> <span class="n">q</span><span class="p">)</span>
+
+    <span class="c1"># Vérification complète des équations sur les mots</span>
+    <span class="n">A</span> <span class="o">=</span> <span class="p">[(</span><span class="n">p</span> <span class="o">&gt;&gt;</span> <span class="p">(</span><span class="mi">32</span> <span class="o">*</span> <span class="n">i</span><span class="p">))</span> <span class="o">&amp;</span> <span class="n">MASK</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">)]</span>
+    <span class="n">B</span> <span class="o">=</span> <span class="p">[(</span><span class="n">q</span> <span class="o">&gt;&gt;</span> <span class="p">(</span><span class="mi">32</span> <span class="o">*</span> <span class="n">i</span><span class="p">))</span> <span class="o">&amp;</span> <span class="n">MASK</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">)]</span>
+    <span class="k">assert</span> <span class="p">[(</span><span class="n">A</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">B</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">&amp;</span> <span class="n">MASK</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">)]</span> <span class="o">==</span> <span class="n">a</span>
+    <span class="k">assert</span> <span class="p">[(</span><span class="n">A</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">B</span><span class="p">[(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">3</span><span class="p">)</span> <span class="o">%</span> <span class="mi">16</span><span class="p">])</span> <span class="o">&amp;</span> <span class="n">MASK</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">)]</span> <span class="o">==</span> <span class="n">b</span>
+    <span class="k">assert</span> <span class="p">[</span><span class="n">A</span><span class="p">[(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">5</span><span class="p">)</span> <span class="o">%</span> <span class="mi">16</span><span class="p">]</span> <span class="o">^</span> <span class="n">B</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">)]</span> <span class="o">==</span> <span class="n">c</span>
+    <span class="k">assert</span> <span class="n">p</span> <span class="o">*</span> <span class="n">q</span> <span class="o">==</span> <span class="n">n</span>
+
+    <span class="n">phi</span> <span class="o">=</span> <span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">q</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="nb">pow</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">phi</span><span class="p">)</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="nb">pow</span><span class="p">(</span><span class="n">ct</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">((</span><span class="n">m</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="o">+</span> <span class="mi">7</span><span class="p">)</span> <span class="o">//</span> <span class="mi">8</span><span class="p">,</span> <span class="s1">&#39;big&#39;</span><span class="p">)</span>
+    <span class="n">flag</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;FLAG =&quot;</span><span class="p">,</span> <span class="n">flag</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="nb">pow</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="o">==</span> <span class="n">ct</span>
+    <span class="k">assert</span> <span class="n">flag</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;shellmates{&quot;</span><span class="p">)</span> <span class="ow">and</span> <span class="n">flag</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">&quot;}&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Vérifications: mots a,b,c, p*q==n, RSA -&gt; OK&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">&#39;__main__&#39;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<h2 id="la-sortie-du-solveur-et-ses-controles">La sortie du solveur et ses contrôles</h2>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>$ cd challenges/crypto/easy-gauloises
 $ python3 solve.py
   bit  0 : 2 état(s)
@@ -283,48 +397,299 @@ p = 9593623481662741371563011373619524024956673171159755508450019194171527705865
 q = 8993899686819224059607628718568815454346821093748048855373056716347854189987127570956480920143982287423274917549333691878686771286538796461391366502669493
 FLAG = shellmates{bff803a2847d28a5dc3f3befcfc27f90}
 Vérifications: mots a,b,c, p*q==n, RSA -&gt; OK</code></pre></div>
-<h3 id="verifications-effectuees-par-le-solveur">Vérifications effectuées par le solveur</h3>
-<ol>
-<li>Les 16 équations <code>a[i] = (A[i] * B[i]) mod 2^32</code> sont reproduites.</li>
-<li>Les 16 équations <code>b[i] = (A[i] + B[i+3]) mod 2^32</code> sont reproduites.</li>
-<li>Les 16 équations <code>c[i] = A[i+5] XOR B[i]</code> sont reproduites.</li>
-<li><code>p * q == n</code>.</li>
-<li>RSA : <code>phi = (p-1)(q-1)</code>, <code>d = e^{-1} mod phi</code>, <code>m = ct^d mod n</code>, et on vérifie
-   <code>pow(m, e, n) == ct</code>.</li>
-<li>Le message déchiffré est un ASCII valide <code>shellmates{...}</code> (avec le <code>\n</code> final du
-   fichier <code>flag.txt</code> retiré).</li>
-</ol>
-<h2 id="flag">Flag</h2>
+<p>Le solveur contrôle six choses avant d&rsquo;annoncer le résultat : il reproduit les 16 équations <code>a[i] = (A[i] * B[i]) mod 2^32</code>, les 16 équations <code>b[i] = (A[i] + B[i+3]) mod 2^32</code> et les 16 équations <code>c[i] = A[i+5] XOR B[i]</code>, vérifie <code>p * q == n</code>, puis déchiffre avec <code>phi = (p-1)(q-1)</code>, <code>d = e^{-1} mod phi</code> et <code>m = ct^d mod n</code>, en s&rsquo;assurant que <code>pow(m, e, n) == ct</code>. Le message obtenu est un ASCII valide <code>shellmates{...}</code>, une fois le <code>\n</code> final du fichier <code>flag.txt</code> retiré. La résolution locale prend moins d&rsquo;une seconde, sans aucune contrainte de temps.</p>
+<h2 id="le-flag">Le flag</h2>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{bff803a2847d28a5dc3f3befcfc27f90}</code></pre></div>
-<h2 id="pourquoi-ca-marche-lecons">Pourquoi ça marche / leçons</h2>
-<ul>
-<li><strong>Compatible 2-adique</strong> : les opérations modulo <code>2^32</code> (addition, multiplication, XOR)
-  peuvent être décomposées bit par bit du poids faible vers le poids fort. C&rsquo;est le même
-  principe que la remontée de Hensel ou les attaques bit-à-bit sur RSA.</li>
-<li><strong>Linéarisation du produit</strong> : pour <code>k &gt;= 1</code>, le bit <code>k</code> du produit <code>A*B</code> est linéaire
-  sur GF(2) en les nouveaux bits <code>A[k]</code>, <code>B[k]</code>, car les termes croisés font intervenir
-  les bits de poids faible déjà connus. Seul le bit 0 du produit (<code>A0 &amp; B0</code>) est non
-  linéaire.</li>
-<li><strong>Retenues</strong> : bien distinguer la retenue de l&rsquo;addition (calculée par
-  <code>(A_lo + B_lo) &gt;&gt; k</code>) et la &ldquo;retenue&rdquo; du produit (calculée par
-  <code>(A_lo * B_lo) &gt;&gt; k</code>). Les oublier fausse tout le système.</li>
-<li><strong>Variables et indices</strong> : il y a 32 variables binaires par niveau (16 pour <code>A</code>, 16
-  pour <code>B</code>), et non 16 ; les équations <code>b</code> et <code>c</code> seules ont des cycles (8 composantes
-  indépendantes), mais les équations <code>a</code> couplent les mots et réduisent fortement la
-  nullité.</li>
-<li><strong>La contrainte <code>n = p*q</code> sert de vérification finale</strong> : les équations sur les mots
-  laissent deux candidats (un degré de liberté résiduel), mais un seul donne le bon
-  produit <code>n</code>. C&rsquo;est un excellent moyen de valider la solution.</li>
-<li><strong>Différence avec Gauloises id 49</strong> : le challenge original cachait <code>dp</code> et <code>dq</code> et
-  utilisait <code>e = 17</code> ; ici <code>e = 65537</code> est standard et toute la faiblesse vient des
-  équations de mots publiées (<code>a</code>, <code>b</code>, <code>c</code>) qui, bien que mélangées, sont résolubles
-  bit par bit. Le timeout de 5 secondes du challenge original n&rsquo;existe pas ici : la
-  résolution locale prend moins d&rsquo;une seconde.</li>
-<li><strong>Erreur de débutant à éviter</strong> : vouloir utiliser Z3 directement sur les 1024 bits
-  (lent et inutile) ou traiter le problème modulo <code>2^32</code> globalement. La structure
-  bit-à-bit transforme un système non linéaire de 1024 bits en 32 petits systèmes
-  linéaires GF(2) de 32 variables.</li>
-</ul>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
+<p>Easy Gauloises is the easy version of Gauloises (id 49), meant for onsite players, with the terse prompt &ldquo;This is just an easy version of the Gauloises challenges, mainly for onsite players&rdquo;. The author is <code>krypt00</code>, and the <code>dist.zip</code> archive contains two files: <code>chall.py</code> and <code>output.txt</code>.</p>
+<p>Where the original challenge used <code>e = 17</code>, modular inverses <code>dp</code>/<code>dq</code> and a 5-second timeout, this variant sticks to a classic RSA with <code>e = 65537</code>. The weakness lies elsewhere: the generator publishes 16 32-bit words computed from the words of <code>p</code> and <code>q</code>.</p>
+<h2 id="en-what-the-generator-leaks">What the generator leaks</h2>
+<p>At first glance the provided script is doing nothing unusual:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">secrets</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Util.number</span><span class="w"> </span><span class="kn">import</span> <span class="n">getPrime</span><span class="p">,</span> <span class="n">bytes_to_long</span>
+
+<span class="n">p</span> <span class="o">=</span> <span class="n">getPrime</span><span class="p">(</span><span class="mi">512</span><span class="p">)</span>
+<span class="n">q</span> <span class="o">=</span> <span class="n">getPrime</span><span class="p">(</span><span class="mi">512</span><span class="p">)</span>
+<span class="n">n</span> <span class="o">=</span> <span class="n">p</span> <span class="o">*</span> <span class="n">q</span>
+
+<span class="n">m</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="s2">&quot;flag.txt&quot;</span><span class="p">,</span> <span class="s2">&quot;rb&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+<span class="n">e</span> <span class="o">=</span> <span class="mi">65537</span>
+<span class="n">ct</span> <span class="o">=</span> <span class="nb">pow</span><span class="p">(</span><span class="n">bytes_to_long</span><span class="p">(</span><span class="n">m</span><span class="p">),</span> <span class="n">e</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">&quot;output.txt&quot;</span><span class="p">,</span> <span class="s2">&quot;w&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;n = </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;e = </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;ct = </span><span class="si">{</span><span class="n">ct</span><span class="si">}</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="n">M</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">32</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+<span class="n">A</span> <span class="o">=</span> <span class="p">[(</span><span class="n">p</span> <span class="o">&gt;&gt;</span> <span class="p">(</span><span class="mi">32</span> <span class="o">*</span> <span class="n">i</span><span class="p">))</span> <span class="o">&amp;</span> <span class="n">M</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">)]</span>
+<span class="n">B</span> <span class="o">=</span> <span class="p">[(</span><span class="n">q</span> <span class="o">&gt;&gt;</span> <span class="p">(</span><span class="mi">32</span> <span class="o">*</span> <span class="n">i</span><span class="p">))</span> <span class="o">&amp;</span> <span class="n">M</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">)]</span>
+
+<span class="n">a</span> <span class="o">=</span> <span class="p">[(</span><span class="n">A</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">B</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">&amp;</span> <span class="n">M</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">)]</span>
+<span class="n">b</span> <span class="o">=</span> <span class="p">[(</span><span class="n">A</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">B</span><span class="p">[(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">3</span><span class="p">)</span> <span class="o">%</span> <span class="mi">16</span><span class="p">])</span> <span class="o">&amp;</span> <span class="n">M</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">)]</span>
+<span class="n">c</span> <span class="o">=</span> <span class="p">[</span><span class="n">A</span><span class="p">[(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">5</span><span class="p">)</span> <span class="o">%</span> <span class="mi">16</span><span class="p">]</span> <span class="o">^</span> <span class="n">B</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">)]</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">&quot;output.txt&quot;</span><span class="p">,</span> <span class="s2">&quot;a&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;a = </span><span class="si">{</span><span class="n">a</span><span class="si">}</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;b = </span><span class="si">{</span><span class="n">b</span><span class="si">}</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;c = </span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span></code></pre></div>
+<p>So <code>output.txt</code> holds <code>n</code>, <code>e = 65537</code>, <code>ct</code>, followed by three lists <code>a</code>, <code>b</code> and <code>c</code>, each with 16 32-bit integers (leading zeros are simply not printed).</p>
+<h2 id="en-the-published-equations-word-by-word">The published equations, word by word</h2>
+<p>We split <code>p</code> and <code>q</code> into 16 32-bit words, from least significant to most significant:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>p = sum_{i=0}^{15} A[i] * 2^(32i)
+q = sum_{i=0}^{15} B[i] * 2^(32i)</code></pre></div>
+<p>The published lists give, for every <code>i</code> from 0 to 15 (indices taken modulo 16):</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>a[i] = A[i] * B[i]              mod 2^32
+b[i] = A[i] + B[(i + 3) % 16]   mod 2^32
+c[i] = A[(i + 5) % 16] XOR B[i]</code></pre></div>
+<p>That is 32 unknowns of 32 bits each (<code>A[0..15]</code> and <code>B[0..15]</code>) for 48 equations of 32 bits. The deliberate mess is the multiplication in <code>a</code>, the addition with carries in <code>b</code>, the XOR in <code>c</code>, and on top of that the cyclic shifts of 3 and 5.</p>
+<p>Inverting this directly does not work. <code>c[i]</code> would give <code>B[i]</code> if we knew <code>A[(i+5)%16]</code>, but the index is shifted; <code>b[i]</code> ties <code>A[i]</code> to a different word <code>B[i+3]</code> through an addition modulo <code>2^32</code> whose carries are unknown; and <code>a[i]</code> is a product modulo <code>2^32</code>, which is not invertible in general since <code>A[i]</code> or <code>B[i]</code> may be even for <code>i &gt; 0</code>. The cyclic shifts also couple everything together.</p>
+<h2 id="en-climbing-up-from-the-least-significant-bits">Climbing up from the least significant bits</h2>
+<p>The idea that unlocks the problem is that all three operations are compatible with reduction modulo <code>2^k</code>. The product <code>(A[i] * B[i]) mod 2^k</code> only depends on the low <code>k</code> bits of <code>A[i]</code> and <code>B[i]</code>. The addition <code>(A[i] + B[j]) mod 2^k</code> also only depends on those low <code>k</code> bits, because the carry can be computed from bits we already know. XOR, finally, works bit by bit with no carry.</p>
+<p>We therefore rebuild all 32 words bit by bit, starting at bit 0 and going up to bit 31. At step <code>k</code>, the low <code>k</code> bits of every <code>A[i]</code> and <code>B[i]</code> are already known; the only unknowns are the 32 new bits <code>A[0][k]...A[15][k]</code> and <code>B[0][k]...B[15][k]</code>.</p>
+<p>For each <code>i</code>, we write three constraints on bit <code>k</code>.</p>
+<p>For <code>c</code>, it is directly linear over GF(2):</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>A[(i+5)%16][k] XOR B[i][k] = bit_k(c[i])</code></pre></div>
+<p>For <code>b</code>, the carry entering bit <code>k</code> of the addition <code>A[i] + B[i+3]</code> is fully determined by the lower bits we already know:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>carry_b = ((A_lo[i] + B_lo[(i+3)%16]) &gt;&gt; k) &amp; 1</code></pre></div>
+<p>where <code>A_lo[i]</code> and <code>B_lo[j]</code> are the values reconstructed so far modulo <code>2^k</code>. The equation becomes linear:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>A[i][k] XOR B[(i+3)%16][k] = bit_k(b[i]) XOR carry_b</code></pre></div>
+<p>For <code>a</code>, write <code>A = A_lo + A[k] * 2^k + ...</code> and <code>B = B_lo + B[k] * 2^k + ...</code>. For <code>k &gt;= 1</code>, bit <code>k</code> of the product is:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>bit_k(A * B) = ((A_lo * B_lo) &gt;&gt; k) &amp; 1
+               XOR ((B_lo &amp; 1) &amp; A[k])
+               XOR ((A_lo &amp; 1) &amp; B[k])</code></pre></div>
+<p>The first term is constant, and the coefficients <code>(B_lo &amp; 1)</code> and <code>(A_lo &amp; 1)</code> are known bits. So this equation is linear over GF(2) in <code>A[k]</code> and <code>B[k]</code> as well. The only non-linear case is <code>k = 0</code>, where bit 0 of the product is simply <code>A[i][0] &amp; B[i][0]</code>: we handle that level separately after solving the linear <code>b</code> and <code>c</code> equations, enumerating the few compatible solutions.</p>
+<p>At each position <code>k</code>, we thus build a system of 48 linear equations over GF(2) in 32 variables and solve it with binary Gaussian elimination. We get one particular solution and a basis of the nullspace, then enumerate the corresponding affine solutions. In practice the nullity is very small thanks to the product equations <code>a</code>: the tree stays tiny, with <strong>2 candidate states at every level</strong> and 2 final states. The constraint <code>p * q == n</code>, kept for the end, eliminates the wrong candidate and leaves a single <code>(p, q)</code> pair.</p>
+<h2 id="en-building-the-bit-by-bit-solver">Building the bit-by-bit solver</h2>
+<p>The solver only relies on the Python standard library. The GF(2) solver lives in a <code>solve_gf2(rows, nvars=32)</code> function: each row is encoded as a coefficient mask with the right-hand side stored at bit <code>nvars</code>, then we run Gauss-Jordan elimination. The function returns the particular solution and the nullspace basis, or <code>None</code> if the system is inconsistent.</p>
+<p>Enumerating affine solutions is done by simply doubling the list for each basis vector:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">affine_solutions</span><span class="p">(</span><span class="n">partic</span><span class="p">,</span> <span class="n">basis</span><span class="p">):</span>
+    <span class="n">sols</span> <span class="o">=</span> <span class="p">[</span><span class="n">partic</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">vec</span> <span class="ow">in</span> <span class="n">basis</span><span class="p">:</span>
+        <span class="n">sols</span> <span class="o">=</span> <span class="n">sols</span> <span class="o">+</span> <span class="p">[</span><span class="n">s</span> <span class="o">^</span> <span class="n">vec</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sols</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">sols</span></code></pre></div>
+<p>The main loop runs <code>k</code> from 0 to 31. For every already built state <code>(A_lo, B_lo)</code>, we add the 16 <code>c</code> equations, the 16 <code>b</code> equations with their carry, and, when <code>k &gt; 0</code>, the 16 <code>a</code> equations. For <code>k == 0</code>, we filter the linear solutions using the non-linear condition <code>(A[i][0] &amp; B[i][0]) == (a[i] &amp; 1)</code>. The new bits are then OR-ed into <code>A_lo</code> and <code>B_lo</code> as <code>bit &lt;&lt; k</code>.</p>
+<p>After all 32 levels, each remaining state yields a candidate:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">p</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="mi">32</span> <span class="o">*</span> <span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">))</span>
+<span class="n">q</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">Bw</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="mi">32</span> <span class="o">*</span> <span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">))</span>
+<span class="k">if</span> <span class="n">p</span> <span class="o">*</span> <span class="n">q</span> <span class="o">==</span> <span class="n">n</span><span class="p">:</span>
+    <span class="n">solutions</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">p</span><span class="p">,</span> <span class="n">q</span><span class="p">))</span></code></pre></div>
+<p>Solving everything globally modulo <code>2^32</code>, or throwing an SMT solver directly at the 1024 bits, would be far heavier and pointless: splitting bit by bit turns a non-linear system into 32 small linear systems of 32 variables.</p>
+<h2 id="en-the-full-script">The full script</h2>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Easy Gauloises (crypto, id 125) — solveur complet.</span>
+
+<span class="sd">On dispose de n=p*q, e=65537, ct, et de 16 mots de 32 bits :</span>
+<span class="sd">    a[i] = A[i] * B[i]            mod 2^32</span>
+<span class="sd">    b[i] = A[i] + B[(i+3) % 16]   mod 2^32</span>
+<span class="sd">    c[i] = A[(i+5) % 16] ^ B[i]</span>
+<span class="sd">où A[i], B[i] sont les mots de 32 bits de p et q.</span>
+
+<span class="sd">On reconstruit tous les bits des 32 mots (16 pour p, 16 pour q) du bit de poids</span>
+<span class="sd">faible vers le bit de poids fort. Pour chaque position k, les équations de b, c</span>
+<span class="sd">et a sont linéaires sur GF(2) si l&#39;on connaît déjà les bits &lt; k (les retenues</span>
+<span class="sd">de l&#39;addition et de la multiplication sont alors connues). On résout le système</span>
+<span class="sd">linéaire, on énumère les quelques solutions (nullité faible), et on poursuit.</span>
+<span class="sd">À la fin, p*q == n sélectionne l&#39;unique paire (p,q) correcte.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">gcd</span>
+
+<span class="n">B</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">32</span>
+<span class="n">MASK</span> <span class="o">=</span> <span class="n">B</span> <span class="o">-</span> <span class="mi">1</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">solve_gf2</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">nvars</span><span class="o">=</span><span class="mi">32</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Résout un système linéaire sur GF(2).</span>
+
+<span class="sd">    rows: liste de (mask, rhs) où mask encode les coefficients des nvars</span>
+<span class="sd">    variables dans ses bits 0..nvars-1. Retourne (particuliere, base_noyau)</span>
+<span class="sd">    ou None si le système est incompatible.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">mat</span> <span class="o">=</span> <span class="p">[</span><span class="n">mask</span> <span class="o">|</span> <span class="p">(</span><span class="n">rhs</span> <span class="o">&lt;&lt;</span> <span class="n">nvars</span><span class="p">)</span> <span class="k">for</span> <span class="n">mask</span><span class="p">,</span> <span class="n">rhs</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">]</span>
+    <span class="n">pivots</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># col -&gt; index de ligne</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nvars</span><span class="p">):</span>
+        <span class="n">piv</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">mat</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">mat</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;&gt;</span> <span class="n">col</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">piv</span> <span class="o">=</span> <span class="n">i</span>
+                <span class="k">break</span>
+        <span class="k">if</span> <span class="n">piv</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">mat</span><span class="p">[</span><span class="n">r</span><span class="p">],</span> <span class="n">mat</span><span class="p">[</span><span class="n">piv</span><span class="p">]</span> <span class="o">=</span> <span class="n">mat</span><span class="p">[</span><span class="n">piv</span><span class="p">],</span> <span class="n">mat</span><span class="p">[</span><span class="n">r</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">mat</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="n">i</span> <span class="o">!=</span> <span class="n">r</span> <span class="ow">and</span> <span class="p">((</span><span class="n">mat</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;&gt;</span> <span class="n">col</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">):</span>
+                <span class="n">mat</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">^=</span> <span class="n">mat</span><span class="p">[</span><span class="n">r</span><span class="p">]</span>
+        <span class="n">pivots</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">=</span> <span class="n">r</span>
+        <span class="n">r</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="n">full_mask</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">nvars</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">mat</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">mat</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&amp;</span> <span class="n">full_mask</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="p">((</span><span class="n">mat</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;&gt;</span> <span class="n">nvars</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="c1"># solution particulière : variables libres = 0</span>
+    <span class="n">partic</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">col</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">pivots</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">mat</span><span class="p">[</span><span class="n">row</span><span class="p">]</span> <span class="o">&gt;&gt;</span> <span class="n">nvars</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">partic</span> <span class="o">|=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">col</span>
+
+    <span class="c1"># base du noyau : une vector par variable libre</span>
+    <span class="n">free</span> <span class="o">=</span> <span class="p">[</span><span class="n">col</span> <span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nvars</span><span class="p">)</span> <span class="k">if</span> <span class="n">col</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">pivots</span><span class="p">]</span>
+    <span class="n">basis</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">free</span><span class="p">:</span>
+        <span class="n">vec</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">f</span>
+        <span class="k">for</span> <span class="n">col</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">pivots</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">mat</span><span class="p">[</span><span class="n">row</span><span class="p">]</span> <span class="o">&gt;&gt;</span> <span class="n">f</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">vec</span> <span class="o">|=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">col</span>
+        <span class="n">basis</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">vec</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">partic</span><span class="p">,</span> <span class="n">basis</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">affine_solutions</span><span class="p">(</span><span class="n">partic</span><span class="p">,</span> <span class="n">basis</span><span class="p">):</span>
+    <span class="n">sols</span> <span class="o">=</span> <span class="p">[</span><span class="n">partic</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">vec</span> <span class="ow">in</span> <span class="n">basis</span><span class="p">:</span>
+        <span class="n">sols</span> <span class="o">=</span> <span class="n">sols</span> <span class="o">+</span> <span class="p">[</span><span class="n">s</span> <span class="o">^</span> <span class="n">vec</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sols</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">sols</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">solve_words</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Retrouve p et q à partir des mots a, b, c.&quot;&quot;&quot;</span>
+    <span class="c1"># Variables à chaque position de bit k :</span>
+    <span class="c1">#   bit i       (0..15)  : A_i[k]</span>
+    <span class="c1">#   bit 16+i    (0..15)  : B_i[k]</span>
+    <span class="n">states</span> <span class="o">=</span> <span class="p">[([</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">16</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">16</span><span class="p">)]</span>  <span class="c1"># (A_low, B_low) : bits &lt; k déjà fixés</span>
+
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">32</span><span class="p">):</span>
+        <span class="n">new_states</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">A_lo</span><span class="p">,</span> <span class="n">B_lo</span> <span class="ow">in</span> <span class="n">states</span><span class="p">:</span>
+            <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+
+            <span class="c1"># c[i] = A[i+5] XOR B[i]  -&gt;  A_{i+5}[k] XOR B_i[k] = c_i[k]</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">):</span>
+                <span class="n">ai5</span> <span class="o">=</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">5</span><span class="p">)</span> <span class="o">%</span> <span class="mi">16</span>
+                <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(((</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">ai5</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="mi">16</span> <span class="o">+</span> <span class="n">i</span><span class="p">)),</span> <span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;&gt;</span> <span class="n">k</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">))</span>
+
+            <span class="c1"># b[i] = A[i] + B[i+3] mod 2^32</span>
+            <span class="c1"># bit k : A_i[k] XOR B_{i+3}[k] XOR retenue = b_i[k]</span>
+            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">):</span>
+                <span class="n">j</span> <span class="o">=</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">3</span><span class="p">)</span> <span class="o">%</span> <span class="mi">16</span>
+                <span class="n">carry</span> <span class="o">=</span> <span class="p">((</span><span class="n">A_lo</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">B_lo</span><span class="p">[</span><span class="n">j</span><span class="p">])</span> <span class="o">&gt;&gt;</span> <span class="n">k</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span>
+                <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(((</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">i</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="mi">16</span> <span class="o">+</span> <span class="n">j</span><span class="p">)),</span>
+                             <span class="p">((</span><span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;&gt;</span> <span class="n">k</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">^</span> <span class="n">carry</span><span class="p">))</span>
+
+            <span class="k">if</span> <span class="n">k</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="c1"># a[i] = A_i * B_i mod 2^32.</span>
+                <span class="c1"># Pour k&gt;=1, le bit k du produit vaut</span>
+                <span class="c1">#   (A_lo*B_lo &gt;&gt; k) + A_i[k]*(B_lo&amp;1) + B_i[k]*(A_lo&amp;1)  (mod 2)</span>
+                <span class="c1"># C&#39;est linéaire en A_i[k], B_i[k].</span>
+                <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">):</span>
+                    <span class="n">carry</span> <span class="o">=</span> <span class="p">((</span><span class="n">A_lo</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">B_lo</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">&gt;&gt;</span> <span class="n">k</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span>
+                    <span class="n">rhs</span> <span class="o">=</span> <span class="p">((</span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;&gt;</span> <span class="n">k</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">^</span> <span class="n">carry</span>
+                    <span class="n">A0</span> <span class="o">=</span> <span class="n">A_lo</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&amp;</span> <span class="mi">1</span>
+                    <span class="n">B0</span> <span class="o">=</span> <span class="n">B_lo</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&amp;</span> <span class="mi">1</span>
+                    <span class="n">mask</span> <span class="o">=</span> <span class="mi">0</span>
+                    <span class="k">if</span> <span class="n">B0</span><span class="p">:</span>
+                        <span class="n">mask</span> <span class="o">|=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">i</span>
+                    <span class="k">if</span> <span class="n">A0</span><span class="p">:</span>
+                        <span class="n">mask</span> <span class="o">|=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="mi">16</span> <span class="o">+</span> <span class="n">i</span><span class="p">)</span>
+                    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">mask</span><span class="p">,</span> <span class="n">rhs</span><span class="p">))</span>
+
+            <span class="n">sol</span> <span class="o">=</span> <span class="n">solve_gf2</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">sol</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">partic</span><span class="p">,</span> <span class="n">basis</span> <span class="o">=</span> <span class="n">sol</span>
+            <span class="n">sols</span> <span class="o">=</span> <span class="n">affine_solutions</span><span class="p">(</span><span class="n">partic</span><span class="p">,</span> <span class="n">basis</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">k</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="c1"># bit 0 du produit : A_i[0] &amp; B_i[0] = a_i[0] (non linéaire)</span>
+                <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sols</span><span class="p">:</span>
+                    <span class="n">ok</span> <span class="o">=</span> <span class="kc">True</span>
+                    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">):</span>
+                        <span class="n">abit</span> <span class="o">=</span> <span class="p">(</span><span class="n">s</span> <span class="o">&gt;&gt;</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span>
+                        <span class="n">bbit</span> <span class="o">=</span> <span class="p">(</span><span class="n">s</span> <span class="o">&gt;&gt;</span> <span class="p">(</span><span class="mi">16</span> <span class="o">+</span> <span class="n">i</span><span class="p">))</span> <span class="o">&amp;</span> <span class="mi">1</span>
+                        <span class="k">if</span> <span class="p">(</span><span class="n">abit</span> <span class="o">&amp;</span> <span class="n">bbit</span><span class="p">)</span> <span class="o">!=</span> <span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">):</span>
+                            <span class="n">ok</span> <span class="o">=</span> <span class="kc">False</span>
+                            <span class="k">break</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="n">ok</span><span class="p">:</span>
+                        <span class="k">continue</span>
+                    <span class="n">An</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span> <span class="o">|</span> <span class="p">(((</span><span class="n">s</span> <span class="o">&gt;&gt;</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">A_lo</span><span class="p">)]</span>
+                    <span class="n">Bn</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span> <span class="o">|</span> <span class="p">(((</span><span class="n">s</span> <span class="o">&gt;&gt;</span> <span class="p">(</span><span class="mi">16</span> <span class="o">+</span> <span class="n">i</span><span class="p">))</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">B_lo</span><span class="p">)]</span>
+                    <span class="n">new_states</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">An</span><span class="p">,</span> <span class="n">Bn</span><span class="p">))</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="c1"># en pratique la nullité est très faible (0 ou 1) grâce aux équations a</span>
+                <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sols</span><span class="p">:</span>
+                    <span class="n">An</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span> <span class="o">|</span> <span class="p">(((</span><span class="n">s</span> <span class="o">&gt;&gt;</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">A_lo</span><span class="p">)]</span>
+                    <span class="n">Bn</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span> <span class="o">|</span> <span class="p">(((</span><span class="n">s</span> <span class="o">&gt;&gt;</span> <span class="p">(</span><span class="mi">16</span> <span class="o">+</span> <span class="n">i</span><span class="p">))</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">B_lo</span><span class="p">)]</span>
+                    <span class="n">new_states</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">An</span><span class="p">,</span> <span class="n">Bn</span><span class="p">))</span>
+
+        <span class="n">states</span> <span class="o">=</span> <span class="n">new_states</span>
+        <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  bit </span><span class="si">{</span><span class="n">k</span><span class="si">:</span><span class="s2">2d</span><span class="si">}</span><span class="s2"> : </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">states</span><span class="p">)</span><span class="si">}</span><span class="s2"> état(s)&quot;</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="n">states</span><span class="p">,</span> <span class="s2">&quot;aucun candidat&quot;</span>
+
+    <span class="n">solutions</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">A</span><span class="p">,</span> <span class="n">Bw</span> <span class="ow">in</span> <span class="n">states</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="mi">32</span> <span class="o">*</span> <span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">))</span>
+        <span class="n">q</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">Bw</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="mi">32</span> <span class="o">*</span> <span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">p</span> <span class="o">*</span> <span class="n">q</span> <span class="o">==</span> <span class="n">n</span><span class="p">:</span>
+            <span class="n">solutions</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">p</span><span class="p">,</span> <span class="n">q</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">solutions</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">txt</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="s1">&#39;output.txt&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;n = (\d+)&#39;</span><span class="p">,</span> <span class="n">txt</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">e</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;e = (\d+)&#39;</span><span class="p">,</span> <span class="n">txt</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">ct</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;ct = (\d+)&#39;</span><span class="p">,</span> <span class="n">txt</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;a = (\[.*?\])&#39;</span><span class="p">,</span> <span class="n">txt</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;b = (\[.*?\])&#39;</span><span class="p">,</span> <span class="n">txt</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;c = (\[.*?\])&#39;</span><span class="p">,</span> <span class="n">txt</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+
+    <span class="c1"># Sanity check des données</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="o">==</span> <span class="mi">16</span>
+
+    <span class="n">sols</span> <span class="o">=</span> <span class="n">solve_words</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">sols</span><span class="p">)</span><span class="si">}</span><span class="s2"> paire(s) (p,q) vérifiant p*q == n&quot;</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">sols</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
+    <span class="n">p</span><span class="p">,</span> <span class="n">q</span> <span class="o">=</span> <span class="n">sols</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;p =&quot;</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;q =&quot;</span><span class="p">,</span> <span class="n">q</span><span class="p">)</span>
+
+    <span class="c1"># Vérification complète des équations sur les mots</span>
+    <span class="n">A</span> <span class="o">=</span> <span class="p">[(</span><span class="n">p</span> <span class="o">&gt;&gt;</span> <span class="p">(</span><span class="mi">32</span> <span class="o">*</span> <span class="n">i</span><span class="p">))</span> <span class="o">&amp;</span> <span class="n">MASK</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">)]</span>
+    <span class="n">B</span> <span class="o">=</span> <span class="p">[(</span><span class="n">q</span> <span class="o">&gt;&gt;</span> <span class="p">(</span><span class="mi">32</span> <span class="o">*</span> <span class="n">i</span><span class="p">))</span> <span class="o">&amp;</span> <span class="n">MASK</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">)]</span>
+    <span class="k">assert</span> <span class="p">[(</span><span class="n">A</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">B</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">&amp;</span> <span class="n">MASK</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">)]</span> <span class="o">==</span> <span class="n">a</span>
+    <span class="k">assert</span> <span class="p">[(</span><span class="n">A</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">B</span><span class="p">[(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">3</span><span class="p">)</span> <span class="o">%</span> <span class="mi">16</span><span class="p">])</span> <span class="o">&amp;</span> <span class="n">MASK</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">)]</span> <span class="o">==</span> <span class="n">b</span>
+    <span class="k">assert</span> <span class="p">[</span><span class="n">A</span><span class="p">[(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">5</span><span class="p">)</span> <span class="o">%</span> <span class="mi">16</span><span class="p">]</span> <span class="o">^</span> <span class="n">B</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">)]</span> <span class="o">==</span> <span class="n">c</span>
+    <span class="k">assert</span> <span class="n">p</span> <span class="o">*</span> <span class="n">q</span> <span class="o">==</span> <span class="n">n</span>
+
+    <span class="n">phi</span> <span class="o">=</span> <span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">q</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="nb">pow</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">phi</span><span class="p">)</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="nb">pow</span><span class="p">(</span><span class="n">ct</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">((</span><span class="n">m</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="o">+</span> <span class="mi">7</span><span class="p">)</span> <span class="o">//</span> <span class="mi">8</span><span class="p">,</span> <span class="s1">&#39;big&#39;</span><span class="p">)</span>
+    <span class="n">flag</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;FLAG =&quot;</span><span class="p">,</span> <span class="n">flag</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="nb">pow</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="o">==</span> <span class="n">ct</span>
+    <span class="k">assert</span> <span class="n">flag</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;shellmates{&quot;</span><span class="p">)</span> <span class="ow">and</span> <span class="n">flag</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">&quot;}&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Vérifications: mots a,b,c, p*q==n, RSA -&gt; OK&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">&#39;__main__&#39;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<h2 id="en-solver-output-and-sanity-checks">Solver output and sanity checks</h2>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>$ cd challenges/crypto/easy-gauloises
+$ python3 solve.py
+  bit  0 : 2 état(s)
+  bit  1 : 2 état(s)
+  ...
+  bit 31 : 2 état(s)
+[+] 1 paire(s) (p,q) vérifiant p*q == n
+p = 9593623481662741371563011373619524024956673171159755508450019194171527705865286567492214193329181961081799898538397521946014588109177202171469943749330703
+q = 8993899686819224059607628718568815454346821093748048855373056716347854189987127570956480920143982287423274917549333691878686771286538796461391366502669493
+FLAG = shellmates{bff803a2847d28a5dc3f3befcfc27f90}
+Vérifications: mots a,b,c, p*q==n, RSA -&gt; OK</code></pre></div>
+<p>Before printing the result, the solver checks six things: it reproduces the 16 equations <code>a[i] = (A[i] * B[i]) mod 2^32</code>, the 16 equations <code>b[i] = (A[i] + B[i+3]) mod 2^32</code> and the 16 equations <code>c[i] = A[i+5] XOR B[i]</code>, checks <code>p * q == n</code>, then decrypts using <code>phi = (p-1)(q-1)</code>, <code>d = e^{-1} mod phi</code> and <code>m = ct^d mod n</code>, making sure that <code>pow(m, e, n) == ct</code>. The resulting message is valid ASCII <code>shellmates{...}</code> once the trailing <code>\n</code> from <code>flag.txt</code> is stripped. The local solve takes less than a second, with no timing pressure at all.</p>
+<h2 id="en-the-flag">The flag</h2>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{bff803a2847d28a5dc3f3befcfc27f90}</code></pre></div>
       </div>
 
       <div class="article-end">

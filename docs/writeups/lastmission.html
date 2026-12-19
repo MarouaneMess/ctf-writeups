@@ -79,7 +79,8 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>LastMission</h1>
-      <p class="article-deck">Une AppImage UPXée, une séquence de six actions à retrouver dans recovery_tape, puis AES-GCM pour révéler la photo du port.</p>
+      <p class="article-deck" data-lang-deck="fr">Une AppImage UPXée, une séquence de six actions à retrouver dans recovery_tape, puis AES-GCM pour révéler la photo du port.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>The description sets the scene:</p>
       <div class="article-meta">
         <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
         
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#1-contexte-et-enonce">1. Contexte et énoncé</a></li><li><a href="#2-extraction-de-lappimage">2. Extraction de l&rsquo;AppImage</a></li><li><a href="#3-decompression-upx-et-analyse-du-binaire">3. Décompression UPX et analyse du binaire</a></li><li><a href="#4-reverse-des-fonctions-cles">4. Reverse des fonctions clés</a><ul class="toc-list"><li><a href="#41-check_recovery_order-et-recovery_tape">4.1. check_recovery_order et recovery_tape</a></li><li><a href="#42-from_key-des-touches-vers-les-identifiants-daction">4.2. from_key : des touches vers les identifiants d&rsquo;action</a></li><li><a href="#43-verification-dans-le-mode-console">4.3. Vérification dans le mode console</a></li></ul></li><li><a href="#5-comprendre-decrypt_frame-et-evidenceenc">5. Comprendre decrypt_frame et evidence.enc</a></li><li><a href="#6-lecture-du-flag-dans-la-photo">6. Lecture du flag dans la photo</a></li><li><a href="#7-pourquoi-ca-marche-et-ce-quil-faut-retenir">7. Pourquoi ça marche (et ce qu&rsquo;il faut retenir)</a><ul class="toc-list"><li><a href="#erreurs-de-debutant-frequentes">Erreurs de débutant fréquentes</a></li></ul></li><li><a href="#8-flag">8. Flag</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#extraire-lappimage-et-regarder-ce-quelle-contient">Extraire l&rsquo;AppImage et regarder ce qu&rsquo;elle contient</a></li><li><a href="#deballer-le-binaire-upx">Déballer le binaire UPX</a></li><li><a href="#la-cassette-de-recuperation-dans-check_recovery_order">La cassette de récupération dans check_recovery_order</a></li><li><a href="#traduire-les-octets-en-touches-avec-from_key">Traduire les octets en touches avec from_key</a></li><li><a href="#verifier-la-sequence-dans-le-mode-console">Vérifier la séquence dans le mode console</a></li><li><a href="#le-format-de-evidenceenc-et-son-aes-gcm">Le format de evidence.enc et son AES-GCM</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#retrouver-le-flag-sur-la-photo">Retrouver le flag sur la photo</a></li><li><a href="#le-flag">Le flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-extracting-the-appimage-and-seeing-what-it-holds">Extracting the AppImage and seeing what it holds</a></li><li><a href="#en-unpacking-the-upx-binary">Unpacking the UPX binary</a></li><li><a href="#en-the-recovery-tape-in-check_recovery_order">The recovery tape in check_recovery_order</a></li><li><a href="#en-mapping-the-bytes-to-keys-with-from_key">Mapping the bytes to keys with from_key</a></li><li><a href="#en-checking-the-sequence-in-console-mode">Checking the sequence in console mode</a></li><li><a href="#en-the-evidenceenc-format-and-its-aes-gcm">The evidence.enc format and its AES-GCM</a></li><li><a href="#en-the-complete-script">The complete script</a></li><li><a href="#en-finding-the-flag-on-the-photo">Finding the flag on the photo</a></li><li><a href="#en-the-flag">The flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#1-contexte-et-enonce">1. Contexte et énoncé</a></li><li><a href="#2-extraction-de-lappimage">2. Extraction de l&rsquo;AppImage</a></li><li><a href="#3-decompression-upx-et-analyse-du-binaire">3. Décompression UPX et analyse du binaire</a></li><li><a href="#4-reverse-des-fonctions-cles">4. Reverse des fonctions clés</a><ul class="toc-list"><li><a href="#41-check_recovery_order-et-recovery_tape">4.1. check_recovery_order et recovery_tape</a></li><li><a href="#42-from_key-des-touches-vers-les-identifiants-daction">4.2. from_key : des touches vers les identifiants d&rsquo;action</a></li><li><a href="#43-verification-dans-le-mode-console">4.3. Vérification dans le mode console</a></li></ul></li><li><a href="#5-comprendre-decrypt_frame-et-evidenceenc">5. Comprendre decrypt_frame et evidence.enc</a></li><li><a href="#6-lecture-du-flag-dans-la-photo">6. Lecture du flag dans la photo</a></li><li><a href="#7-pourquoi-ca-marche-et-ce-quil-faut-retenir">7. Pourquoi ça marche (et ce qu&rsquo;il faut retenir)</a><ul class="toc-list"><li><a href="#erreurs-de-debutant-frequentes">Erreurs de débutant fréquentes</a></li></ul></li><li><a href="#8-flag">8. Flag</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#extraire-lappimage-et-regarder-ce-quelle-contient">Extraire l&rsquo;AppImage et regarder ce qu&rsquo;elle contient</a></li><li><a href="#deballer-le-binaire-upx">Déballer le binaire UPX</a></li><li><a href="#la-cassette-de-recuperation-dans-check_recovery_order">La cassette de récupération dans check_recovery_order</a></li><li><a href="#traduire-les-octets-en-touches-avec-from_key">Traduire les octets en touches avec from_key</a></li><li><a href="#verifier-la-sequence-dans-le-mode-console">Vérifier la séquence dans le mode console</a></li><li><a href="#le-format-de-evidenceenc-et-son-aes-gcm">Le format de evidence.enc et son AES-GCM</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#retrouver-le-flag-sur-la-photo">Retrouver le flag sur la photo</a></li><li><a href="#le-flag">Le flag</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-extracting-the-appimage-and-seeing-what-it-holds">Extracting the AppImage and seeing what it holds</a></li><li><a href="#en-unpacking-the-upx-binary">Unpacking the UPX binary</a></li><li><a href="#en-the-recovery-tape-in-check_recovery_order">The recovery tape in check_recovery_order</a></li><li><a href="#en-mapping-the-bytes-to-keys-with-from_key">Mapping the bytes to keys with from_key</a></li><li><a href="#en-checking-the-sequence-in-console-mode">Checking the sequence in console mode</a></li><li><a href="#en-the-evidenceenc-format-and-its-aes-gcm">The evidence.enc format and its AES-GCM</a></li><li><a href="#en-the-complete-script">The complete script</a></li><li><a href="#en-finding-the-flag-on-the-photo">Finding the flag on the photo</a></li><li><a href="#en-the-flag">The flag</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,8 +111,8 @@
     <button class="flag-copy" type="button" data-copy="shellmates{th3_l4st_fr4m3_n3v3r_l13s}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <h2 id="1-contexte-et-enonce">1. Contexte et énoncé</h2>
+      <div class="article-body" data-lang-body="fr">
+<p>L&rsquo;énoncé plante le décor :</p>
 <blockquote>
 <p>One last job, Rockey. The crew made the ferry.
 Find the flag in the dockside photo.</p>
@@ -120,15 +120,9 @@ Find the flag in the dockside photo.</p>
 For the bench copy, run it with <code>--appimage-extract</code>. Inside, the technician
 packed <code>usr/bin/LastMission</code> with stock UPX and kept the function names.</p>
 </blockquote>
-<p>Le challenge nous donne plusieurs indices précieux :</p>
-<ul>
-<li>c&rsquo;est une AppImage ;</li>
-<li>on peut l&rsquo;extraire avec <code>--appimage-extract</code> ;</li>
-<li>le binaire <code>usr/bin/LastMission</code> est packé avec <strong>UPX</strong> ;</li>
-<li>les <strong>noms de fonctions</strong> ont été conservés (le binaire décompressé n&rsquo;est donc pas stripped).</li>
-</ul>
-<p>L&rsquo;objectif : récupérer le flag dans une photo (« dockside photo »). On s&rsquo;attend à trouver une image chiffrée ou cachée dans l&rsquo;application.</p>
-<h2 id="2-extraction-de-lappimage">2. Extraction de l&rsquo;AppImage</h2>
+<p>Tout est dit : une AppImage, un binaire empaqueté avec UPX standard, des noms de fonctions conservés, et un flag à retrouver dans une photo de dock. L&rsquo;application ressemble à un magnétoscope/caméra avec lequel on enregistre une séquence d&rsquo;actions avant de pouvoir récupérer une image chiffrée.</p>
+<h2 id="extraire-lappimage-et-regarder-ce-quelle-contient">Extraire l&rsquo;AppImage et regarder ce qu&rsquo;elle contient</h2>
+<p>On rend d&rsquo;abord l&rsquo;AppImage exécutable et on l&rsquo;extrait sans la lancer :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>chmod<span class="w"> </span>+x<span class="w"> </span>LastMission-x86_64.AppImage
 ./LastMission-x86_64.AppImage<span class="w"> </span>--appimage-extract
 ls<span class="w"> </span>squashfs-root/usr/bin</code></pre></div>
@@ -136,14 +130,9 @@ ls<span class="w"> </span>squashfs-root/usr/bin</code></pre></div>
 evidence.enc
 LastMission
 qt.conf</code></pre></div>
-<p>On a donc :</p>
-<ul>
-<li><code>dock.png</code> : une photo PNG de 1000×580 ;</li>
-<li><code>evidence.enc</code> : un fichier de ~1,58 Mo qui commence par le magic <code>D4F1</code> (visible avec <code>xxd</code>) ;</li>
-<li><code>LastMission</code> : binaire ELF 64-bit PIE qui utilise Qt6 et OpenSSL.</li>
-</ul>
-<h2 id="3-decompression-upx-et-analyse-du-binaire">3. Décompression UPX et analyse du binaire</h2>
-<p>Le README indique que le binaire est packé avec UPX standard :</p>
+<p>Trois fichiers retiennent l&rsquo;attention. <code>dock.png</code> est une photo PNG de 1000×580 — a priori la photo « normale » de l&rsquo;application, pas la cible. <code>evidence.enc</code> pèse environ 1,58 Mo et commence par le magic <code>D4F1</code>, visible avec <code>xxd</code>. Enfin <code>LastMission</code> est un binaire ELF 64-bit PIE qui utilise Qt6 et OpenSSL.</p>
+<h2 id="deballer-le-binaire-upx">Déballer le binaire UPX</h2>
+<p>Le binaire fourni est packé avec UPX standard. On en garde une copie et on le décompresse :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nb">cd</span><span class="w"> </span>squashfs-root/usr/bin
 cp<span class="w"> </span>LastMission<span class="w"> </span>LastMission.packed
 upx<span class="w"> </span>-d<span class="w"> </span>LastMission<span class="w"> </span>-o<span class="w"> </span>LastMission.unpacked
@@ -151,7 +140,7 @@ file<span class="w"> </span>LastMission.unpacked</code></pre></div>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>LastMission.unpacked: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV),
 dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, ...
 for GNU/Linux 3.2.0, not stripped</code></pre></div>
-<p>Le binaire est maintenant lisible et non strippé. Un petit <code>nm</code> révèle tout de suite les fonctions intéressantes :</p>
+<p>Le binaire est maintenant lisible et surtout non strippé. Un <code>nm</code> fait surgir immédiatement les fonctions intéressantes :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>$ nm LastMission.unpacked | grep -E &#39;check_recovery_order|decrypt_frame|from_key|recover|save_print|play_log|record|recorder_action|undo|short_name&#39;
 000000000000962a t check_recovery_order
 000000000000966f t play_log
@@ -166,26 +155,18 @@ for GNU/Linux 3.2.0, not stripped</code></pre></div>
 0000000000009b9f T recorder_time
 0000000000009d06 T from_key
 000000000000a8f0 r recovery_tape</code></pre></div>
-<p>Le nom <code>recovery_tape</code> et les messages de l&rsquo;interface (<code>"Record six actions first."</code>, <code>"Tape rejected. U to undo, C to clear."</code>, <code>"Frame recovered."</code>) montrent que le programme fonctionne comme un magnétoscope/caméra : l&rsquo;utilisateur enregistre une séquence de 6 actions (choix de caméra, rembobinage, lumière infrarouge…), et le programme déchiffre <code>evidence.enc</code> lorsque la séquence est la bonne.</p>
-<p>On peut même lancer le mode console pour voir l&rsquo;interface textuelle :</p>
+<p>Le nom <code>recovery_tape</code> et les chaînes de l&rsquo;interface (<code>"Record six actions first."</code>, <code>"Tape rejected. U to undo, C to clear."</code>, <code>"Frame recovered."</code>) racontent toute l&rsquo;histoire : le programme enregistre une séquence de six actions (choix de caméra, rembobinage, lumière infrarouge…), et ne déchiffre <code>evidence.enc</code> que si cette séquence correspond à la « cassette » attendue. On peut d&rsquo;ailleurs lancer le mode console pour visualiser l&rsquo;interface textuelle :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;q&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>./LastMission.unpacked<span class="w"> </span>--console</code></pre></div>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>DOCK 4 / RECORDER
 1-3 camera | R rewind | L light | U undo | C clear | T recover | S save | Q quit</code></pre></div>
-<h2 id="4-reverse-des-fonctions-cles">4. Reverse des fonctions clés</h2>
+<p>Ce mode <code>--console</code> est pratique pour tester une séquence sans avoir besoin d&rsquo;un serveur X, et l&rsquo;analyse statique suffit de toute façon à retrouver l&rsquo;ordre attendu.</p>
+<h2 id="la-cassette-de-recuperation-dans-check_recovery_order">La cassette de récupération dans check_recovery_order</h2>
 <p><img loading="lazy" decoding="async" alt="Ghidra — décompilation de check_recovery_order()" src="../assets/img/bsides/ghidra-lastmission.png"></p>
 <p><em>Capture Ghidra du binaire décompressé (noms de fonctions conservés) : <code>check_recovery_order()</code> compare les actions à <code>recovery_tape</code>.</em></p>
-<h3 id="41-check_recovery_order-et-recovery_tape">4.1. <code>check_recovery_order</code> et <code>recovery_tape</code></h3>
-<p>En désassemblant <code>check_recovery_order</code>, on voit qu&rsquo;elle vérifie les <strong>6 premiers octets</strong> du buffer d&rsquo;actions en parcourant une table <code>recovery_tape</code> située à l&rsquo;adresse <code>0xa8f0</code> dans <code>.rodata</code>.</p>
-<p>La table contient 16 octets intéressants :</p>
+<p>En désassemblant <code>check_recovery_order</code>, on voit qu&rsquo;elle compare les <strong>six premiers octets</strong> du buffer d&rsquo;actions à une séquence obtenue en parcourant la table <code>recovery_tape</code> située à l&rsquo;adresse <code>0xa8f0</code> dans <code>.rodata</code>. Les seize premiers octets de cette table sont :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>a8f0: 04 11 ff 13 06 30 07 20 00 12 05 20 01 30 03 12
 a900: ff 00 ...</code></pre></div>
-<p>L&rsquo;algorithme démarre avec un indice <code>eax = 4</code>. À chaque étape :</p>
-<ul>
-<li>la valeur attendue est <code>tape[2*idx + 1]</code> ;</li>
-<li>l&rsquo;indice suivant est <code>tape[2*idx + 2]</code> ;</li>
-<li>on s&rsquo;arrête quand l&rsquo;indice suivant vaut <code>0xff</code> (après avoir comparé 6 octets).</li>
-</ul>
-<p>En suivant cette chaîne :</p>
+<p>L&rsquo;algorithme démarre avec un indice initial <code>eax = 4</code>. À chaque étape, la valeur attendue est <code>tape[2*idx + 1]</code> et l&rsquo;indice suivant est <code>tape[2*idx + 2]</code>. On s&rsquo;arrête lorsque l&rsquo;indice suivant vaut <code>0xff</code>, après avoir comparé six octets. En suivant la chaîne :</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -236,8 +217,8 @@ a900: ff 00 ...</code></pre></div>
 </table></div>
 <p>La séquence d&rsquo;octets attendue dans le buffer d&rsquo;actions est donc :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>12 20 13 30 20 11</code></pre></div>
-<h3 id="42-from_key-des-touches-vers-les-identifiants-daction">4.2. <code>from_key</code> : des touches vers les identifiants d&rsquo;action</h3>
-<p>La fonction <code>from_key</code> convertit un caractère tapé au clavier en un identifiant d&rsquo;action (via des tables de saut). Les correspondances utiles sont :</p>
+<h2 id="traduire-les-octets-en-touches-avec-from_key">Traduire les octets en touches avec from_key</h2>
+<p><code>from_key</code> convertit un caractère tapé au clavier en identifiant d&rsquo;action via des tables de saut. Les correspondances utiles sont :</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -294,18 +275,16 @@ a900: ff 00 ...</code></pre></div>
 </tr>
 </tbody>
 </table></div>
-<p>Et <code>recorder_action</code> appelle <code>record()</code> pour les identifiants <code>0x11</code>, <code>0x12</code>, <code>0x13</code>, <code>0x20</code> et <code>0x30</code>.</p>
-<p>En remettant la séquence <code>12 20 13 30 20 11</code> en touches, on obtient :</p>
+<p><code>recorder_action</code> appelle <code>record()</code> pour les identifiants <code>0x11</code>, <code>0x12</code>, <code>0x13</code>, <code>0x20</code> et <code>0x30</code>. En remettant la séquence <code>12 20 13 30 20 11</code> en touches, on obtient :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>0x12 -&gt; &#39;2&#39;
 0x20 -&gt; &#39;r&#39;
 0x13 -&gt; &#39;3&#39;
 0x30 -&gt; &#39;l&#39;
 0x20 -&gt; &#39;r&#39;
 0x11 -&gt; &#39;1&#39;</code></pre></div>
-<p>Soit la séquence :</p>
-<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>2 r 3 l r 1</code></pre></div>
-<h3 id="43-verification-dans-le-mode-console">4.3. Vérification dans le mode console</h3>
-<p>On peut tester directement la séquence suivie de <code>t</code> (recover) et <code>s</code> (save) :</p>
+<p>Soit la séquence <code>2 r 3 l r 1</code>.</p>
+<h2 id="verifier-la-sequence-dans-le-mode-console">Vérifier la séquence dans le mode console</h2>
+<p>On peut tester directement cette séquence suivie de <code>t</code> (recover) et <code>s</code> (save) :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;2r3lr1tsq&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>./LastMission.unpacked<span class="w"> </span>--console</code></pre></div>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>DOCK 4 / RECORDER
 1-3 camera | R rewind | L light | U undo | C clear | T recover | S save | Q quit
@@ -317,33 +296,30 @@ a900: ff 00 ...</code></pre></div>
 6/6 C2 RW C3 IR RW C1  Enter to recover.
 6/6 C2 RW C3 IR RW C1  Frame recovered.
 6/6 C2 RW C3 IR RW C1  Saved recovered.png.</code></pre></div>
-<p>Le buffer d&rsquo;actions contient bien les 6 octets <code>12 20 13 30 20 11</code>, et le programme produit <code>recovered.png</code>.</p>
-<h2 id="5-comprendre-decrypt_frame-et-evidenceenc">5. Comprendre <code>decrypt_frame</code> et <code>evidence.enc</code></h2>
-<p>La fonction <code>decrypt_frame</code> nous donne le format exact de <code>evidence.enc</code> et la dérivation de clé :</p>
+<p>Le buffer d&rsquo;actions contient bien les six octets <code>12 20 13 30 20 11</code>, et le programme produit <code>recovered.png</code>. Le déchiffrement a donc fonctionné ; il ne reste plus qu&rsquo;à comprendre précisément ce format pour pouvoir le refaire proprement dans un script.</p>
+<h2 id="le-format-de-evidenceenc-et-son-aes-gcm">Le format de evidence.enc et son AES-GCM</h2>
+<p>La fonction <code>decrypt_frame</code> donne le format exact du fichier chiffré et la dérivation de clé :</p>
 <ol>
-<li>Elle lit le fichier et vérifie les 4 premiers octets contre <code>"D4F1"</code> (<code>memcmp</code> avec la chaîne à <code>0xa67e</code>).</li>
-<li>Elle calcule :</li>
+<li>Elle lit le fichier et vérifie les quatre premiers octets contre <code>"D4F1"</code> (<code>memcmp</code> avec la chaîne à <code>0xa67e</code>).</li>
+<li>Elle calcule <code>SHA256(state, 6, digest)</code>, où <code>state</code> correspond aux six premiers octets du buffer d&rsquo;actions enregistrées.</li>
+<li>La clé AES-128 est constituée des seize premiers octets de ce SHA-256.</li>
+<li>Le nonce GCM se trouve à l&rsquo;offset <code>0x04</code>, sur 12 octets.</li>
+<li>Le tag GCM se trouve à l&rsquo;offset <code>0x10</code>, sur 16 octets, et est fourni via <code>EVP_CIPHER_CTX_ctrl(..., EVP_CTRL_GCM_SET_TAG, 16, ...)</code>.</li>
+<li>Le ciphertext commence à l&rsquo;offset <code>0x20</code> et va jusqu&rsquo;à la fin du fichier.</li>
+<li>Le déchiffrement AES-128-GCM est effectué avec vérification du tag.</li>
 </ol>
-<div class="code-block" data-lang="c"><div class="code-head"><span class="code-lang">c</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">SHA256</span><span class="p">(</span><span class="n">state</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="n">digest</span><span class="p">);</span><span class="w">   </span><span class="c1">// les 6 premiers octets = les actions enregistrées</span></code></pre></div>
-<ol start="3">
-<li>La clé AES-128 est les 16 premiers octets de ce SHA-256.</li>
-<li>Le nonce GCM est à l&rsquo;offset <code>0x04</code> (12 octets).</li>
-<li>Le tag GCM est à l&rsquo;offset <code>0x10</code> (16 octets), posé avec <code>EVP_CIPHER_CTX_ctrl(..., EVP_CTRL_GCM_SET_TAG, 16, ...)</code>.</li>
-<li>Le ciphertext commence à l&rsquo;offset <code>0x20</code> et va jusqu&rsquo;à la fin.</li>
-<li>Déchiffrement AES-128-GCM avec vérification du tag.</li>
-</ol>
-<p>Layout du fichier :</p>
+<p>Le layout du fichier est donc :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>offset  taille  contenu
 0x00    4       magic &quot;D4F1&quot;
 0x04    12      nonce GCM
 0x10    16      tag GCM
 0x20    ...     ciphertext</code></pre></div>
-<p>Avec les actions <code>12 20 13 30 20 11</code> :</p>
+<p>Avec les actions <code>12 20 13 30 20 11</code>, les paramètres se calculent ainsi :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>key = SHA256(bytes.fromhex(&quot;122013302011&quot;))[:16]
     = 84cc48f0f360a4efc735cdcd27bc59fd
 nonce = 95c1f2404b2aca4df159384a
 tag   = 7601c5948d31fc048d65b43000ae7dd7</code></pre></div>
-<p>Le script <a href="../../challenges/warmup/lastmission/solve.py"><code>solve.py</code></a> réalise ce déchiffrement en Python :</p>
+<p>Un point important est que la clé est dérivée des six <strong>octets d&rsquo;action</strong> (<code>12 20 13 30 20 11</code>), pas de la chaîne ASCII <code>"2r3lr1"</code>. Le déchiffrement complet tient en quelques lignes de Python :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Cipher</span><span class="w"> </span><span class="kn">import</span> <span class="n">AES</span>
 
@@ -354,7 +330,82 @@ tag   = 7601c5948d31fc048d65b43000ae7dd7</code></pre></div>
 <span class="n">cipher</span> <span class="o">=</span> <span class="n">AES</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">AES</span><span class="o">.</span><span class="n">MODE_GCM</span><span class="p">,</span> <span class="n">nonce</span><span class="o">=</span><span class="n">nonce</span><span class="p">)</span>
 <span class="n">png</span> <span class="o">=</span> <span class="n">cipher</span><span class="o">.</span><span class="n">decrypt_and_verify</span><span class="p">(</span><span class="n">ct</span><span class="p">,</span> <span class="n">tag</span><span class="p">)</span>
 <span class="nb">open</span><span class="p">(</span><span class="s2">&quot;recovered.png&quot;</span><span class="p">,</span> <span class="s2">&quot;wb&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">png</span><span class="p">)</span></code></pre></div>
-<p>Sortie :</p>
+<p>Le tag GCM valide garantit que la clé et le ciphertext sont les bons. Le PNG obtenu est identique, au SHA-256 près, à celui produit par le binaire lui-même via le mode console.</p>
+<h2 id="le-script-complet">Le script complet</h2>
+<p>Le script <code>solve.py</code> automatise l&rsquo;extraction de l&rsquo;AppImage dans un répertoire temporaire, lit <code>evidence.enc</code>, vérifie le magic, dérive la clé, déchiffre et authentifie l&rsquo;image, puis écrit <code>recovered.png</code> :</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;LastMission (id 82) — extraction AppImage + dechiffrement AES-128-GCM de evidence.enc.</span>
+
+<span class="sd">La sequence d&#39;actions (C2, RW, C3, IR, RW, C1) a ete retrouvee par rétro-ingénierie</span>
+<span class="sd">de LastMission decompresse avec UPX (fonctions check_recovery_order / from_key /</span>
+<span class="sd">recorder_action). Les octets d&#39;action enregistres sont :</span>
+<span class="sd">    0x12, 0x20, 0x13, 0x30, 0x20, 0x11</span>
+<span class="sd">La cle AES est SHA256(ces 6 octets)[:16].</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Cipher</span><span class="w"> </span><span class="kn">import</span> <span class="n">AES</span>
+
+<span class="n">ACTION_SEQUENCE</span> <span class="o">=</span> <span class="s2">&quot;2r3lr1&quot;</span>
+<span class="n">ACTION_BYTES</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">([</span><span class="mh">0x12</span><span class="p">,</span> <span class="mh">0x20</span><span class="p">,</span> <span class="mh">0x13</span><span class="p">,</span> <span class="mh">0x30</span><span class="p">,</span> <span class="mh">0x20</span><span class="p">,</span> <span class="mh">0x11</span><span class="p">])</span>
+<span class="n">EXPECTED_SHA256</span> <span class="o">=</span> <span class="s2">&quot;c45303bdbd146d5a08cb4cd21a7c15275fedf6dd47a1ab34446e74ce44af32aa&quot;</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">ap</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">()</span>
+    <span class="n">ap</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;-o&quot;</span><span class="p">,</span> <span class="s2">&quot;--output&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">&quot;recovered.png&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;image PNG de sortie&quot;</span><span class="p">)</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">ap</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
+
+    <span class="n">base</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+    <span class="n">appimage_src</span> <span class="o">=</span> <span class="n">base</span> <span class="o">/</span> <span class="s2">&quot;LastMission-x86_64.AppImage&quot;</span>
+
+    <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">&quot;lastmission_&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">td</span><span class="p">:</span>
+        <span class="n">tmp</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">td</span><span class="p">)</span>
+        <span class="n">appimage</span> <span class="o">=</span> <span class="n">tmp</span> <span class="o">/</span> <span class="s2">&quot;LastMission-x86_64.AppImage&quot;</span>
+        <span class="n">appimage</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">appimage_src</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">())</span>
+        <span class="n">appimage</span><span class="o">.</span><span class="n">chmod</span><span class="p">(</span><span class="mo">0o755</span><span class="p">)</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[*] Extraction de l&#39;AppImage...&quot;</span><span class="p">)</span>
+        <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+            <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">appimage</span><span class="p">),</span> <span class="s2">&quot;--appimage-extract&quot;</span><span class="p">],</span>
+            <span class="n">cwd</span><span class="o">=</span><span class="n">tmp</span><span class="p">,</span>
+            <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">stdout</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">DEVNULL</span><span class="p">,</span>
+            <span class="n">stderr</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">DEVNULL</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">enc_path</span> <span class="o">=</span> <span class="n">tmp</span> <span class="o">/</span> <span class="s2">&quot;squashfs-root&quot;</span> <span class="o">/</span> <span class="s2">&quot;usr&quot;</span> <span class="o">/</span> <span class="s2">&quot;bin&quot;</span> <span class="o">/</span> <span class="s2">&quot;evidence.enc&quot;</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">enc_path</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="n">data</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span> <span class="o">!=</span> <span class="sa">b</span><span class="s2">&quot;D4F1&quot;</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;Magic D4F1 inattendu&quot;</span><span class="p">)</span>
+    <span class="n">nonce</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="mi">16</span><span class="p">]</span>
+    <span class="n">tag</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="mi">16</span><span class="p">:</span><span class="mi">32</span><span class="p">]</span>
+    <span class="n">ciphertext</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="mi">32</span><span class="p">:]</span>
+
+    <span class="n">key</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">ACTION_BYTES</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">()[:</span><span class="mi">16</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] Sequence d&#39;actions : </span><span class="si">{</span><span class="n">ACTION_SEQUENCE</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="n">ACTION_BYTES</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] Cle AES-128 : </span><span class="si">{</span><span class="n">key</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] Nonce : </span><span class="si">{</span><span class="n">nonce</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2"> | Tag : </span><span class="si">{</span><span class="n">tag</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="n">cipher</span> <span class="o">=</span> <span class="n">AES</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">AES</span><span class="o">.</span><span class="n">MODE_GCM</span><span class="p">,</span> <span class="n">nonce</span><span class="o">=</span><span class="n">nonce</span><span class="p">)</span>
+    <span class="n">plaintext</span> <span class="o">=</span> <span class="n">cipher</span><span class="o">.</span><span class="n">decrypt_and_verify</span><span class="p">(</span><span class="n">ciphertext</span><span class="p">,</span> <span class="n">tag</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">plaintext</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;</span><span class="se">\x89</span><span class="s2">PNG</span><span class="se">\r\n\x1a\n</span><span class="s2">&quot;</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;Le clair n&#39;est pas un PNG&quot;</span><span class="p">)</span>
+
+    <span class="n">out</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">output</span><span class="p">)</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">plaintext</span><span class="p">)</span>
+    <span class="n">digest</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">plaintext</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] PNG recupere : </span><span class="si">{</span><span class="n">out</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">plaintext</span><span class="p">)</span><span class="si">}</span><span class="s2"> octets, sha256=</span><span class="si">{</span><span class="n">digest</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">digest</span> <span class="o">==</span> <span class="n">EXPECTED_SHA256</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[+] Hash conforme a l&#39;image attendue.&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[+] Le flag est ecrit en bas de l&#39;image : shellmates</span><span class="si">{th3_l4st_fr4m3_n3v3r_l13s}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<p>Son exécution donne :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>$ python3 solve.py
 [*] Extraction de l&#39;AppImage...
 [+] Sequence d&#39;actions : 2r3lr1 -&gt; 122013302011
@@ -363,40 +414,344 @@ tag   = 7601c5948d31fc048d65b43000ae7dd7</code></pre></div>
 [+] PNG recupere : recovered.png (1581709 octets, sha256=c45303bdbd146d5a08cb4cd21a7c15275fedf6dd47a1ab34446e74ce44af32aa)
 [+] Hash conforme a l&#39;image attendue.
 [+] Le flag est ecrit en bas de l&#39;image : shellmates{th3_l4st_fr4m3_n3v3r_l13s}</code></pre></div>
-<p>Le PNG obtenu est identique (SHA-256) à celui produit par le binaire lui-même via le mode console : le tag GCM valide garantit que la clé et le ciphertext sont les bons.</p>
-<h2 id="6-lecture-du-flag-dans-la-photo">6. Lecture du flag dans la photo</h2>
+<h2 id="retrouver-le-flag-sur-la-photo">Retrouver le flag sur la photo</h2>
 <p><img loading="lazy" decoding="async" alt="Photo récupérée par AES-GCM" src="../assets/img/bsides/lastmission-recovered.png"></p>
 <p><em>L&rsquo;image déchiffrée par le solveur : le texte du dock affiche le flag.</em></p>
 <p><img loading="lazy" decoding="async" alt="Zoom sur le flag dans la photo" src="../assets/img/bsides/lastmission-flagcrop.png"></p>
 <p><code>recovered.png</code> est une image PNG de 1280×744. En bas de l&rsquo;image, sur une bande claire, le flag est écrit en gros caractères italiques :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{th3_l4st_fr4m3_n3v3r_l13s}</code></pre></div>
-<p>On peut le lire visuellement (c&rsquo;est le plus fiable) ou avec un OCR après recadrage de la zone du bas :</p>
+<p>On peut le lire visuellement, ce qui reste le plus fiable, ou recadrer la zone basse puis passer un OCR :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>python3<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;&#39;EOF&#39;</span>
 <span class="s">from PIL import Image</span>
 <span class="s">im = Image.open(&quot;recovered.png&quot;)</span>
 <span class="s">im.crop((20, 675, 980, 735)).resize((1920, 240)).save(&quot;flagcrop.png&quot;)</span>
 <span class="s">EOF</span>
 tesseract<span class="w"> </span>flagcrop.png<span class="w"> </span>stdout<span class="w"> </span>--psm<span class="w"> </span><span class="m">7</span></code></pre></div>
-<p>L&rsquo;OCR donne parfois <code>shellmates{th3 l4st fr4m3 n3v3r l13s}</code> (les underscores sont reconnus comme des espaces), mais le recadrage agrandi montre clairement les underscores et chaque caractère :</p>
+<p>L&rsquo;OCR donne parfois <code>shellmates{th3 l4st fr4m3 n3v3r l13s}</code> car il confond les underscores avec des espaces, mais le recadrage agrandi montre clairement les underscores et chaque caractère. Le texte correspond au thème du challenge (« the last frame never lies » / la dernière image ne ment jamais) et aux deux fichiers présents dans l&rsquo;AppImage : <code>dock.png</code> est la photo d&rsquo;origine de l&rsquo;application, tandis que le vrai flag se trouve dans l&rsquo;image récupérée après déchiffrement de <code>evidence.enc</code>. Chercher des métadonnées dans <code>dock.png</code> avec <code>exiftool</code> ou <code>strings</code> ne mène donc nulle part.</p>
+<h2 id="le-flag">Le flag</h2>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{th3_l4st_fr4m3_n3v3r_l13s}</code></pre></div>
-<p>Le texte est cohérent avec le thème du challenge (« the last frame never lies » / la dernière image ne ment jamais) et avec la présence de <code>dock.png</code> (la photo d&rsquo;origine) et <code>evidence.enc</code> (la « preuve » chiffrée).</p>
-<h2 id="7-pourquoi-ca-marche-et-ce-quil-faut-retenir">7. Pourquoi ça marche (et ce qu&rsquo;il faut retenir)</h2>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
 <ul>
-<li>Les commentaires et le README disaient de ne pas se battre contre l&rsquo;interface : le binaire contient tout ce qu&rsquo;il faut. <code>--appimage-extract</code> + <code>upx -d</code> redonnent accès au code.</li>
-<li>Les noms de fonctions non strippés (<code>check_recovery_order</code>, <code>decrypt_frame</code>, <code>from_key</code>, <code>recovery_tape</code>, etc.) permettent de comprendre la logique très rapidement.</li>
-<li>La « cassette » d&rsquo;actions est un simple buffer de 6 octets. La table <code>recovery_tape</code> est une petite liste chaînée encodée en octets qui donne l&rsquo;ordre attendu.</li>
-<li><code>decrypt_frame</code> vérifie le magic <code>D4F1</code> et authentifie le déchiffrement avec AES-GCM : le tag valide sert de preuve cryptographique qu&rsquo;on a la bonne clé.</li>
-<li><code>dock.png</code> est la photo « normale » de l&rsquo;application ; le vrai flag se trouve dans l&rsquo;image récupérée <code>recovered.png</code>.</li>
+<li><strong>Provided file:</strong> <code>LastMission-x86_64.AppImage</code></li>
 </ul>
-<h3 id="erreurs-de-debutant-frequentes">Erreurs de débutant fréquentes</h3>
-<ul>
-<li>Chercher des métadonnées cachées (<code>exiftool</code>, <code>strings</code>) dans <code>dock.png</code> : ce n&rsquo;est pas la bonne image. Le flag se trouve dans l&rsquo;image chiffrée qu&rsquo;il faut d&rsquo;abord déchiffrer.</li>
-<li>Essayer de lancer l&rsquo;interface Qt sans serveur X et bloquer. Le binaire possède un mode <code>--console</code> parfait pour tester, et l&rsquo;analyse statique suffit.</li>
-<li>Oublier de décompresser le binaire avec UPX : le binaire packé rend l&rsquo;analyse bien plus pénible, alors que <code>upx -d</code> est indiqué dans l&rsquo;énoncé.</li>
-<li>Se tromper dans le sens de lecture de <code>recovery_tape</code> : il faut suivre <code>tape[2*idx+1]</code> pour la valeur et <code>tape[2*idx+2]</code> pour l&rsquo;indice suivant, en partant de l&rsquo;indice 4.</li>
-<li>Négliger le fait que la clé est dérivée des <strong>octets d&rsquo;action</strong> (<code>12 20 13 30 20 11</code>) et non de la chaîne ASCII <code>"2r3lr1"</code>.</li>
-</ul>
-<h2 id="8-flag">8. Flag</h2>
+<p>The description sets the scene:</p>
+<blockquote>
+<p>One last job, Rockey. The crew made the ferry.
+Find the flag in the dockside photo.</p>
+<p>On an x86-64 Linux desktop, make the AppImage executable and launch it.
+For the bench copy, run it with <code>--appimage-extract</code>. Inside, the technician
+packed <code>usr/bin/LastMission</code> with stock UPX and kept the function names.</p>
+</blockquote>
+<p>Everything is spelled out: an AppImage, a binary packed with stock UPX, preserved function names, and a flag to find in a dockside photo. The application behaves like a camcorder/recorder where you log a sequence of actions before it will recover an encrypted image.</p>
+<h2 id="en-extracting-the-appimage-and-seeing-what-it-holds">Extracting the AppImage and seeing what it holds</h2>
+<p>We first make the AppImage executable and extract it without launching it:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>chmod<span class="w"> </span>+x<span class="w"> </span>LastMission-x86_64.AppImage
+./LastMission-x86_64.AppImage<span class="w"> </span>--appimage-extract
+ls<span class="w"> </span>squashfs-root/usr/bin</code></pre></div>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>dock.png
+evidence.enc
+LastMission
+qt.conf</code></pre></div>
+<p>Three files stand out. <code>dock.png</code> is a 1000×580 PNG — presumably the app&rsquo;s normal photo, not the target. <code>evidence.enc</code> weighs about 1.58 MB and starts with the magic <code>D4F1</code>, visible with <code>xxd</code>. Finally, <code>LastMission</code> is a 64-bit PIE ELF binary that uses Qt6 and OpenSSL.</p>
+<h2 id="en-unpacking-the-upx-binary">Unpacking the UPX binary</h2>
+<p>The provided binary is packed with stock UPX. We keep a copy and decompress it:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nb">cd</span><span class="w"> </span>squashfs-root/usr/bin
+cp<span class="w"> </span>LastMission<span class="w"> </span>LastMission.packed
+upx<span class="w"> </span>-d<span class="w"> </span>LastMission<span class="w"> </span>-o<span class="w"> </span>LastMission.unpacked
+file<span class="w"> </span>LastMission.unpacked</code></pre></div>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>LastMission.unpacked: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV),
+dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, ...
+for GNU/Linux 3.2.0, not stripped</code></pre></div>
+<p>The binary is now readable and, more importantly, not stripped. An <code>nm</code> immediately surfaces the interesting functions:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>$ nm LastMission.unpacked | grep -E &#39;check_recovery_order|decrypt_frame|from_key|recover|save_print|play_log|record|recorder_action|undo|short_name&#39;
+000000000000962a t check_recovery_order
+000000000000966f t play_log
+00000000000096c0 t undo
+00000000000096f8 t short_name
+00000000000097d6 t decrypt_frame
+0000000000009a9a t recover
+0000000000009afa t save_print
+0000000000009bff t record
+0000000000009c73 T recorder_clear
+0000000000009cbb T recorder_action
+0000000000009b9f T recorder_time
+0000000000009d06 T from_key
+000000000000a8f0 r recovery_tape</code></pre></div>
+<p>The name <code>recovery_tape</code> and the UI strings (<code>"Record six actions first."</code>, <code>"Tape rejected. U to undo, C to clear."</code>, <code>"Frame recovered."</code>) tell the whole story: the program records a sequence of six actions (camera selection, rewind, infrared light, &hellip;) and only decrypts <code>evidence.enc</code> when that sequence matches the expected &ldquo;tape&rdquo;. We can also launch the console mode to see the text interface:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;q&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>./LastMission.unpacked<span class="w"> </span>--console</code></pre></div>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>DOCK 4 / RECORDER
+1-3 camera | R rewind | L light | U undo | C clear | T recover | S save | Q quit</code></pre></div>
+<p>This <code>--console</code> mode is handy for testing a sequence without an X server, and static analysis is enough to recover the expected order anyway.</p>
+<h2 id="en-the-recovery-tape-in-check_recovery_order">The recovery tape in check_recovery_order</h2>
+<p><img loading="lazy" decoding="async" alt="Ghidra — decompilation of check_recovery_order()" src="../assets/img/bsides/ghidra-lastmission.png"></p>
+<p><em>Ghidra capture of the unpacked binary (function names preserved): <code>check_recovery_order()</code> compares actions against <code>recovery_tape</code>.</em></p>
+<p>Disassembling <code>check_recovery_order</code> shows that it compares the <strong>first six bytes</strong> of the action buffer against a sequence obtained by walking the <code>recovery_tape</code> table located at address <code>0xa8f0</code> in <code>.rodata</code>. The first sixteen bytes of this table are:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>a8f0: 04 11 ff 13 06 30 07 20 00 12 05 20 01 30 03 12
+a900: ff 00 ...</code></pre></div>
+<p>The algorithm starts with index <code>eax = 4</code>. At each step, the expected value is <code>tape[2*idx + 1]</code> and the next index is <code>tape[2*idx + 2]</code>. It stops when the next index equals <code>0xff</code>, after comparing six bytes. Following the chain:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Step</th>
+<th style="text-align: right;">Current index</th>
+<th style="text-align: right;">Value read (<code>tape[2*idx+1]</code>)</th>
+<th style="text-align: right;">Next index (<code>tape[2*idx+2]</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;"><code>0x12</code></td>
+<td style="text-align: right;">5 (<code>0x05</code>)</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;"><code>0x20</code></td>
+<td style="text-align: right;">1 (<code>0x01</code>)</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><code>0x13</code></td>
+<td style="text-align: right;">6 (<code>0x06</code>)</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;"><code>0x30</code></td>
+<td style="text-align: right;">3 (<code>0x03</code>)</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;"><code>0x20</code></td>
+<td style="text-align: right;">0 (<code>0x00</code>)</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"><code>0x11</code></td>
+<td style="text-align: right;"><code>0xff</code> (end)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The expected byte sequence in the action buffer is therefore:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>12 20 13 30 20 11</code></pre></div>
+<h2 id="en-mapping-the-bytes-to-keys-with-from_key">Mapping the bytes to keys with from_key</h2>
+<p><code>from_key</code> converts a typed key character into an action identifier through jump tables. The useful mappings are:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: center;">Key</th>
+<th style="text-align: right;">Identifier</th>
+<th>Display name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><code>1</code></td>
+<td style="text-align: right;"><code>0x11</code></td>
+<td><code>C1</code> (camera 1)</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>2</code></td>
+<td style="text-align: right;"><code>0x12</code></td>
+<td><code>C2</code> (camera 2)</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>3</code></td>
+<td style="text-align: right;"><code>0x13</code></td>
+<td><code>C3</code> (camera 3)</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>r</code></td>
+<td style="text-align: right;"><code>0x20</code></td>
+<td><code>RW</code> (rewind)</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>l</code></td>
+<td style="text-align: right;"><code>0x30</code></td>
+<td><code>IR</code> (infrared light)</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>t</code></td>
+<td style="text-align: right;"><code>0x02</code></td>
+<td><code>recover</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>s</code></td>
+<td style="text-align: right;"><code>0x04</code></td>
+<td><code>save</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>u</code></td>
+<td style="text-align: right;"><code>0x01</code></td>
+<td><code>undo</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>c</code></td>
+<td style="text-align: right;"><code>0x03</code></td>
+<td><code>clear</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>recorder_action</code> calls <code>record()</code> for identifiers <code>0x11</code>, <code>0x12</code>, <code>0x13</code>, <code>0x20</code> and <code>0x30</code>. Translating <code>12 20 13 30 20 11</code> back into keys gives:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>0x12 -&gt; &#39;2&#39;
+0x20 -&gt; &#39;r&#39;
+0x13 -&gt; &#39;3&#39;
+0x30 -&gt; &#39;l&#39;
+0x20 -&gt; &#39;r&#39;
+0x11 -&gt; &#39;1&#39;</code></pre></div>
+<p>So the sequence is <code>2 r 3 l r 1</code>.</p>
+<h2 id="en-checking-the-sequence-in-console-mode">Checking the sequence in console mode</h2>
+<p>We can test this sequence followed by <code>t</code> (recover) and <code>s</code> (save) directly:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;2r3lr1tsq&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>./LastMission.unpacked<span class="w"> </span>--console</code></pre></div>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>DOCK 4 / RECORDER
+1-3 camera | R rewind | L light | U undo | C clear | T recover | S save | Q quit
+1/6 C2
+2/6 C2 RW
+3/6 C2 RW C3
+4/6 C2 RW C3 IR
+5/6 C2 RW C3 IR RW
+6/6 C2 RW C3 IR RW C1  Enter to recover.
+6/6 C2 RW C3 IR RW C1  Frame recovered.
+6/6 C2 RW C3 IR RW C1  Saved recovered.png.</code></pre></div>
+<p>The action buffer indeed holds the six bytes <code>12 20 13 30 20 11</code>, and the program produces <code>recovered.png</code>. Decryption worked; all that remains is to understand the format precisely enough to reproduce it in a script.</p>
+<h2 id="en-the-evidenceenc-format-and-its-aes-gcm">The evidence.enc format and its AES-GCM</h2>
+<p><code>decrypt_frame</code> reveals the exact layout of the encrypted file and the key derivation:</p>
+<ol>
+<li>It reads the file and checks the first four bytes against <code>"D4F1"</code> (<code>memcmp</code> with the string at <code>0xa67e</code>).</li>
+<li>It computes <code>SHA256(state, 6, digest)</code>, where <code>state</code> is the six-byte action buffer.</li>
+<li>The AES-128 key consists of the first sixteen bytes of that SHA-256.</li>
+<li>The GCM nonce sits at offset <code>0x04</code>, for 12 bytes.</li>
+<li>The GCM tag sits at offset <code>0x10</code>, for 16 bytes, and is supplied via <code>EVP_CIPHER_CTX_ctrl(..., EVP_CTRL_GCM_SET_TAG, 16, ...)</code>.</li>
+<li>The ciphertext starts at offset <code>0x20</code> and runs to the end of the file.</li>
+<li>AES-128-GCM decryption is performed with tag verification.</li>
+</ol>
+<p>The file layout is thus:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>offset  size    content
+0x00    4       magic &quot;D4F1&quot;
+0x04    12      GCM nonce
+0x10    16      GCM tag
+0x20    ...     ciphertext</code></pre></div>
+<p>With actions <code>12 20 13 30 20 11</code>, the parameters compute as follows:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>key = SHA256(bytes.fromhex(&quot;122013302011&quot;))[:16]
+    = 84cc48f0f360a4efc735cdcd27bc59fd
+nonce = 95c1f2404b2aca4df159384a
+tag   = 7601c5948d31fc048d65b43000ae7dd7</code></pre></div>
+<p>One important detail: the key is derived from the six <strong>action bytes</strong> (<code>12 20 13 30 20 11</code>), not from the ASCII string <code>"2r3lr1"</code>. The full decryption fits in a few lines of Python:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Cipher</span><span class="w"> </span><span class="kn">import</span> <span class="n">AES</span>
+
+<span class="n">actions</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">([</span><span class="mh">0x12</span><span class="p">,</span> <span class="mh">0x20</span><span class="p">,</span> <span class="mh">0x13</span><span class="p">,</span> <span class="mh">0x30</span><span class="p">,</span> <span class="mh">0x20</span><span class="p">,</span> <span class="mh">0x11</span><span class="p">])</span>
+<span class="n">key</span> <span class="o">=</span> <span class="n">sha256</span><span class="p">(</span><span class="n">actions</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">()[:</span><span class="mi">16</span><span class="p">]</span>
+<span class="n">data</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="s2">&quot;squashfs-root/usr/bin/evidence.enc&quot;</span><span class="p">,</span> <span class="s2">&quot;rb&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+<span class="n">nonce</span><span class="p">,</span> <span class="n">tag</span><span class="p">,</span> <span class="n">ct</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="mi">16</span><span class="p">],</span> <span class="n">data</span><span class="p">[</span><span class="mi">16</span><span class="p">:</span><span class="mi">32</span><span class="p">],</span> <span class="n">data</span><span class="p">[</span><span class="mi">32</span><span class="p">:]</span>
+<span class="n">cipher</span> <span class="o">=</span> <span class="n">AES</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">AES</span><span class="o">.</span><span class="n">MODE_GCM</span><span class="p">,</span> <span class="n">nonce</span><span class="o">=</span><span class="n">nonce</span><span class="p">)</span>
+<span class="n">png</span> <span class="o">=</span> <span class="n">cipher</span><span class="o">.</span><span class="n">decrypt_and_verify</span><span class="p">(</span><span class="n">ct</span><span class="p">,</span> <span class="n">tag</span><span class="p">)</span>
+<span class="nb">open</span><span class="p">(</span><span class="s2">&quot;recovered.png&quot;</span><span class="p">,</span> <span class="s2">&quot;wb&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">png</span><span class="p">)</span></code></pre></div>
+<p>A valid GCM tag guarantees that the key and ciphertext are correct. The resulting PNG is identical, down to its SHA-256, to the one the binary itself produces in console mode.</p>
+<h2 id="en-the-complete-script">The complete script</h2>
+<p><code>solve.py</code> automates extracting the AppImage into a temporary directory, reading <code>evidence.enc</code>, checking the magic, deriving the key, decrypting and authenticating the image, and writing <code>recovered.png</code>:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;LastMission (id 82) — extraction AppImage + dechiffrement AES-128-GCM de evidence.enc.</span>
+
+<span class="sd">La sequence d&#39;actions (C2, RW, C3, IR, RW, C1) a ete retrouvee par rétro-ingénierie</span>
+<span class="sd">de LastMission decompresse avec UPX (fonctions check_recovery_order / from_key /</span>
+<span class="sd">recorder_action). Les octets d&#39;action enregistres sont :</span>
+<span class="sd">    0x12, 0x20, 0x13, 0x30, 0x20, 0x11</span>
+<span class="sd">La cle AES est SHA256(ces 6 octets)[:16].</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Cipher</span><span class="w"> </span><span class="kn">import</span> <span class="n">AES</span>
+
+<span class="n">ACTION_SEQUENCE</span> <span class="o">=</span> <span class="s2">&quot;2r3lr1&quot;</span>
+<span class="n">ACTION_BYTES</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">([</span><span class="mh">0x12</span><span class="p">,</span> <span class="mh">0x20</span><span class="p">,</span> <span class="mh">0x13</span><span class="p">,</span> <span class="mh">0x30</span><span class="p">,</span> <span class="mh">0x20</span><span class="p">,</span> <span class="mh">0x11</span><span class="p">])</span>
+<span class="n">EXPECTED_SHA256</span> <span class="o">=</span> <span class="s2">&quot;c45303bdbd146d5a08cb4cd21a7c15275fedf6dd47a1ab34446e74ce44af32aa&quot;</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">ap</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">()</span>
+    <span class="n">ap</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;-o&quot;</span><span class="p">,</span> <span class="s2">&quot;--output&quot;</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">&quot;recovered.png&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;image PNG de sortie&quot;</span><span class="p">)</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">ap</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
+
+    <span class="n">base</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+    <span class="n">appimage_src</span> <span class="o">=</span> <span class="n">base</span> <span class="o">/</span> <span class="s2">&quot;LastMission-x86_64.AppImage&quot;</span>
+
+    <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">&quot;lastmission_&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">td</span><span class="p">:</span>
+        <span class="n">tmp</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">td</span><span class="p">)</span>
+        <span class="n">appimage</span> <span class="o">=</span> <span class="n">tmp</span> <span class="o">/</span> <span class="s2">&quot;LastMission-x86_64.AppImage&quot;</span>
+        <span class="n">appimage</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">appimage_src</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">())</span>
+        <span class="n">appimage</span><span class="o">.</span><span class="n">chmod</span><span class="p">(</span><span class="mo">0o755</span><span class="p">)</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[*] Extraction de l&#39;AppImage...&quot;</span><span class="p">)</span>
+        <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+            <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">appimage</span><span class="p">),</span> <span class="s2">&quot;--appimage-extract&quot;</span><span class="p">],</span>
+            <span class="n">cwd</span><span class="o">=</span><span class="n">tmp</span><span class="p">,</span>
+            <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">stdout</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">DEVNULL</span><span class="p">,</span>
+            <span class="n">stderr</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">DEVNULL</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">enc_path</span> <span class="o">=</span> <span class="n">tmp</span> <span class="o">/</span> <span class="s2">&quot;squashfs-root&quot;</span> <span class="o">/</span> <span class="s2">&quot;usr&quot;</span> <span class="o">/</span> <span class="s2">&quot;bin&quot;</span> <span class="o">/</span> <span class="s2">&quot;evidence.enc&quot;</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">enc_path</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="n">data</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span> <span class="o">!=</span> <span class="sa">b</span><span class="s2">&quot;D4F1&quot;</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;Magic D4F1 inattendu&quot;</span><span class="p">)</span>
+    <span class="n">nonce</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="mi">16</span><span class="p">]</span>
+    <span class="n">tag</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="mi">16</span><span class="p">:</span><span class="mi">32</span><span class="p">]</span>
+    <span class="n">ciphertext</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="mi">32</span><span class="p">:]</span>
+
+    <span class="n">key</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">ACTION_BYTES</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">()[:</span><span class="mi">16</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] Sequence d&#39;actions : </span><span class="si">{</span><span class="n">ACTION_SEQUENCE</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="n">ACTION_BYTES</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] Cle AES-128 : </span><span class="si">{</span><span class="n">key</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] Nonce : </span><span class="si">{</span><span class="n">nonce</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2"> | Tag : </span><span class="si">{</span><span class="n">tag</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="n">cipher</span> <span class="o">=</span> <span class="n">AES</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">AES</span><span class="o">.</span><span class="n">MODE_GCM</span><span class="p">,</span> <span class="n">nonce</span><span class="o">=</span><span class="n">nonce</span><span class="p">)</span>
+    <span class="n">plaintext</span> <span class="o">=</span> <span class="n">cipher</span><span class="o">.</span><span class="n">decrypt_and_verify</span><span class="p">(</span><span class="n">ciphertext</span><span class="p">,</span> <span class="n">tag</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">plaintext</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;</span><span class="se">\x89</span><span class="s2">PNG</span><span class="se">\r\n\x1a\n</span><span class="s2">&quot;</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;Le clair n&#39;est pas un PNG&quot;</span><span class="p">)</span>
+
+    <span class="n">out</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">output</span><span class="p">)</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">plaintext</span><span class="p">)</span>
+    <span class="n">digest</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">plaintext</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] PNG recupere : </span><span class="si">{</span><span class="n">out</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">plaintext</span><span class="p">)</span><span class="si">}</span><span class="s2"> octets, sha256=</span><span class="si">{</span><span class="n">digest</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">digest</span> <span class="o">==</span> <span class="n">EXPECTED_SHA256</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[+] Hash conforme a l&#39;image attendue.&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[+] Le flag est ecrit en bas de l&#39;image : shellmates</span><span class="si">{th3_l4st_fr4m3_n3v3r_l13s}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<p>Running it gives:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>$ python3 solve.py
+[*] Extraction de l&#39;AppImage...
+[+] Sequence d&#39;actions : 2r3lr1 -&gt; 122013302011
+[+] Cle AES-128 : 84cc48f0f360a4efc735cdcd27bc59fd
+[+] Nonce : 95c1f2404b2aca4df159384a | Tag : 7601c5948d31fc048d65b43000ae7dd7
+[+] PNG recupere : recovered.png (1581709 octets, sha256=c45303bdbd146d5a08cb4cd21a7c15275fedf6dd47a1ab34446e74ce44af32aa)
+[+] Hash conforme a l&#39;image attendue.
+[+] Le flag est ecrit en bas de l&#39;image : shellmates{th3_l4st_fr4m3_n3v3r_l13s}</code></pre></div>
+<h2 id="en-finding-the-flag-on-the-photo">Finding the flag on the photo</h2>
+<p><img loading="lazy" decoding="async" alt="Photo recovered through AES-GCM" src="../assets/img/bsides/lastmission-recovered.png"></p>
+<p><em>The image decrypted by the solver: the dock text shows the flag.</em></p>
+<p><img loading="lazy" decoding="async" alt="Zoom on the flag in the photo" src="../assets/img/bsides/lastmission-flagcrop.png"></p>
+<p><code>recovered.png</code> is a 1280×744 PNG. Along the bottom of the image, on a light strip, the flag is written in large italic letters:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{th3_l4st_fr4m3_n3v3r_l13s}</code></pre></div>
+<p>We can either read it visually, which is the most reliable, or crop the bottom area and run OCR:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>python3<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;&#39;EOF&#39;</span>
+<span class="s">from PIL import Image</span>
+<span class="s">im = Image.open(&quot;recovered.png&quot;)</span>
+<span class="s">im.crop((20, 675, 980, 735)).resize((1920, 240)).save(&quot;flagcrop.png&quot;)</span>
+<span class="s">EOF</span>
+tesseract<span class="w"> </span>flagcrop.png<span class="w"> </span>stdout<span class="w"> </span>--psm<span class="w"> </span><span class="m">7</span></code></pre></div>
+<p>OCR occasionally yields <code>shellmates{th3 l4st fr4m3 n3v3r l13s}</code> because it reads underscores as spaces, but the enlarged crop clearly shows the underscores and every character. The text fits the challenge theme (&ldquo;the last frame never lies&rdquo;) and the two files inside the AppImage: <code>dock.png</code> is the app&rsquo;s original photo, while the real flag lives in the image recovered after decrypting <code>evidence.enc</code>. Looking for metadata in <code>dock.png</code> with <code>exiftool</code> or <code>strings</code> leads nowhere.</p>
+<h2 id="en-the-flag">The flag</h2>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{th3_l4st_fr4m3_n3v3r_l13s}</code></pre></div>
       </div>
 

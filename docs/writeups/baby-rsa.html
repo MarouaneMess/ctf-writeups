@@ -79,9 +79,10 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>Baby RSA</h1>
-      <p class="article-deck">Deux facteurs RSA trop proches : la factorisation de Fermat tombe en une itération, puis le déchiffrement donne le flag.</p>
+      <p class="article-deck" data-lang-deck="fr">Deux facteurs RSA trop proches : la factorisation de Fermat tombe en une itération, puis le déchiffrement donne le flag.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>&quot;Let&#x27;s warm up for crypto&quot; — that is the whole prompt for Baby RSA. The author is 0xy4c1n3, and the provided file is a dist.zip archive containing the generation script chall.py and the public values output.txt.</p>
       <div class="article-meta">
-        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 min read</span>
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
         
         <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       </div>
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#1-contexte-et-enonce">1. Contexte et énoncé</a></li><li><a href="#2-analyse-du-point-faible">2. Analyse du point faible</a><ul class="toc-list"><li><a href="#rappel-la-methode-de-fermat">Rappel : la méthode de Fermat</a></li></ul></li><li><a href="#3-resolution-pas-a-pas">3. Résolution pas à pas</a></li><li><a href="#4-pourquoi-ca-marche-et-ce-quil-faut-retenir">4. Pourquoi ça marche (et ce qu&rsquo;il faut retenir)</a><ul class="toc-list"><li><a href="#erreurs-de-debutant-frequentes">Erreurs de débutant fréquentes</a></li></ul></li><li><a href="#5-flag">5. Flag</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#une-generation-de-cles-trop-paresseuse">Une génération de clés trop paresseuse</a></li><li><a href="#pourquoi-fermat-tombe-pile">Pourquoi Fermat tombe pile</a></li><li><a href="#le-script-de-resolution">Le script de résolution</a></li><li><a href="#controler-la-factorisation-et-lire-le-flag">Contrôler la factorisation et lire le flag</a></li><li><a href="#le-flag">Le flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-a-lazy-key-generation">A lazy key generation</a></li><li><a href="#en-why-fermat-hits-it-right-away">Why Fermat hits it right away</a></li><li><a href="#en-the-solving-script">The solving script</a></li><li><a href="#en-checking-the-factorization-and-reading-the-flag">Checking the factorization and reading the flag</a></li><li><a href="#en-the-flag">The flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#1-contexte-et-enonce">1. Contexte et énoncé</a></li><li><a href="#2-analyse-du-point-faible">2. Analyse du point faible</a><ul class="toc-list"><li><a href="#rappel-la-methode-de-fermat">Rappel : la méthode de Fermat</a></li></ul></li><li><a href="#3-resolution-pas-a-pas">3. Résolution pas à pas</a></li><li><a href="#4-pourquoi-ca-marche-et-ce-quil-faut-retenir">4. Pourquoi ça marche (et ce qu&rsquo;il faut retenir)</a><ul class="toc-list"><li><a href="#erreurs-de-debutant-frequentes">Erreurs de débutant fréquentes</a></li></ul></li><li><a href="#5-flag">5. Flag</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#une-generation-de-cles-trop-paresseuse">Une génération de clés trop paresseuse</a></li><li><a href="#pourquoi-fermat-tombe-pile">Pourquoi Fermat tombe pile</a></li><li><a href="#le-script-de-resolution">Le script de résolution</a></li><li><a href="#controler-la-factorisation-et-lire-le-flag">Contrôler la factorisation et lire le flag</a></li><li><a href="#le-flag">Le flag</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-a-lazy-key-generation">A lazy key generation</a></li><li><a href="#en-why-fermat-hits-it-right-away">Why Fermat hits it right away</a></li><li><a href="#en-the-solving-script">The solving script</a></li><li><a href="#en-checking-the-factorization-and-reading-the-flag">Checking the factorization and reading the flag</a></li><li><a href="#en-the-flag">The flag</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,19 +111,16 @@
     <button class="flag-copy" type="button" data-copy="shellmates{4a530388554fdd65e793139981cdd4fb}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <h2 id="1-contexte-et-enonce">1. Contexte et énoncé</h2>
-<p>L&rsquo;énoncé est minimaliste :</p>
-<blockquote>
-<p>Let&rsquo;s warm up for crypto</p>
-</blockquote>
-<p>On récupère une archive <code>dist.zip</code> qui contient le script de génération et les valeurs publiques :</p>
+      <div class="article-body" data-lang-body="fr">
+<p>« Let&rsquo;s warm up for crypto » : l&rsquo;énoncé de Baby RSA tient en une phrase. L&rsquo;auteur est <code>0xy4c1n3</code> et le fichier fourni est une archive <code>dist.zip</code> qui contient le script de génération <code>chall.py</code> et les valeurs publiques <code>output.txt</code>.</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>$ unzip -l dist.zip
   Length      Date    Time    Name
 ---------  ---------- -----   ----
       513  2026-12-14 12:16   chall.py
       637  2026-12-14 12:19   output.txt</code></pre></div>
-<p><code>chall.py</code> :</p>
+<p>On a donc affaire à un RSA classique : <code>n</code>, <code>e</code> et le chiffré <code>c</code>. L&rsquo;indice se cache dans la façon dont <code>q</code> est fabriqué.</p>
+<h2 id="une-generation-de-cles-trop-paresseuse">Une génération de clés trop paresseuse</h2>
+<p>Le script de génération montre tout de suite le problème :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Util.number</span><span class="w"> </span><span class="kn">import</span> <span class="n">getPrime</span><span class="p">,</span> <span class="n">GCD</span><span class="p">,</span> <span class="n">isPrime</span><span class="p">,</span> <span class="n">bytes_to_long</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">secrets</span><span class="w"> </span><span class="kn">import</span> <span class="n">randbelow</span>
 
@@ -143,64 +140,213 @@
         <span class="k">break</span>
 
 <span class="n">c</span> <span class="o">=</span> <span class="nb">pow</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span></code></pre></div>
-<p><code>output.txt</code> :</p>
+<p>Les valeurs publiques sont les suivantes :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>n = 108386938383674273713120221465355085952650988132477638117722329588533973954396176820144854307773863246508768543349050276248346871442880349430155689280392214573468936154261530520046819415182284713076148811164038845078988301757090546806664411523913964459305863150123937733463451959479159408634753324097501762251
 e = 65537
 c = 43043588010288931118399840738036553188690111562459172504711410100561169890182710102181912082601412086883540249469943182231623675536271643237973492284392451151399812180892087822099683826928398458082031020729871371312845456744724313094654883755447034748158813199449970372952037928050175768287763025521386856758</code></pre></div>
-<p>C&rsquo;est un RSA classique : on a <code>n</code>, <code>e</code> et le chiffré <code>c</code>. Le piège (ou plutôt l&rsquo;indice) est dans la génération de <code>q</code>.</p>
-<h2 id="2-analyse-du-point-faible">2. Analyse du point faible</h2>
-<p>Regardons comment <code>p</code> et <code>q</code> sont fabriqués :</p>
-<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">p</span> <span class="o">=</span> <span class="n">getPrime</span><span class="p">(</span><span class="mi">512</span><span class="p">)</span>
-<span class="n">q</span> <span class="o">=</span> <span class="n">p</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">randbelow</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">20</span><span class="p">)</span>
-<span class="k">while</span> <span class="ow">not</span> <span class="n">isPrime</span><span class="p">(</span><span class="n">q</span><span class="p">):</span>
-    <span class="n">q</span> <span class="o">+=</span> <span class="mi">2</span></code></pre></div>
-<p><code>p</code> est un grand premier de 512 bits, et <code>q</code> est choisi <strong>très proche de <code>p</code></strong> : l&rsquo;écart initial est au maximum <code>2 * (2**20 - 1)</code>, soit environ 2 millions, et la boucle qui incrémente <code>q</code> de 2 pour trouver le premier suivant n&rsquo;ajoute que quelques centaines au plus. Autrement dit :</p>
+<p><code>p</code> est un grand premier de 512 bits, mais <code>q</code> est choisi <strong>très proche de <code>p</code></strong> : l&rsquo;écart initial vaut au maximum <code>2 * (2**20 - 1)</code>, soit environ 2 millions. La boucle qui ajoute 2 jusqu&rsquo;à tomber sur un premier n&rsquo;ajoute que quelques centaines au plus. En résumé :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>|q - p| &lt; 2^21   (environ 20 bits)</code></pre></div>
-<p>Alors que <code>p</code> et <code>q</code> font 512 bits chacun. Pour un RSA normal, <code>p</code> et <code>q</code> sont indépendants et <code>q - p</code> est de l&rsquo;ordre de <code>2^511</code>. Ici, ils sont quasi identiques.</p>
-<p>Quand <code>p</code> et <code>q</code> sont très proches, la méthode de <strong>factorisation de Fermat</strong> est redoutablement efficace.</p>
-<h3 id="rappel-la-methode-de-fermat">Rappel : la méthode de Fermat</h3>
-<p>On écrit :</p>
+<p>Alors que <code>p</code> et <code>q</code> font 512 bits chacun. Dans un RSA correctement généré, les deux premiers sont indépendants et <code>q - p</code> est de l&rsquo;ordre de <code>2^511</code> ; ici, ils sont presque identiques.</p>
+<h2 id="pourquoi-fermat-tombe-pile">Pourquoi Fermat tombe pile</h2>
+<p>Quand deux facteurs sont aussi proches, la méthode de factorisation de Fermat devient redoutablement efficace. On écrit :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>n = p * q = ((p + q) / 2)^2 - ((p - q) / 2)^2</code></pre></div>
-<p>Posons <code>a = (p + q) / 2</code> et <code>b = (q - p) / 2</code>. Alors :</p>
-<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>n = a^2 - b^2</code></pre></div>
-<p>Si on part de <code>a = ceil(sqrt(n))</code> et qu&rsquo;on augmente <code>a</code> de 1 en 1, on cherche si <code>a^2 - n</code> est un carré parfait <code>b^2</code>. Quand c&rsquo;est le cas, on a :</p>
-<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>p = a - b,   q = a + b</code></pre></div>
-<p>Le nombre d&rsquo;itérations nécessaires est lié à <code>q - p</code>. Ici, <code>q - p</code> vaut seulement 544 170 : <code>sqrt(n)</code> est déjà extrêmement proche de <code>(p + q) / 2</code>, à tel point que <code>a = floor(sqrt(n)) + 1</code> donne directement le bon <code>a</code> du premier coup.</p>
-<h2 id="3-resolution-pas-a-pas">3. Résolution pas à pas</h2>
-<p>On peut déjà vérifier l&rsquo;idée en Python :</p>
+<p>En posant <code>a = (p + q) / 2</code> et <code>b = (q - p) / 2</code>, on obtient <code>n = a^2 - b^2</code>. On part de <code>a = ceil(sqrt(n))</code> et on augmente <code>a</code> de 1 en 1 jusqu&rsquo;à ce que <code>a^2 - n</code> soit un carré parfait <code>b^2</code> ; à ce moment-là, <code>p = a - b</code> et <code>q = a + b</code>.</p>
+<p>Le nombre d&rsquo;itérations dépend directement de l&rsquo;écart <code>q - p</code>. Ici, <code>q - p</code> ne vaut que 544 170 : <code>sqrt(n)</code> est déjà extrêmement proche de <code>(p + q) / 2</code>, à tel point que <code>a = floor(sqrt(n)) + 1</code> donne le bon <code>a</code> du premier coup.</p>
+<p>On peut le vérifier en quelques lignes de Python :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 
 <span class="n">a</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">isqrt</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
 <span class="n">b2</span> <span class="o">=</span> <span class="n">a</span><span class="o">*</span><span class="n">a</span> <span class="o">-</span> <span class="n">n</span>
 <span class="n">b</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">isqrt</span><span class="p">(</span><span class="n">b2</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">b</span><span class="o">*</span><span class="n">b</span> <span class="o">==</span> <span class="n">b2</span><span class="p">)</span>   <span class="c1"># True</span></code></pre></div>
-<p><code>a^2 - n</code> est immédiatement un carré parfait. On récupère donc <code>p = a - b</code> et <code>q = a + b</code>, puis on calcule la clé privée :</p>
+<p><code>a^2 - n</code> est immédiatement un carré parfait. On récupère <code>p = a - b</code> et <code>q = a + b</code>, puis on calcule la clé privée :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">phi</span> <span class="o">=</span> <span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">q</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
 <span class="n">d</span> <span class="o">=</span> <span class="nb">pow</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">phi</span><span class="p">)</span>
 <span class="n">m</span> <span class="o">=</span> <span class="nb">pow</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
 <span class="n">flag</span> <span class="o">=</span> <span class="n">long_to_bytes</span><span class="p">(</span><span class="n">m</span><span class="p">)</span></code></pre></div>
-<p>Le script complet est dans <a href="../../challenges/warmup/baby-rsa/solve.py"><code>solve.py</code></a>. Il lit <code>output.txt</code> directement (ou dans <code>dist.zip</code> s&rsquo;il n&rsquo;est pas extrait) et fait la factorisation.</p>
-<p>Sortie :</p>
+<p>La taille de <code>n</code> (1024 bits) n&rsquo;est pas le sujet : ce qui compte, c&rsquo;est l&rsquo;écart minuscule entre <code>p</code> et <code>q</code>. Les attaques classiques sur un petit <code>e</code> ou un petit <code>d</code> (Wiener) ne s&rsquo;appliquent pas ici, puisque <code>e = 65537</code> et que <code>d</code> n&rsquo;a rien de particulier.</p>
+<h2 id="le-script-de-resolution">Le script de résolution</h2>
+<p>Le script complet <code>challenges/warmup/baby-rsa/solve.py</code> lit <code>output.txt</code> directement, ou va le chercher dans <code>dist.zip</code> s&rsquo;il n&rsquo;est pas extrait, puis applique Fermat et déchiffre :</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Baby RSA (id 66) — factorisation de Fermat car p et q sont tres proches.&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Util.number</span><span class="w"> </span><span class="kn">import</span> <span class="n">long_to_bytes</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">load_output</span><span class="p">(</span><span class="n">base</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">txt</span> <span class="o">=</span> <span class="n">base</span> <span class="o">/</span> <span class="s2">&quot;output.txt&quot;</span>
+    <span class="k">if</span> <span class="n">txt</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">txt</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span>
+    <span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">base</span> <span class="o">/</span> <span class="s2">&quot;dist.zip&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">zf</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">zf</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">&quot;output.txt&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">load_output</span><span class="p">(</span><span class="n">base</span><span class="p">)</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;n = (\d+)&quot;</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">e</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;e = (\d+)&quot;</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;c = (\d+)&quot;</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+
+    <span class="k">if</span> <span class="n">math</span><span class="o">.</span><span class="n">isqrt</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">==</span> <span class="n">n</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;n est un carre parfait, cas inattendu&quot;</span><span class="p">)</span>
+
+    <span class="n">a</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">isqrt</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1_000_000</span><span class="p">):</span>
+        <span class="n">b2</span> <span class="o">=</span> <span class="n">a</span> <span class="o">*</span> <span class="n">a</span> <span class="o">-</span> <span class="n">n</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">isqrt</span><span class="p">(</span><span class="n">b2</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">b</span> <span class="o">*</span> <span class="n">b</span> <span class="o">==</span> <span class="n">b2</span><span class="p">:</span>
+            <span class="n">p</span><span class="p">,</span> <span class="n">q</span> <span class="o">=</span> <span class="n">a</span> <span class="o">-</span> <span class="n">b</span><span class="p">,</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span>
+            <span class="k">if</span> <span class="n">p</span> <span class="o">*</span> <span class="n">q</span> <span class="o">==</span> <span class="n">n</span><span class="p">:</span>
+                <span class="k">break</span>
+        <span class="n">a</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;Fermat n&#39;a rien trouve&quot;</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] Fermat : trouve en </span><span class="si">{</span><span class="n">step</span><span class="si">}</span><span class="s2"> iteration(s)&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] p = </span><span class="si">{</span><span class="n">p</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] q = </span><span class="si">{</span><span class="n">q</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] q - p = </span><span class="si">{</span><span class="n">q</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">p</span><span class="si">}</span><span class="s2"> (environ </span><span class="si">{</span><span class="nb">abs</span><span class="p">(</span><span class="n">q</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">p</span><span class="p">)</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span><span class="si">}</span><span class="s2"> bits)&quot;</span><span class="p">)</span>
+
+    <span class="n">phi</span> <span class="o">=</span> <span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">q</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="nb">pow</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">phi</span><span class="p">)</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="nb">pow</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+    <span class="n">flag</span> <span class="o">=</span> <span class="n">long_to_bytes</span><span class="p">(</span><span class="n">m</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] FLAG = </span><span class="si">{</span><span class="n">flag</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<p>À l&rsquo;exécution, la sortie confirme que la toute première valeur de <code>a</code> suffit :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>$ python3 solve.py
 [+] Fermat : trouve en 0 iteration(s)
 [+] p = 10410904782182683746933478010651227898061032257372598125151785516853381028580185547866017786628552505446935630882415581762645586835641155521056671450888489
 [+] q = 10410904782182683746933478010651227898061032257372598125151785516853381028580185547866017786628552505446935630882415581762645586835641155521056671451432659
 [+] q - p = 544170 (environ 20 bits)
 [+] FLAG = shellmates{4a530388554fdd65e793139981cdd4fb}</code></pre></div>
-<p>On peut vérifier que <code>p * q == n</code> et que <code>q - p</code> est bien minuscule par rapport aux 512 bits de <code>p</code> et <code>q</code>. La vérification du flag est solide : le message déchiffré est lisible, au bon format <code>shellmates{...}</code>, et l&rsquo;arithmétique RSA est vérifiée par <code>p*q == n</code> et la reconstruction du clair.</p>
-<h2 id="4-pourquoi-ca-marche-et-ce-quil-faut-retenir">4. Pourquoi ça marche (et ce qu&rsquo;il faut retenir)</h2>
-<ul>
-<li>Un RSA est cassé si la génération des nombres premiers n&rsquo;est pas robuste. Ici, <code>q</code> est dérivé de <code>p</code> avec un écart de seulement 20 bits.</li>
-<li>Pour <code>p</code> et <code>q</code> proches, Fermat trouve la factorisation en un temps négligeable, alors que la factorisation générale d&rsquo;un <code>n</code> de 1024 bits serait irréalisable.</li>
-<li>En pratique, il ne faut jamais dériver <code>q</code> de <code>p</code> de cette manière : les deux premiers doivent être tirés indépendamment (et vérifier qu&rsquo;ils sont suffisamment distants).</li>
-</ul>
-<h3 id="erreurs-de-debutant-frequentes">Erreurs de débutant fréquentes</h3>
-<ul>
-<li>Chercher à utiliser une attaque de Wiener ou un petit <code>e</code>/<code>d</code> : ici <code>e = 65537</code> et <code>d</code> n&rsquo;a rien de particulier, ce n&rsquo;est pas le bon axe.</li>
-<li>Paniquer parce que <code>n</code> fait 1024 bits : la taille de <code>n</code> n&rsquo;est pas le problème, c&rsquo;est l&rsquo;écart <code>q - p</code>.</li>
-<li>Oublier de vérifier que <code>p * q == n</code> après Fermat : toujours faire cette assertion, même si <code>a^2 - n</code> est un carré.</li>
-</ul>
-<h2 id="5-flag">5. Flag</h2>
+<h2 id="controler-la-factorisation-et-lire-le-flag">Contrôler la factorisation et lire le flag</h2>
+<p>Le script vérifie <code>p * q == n</code> avant de sortir de la boucle, et l&rsquo;écart calculé <code>q - p = 544170</code> tient bien sur 20 bits face aux 512 bits de <code>p</code> et <code>q</code>. Le déchiffrement redonne un message lisible au format <code>shellmates{...}</code>, ce qui confirme à la fois la factorisation et la clé privée reconstruite.</p>
+<h2 id="le-flag">Le flag</h2>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{4a530388554fdd65e793139981cdd4fb}</code></pre></div>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
+<p>&ldquo;Let&rsquo;s warm up for crypto&rdquo; — that is the whole prompt for Baby RSA. The author is <code>0xy4c1n3</code>, and the provided file is a <code>dist.zip</code> archive containing the generation script <code>chall.py</code> and the public values <code>output.txt</code>.</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>$ unzip -l dist.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+      513  2026-12-14 12:16   chall.py
+      637  2026-12-14 12:19   output.txt</code></pre></div>
+<p>So we are dealing with a classic RSA setup: <code>n</code>, <code>e</code> and the ciphertext <code>c</code>. The clue hides in the way <code>q</code> is built.</p>
+<h2 id="en-a-lazy-key-generation">A lazy key generation</h2>
+<p>The generation script immediately exposes the issue:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Util.number</span><span class="w"> </span><span class="kn">import</span> <span class="n">getPrime</span><span class="p">,</span> <span class="n">GCD</span><span class="p">,</span> <span class="n">isPrime</span><span class="p">,</span> <span class="n">bytes_to_long</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">secrets</span><span class="w"> </span><span class="kn">import</span> <span class="n">randbelow</span>
+
+<span class="n">flag</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="s2">&quot;flag.txt&quot;</span><span class="p">,</span> <span class="s2">&quot;rb&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+<span class="n">m</span> <span class="o">=</span> <span class="n">bytes_to_long</span><span class="p">(</span><span class="n">flag</span><span class="p">)</span>
+<span class="n">e</span> <span class="o">=</span> <span class="mi">65537</span>
+
+<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">getPrime</span><span class="p">(</span><span class="mi">512</span><span class="p">)</span>
+    <span class="n">q</span> <span class="o">=</span> <span class="n">p</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">randbelow</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">20</span><span class="p">)</span>
+    <span class="k">while</span> <span class="ow">not</span> <span class="n">isPrime</span><span class="p">(</span><span class="n">q</span><span class="p">):</span>
+        <span class="n">q</span> <span class="o">+=</span> <span class="mi">2</span>
+
+    <span class="n">n</span> <span class="o">=</span> <span class="n">p</span> <span class="o">*</span> <span class="n">q</span>
+    <span class="n">phi</span> <span class="o">=</span> <span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">q</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">p</span> <span class="o">!=</span> <span class="n">q</span> <span class="ow">and</span> <span class="n">GCD</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">phi</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">break</span>
+
+<span class="n">c</span> <span class="o">=</span> <span class="nb">pow</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span></code></pre></div>
+<p>The public values are:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>n = 108386938383674273713120221465355085952650988132477638117722329588533973954396176820144854307773863246508768543349050276248346871442880349430155689280392214573468936154261530520046819415182284713076148811164038845078988301757090546806664411523913964459305863150123937733463451959479159408634753324097501762251
+e = 65537
+c = 43043588010288931118399840738036553188690111562459172504711410100561169890182710102181912082601412086883540249469943182231623675536271643237973492284392451151399812180892087822099683826928398458082031020729871371312845456744724313094654883755447034748158813199449970372952037928050175768287763025521386856758</code></pre></div>
+<p><code>p</code> is a large 512-bit prime, but <code>q</code> is chosen <strong>very close to <code>p</code></strong>: the initial gap is at most <code>2 * (2**20 - 1)</code>, about 2 million. The loop that adds 2 until it hits a prime only adds a few hundred at most. In short:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>|q - p| &lt; 2^21   (about 20 bits)</code></pre></div>
+<p>While <code>p</code> and <code>q</code> are both 512 bits. In a properly generated RSA key the two primes are independent and <code>q - p</code> is on the order of <code>2^511</code>; here they are nearly identical.</p>
+<h2 id="en-why-fermat-hits-it-right-away">Why Fermat hits it right away</h2>
+<p>When the two factors are that close, Fermat&rsquo;s factorization method becomes remarkably efficient. We write:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>n = p * q = ((p + q) / 2)^2 - ((p - q) / 2)^2</code></pre></div>
+<p>Setting <code>a = (p + q) / 2</code> and <code>b = (q - p) / 2</code> gives <code>n = a^2 - b^2</code>. We start at <code>a = ceil(sqrt(n))</code> and increment <code>a</code> by 1 until <code>a^2 - n</code> is a perfect square <code>b^2</code>; at that point, <code>p = a - b</code> and <code>q = a + b</code>.</p>
+<p>The number of iterations depends directly on the gap <code>q - p</code>. Here, <code>q - p</code> is only 544,170: <code>sqrt(n)</code> is already extremely close to <code>(p + q) / 2</code>, so much so that <code>a = floor(sqrt(n)) + 1</code> gives the right <code>a</code> on the very first try.</p>
+<p>We can check this in a few lines of Python:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="n">a</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">isqrt</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="n">b2</span> <span class="o">=</span> <span class="n">a</span><span class="o">*</span><span class="n">a</span> <span class="o">-</span> <span class="n">n</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">isqrt</span><span class="p">(</span><span class="n">b2</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">b</span><span class="o">*</span><span class="n">b</span> <span class="o">==</span> <span class="n">b2</span><span class="p">)</span>   <span class="c1"># True</span></code></pre></div>
+<p><code>a^2 - n</code> is immediately a perfect square. We recover <code>p = a - b</code> and <code>q = a + b</code>, then derive the private key:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">phi</span> <span class="o">=</span> <span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">q</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">d</span> <span class="o">=</span> <span class="nb">pow</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">phi</span><span class="p">)</span>
+<span class="n">m</span> <span class="o">=</span> <span class="nb">pow</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+<span class="n">flag</span> <span class="o">=</span> <span class="n">long_to_bytes</span><span class="p">(</span><span class="n">m</span><span class="p">)</span></code></pre></div>
+<p>The size of <code>n</code> (1024 bits) is not the point: what matters is the tiny gap between <code>p</code> and <code>q</code>. Classic attacks against a small <code>e</code> or a small <code>d</code> (Wiener) do not apply here, since <code>e = 65537</code> and <code>d</code> has nothing special about it.</p>
+<h2 id="en-the-solving-script">The solving script</h2>
+<p>The complete script <code>challenges/warmup/baby-rsa/solve.py</code> reads <code>output.txt</code> directly, or pulls it from <code>dist.zip</code> if it has not been extracted, then applies Fermat and decrypts:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Baby RSA (id 66) — factorisation de Fermat car p et q sont tres proches.&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Util.number</span><span class="w"> </span><span class="kn">import</span> <span class="n">long_to_bytes</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">load_output</span><span class="p">(</span><span class="n">base</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">txt</span> <span class="o">=</span> <span class="n">base</span> <span class="o">/</span> <span class="s2">&quot;output.txt&quot;</span>
+    <span class="k">if</span> <span class="n">txt</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">txt</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span>
+    <span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">base</span> <span class="o">/</span> <span class="s2">&quot;dist.zip&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">zf</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">zf</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">&quot;output.txt&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">load_output</span><span class="p">(</span><span class="n">base</span><span class="p">)</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;n = (\d+)&quot;</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">e</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;e = (\d+)&quot;</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;c = (\d+)&quot;</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+
+    <span class="k">if</span> <span class="n">math</span><span class="o">.</span><span class="n">isqrt</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">==</span> <span class="n">n</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;n est un carre parfait, cas inattendu&quot;</span><span class="p">)</span>
+
+    <span class="n">a</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">isqrt</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1_000_000</span><span class="p">):</span>
+        <span class="n">b2</span> <span class="o">=</span> <span class="n">a</span> <span class="o">*</span> <span class="n">a</span> <span class="o">-</span> <span class="n">n</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">isqrt</span><span class="p">(</span><span class="n">b2</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">b</span> <span class="o">*</span> <span class="n">b</span> <span class="o">==</span> <span class="n">b2</span><span class="p">:</span>
+            <span class="n">p</span><span class="p">,</span> <span class="n">q</span> <span class="o">=</span> <span class="n">a</span> <span class="o">-</span> <span class="n">b</span><span class="p">,</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span>
+            <span class="k">if</span> <span class="n">p</span> <span class="o">*</span> <span class="n">q</span> <span class="o">==</span> <span class="n">n</span><span class="p">:</span>
+                <span class="k">break</span>
+        <span class="n">a</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;Fermat n&#39;a rien trouve&quot;</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] Fermat : trouve en </span><span class="si">{</span><span class="n">step</span><span class="si">}</span><span class="s2"> iteration(s)&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] p = </span><span class="si">{</span><span class="n">p</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] q = </span><span class="si">{</span><span class="n">q</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] q - p = </span><span class="si">{</span><span class="n">q</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">p</span><span class="si">}</span><span class="s2"> (environ </span><span class="si">{</span><span class="nb">abs</span><span class="p">(</span><span class="n">q</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">p</span><span class="p">)</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span><span class="si">}</span><span class="s2"> bits)&quot;</span><span class="p">)</span>
+
+    <span class="n">phi</span> <span class="o">=</span> <span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">q</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="nb">pow</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">phi</span><span class="p">)</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="nb">pow</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+    <span class="n">flag</span> <span class="o">=</span> <span class="n">long_to_bytes</span><span class="p">(</span><span class="n">m</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] FLAG = </span><span class="si">{</span><span class="n">flag</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<p>When run, the output confirms that the very first value of <code>a</code> is enough:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>$ python3 solve.py
+[+] Fermat : trouve en 0 iteration(s)
+[+] p = 10410904782182683746933478010651227898061032257372598125151785516853381028580185547866017786628552505446935630882415581762645586835641155521056671450888489
+[+] q = 10410904782182683746933478010651227898061032257372598125151785516853381028580185547866017786628552505446935630882415581762645586835641155521056671451432659
+[+] q - p = 544170 (environ 20 bits)
+[+] FLAG = shellmates{4a530388554fdd65e793139981cdd4fb}</code></pre></div>
+<h2 id="en-checking-the-factorization-and-reading-the-flag">Checking the factorization and reading the flag</h2>
+<p>The script checks <code>p * q == n</code> before leaving the loop, and the computed gap <code>q - p = 544170</code> fits in 20 bits next to the 512-bit <code>p</code> and <code>q</code>. Decryption yields a readable <code>shellmates{...}</code> message, which confirms both the factorization and the reconstructed private key.</p>
+<h2 id="en-the-flag">The flag</h2>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{4a530388554fdd65e793139981cdd4fb}</code></pre></div>
       </div>
 

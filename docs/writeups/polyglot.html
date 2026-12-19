@@ -79,9 +79,10 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>Polyglot</h1>
-      <p class="article-deck">Un fichier de 229 octets valide en Python, Node, Ruby et Bash : les différences de chaînes et commentaires font imprimer le token.</p>
+      <p class="article-deck" data-lang-deck="fr">Un fichier de 229 octets valide en Python, Node, Ruby et Bash : les différences de chaînes et commentaires font imprimer le token.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>The service shipped with the challenge performs no black magic: it takes a single text file, feeds it to four interpreters in turn (Python 3, Node.js, Ruby and Bash), and checks that each one produces a different output from…</p>
       <div class="article-meta">
-        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>10 min read</span>
         
         <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       </div>
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#enonce">Énoncé</a></li><li><a href="#objectif-un-vrai-polyglotte-python-node-ruby-bash">Objectif : un vrai polyglotte Python / Node / Ruby / Bash</a></li><li><a href="#le-fichier-final">Le fichier final</a></li><li><a href="#explication-interpreteur-par-interpreteur">Explication interpréteur par interpréteur</a><ul class="toc-list"><li><a href="#ruby">Ruby</a></li><li><a href="#bash">Bash</a></li><li><a href="#python-3">Python 3</a></li><li><a href="#nodejs">Node.js</a></li></ul></li><li><a href="#test-local">Test local</a></li><li><a href="#envoi-au-service">Envoi au service</a></li><li><a href="#erreur-de-debutant-rencontree">Erreur de débutant rencontrée</a></li><li><a href="#flag">Flag</a></li><li><a href="#ce-quil-faut-retenir">Ce qu&rsquo;il faut retenir</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#le-service-et-ses-quatre-interpreteurs">Le service et ses quatre interpréteurs</a></li><li><a href="#construire-un-fichier-qui-change-de-langue">Construire un fichier qui change de langue</a></li><li><a href="#le-payload-final">Le payload final</a></li><li><a href="#ce-que-voit-chaque-interpreteur">Ce que voit chaque interpréteur</a><ul class="toc-list"><li><a href="#ruby">Ruby</a></li><li><a href="#bash">Bash</a></li><li><a href="#python-3">Python 3</a></li><li><a href="#nodejs">Node.js</a></li></ul></li><li><a href="#tester-en-local">Tester en local</a></li><li><a href="#envoyer-le-fichier-au-service">Envoyer le fichier au service</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#le-flag">Le flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-the-service-and-its-four-interpreters">The service and its four interpreters</a></li><li><a href="#en-building-a-single-file-that-speaks-four-languages">Building a single file that speaks four languages</a></li><li><a href="#en-the-final-payload">The final payload</a></li><li><a href="#en-what-each-interpreter-sees">What each interpreter sees</a><ul class="toc-list"><li><a href="#en-ruby">Ruby</a></li><li><a href="#en-bash">Bash</a></li><li><a href="#en-python-3">Python 3</a></li><li><a href="#en-nodejs">Node.js</a></li></ul></li><li><a href="#en-testing-locally">Testing locally</a></li><li><a href="#en-sending-the-file-to-the-service">Sending the file to the service</a></li><li><a href="#en-the-complete-script">The complete script</a></li><li><a href="#en-the-flag">The flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#enonce">Énoncé</a></li><li><a href="#objectif-un-vrai-polyglotte-python-node-ruby-bash">Objectif : un vrai polyglotte Python / Node / Ruby / Bash</a></li><li><a href="#le-fichier-final">Le fichier final</a></li><li><a href="#explication-interpreteur-par-interpreteur">Explication interpréteur par interpréteur</a><ul class="toc-list"><li><a href="#ruby">Ruby</a></li><li><a href="#bash">Bash</a></li><li><a href="#python-3">Python 3</a></li><li><a href="#nodejs">Node.js</a></li></ul></li><li><a href="#test-local">Test local</a></li><li><a href="#envoi-au-service">Envoi au service</a></li><li><a href="#erreur-de-debutant-rencontree">Erreur de débutant rencontrée</a></li><li><a href="#flag">Flag</a></li><li><a href="#ce-quil-faut-retenir">Ce qu&rsquo;il faut retenir</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#le-service-et-ses-quatre-interpreteurs">Le service et ses quatre interpréteurs</a></li><li><a href="#construire-un-fichier-qui-change-de-langue">Construire un fichier qui change de langue</a></li><li><a href="#le-payload-final">Le payload final</a></li><li><a href="#ce-que-voit-chaque-interpreteur">Ce que voit chaque interpréteur</a><ul class="toc-list"><li><a href="#ruby">Ruby</a></li><li><a href="#bash">Bash</a></li><li><a href="#python-3">Python 3</a></li><li><a href="#nodejs">Node.js</a></li></ul></li><li><a href="#tester-en-local">Tester en local</a></li><li><a href="#envoyer-le-fichier-au-service">Envoyer le fichier au service</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#le-flag">Le flag</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-the-service-and-its-four-interpreters">The service and its four interpreters</a></li><li><a href="#en-building-a-single-file-that-speaks-four-languages">Building a single file that speaks four languages</a></li><li><a href="#en-the-final-payload">The final payload</a></li><li><a href="#en-what-each-interpreter-sees">What each interpreter sees</a><ul class="toc-list"><li><a href="#en-ruby">Ruby</a></li><li><a href="#en-bash">Bash</a></li><li><a href="#en-python-3">Python 3</a></li><li><a href="#en-nodejs">Node.js</a></li></ul></li><li><a href="#en-testing-locally">Testing locally</a></li><li><a href="#en-sending-the-file-to-the-service">Sending the file to the service</a></li><li><a href="#en-the-complete-script">The complete script</a></li><li><a href="#en-the-flag">The flag</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,14 +111,15 @@
     <button class="flag-copy" type="button" data-copy="shellmates{0n3_f1l3_f0ur_t0ngu3s_r34l_p0lygl0t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <h2 id="enonce">Énoncé</h2>
+      <div class="article-body" data-lang-body="fr">
 <blockquote>
-<p>You put &ldquo;polyglot programmer&rdquo; on your CV.<br>
+<p>You put &ldquo;polyglot programmer&rdquo; on your CV.
 Time to prove it.</p>
 <p><strong>Author:</strong> t4k1</p>
 </blockquote>
-<p>Le service fournit <code>server.py</code>. Il choisit un token aléatoire de 16 caractères (<code>[a-z0-9]</code>), puis exécute <strong>le même fichier</strong> avec quatre interpréteurs, en leur passant le token sur l&rsquo;entrée standard :</p>
+<p>Le service fourni avec le challenge ne fait pas de magie noire : il prend un fichier texte unique, le passe successivement à quatre interpréteurs (Python 3, Node.js, Ruby et Bash) et vérifie que chacun produit une sortie différente à partir du même token aléatoire lu sur l&rsquo;entrée standard. Le fichier n&rsquo;a pas d&rsquo;extension et ne doit pas dépasser 4 096 octets ; chaque exécution dispose de 3 secondes de CPU. Il faut donc écrire un vrai polyglotte, à la fois valide et fonctionnel dans les quatre langages.</p>
+<h2 id="le-service-et-ses-quatre-interpreteurs">Le service et ses quatre interpréteurs</h2>
+<p>Le code de <code>server.py</code> génère d&rsquo;abord un token de 16 caractères, puis le mélange avant de le passer sur <code>stdin</code> à chaque interpréteur. Le tableau <code>LANGS</code> définit la transformation attendue pour chacun :</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -150,7 +151,7 @@ Time to prove it.</p>
 </tr>
 </tbody>
 </table></div>
-<p>Extrait de <code>server.py</code> :</p>
+<p>L&rsquo;extrait central du serveur montre le mécanisme de vérification :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">LANGS</span> <span class="o">=</span> <span class="p">[</span>
     <span class="p">(</span><span class="s2">&quot;python3&quot;</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;python3&quot;</span><span class="p">],</span> <span class="s2">&quot;reversed&quot;</span><span class="p">,</span>  <span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">t</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]),</span>
     <span class="p">(</span><span class="s2">&quot;node&quot;</span><span class="p">,</span>    <span class="p">[</span><span class="s2">&quot;node&quot;</span><span class="p">],</span>    <span class="s2">&quot;uppercase&quot;</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">upper</span><span class="p">()),</span>
@@ -163,20 +164,19 @@ Time to prove it.</p>
     <span class="n">want</span> <span class="o">=</span> <span class="n">expect</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">out</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="o">==</span> <span class="n">want</span><span class="p">:</span>
         <span class="o">...</span></code></pre></div>
-<p>Le code est limité à 4096 octets et chaque interpréteur a 3 secondes de CPU. Le token est toujours de 16 caractères. Le fichier reçu en base64 n&rsquo;a pas d&rsquo;extension : c&rsquo;est un simple fichier texte.</p>
-<h2 id="objectif-un-vrai-polyglotte-python-node-ruby-bash">Objectif : un vrai polyglotte Python / Node / Ruby / Bash</h2>
-<p>Il faut un fichier syntaxiquement valide dans les quatre langages, mais dont l&rsquo;exécution produit quatre sorties différentes. Les astuces utilisées :</p>
-<ol>
-<li><strong>Les chaînes multi-lignes avec <code>\</code> en fin de ligne</strong> sont valides en Python, JavaScript, Ruby et Bash.</li>
-<li><strong>Les commentaires et chaînes ne se terminent pas au même endroit selon le langage</strong> :
-   - <code>//</code> est un commentaire de ligne en JavaScript, mais une division entière <code>//</code> en Python et un début de regex en Ruby.
-   - <code>'''</code> ouvre une chaîne triple en Python, mais en Ruby/Bash ce sont des chaînes simples vides/accolées.
-   - <code>/* ... */</code> est un commentaire multi-ligne en JavaScript.
-   - <code>#{ ... }</code> est une interpolation exécutée en Ruby, mais du texte inerte dans une chaîne Python/JS/Bash.
-   - <code>"</code> en Bash peut ouvrir une chaîne multi-ligne qui avale tout le reste du fichier jusqu&rsquo;au prochain <code>"</code>.</li>
-<li><strong>Bash accepte une ligne de commande non finie</strong> : tant qu&rsquo;une chaîne double n&rsquo;est pas refermée, il attend la suite ; une fois refermée, il exécute la commande complète et peut faire <code>exit</code>.</li>
-</ol>
-<h2 id="le-fichier-final">Le fichier final</h2>
+<p>Le token généré fait toujours exactement 16 caractères, c&rsquo;est ce qui rend la réponse Bash prévisible (<code>echo 16</code>). Le serveur redirige <code>stderr</code> vers <code>/dev/null</code>, compare <code>stdout</code> après <code>strip()</code> et exécute chaque interpréteur avec <code>nobody</code> dans un répertoire temporaire. Une erreur de syntaxe ou une exception non rattrapée dans l&rsquo;un des langages élimine le fichier, mais des messages sur <code>stderr</code> ou des commandes Bash introuvables sont sans conséquence tant que le code continue et que <code>stdout</code> finit par contenir la bonne valeur.</p>
+<h2 id="construire-un-fichier-qui-change-de-langue">Construire un fichier qui change de langue</h2>
+<p>L&rsquo;astuce consiste à empiler des constructions dont le découpage lexical diffère selon le langage, pour que chaque interpréteur « voie » un programme différent dans le même texte. Plusieurs propriétés se combinent ici :</p>
+<ul>
+<li>une chaîne multi-ligne terminée par un antislash <code>\</code> en fin de ligne est valide à la fois en Python, en JavaScript, en Ruby et en Bash ;</li>
+<li>les délimiteurs de commentaire ne sont pas les mêmes : <code>//</code> est un commentaire de ligne en JavaScript, une division entière en Python et un début de regex ou d&rsquo;expression en Ruby ; <code>/* ... */</code> est un commentaire bloc en JavaScript ; <code>#</code> commente en Python, Ruby et Bash mais pas en JavaScript ;</li>
+<li><code>'''</code> ouvre une chaîne triple en Python, alors qu&rsquo;en Ruby et en Bash on peut le lire comme deux chaînes simples vides accolées à une chaîne simple ;</li>
+<li><code>#{ ... }</code> déclenche une interpolation exécutée en Ruby, mais reste du texte inerte dans une chaîne Python, JavaScript ou Bash ;</li>
+<li>en Bash, un guillemet double non refermé ouvre une chaîne qui peut traverser plusieurs lignes et avaler tout le reste du fichier jusqu&rsquo;au guillemet suivant. Une fois la chaîne fermée, Bash peut exécuter une commande simple comme <code>echo 16; exit</code>.</li>
+</ul>
+<p>L&rsquo;idée directrice est simple : Ruby exécute son interpolation dès la première ligne et sort immédiatement ; Python ouvre une chaîne triple qui masque le code JavaScript et ne reprend la main qu&rsquo;à la ligne 6 ; Node ignore la ligne 3 derrière <code>//</code>, exécute son <code>console.log</code> à la ligne 4 puis se débarrasse du reste dans un commentaire bloc ; Bash, lui, reste dans une chaîne double ouverte à la ligne 3 et ne la referme qu&rsquo;à la ligne 7, juste avant <code>echo 16; exit</code>.</p>
+<h2 id="le-payload-final">Le payload final</h2>
+<p>Le fichier envoyé au service est stocké dans <code>challenges/misc/polyglot/polyglot_payload.txt</code> et contient exactement sept lignes :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>&quot;#{puts STDIN.read.strip*2; exit}\
 &quot;;
 x=1;1//1/x; q=&#39;&#39;&#39;xy&#39;; r=&quot;
@@ -184,73 +184,40 @@ console.log(require(&#39;fs&#39;).readFileSync(0,&#39;utf8&#39;).trim().toUpperC
 #*/
 1//;&#39;&#39;&#39; ; import sys; print(sys.stdin.read().strip()[::-1])
 1//1#&quot;; echo 16; exit # /</code></pre></div>
-<p>Ce fichier est stocké dans <code>challenges/misc/polyglot/polyglot_payload.txt</code>.</p>
-<h2 id="explication-interpreteur-par-interpreteur">Explication interpréteur par interpréteur</h2>
+<p>Chaque langage en tire une interprétation cohérente, sans que le fichier change d&rsquo;un octet.</p>
+<h2 id="ce-que-voit-chaque-interpreteur">Ce que voit chaque interpréteur</h2>
 <h3 id="ruby">Ruby</h3>
-<p>La première ligne commence par une chaîne double :</p>
+<p>La première ligne commence par une chaîne double qui s&rsquo;étend sur deux lignes grâce au <code>\</code> final :</p>
 <div class="code-block" data-lang="ruby"><div class="code-head"><span class="code-lang">ruby</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="s2">&quot;</span><span class="si">#{</span><span class="nb">puts</span><span class="w"> </span><span class="no">STDIN</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">strip</span><span class="o">*</span><span class="mi">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="si">}</span><span class="s2">\</span>
 <span class="s2">&quot;</span></code></pre></div>
-<p>Ruby évalue l&rsquo;interpolation <code>#{...}</code> pendant l&rsquo;évaluation de la chaîne :</p>
-<ul>
-<li><code>STDIN.read.strip</code> lit le token et enlève le saut de ligne ;</li>
-<li><code>*2</code> le duplique ;</li>
-<li><code>puts</code> l&rsquo;affiche ;</li>
-<li><code>exit</code> termine immédiatement Ruby.</li>
-</ul>
-<p>C&rsquo;est gagné pour Ruby : il affiche <code>token + token</code>. Le reste du fichier doit simplement rester <strong>syntaxiquement valide</strong> pour Ruby (Ruby parse tout le fichier avant de l&rsquo;exécuter). C&rsquo;est le cas : les chaînes ouvertes/fermées avec <code>q='''...</code> et <code>r="..."</code> se referment bien, et les <code>1//...</code> sont des expressions valides.</p>
+<p>Ruby évalue l&rsquo;interpolation <code>#{...}</code> au moment où il construit la chaîne. <code>STDIN.read.strip</code> lit le token et retire le saut de ligne, <code>*2</code> le duplique, <code>puts</code> l&rsquo;affiche et <code>exit</code> termine le processus immédiatement. Ruby a donc déjà gagné avant d&rsquo;avoir lu la suite. Il faut tout de même que le reste du fichier reste syntaxiquement valide, car Ruby analyse l&rsquo;ensemble du programme avant de l&rsquo;exécuter : c&rsquo;est le cas, les chaînes ouvertes par <code>q='''...</code> et <code>r="..."</code> se referment correctement et les expressions <code>1//...</code> sont valides.</p>
 <h3 id="bash">Bash</h3>
-<p>En Bash, la ligne 1 ouvre une chaîne double. Le <code>\</code> en fin de ligne 1 est une continuation de ligne à l&rsquo;intérieur de la chaîne. La ligne 2 contient <code>";</code> : le premier <code>"</code> ferme la chaîne.</p>
-<p>Bash essaie donc d&rsquo;exécuter une commande dont le nom est le contenu de la chaîne (<code>#{puts ...}</code>) : elle n&rsquo;existe pas, Bash écrit une erreur sur stderr (ignoré par <code>server.py</code>, qui redirige stderr vers <code>/dev/null</code>) et continue.</p>
-<p>Ligne 3 :</p>
+<p>En Bash, la ligne 1 ouvre une chaîne double ; le <code>\</code> en fin de ligne est une continuation à l&rsquo;intérieur de la chaîne. La ligne 2 contient <code>";</code> : le guillemet ferme la chaîne et le point-virgule termine la commande. Bash tente alors d&rsquo;exécuter comme nom de commande le contenu de la chaîne (<code>#{puts ...}</code>), qui n&rsquo;existe pas ; il écrit une erreur sur <code>stderr</code>, que le serveur ignore, puis continue.</p>
+<p>La ligne 3 déroule ensuite plusieurs instructions :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nv">x</span><span class="o">=</span><span class="m">1</span><span class="p">;</span><span class="m">1</span>//1/x<span class="p">;</span><span class="w"> </span><span class="nv">q</span><span class="o">=</span><span class="s1">&#39;&#39;&#39;xy&#39;</span><span class="p">;</span><span class="w"> </span><span class="nv">r</span><span class="o">=</span><span class="s2">&quot;</span></code></pre></div>
-<p>Bash comprend :</p>
-<ul>
-<li><code>x=1</code> : affectation ;</li>
-<li><code>1//1/x</code> : commande inexistante (stderr ignoré) ;</li>
-<li><code>q='''xy'</code> : affectation <code>q=xy</code> (les deux premiers <code>'</code> forment une chaîne vide, puis <code>'xy'</code> est une chaîne simple) ;</li>
-<li><code>r="</code> : ouvre une chaîne double qui va avaler les lignes 4 à 7 jusqu&rsquo;au prochain guillemet.</li>
-</ul>
-<p>À la ligne 7 :</p>
+<p>Bash comprend l&rsquo;affectation <code>x=1</code>, une commande inexistante <code>1//1/x</code> (encore une erreur sur <code>stderr</code>), l&rsquo;affectation <code>q='''xy'</code> (les deux premiers <code>'</code> forment une chaîne vide, suivie de la chaîne simple <code>xy</code>), puis <code>r="</code> qui ouvre une chaîne double multi-ligne. Cette chaîne avale les lignes 4 à 7 jusqu&rsquo;au prochain guillemet. À la ligne 7 :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="m">1</span>//1#<span class="s2">&quot;; echo 16; exit # /</span></code></pre></div>
-<p>Le <code>"</code> ferme la chaîne de <code>r=...</code>. Bash voit alors :</p>
-<ul>
-<li><code>r="..."</code> : affectation ;</li>
-<li><code>echo 16</code> : affiche <code>16</code> sur stdout ;</li>
-<li><code>exit</code> : termine Bash immédiatement (le reste <code># /</code> est un commentaire).</li>
-</ul>
-<p>Pourquoi <code>16</code> est-il correct ? Parce que le token généré par <code>server.py</code> fait toujours 16 caractères :</p>
+<p>Le <code>"</code> referme la chaîne de <code>r=...</code> ; Bash exécute l&rsquo;affectation, puis <code>echo 16</code> qui écrit <code>16</code> sur <code>stdout</code>, puis <code>exit</code> qui termine le shell. Le reste <code># /</code> est un commentaire. Pourquoi <code>16</code> est-il toujours la bonne réponse ? Parce que <code>server.py</code> construit le token avec un premier caractère alphabétique puis quinze caractères alphanumériques :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">token</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">string</span><span class="o">.</span><span class="n">ascii_lowercase</span><span class="p">)</span> <span class="o">+</span> <span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
     <span class="n">random</span><span class="o">.</span><span class="n">choices</span><span class="p">(</span><span class="n">string</span><span class="o">.</span><span class="n">ascii_lowercase</span> <span class="o">+</span> <span class="n">string</span><span class="o">.</span><span class="n">digits</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">15</span><span class="p">))</span></code></pre></div>
-<p>1 + 15 = 16, et le mélange <code>random.sample</code> conserve la longueur.</p>
+<p>soit 1 + 15 = 16 caractères, et le <code>random.sample</code> qui suit conserve cette longueur.</p>
 <h3 id="python-3">Python 3</h3>
-<p>Ligne 1-2 : la chaîne double avec continuation <code>\</code> est une simple expression inerte (l&rsquo;interpolation <code>#{...}</code> n&rsquo;existe pas en Python).</p>
-<p>Ligne 3 :</p>
+<p>Les lignes 1 et 2 forment en Python une simple expression de chaîne avec continuation, sans effet : <code>#{...}</code> n&rsquo;est pas une interpolation. À la ligne 3 :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">x</span><span class="o">=</span><span class="mi">1</span><span class="p">;</span><span class="mi">1</span><span class="o">//</span><span class="mi">1</span><span class="o">/</span><span class="n">x</span><span class="p">;</span> <span class="n">q</span><span class="o">=</span><span class="s1">&#39;&#39;&#39;xy&#39;; r=&quot;</span>
 <span class="s1">...</span></code></pre></div>
-<p>En Python :</p>
-<ul>
-<li><code>x=1</code> puis <code>1//1/x</code> valide (1 // 1 / 1.0) ;</li>
-<li><code>q='''</code> ouvre une chaîne triple-simple qui contient tout ce qui suit jusqu&rsquo;à la ligne 6.</li>
-</ul>
-<p>Ligne 6 :</p>
+<p>Python exécute <code>x=1</code>, puis <code>1//1/x</code> (valide), puis atteint <code>q='''</code> qui ouvre une chaîne triple-simple. Cette chaîne englobe tout ce qui suit jusqu&rsquo;à la ligne 6. Sur cette ligne :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="mi">1</span><span class="o">//</span><span class="p">;</span><span class="s1">&#39;&#39;&#39; ; import sys; print(sys.stdin.read().strip()[::-1])</span></code></pre></div>
-<p>La partie avant <code>'''</code> est dans la chaîne ; le <code>'''</code> referme la chaîne triple. Le Python exécute ensuite :</p>
-<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span><span class="p">;</span> <span class="nb">print</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">stdin</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()[::</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span></code></pre></div>
-<p>qui lit le token, retire le retour à la ligne et affiche l&rsquo;inverse. La ligne 7 <code>1//1#"; echo 16; exit # /</code> commence par une expression <code>1//1</code> puis <code>#</code> démarre un commentaire Python qui masque tout le reste, y compris le <code>"</code> qui a refermé la chaîne Bash/Ruby.</p>
+<p>Le <code>'''</code> referme la chaîne triple ; tout ce qui précède fait partie de la chaîne, et Python enchaîne avec <code>import sys; print(sys.stdin.read().strip()[::-1])</code>. Le token est lu, débarrassé de son saut de ligne et affiché à l&rsquo;envers. La ligne 7 commence par <code>1//1</code> puis par <code>#</code>, qui ouvre un commentaire Python masquant le reste de la ligne, y compris le <code>"</code> qui refermait la chaîne Bash et Ruby.</p>
 <h3 id="nodejs">Node.js</h3>
-<p>Ligne 1-2 : chaîne JS avec continuation, sans effet (le <code>#{...}</code> est du texte).</p>
-<p>Ligne 3 :</p>
+<p>Pour JavaScript, les lignes 1 et 2 sont une chaîne avec continuation, sans aucun effet (l&rsquo;interpolation <code>#{...}</code> reste du texte). La ligne 3 :</p>
 <div class="code-block" data-lang="javascript"><div class="code-head"><span class="code-lang">javascript</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nx">x</span><span class="o">=</span><span class="mf">1</span><span class="p">;</span><span class="mf">1</span><span class="c1">//1/x; q=&#39;&#39;&#39;xy&#39;; r=&quot;</span></code></pre></div>
-<p>JavaScript tokenise <code>x=1;1</code> puis voit <code>//</code> : c&rsquo;est un commentaire de ligne qui avale tout le reste de la ligne 3.</p>
-<p>Ligne 4 :</p>
+<p>JavaScript lit <code>x=1;1</code>, puis rencontre <code>//</code> : c&rsquo;est un commentaire de ligne qui avale toute la fin de la ligne 3. La ligne 4 est alors exécutée telle quelle :</p>
 <div class="code-block" data-lang="javascript"><div class="code-head"><span class="code-lang">javascript</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">require</span><span class="p">(</span><span class="s1">&#39;fs&#39;</span><span class="p">).</span><span class="nx">readFileSync</span><span class="p">(</span><span class="mf">0</span><span class="p">,</span><span class="s1">&#39;utf8&#39;</span><span class="p">).</span><span class="nx">trim</span><span class="p">().</span><span class="nx">toUpperCase</span><span class="p">());</span><span class="w"> </span><span class="err">/*</span></code></pre></div>
-<p>Node exécute ce code : lecture de stdin (<code>fd 0</code>), suppression du <code>\n</code>, passage en majuscules, affichage. Puis <code>/*</code> ouvre un commentaire bloc.</p>
-<p>Ligne 5 :</p>
+<p>Node lit <code>stdin</code> via le descripteur <code>0</code>, retire le saut de ligne, passe le token en majuscules et l&rsquo;affiche. Le <code>/*</code> en fin de ligne ouvre un commentaire bloc. La ligne 5 :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>#*/</code></pre></div>
-<p>Le <code>#</code> est à l&rsquo;intérieur du commentaire bloc, puis <code>*/</code> referme le commentaire.</p>
-<p>Ligne 6 et ligne 7 commencent par <code>1//</code> : JavaScript voit l&rsquo;expression <code>1</code> puis un commentaire de ligne qui avale le reste, y compris le code Python et la commande Bash. Node ne plante donc pas sur la syntaxe Python.</p>
-<h2 id="test-local">Test local</h2>
-<p>Avant d&rsquo;envoyer sur le service, on peut tester le fichier avec les quatre interpréteurs :</p>
+<p>contient le <code>#</code> à l&rsquo;intérieur du commentaire bloc, puis <code>*/</code> le referme. Les lignes 6 et 7 commencent toutes deux par <code>1//</code> : JavaScript voit l&rsquo;expression <code>1</code> suivie d&rsquo;un commentaire de ligne qui masque le code Python et la commande Bash. Node ne bute donc sur aucune syntaxe étrangère.</p>
+<h2 id="tester-en-local">Tester en local</h2>
+<p>Avant d&rsquo;envoyer quoi que ce soit au service, on peut reproduire les quatre exécutions avec un token de test :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nv">TOKEN</span><span class="o">=</span><span class="s1">&#39;qlfwoxd2clqc76ze&#39;</span>
 
 <span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;%s\n&#39;</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$TOKEN</span><span class="s2">&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>polyglot_payload.txt
@@ -264,16 +231,16 @@ console.log(require(&#39;fs&#39;).readFileSync(0,&#39;utf8&#39;).trim().toUpperC
 
 <span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;%s\n&#39;</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$TOKEN</span><span class="s2">&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>bash<span class="w"> </span>polyglot_payload.txt
 <span class="c1"># 16</span></code></pre></div>
-<p>On peut aussi vérifier la syntaxe :</p>
+<p>On peut aussi vérifier la syntaxe de chacun sans exécuter le flux :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;import ast; ast.parse(open(&#39;polyglot_payload.txt&#39;).read()); print(&#39;python ok&#39;)&quot;</span>
 ruby<span class="w"> </span>-c<span class="w"> </span>polyglot_payload.txt
 bash<span class="w"> </span>-n<span class="w"> </span>polyglot_payload.txt
 <span class="c1"># Pour Node, copier en .js car --check refuse une extension inconnue :</span>
 cp<span class="w"> </span>polyglot_payload.txt<span class="w"> </span>/tmp/p.js<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>node<span class="w"> </span>--check<span class="w"> </span>/tmp/p.js</code></pre></div>
-<h2 id="envoi-au-service">Envoi au service</h2>
-<p>Le service affiche <code>file (base64):</code>, on envoie le fichier encodé en base64 :</p>
+<h2 id="envoyer-le-fichier-au-service">Envoyer le fichier au service</h2>
+<p>Le service affiche <code>file (base64):</code> ; il suffit de lui envoyer le payload encodé en base64. Le script <code>solve.py</code> s&rsquo;occupe de la connexion TLS, de l&rsquo;envoi et de l&rsquo;extraction du flag dans la réponse :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>python3<span class="w"> </span>challenges/misc/polyglot/solve.py<span class="w"> </span>&lt;host&gt;</code></pre></div>
-<p>Sortie observée :</p>
+<p>La sortie observée lors de la validation ressemble à ceci :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>token: 55qmo43r1vk3akko
 python3  -&gt; reversed
 node     -&gt; uppercase
@@ -287,16 +254,294 @@ file (base64):
   [v] bash     16
 
 [+] Everyone understood you: shellmates{0n3_f1l3_f0ur_t0ngu3s_r34l_p0lygl0t}</code></pre></div>
-<h2 id="erreur-de-debutant-rencontree">Erreur de débutant rencontrée</h2>
-<p>La première version utilisait <code>$(...)</code> en Bash avec une redirection vers <code>/proc/$$/fd/1</code> et un <code>kill -9 $$</code> pour éviter que Bash ne continue dans le reste du fichier. En local cela fonctionnait, mais sur l&rsquo;instance distante la sortie Bash revenait vide (accès/écriture via <code>/proc</code> ou timing du sous-shell différent selon l&rsquo;environnement). La solution propre a été de laisser Bash rester dans une chaîne double multi-ligne (lignes 3 à 7) puis de fermer cette chaîne juste avant <code>echo 16; exit</code>, sans <code>$(...)</code>, sans <code>/proc</code> et sans <code>kill</code>. C&rsquo;est aussi plus lisible et plus robuste.</p>
-<h2 id="flag">Flag</h2>
+<p>Une première version du payload utilisait <code>$(...)</code> en Bash, avec une redirection vers <code>/proc/$$/fd/1</code> et un <code>kill -9 $$</code> pour empêcher Bash de continuer dans le reste du fichier. En local, cela semblait fonctionner, mais sur l&rsquo;instance distante la sortie Bash revenait vide : l&rsquo;accès à <code>/proc</code> et le timing du sous-shell différaient selon l&rsquo;environnement. La version finale, qui laisse simplement Bash rester dans une chaîne double multi-ligne puis referme celle-ci juste avant <code>echo 16; exit</code>, est à la fois plus lisible et plus robuste, sans dépendance à <code>/proc</code> ni à un sous-shell.</p>
+<h2 id="le-script-complet">Le script complet</h2>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Polyglot (misc, id 99) — solveur automatique.</span>
+
+<span class="sd">Le service exécute le MÊME fichier avec python3, node, ruby et bash, en lui</span>
+<span class="sd">passant sur stdin un token de 16 caractères ; chaque interpréteur doit produire</span>
+<span class="sd">une transformation différente :</span>
+<span class="sd">  python3 -&gt; token inversé</span>
+<span class="sd">  node    -&gt; token en MAJUSCULES</span>
+<span class="sd">  ruby    -&gt; token deux fois</span>
+<span class="sd">  bash    -&gt; longueur du token (toujours 16)</span>
+
+<span class="sd">Le fichier `polyglot_payload.txt` (à côté de ce script) est un polyglotte</span>
+<span class="sd">4 langages construit avec des délimiteurs de chaînes/commentaires propres à</span>
+<span class="sd">chaque langage. On le lit, on l&#39;envoie en base64 au service TLS et on récupère</span>
+<span class="sd">le flag.</span>
+
+<span class="sd">Usage : python3 solve.py &lt;host&gt;   (host donné par docker_status, port 443 TLS)</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ssl</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="n">HOST</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;HOST&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">HOST</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;Usage: solve.py &lt;host&gt;&quot;</span><span class="p">)</span>
+<span class="n">PORT</span> <span class="o">=</span> <span class="mi">443</span>
+
+<span class="n">PAYLOAD_PATH</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)),</span> <span class="s2">&quot;polyglot_payload.txt&quot;</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">payload</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">PAYLOAD_PATH</span><span class="p">,</span> <span class="s2">&quot;rb&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">4096</span>
+    <span class="n">ctx</span> <span class="o">=</span> <span class="n">ssl</span><span class="o">.</span><span class="n">create_default_context</span><span class="p">()</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">wrap_socket</span><span class="p">(</span><span class="n">socket</span><span class="o">.</span><span class="n">create_connection</span><span class="p">((</span><span class="n">HOST</span><span class="p">,</span> <span class="n">PORT</span><span class="p">),</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">15</span><span class="p">),</span> <span class="n">server_hostname</span><span class="o">=</span><span class="n">HOST</span><span class="p">)</span>
+    <span class="n">s</span><span class="o">.</span><span class="n">settimeout</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+
+    <span class="n">banner</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;&quot;</span>
+    <span class="k">while</span> <span class="sa">b</span><span class="s2">&quot;file (base64):&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">banner</span><span class="p">:</span>
+        <span class="n">chunk</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">recv</span><span class="p">(</span><span class="mi">4096</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">chunk</span><span class="p">:</span>
+            <span class="k">break</span>
+        <span class="n">banner</span> <span class="o">+=</span> <span class="n">chunk</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">banner</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">errors</span><span class="o">=</span><span class="s2">&quot;replace&quot;</span><span class="p">))</span>
+
+    <span class="n">s</span><span class="o">.</span><span class="n">sendall</span><span class="p">(</span><span class="n">base64</span><span class="o">.</span><span class="n">b64encode</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span> <span class="o">+</span> <span class="sa">b</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;&quot;</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">chunk</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">recv</span><span class="p">(</span><span class="mi">4096</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">chunk</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="n">out</span> <span class="o">+=</span> <span class="n">chunk</span>
+        <span class="k">except</span> <span class="n">socket</span><span class="o">.</span><span class="n">timeout</span><span class="p">:</span>
+            <span class="k">break</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">errors</span><span class="o">=</span><span class="s2">&quot;replace&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;shellmates\{[^}]+\}&quot;</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">m</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;FLAG:&quot;</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;Flag introuvable dans la réponse&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<h2 id="le-flag">Le flag</h2>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{0n3_f1l3_f0ur_t0ngu3s_r34l_p0lygl0t}</code></pre></div>
-<h2 id="ce-quil-faut-retenir">Ce qu&rsquo;il faut retenir</h2>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
+<blockquote>
+<p>You put &ldquo;polyglot programmer&rdquo; on your CV.
+Time to prove it.</p>
+<p><strong>Author:</strong> t4k1</p>
+</blockquote>
+<p>The service shipped with the challenge performs no black magic: it takes a single text file, feeds it to four interpreters in turn (Python 3, Node.js, Ruby and Bash), and checks that each one produces a different output from the same random token read on standard input. The submitted file has no extension and must stay under 4,096 bytes; each run gets 3 seconds of CPU. We need a genuine polyglot that is both valid and functional in all four languages.</p>
+<h2 id="en-the-service-and-its-four-interpreters">The service and its four interpreters</h2>
+<p><code>server.py</code> first generates a 16-character token, shuffles it, and then passes it on <code>stdin</code> to each interpreter. The <code>LANGS</code> table defines the expected transformation for each:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Interpreter</th>
+<th>Command</th>
+<th>Expected transformation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python 3</td>
+<td><code>python3 &lt;file&gt;</code></td>
+<td>reversed token (<code>reversed</code>)</td>
+</tr>
+<tr>
+<td>Node.js</td>
+<td><code>node &lt;file&gt;</code></td>
+<td>uppercase token (<code>uppercase</code>)</td>
+</tr>
+<tr>
+<td>Ruby</td>
+<td><code>ruby &lt;file&gt;</code></td>
+<td>token repeated twice (<code>twice</code>)</td>
+</tr>
+<tr>
+<td>Bash</td>
+<td><code>bash &lt;file&gt;</code></td>
+<td>decimal length of the token (<code>length</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The core of the server shows the verification loop:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">LANGS</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">&quot;python3&quot;</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;python3&quot;</span><span class="p">],</span> <span class="s2">&quot;reversed&quot;</span><span class="p">,</span>  <span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">t</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]),</span>
+    <span class="p">(</span><span class="s2">&quot;node&quot;</span><span class="p">,</span>    <span class="p">[</span><span class="s2">&quot;node&quot;</span><span class="p">],</span>    <span class="s2">&quot;uppercase&quot;</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">upper</span><span class="p">()),</span>
+    <span class="p">(</span><span class="s2">&quot;ruby&quot;</span><span class="p">,</span>    <span class="p">[</span><span class="s2">&quot;ruby&quot;</span><span class="p">],</span>    <span class="s2">&quot;twice&quot;</span><span class="p">,</span>     <span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">t</span> <span class="o">*</span> <span class="mi">2</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">&quot;bash&quot;</span><span class="p">,</span>    <span class="p">[</span><span class="s2">&quot;bash&quot;</span><span class="p">],</span>    <span class="s2">&quot;length&quot;</span><span class="p">,</span>    <span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">))),</span>
+<span class="p">]</span>
+<span class="o">...</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">cmd</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">expect</span> <span class="ow">in</span> <span class="n">LANGS</span><span class="p">:</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">run</span><span class="p">(</span><span class="n">cmd</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">token</span><span class="p">)</span>
+    <span class="n">want</span> <span class="o">=</span> <span class="n">expect</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">out</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="o">==</span> <span class="n">want</span><span class="p">:</span>
+        <span class="o">...</span></code></pre></div>
+<p>The generated token always has exactly 16 characters, which is what makes the Bash answer predictable (<code>echo 16</code>). The server sends <code>stderr</code> to <code>/dev/null</code>, compares <code>stdout</code> after <code>strip()</code>, and runs each interpreter as <code>nobody</code> in a temporary directory. A syntax error or uncaught exception in any language rejects the file, but messages on <code>stderr</code> or missing Bash commands are harmless as long as the code keeps going and <code>stdout</code> eventually contains the right value.</p>
+<h2 id="en-building-a-single-file-that-speaks-four-languages">Building a single file that speaks four languages</h2>
+<p>The trick is to stack constructs whose lexical rules differ between languages, so each interpreter &ldquo;sees&rdquo; a different program in the same text. Several properties combine here:</p>
 <ul>
-<li>Un polyglotte repose sur les différences de lexing : commentaires (<code>//</code>, <code>#</code>, <code>/* */</code>), chaînes multi-lignes (<code>\</code> + newline), chaînes triples, interpolations (<code>#{}</code> Ruby), quotes BASH.</li>
-<li>Penser à la différence entre <strong>parser tout le fichier</strong> (Python, Ruby, Node) et <strong>exécuter ligne par ligne</strong> (Bash) : Bash peut faire <code>exit</code> avant de lire le reste, à condition que la ligne courante soit syntaxiquement complète.</li>
-<li>Il est souvent plus simple d&rsquo;utiliser des constructions naturelles (ici <code>"...#{...}"</code> Ruby et la chaîne multi-ligne Bash) que des astuces fragiles dépendant de <code>/proc</code> ou de sous-shells.</li>
+<li>a multiline string continued by a trailing backslash <code>\</code> is valid in Python, JavaScript, Ruby and Bash;</li>
+<li>comment delimiters do not match: <code>//</code> starts a line comment in JavaScript, performs integer division in Python, and begins a regex or expression in Ruby; <code>/* ... */</code> is a block comment in JavaScript; <code>#</code> starts a comment in Python, Ruby and Bash but not in JavaScript;</li>
+<li><code>'''</code> opens a triple-quoted string in Python, while in Ruby and Bash it can be read as two empty single-quoted strings concatenated with a single-quoted string;</li>
+<li><code>#{ ... }</code> triggers an executed interpolation in Ruby, but stays inert text inside a Python, JavaScript or Bash string;</li>
+<li>in Bash, an unterminated double quote opens a string that can span multiple lines and swallow the rest of the file until the next quote. Once the string closes, Bash can run a simple command such as <code>echo 16; exit</code>.</li>
 </ul>
+<p>The guiding idea is straightforward: Ruby evaluates its interpolation on the first line and exits immediately; Python opens a triple-quoted string that hides the JavaScript and only regains control on line 6; Node comments out line 3 with <code>//</code>, runs its <code>console.log</code> on line 4, then discards the rest inside a block comment; Bash stays inside a double-quoted string opened on line 3 and only closes it on line 7, just before <code>echo 16; exit</code>.</p>
+<h2 id="en-the-final-payload">The final payload</h2>
+<p>The file sent to the service lives in <code>challenges/misc/polyglot/polyglot_payload.txt</code> and contains exactly seven lines:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>&quot;#{puts STDIN.read.strip*2; exit}\
+&quot;;
+x=1;1//1/x; q=&#39;&#39;&#39;xy&#39;; r=&quot;
+console.log(require(&#39;fs&#39;).readFileSync(0,&#39;utf8&#39;).trim().toUpperCase()); /*
+#*/
+1//;&#39;&#39;&#39; ; import sys; print(sys.stdin.read().strip()[::-1])
+1//1#&quot;; echo 16; exit # /</code></pre></div>
+<p>Each language derives a coherent interpretation from it without changing a single byte.</p>
+<h2 id="en-what-each-interpreter-sees">What each interpreter sees</h2>
+<h3 id="en-ruby">Ruby</h3>
+<p>The first line starts a double-quoted string extending over two lines thanks to the trailing <code>\</code>:</p>
+<div class="code-block" data-lang="ruby"><div class="code-head"><span class="code-lang">ruby</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="s2">&quot;</span><span class="si">#{</span><span class="nb">puts</span><span class="w"> </span><span class="no">STDIN</span><span class="o">.</span><span class="n">read</span><span class="o">.</span><span class="n">strip</span><span class="o">*</span><span class="mi">2</span><span class="p">;</span><span class="w"> </span><span class="nb">exit</span><span class="si">}</span><span class="s2">\</span>
+<span class="s2">&quot;</span></code></pre></div>
+<p>Ruby evaluates the <code>#{...}</code> interpolation while constructing the string. <code>STDIN.read.strip</code> reads the token and drops the newline, <code>*2</code> duplicates it, <code>puts</code> prints it, and <code>exit</code> terminates the process immediately. Ruby has already won before reading the rest. The remainder still has to be syntactically valid, because Ruby parses the whole program before executing it: it is, since the strings opened by <code>q='''...</code> and <code>r="..."</code> close properly and the <code>1//...</code> expressions are valid.</p>
+<h3 id="en-bash">Bash</h3>
+<p>In Bash, line 1 opens a double-quoted string; the trailing <code>\</code> is a line continuation inside the string. Line 2 contains <code>";</code>, so the quote closes the string and the semicolon ends the command. Bash then tries to execute the string contents (<code>#{puts ...}</code>) as a command name, which does not exist; it writes an error to <code>stderr</code>, which the server ignores, and moves on.</p>
+<p>Line 3 then runs several statements:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nv">x</span><span class="o">=</span><span class="m">1</span><span class="p">;</span><span class="m">1</span>//1/x<span class="p">;</span><span class="w"> </span><span class="nv">q</span><span class="o">=</span><span class="s1">&#39;&#39;&#39;xy&#39;</span><span class="p">;</span><span class="w"> </span><span class="nv">r</span><span class="o">=</span><span class="s2">&quot;</span></code></pre></div>
+<p>Bash reads the assignment <code>x=1</code>, a nonexistent command <code>1//1/x</code> (another <code>stderr</code> error), the assignment <code>q='''xy'</code> (the first two <code>'</code> form an empty string followed by the single-quoted string <code>xy</code>), and then <code>r="</code>, which opens a multiline double-quoted string. That string swallows lines 4 through 7 up to the next double quote. On line 7:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="m">1</span>//1#<span class="s2">&quot;; echo 16; exit # /</span></code></pre></div>
+<p>The <code>"</code> closes the string for <code>r=...</code>; Bash performs the assignment, then executes <code>echo 16</code> writing <code>16</code> to <code>stdout</code>, then <code>exit</code> terminating the shell. The trailing <code># /</code> is a comment. Why is <code>16</code> always the right answer? Because <code>server.py</code> builds the token from one leading letter plus fifteen alphanumeric characters:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">token</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">string</span><span class="o">.</span><span class="n">ascii_lowercase</span><span class="p">)</span> <span class="o">+</span> <span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+    <span class="n">random</span><span class="o">.</span><span class="n">choices</span><span class="p">(</span><span class="n">string</span><span class="o">.</span><span class="n">ascii_lowercase</span> <span class="o">+</span> <span class="n">string</span><span class="o">.</span><span class="n">digits</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">15</span><span class="p">))</span></code></pre></div>
+<p>That is 1 + 15 = 16 characters, and the following <code>random.sample</code> preserves the length.</p>
+<h3 id="en-python-3">Python 3</h3>
+<p>For Python, lines 1 and 2 form a plain continued string expression with no effect: <code>#{...}</code> is not an interpolation. On line 3:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">x</span><span class="o">=</span><span class="mi">1</span><span class="p">;</span><span class="mi">1</span><span class="o">//</span><span class="mi">1</span><span class="o">/</span><span class="n">x</span><span class="p">;</span> <span class="n">q</span><span class="o">=</span><span class="s1">&#39;&#39;&#39;xy&#39;; r=&quot;</span>
+<span class="s1">...</span></code></pre></div>
+<p>Python executes <code>x=1</code>, then <code>1//1/x</code> (valid), then reaches <code>q='''</code>, which opens a triple-single-quoted string. That string spans everything up to line 6. On that line:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="mi">1</span><span class="o">//</span><span class="p">;</span><span class="s1">&#39;&#39;&#39; ; import sys; print(sys.stdin.read().strip()[::-1])</span></code></pre></div>
+<p>The <code>'''</code> closes the triple-quoted string; everything before it belongs to the string, and Python continues with <code>import sys; print(sys.stdin.read().strip()[::-1])</code>. The token is read, stripped of its newline and printed backwards. Line 7 begins with <code>1//1</code> followed by <code>#</code>, starting a Python comment that hides the rest of the line, including the <code>"</code> that closed the Bash and Ruby string.</p>
+<h3 id="en-nodejs">Node.js</h3>
+<p>For JavaScript, lines 1 and 2 are a continued string with no effect (the <code>#{...}</code> interpolation is just text). Line 3:</p>
+<div class="code-block" data-lang="javascript"><div class="code-head"><span class="code-lang">javascript</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nx">x</span><span class="o">=</span><span class="mf">1</span><span class="p">;</span><span class="mf">1</span><span class="c1">//1/x; q=&#39;&#39;&#39;xy&#39;; r=&quot;</span></code></pre></div>
+<p>JavaScript reads <code>x=1;1</code>, then encounters <code>//</code>: a line comment swallowing the rest of line 3. Line 4 is then executed as written:</p>
+<div class="code-block" data-lang="javascript"><div class="code-head"><span class="code-lang">javascript</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">require</span><span class="p">(</span><span class="s1">&#39;fs&#39;</span><span class="p">).</span><span class="nx">readFileSync</span><span class="p">(</span><span class="mf">0</span><span class="p">,</span><span class="s1">&#39;utf8&#39;</span><span class="p">).</span><span class="nx">trim</span><span class="p">().</span><span class="nx">toUpperCase</span><span class="p">());</span><span class="w"> </span><span class="err">/*</span></code></pre></div>
+<p>Node reads <code>stdin</code> through file descriptor <code>0</code>, trims the newline, uppercases the token and prints it. The trailing <code>/*</code> opens a block comment. Line 5:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>#*/</code></pre></div>
+<p>has the <code>#</code> inside the block comment, then <code>*/</code> closes it. Lines 6 and 7 both start with <code>1//</code>, so JavaScript sees the expression <code>1</code> followed by a line comment that hides the Python code and the Bash command. Node never trips over any foreign syntax.</p>
+<h2 id="en-testing-locally">Testing locally</h2>
+<p>Before sending anything to the service, we can reproduce all four runs with a test token:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nv">TOKEN</span><span class="o">=</span><span class="s1">&#39;qlfwoxd2clqc76ze&#39;</span>
+
+<span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;%s\n&#39;</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$TOKEN</span><span class="s2">&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>polyglot_payload.txt
+<span class="c1"># ez67cqlc2dxowflq</span>
+
+<span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;%s\n&#39;</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$TOKEN</span><span class="s2">&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>node<span class="w"> </span>polyglot_payload.txt
+<span class="c1"># QLFWOXD2CLQC76ZE</span>
+
+<span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;%s\n&#39;</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$TOKEN</span><span class="s2">&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>ruby<span class="w"> </span>polyglot_payload.txt
+<span class="c1"># qlfwoxd2clqc76zeqlfwoxd2clqc76ze</span>
+
+<span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;%s\n&#39;</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$TOKEN</span><span class="s2">&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>bash<span class="w"> </span>polyglot_payload.txt
+<span class="c1"># 16</span></code></pre></div>
+<p>We can also syntax-check each one without running the stream:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;import ast; ast.parse(open(&#39;polyglot_payload.txt&#39;).read()); print(&#39;python ok&#39;)&quot;</span>
+ruby<span class="w"> </span>-c<span class="w"> </span>polyglot_payload.txt
+bash<span class="w"> </span>-n<span class="w"> </span>polyglot_payload.txt
+<span class="c1"># Pour Node, copier en .js car --check refuse une extension inconnue :</span>
+cp<span class="w"> </span>polyglot_payload.txt<span class="w"> </span>/tmp/p.js<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>node<span class="w"> </span>--check<span class="w"> </span>/tmp/p.js</code></pre></div>
+<h2 id="en-sending-the-file-to-the-service">Sending the file to the service</h2>
+<p>The service prints <code>file (base64):</code>; all we have to do is send the payload encoded in base64. <code>solve.py</code> handles the TLS connection, submission and extraction of the flag from the response:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>python3<span class="w"> </span>challenges/misc/polyglot/solve.py<span class="w"> </span>&lt;host&gt;</code></pre></div>
+<p>The output observed during validation looks like this:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>token: 55qmo43r1vk3akko
+python3  -&gt; reversed
+node     -&gt; uppercase
+ruby     -&gt; twice
+bash     -&gt; length
+file (base64):
+
+  [v] python3  okka3kv1r34omq55
+  [v] node     55QMO43R1VK3AKKO
+  [v] ruby     55qmo43r1vk3akko55qmo43r1vk3akko
+  [v] bash     16
+
+[+] Everyone understood you: shellmates{0n3_f1l3_f0ur_t0ngu3s_r34l_p0lygl0t}</code></pre></div>
+<p>An early version of the payload used <code>$(...)</code> in Bash, with a redirection to <code>/proc/$$/fd/1</code> and a <code>kill -9 $$</code> to stop Bash from continuing into the rest of the file. It worked locally, but on the remote instance the Bash output came back empty: <code>/proc</code> access and subshell timing differed with the environment. The final version simply leaves Bash inside a multiline double-quoted string and closes it just before <code>echo 16; exit</code>, which is both more readable and more robust, with no dependency on <code>/proc</code> or a subshell.</p>
+<h2 id="en-the-complete-script">The complete script</h2>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Polyglot (misc, id 99) — solveur automatique.</span>
+
+<span class="sd">Le service exécute le MÊME fichier avec python3, node, ruby et bash, en lui</span>
+<span class="sd">passant sur stdin un token de 16 caractères ; chaque interpréteur doit produire</span>
+<span class="sd">une transformation différente :</span>
+<span class="sd">  python3 -&gt; token inversé</span>
+<span class="sd">  node    -&gt; token en MAJUSCULES</span>
+<span class="sd">  ruby    -&gt; token deux fois</span>
+<span class="sd">  bash    -&gt; longueur du token (toujours 16)</span>
+
+<span class="sd">Le fichier `polyglot_payload.txt` (à côté de ce script) est un polyglotte</span>
+<span class="sd">4 langages construit avec des délimiteurs de chaînes/commentaires propres à</span>
+<span class="sd">chaque langage. On le lit, on l&#39;envoie en base64 au service TLS et on récupère</span>
+<span class="sd">le flag.</span>
+
+<span class="sd">Usage : python3 solve.py &lt;host&gt;   (host donné par docker_status, port 443 TLS)</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ssl</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="n">HOST</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;HOST&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">HOST</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;Usage: solve.py &lt;host&gt;&quot;</span><span class="p">)</span>
+<span class="n">PORT</span> <span class="o">=</span> <span class="mi">443</span>
+
+<span class="n">PAYLOAD_PATH</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)),</span> <span class="s2">&quot;polyglot_payload.txt&quot;</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">payload</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">PAYLOAD_PATH</span><span class="p">,</span> <span class="s2">&quot;rb&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">4096</span>
+    <span class="n">ctx</span> <span class="o">=</span> <span class="n">ssl</span><span class="o">.</span><span class="n">create_default_context</span><span class="p">()</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">wrap_socket</span><span class="p">(</span><span class="n">socket</span><span class="o">.</span><span class="n">create_connection</span><span class="p">((</span><span class="n">HOST</span><span class="p">,</span> <span class="n">PORT</span><span class="p">),</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">15</span><span class="p">),</span> <span class="n">server_hostname</span><span class="o">=</span><span class="n">HOST</span><span class="p">)</span>
+    <span class="n">s</span><span class="o">.</span><span class="n">settimeout</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+
+    <span class="n">banner</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;&quot;</span>
+    <span class="k">while</span> <span class="sa">b</span><span class="s2">&quot;file (base64):&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">banner</span><span class="p">:</span>
+        <span class="n">chunk</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">recv</span><span class="p">(</span><span class="mi">4096</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">chunk</span><span class="p">:</span>
+            <span class="k">break</span>
+        <span class="n">banner</span> <span class="o">+=</span> <span class="n">chunk</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">banner</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">errors</span><span class="o">=</span><span class="s2">&quot;replace&quot;</span><span class="p">))</span>
+
+    <span class="n">s</span><span class="o">.</span><span class="n">sendall</span><span class="p">(</span><span class="n">base64</span><span class="o">.</span><span class="n">b64encode</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span> <span class="o">+</span> <span class="sa">b</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;&quot;</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">chunk</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">recv</span><span class="p">(</span><span class="mi">4096</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">chunk</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="n">out</span> <span class="o">+=</span> <span class="n">chunk</span>
+        <span class="k">except</span> <span class="n">socket</span><span class="o">.</span><span class="n">timeout</span><span class="p">:</span>
+            <span class="k">break</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">errors</span><span class="o">=</span><span class="s2">&quot;replace&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;shellmates\{[^}]+\}&quot;</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">m</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;FLAG:&quot;</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;Flag introuvable dans la réponse&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<h2 id="en-the-flag">The flag</h2>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{0n3_f1l3_f0ur_t0ngu3s_r34l_p0lygl0t}</code></pre></div>
       </div>
 
       <div class="article-end">

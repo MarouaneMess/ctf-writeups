@@ -93,8 +93,7 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#1-looking-at-the-source">1. Looking at the source</a></li><li><a href="#2-the-flag-service">2. The flag service</a></li><li><a href="#3-first-idea-ssrf-straight-to-the-flag-service">3. First idea: SSRF straight to the flag service</a></li><li><a href="#4-dead-end-header-injection-through-the-url">4. Dead end: header injection through the URL</a></li><li><a href="#5-the-actual-bug-deepmerge">5. The actual bug: deepMerge</a></li><li><a href="#6-why-the-form-encoded-attempt-failed">6. Why the form-encoded attempt failed</a></li><li><a href="#7-json-keeps-constructor-and-prototype">7. JSON keeps constructor and prototype</a></li><li><a href="#8-how-that-becomes-a-request-header">8. How that becomes a request header</a></li><li><a href="#9-putting-the-payload-together">9. Putting the payload together</a></li><li><a href="#10-local-reproduction">10. Local reproduction</a></li><li><a href="#11-running-it-against-the-instance">11. Running it against the instance</a></li><li><a href="#12-summary">12. Summary</a><ul class="toc-list"><li><a href="#fixes">Fixes</a></li></ul></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <ul class="toc-list"><li><a href="#1-looking-at-the-source">1. Looking at the source</a></li><li><a href="#2-the-flag-service">2. The flag service</a></li><li><a href="#3-first-idea-ssrf-straight-to-the-flag-service">3. First idea: SSRF straight to the flag service</a></li><li><a href="#4-dead-end-header-injection-through-the-url">4. Dead end: header injection through the URL</a></li><li><a href="#5-the-actual-bug-deepmerge">5. The actual bug: deepMerge</a></li><li><a href="#6-why-the-form-encoded-attempt-failed">6. Why the form-encoded attempt failed</a></li><li><a href="#7-json-keeps-constructor-and-prototype">7. JSON keeps constructor and prototype</a></li><li><a href="#8-how-that-becomes-a-request-header">8. How that becomes a request header</a></li><li><a href="#9-putting-the-payload-together">9. Putting the payload together</a></li><li><a href="#10-local-reproduction">10. Local reproduction</a></li><li><a href="#11-running-it-against-the-instance">11. Running it against the instance</a></li><li><a href="#12-summary">12. Summary</a><ul class="toc-list"><li><a href="#fixes">Fixes</a></li></ul></li></ul><a class="toc-top" href="#top">Back to top ↑</a>
   </div>
 </aside>
     <article class="prose" id="article">
@@ -112,7 +111,7 @@
   </div>
 </div>
       <div class="article-body">
-      <blockquote>
+<blockquote>
 <p>Alerty is a small app. You write an alert, and it sends the alert to a
 Discord chat. The team says the app does nothing else.</p>
 </blockquote>

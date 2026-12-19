@@ -79,9 +79,10 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>TrickyTricks</h1>
-      <p class="article-deck">Anti-debug et section .tricky chiffrée : la clé RC4 dérive du champ NAME de /etc/os-release (Bazzite) et déchiffre flag.enc.</p>
+      <p class="article-deck" data-lang-deck="fr">Anti-debug et section .tricky chiffrée : la clé RC4 dérive du champ NAME de /etc/os-release (Bazzite) et déchiffre flag.enc.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>We have a 64-bit Linux executable TrickyTricks and a 38-byte flag.enc file. When run, the binary asks for some text and writes a flag.enc file: it is an encryptor. So the provided flag.enc was produced by this program on the…</p>
       <div class="article-meta">
-        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>8 min read</span>
         <span class="meta-item">challenge by <strong>H4ds</strong></span>
         <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       </div>
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#1-contexte-et-enonce">1. Contexte et énoncé</a></li><li><a href="#2-premieres-observations">2. Premières observations</a><ul class="toc-list"><li><a href="#anti-debug">Anti-debug</a></li></ul></li><li><a href="#3-dechiffrer-la-section-tricky">3. Déchiffrer la section .tricky</a></li><li><a href="#4-que-fait-reellement-le-binaire">4. Que fait réellement le binaire ?</a><ul class="toc-list"><li><a href="#41-ce-que-fait-0x3bda">4.1 Ce que fait 0x3bda</a></li></ul></li><li><a href="#5-retrouver-le-name-de-la-distribution">5. Retrouver le NAME de la distribution</a></li><li><a href="#6-resolution-et-verification">6. Résolution et vérification</a></li><li><a href="#7-lecons-erreurs-de-debutant">7. Leçons / erreurs de débutant</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#un-elf-qui-naime-pas-etre-observe">Un ELF qui n&rsquo;aime pas être observé</a></li><li><a href="#deplier-la-section-tricky">Déplier la section .tricky</a></li><li><a href="#sha-256-de-etcos-release-puis-rc4">SHA-256 de /etc/os-release, puis RC4</a></li><li><a href="#lindice-du-gamingpad-mene-a-bazzite">L&rsquo;indice du gamingpad mène à Bazzite</a></li><li><a href="#le-script-de-resolution">Le script de résolution</a></li><li><a href="#le-flag">Le flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-an-elf-that-does-not-like-being-watched">An ELF that does not like being watched</a></li><li><a href="#en-unfolding-the-tricky-section">Unfolding the .tricky section</a></li><li><a href="#en-sha-256-of-etcos-release-then-rc4">SHA-256 of /etc/os-release, then RC4</a></li><li><a href="#en-the-gamingpad-hint-points-to-bazzite">The gamingpad hint points to Bazzite</a></li><li><a href="#en-the-solution-script">The solution script</a></li><li><a href="#en-the-flag">The flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#1-contexte-et-enonce">1. Contexte et énoncé</a></li><li><a href="#2-premieres-observations">2. Premières observations</a><ul class="toc-list"><li><a href="#anti-debug">Anti-debug</a></li></ul></li><li><a href="#3-dechiffrer-la-section-tricky">3. Déchiffrer la section .tricky</a></li><li><a href="#4-que-fait-reellement-le-binaire">4. Que fait réellement le binaire ?</a><ul class="toc-list"><li><a href="#41-ce-que-fait-0x3bda">4.1 Ce que fait 0x3bda</a></li></ul></li><li><a href="#5-retrouver-le-name-de-la-distribution">5. Retrouver le NAME de la distribution</a></li><li><a href="#6-resolution-et-verification">6. Résolution et vérification</a></li><li><a href="#7-lecons-erreurs-de-debutant">7. Leçons / erreurs de débutant</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#un-elf-qui-naime-pas-etre-observe">Un ELF qui n&rsquo;aime pas être observé</a></li><li><a href="#deplier-la-section-tricky">Déplier la section .tricky</a></li><li><a href="#sha-256-de-etcos-release-puis-rc4">SHA-256 de /etc/os-release, puis RC4</a></li><li><a href="#lindice-du-gamingpad-mene-a-bazzite">L&rsquo;indice du gamingpad mène à Bazzite</a></li><li><a href="#le-script-de-resolution">Le script de résolution</a></li><li><a href="#le-flag">Le flag</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-an-elf-that-does-not-like-being-watched">An ELF that does not like being watched</a></li><li><a href="#en-unfolding-the-tricky-section">Unfolding the .tricky section</a></li><li><a href="#en-sha-256-of-etcos-release-then-rc4">SHA-256 of /etc/os-release, then RC4</a></li><li><a href="#en-the-gamingpad-hint-points-to-bazzite">The gamingpad hint points to Bazzite</a></li><li><a href="#en-the-solution-script">The solution script</a></li><li><a href="#en-the-flag">The flag</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,151 +111,322 @@
     <button class="flag-copy" type="button" data-copy="shellmates{4n07h3r_7r1ck_up_my_sl33v3}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <ul>
-<li><strong>ID</strong> : 65</li>
-<li><strong>Catégorie</strong> : Reverse</li>
-<li><strong>Auteur</strong> : H4ds</li>
-<li><strong>Fichiers fournis</strong> : <code>TrickyTricks</code> (ELF x86-64 strippé), <code>flag.enc</code> (38 octets)</li>
-<li><strong>Flag</strong> : <code>shellmates{4n07h3r_7r1ck_up_my_sl33v3}</code></li>
-</ul>
-<hr>
-<h2 id="1-contexte-et-enonce">1. Contexte et énoncé</h2>
+      <div class="article-body" data-lang-body="fr">
 <blockquote>
 <p><em>This binary encrypts my gamingpad. Can you reveal what it really does?</em></p>
 </blockquote>
-<p>On dispose d&rsquo;un exécutable Linux 64 bits <code>TrickyTricks</code> et d&rsquo;un fichier <code>flag.enc</code> de 38 octets. Le binaire, quand on le lance, demande un texte et écrit un fichier <code>flag.enc</code> : c&rsquo;est donc un chiffreur. Le flag fourni a été chiffré par ce programme sur la machine de l&rsquo;auteur. Il faut retrouver la méthode et déchiffrer <code>flag.enc</code>.</p>
-<p>Petit détail de l&rsquo;énoncé : « my <strong>gamingpad</strong> ». C&rsquo;est probablement un indice sur la distribution Linux de l&rsquo;auteur (une distribution orientée gaming). On y reviendra.</p>
-<hr>
-<h2 id="2-premieres-observations">2. Premières observations</h2>
+<p>On a un exécutable Linux 64 bits <code>TrickyTricks</code> et un fichier <code>flag.enc</code> de 38 octets. Lancé, le binaire demande un texte et écrit un fichier <code>flag.enc</code> : c&rsquo;est un chiffreur. Le <code>flag.enc</code> fourni a donc été produit par ce programme sur la machine de l&rsquo;auteur, et il faut retrouver la méthode pour le déchiffrer. Le mot « <strong>gamingpad</strong> » dans l&rsquo;énoncé n&rsquo;est probablement pas décoratif : il pourrait bien désigner une distribution Linux orientée jeu. On y reviendra.</p>
+<h2 id="un-elf-qui-naime-pas-etre-observe">Un ELF qui n&rsquo;aime pas être observé</h2>
+<p>Premier réflexe, on regarde le binaire :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>file<span class="w"> </span>TrickyTricks
 readelf<span class="w"> </span>-S<span class="w"> </span>-W<span class="w"> </span>TrickyTricks
 strings<span class="w"> </span>-a<span class="w"> </span>TrickyTricks<span class="w"> </span><span class="p">|</span><span class="w"> </span>head</code></pre></div>
-<p>Le binaire est un ELF PIE strippé, avec pas mal d&rsquo;imports inhabituels pour un simple chiffreur :</p>
+<p>C&rsquo;est un ELF PIE strippé, avec des imports assez inhabituels pour un simple chiffreur :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>ptrace, fork, socketpair, pthread_create, pthread_mutex_lock,
 pthread_join, prctl, getppid, raise, nanosleep, clock_gettime,
 mprotect, sysconf</code></pre></div>
-<p>Et surtout une section étonnante dans la table des sections :</p>
+<p>Et surtout, la table des sections contient une entrée étonnante :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[17] tricky    PROGBITS    0x35c4    0x35c4    0xa9d    AX</code></pre></div>
-<p>Une section exécutable nommée <code>tricky</code>, de <code>0xa9d</code> octets, à l&rsquo;adresse <code>0x35c4</code>, avec une apparence de données aléatoires (entropie élevée). C&rsquo;est clairement du code chiffré, déchiffré à l&rsquo;exécution.</p>
-<h3 id="anti-debug">Anti-debug</h3>
-<p>Si on lance le binaire sous <code>strace</code> ou <code>gdb</code>, on tombe vite sur :</p>
+<p>Une section exécutable nommée <code>tricky</code>, de <code>0xa9d</code> octets, à l&rsquo;adresse <code>0x35c4</code>, dont le contenu ressemble à des données à haute entropie. Tout indique du code chiffré, déchiffré seulement à l&rsquo;exécution. Ce n&rsquo;est pas une surprise de voir <code>mprotect</code> dans les imports.</p>
+<p>Si on tente de lancer le binaire sous <code>strace</code> ou <code>gdb</code>, on tombe rapidement sur :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>No tracing allowed!</code></pre></div>
-<p>La fonction <code>main</code> (à <code>0x2620</code>) appelle une grosse fonction à <code>0x3110</code> qui :</p>
-<ul>
-<li>crée une <code>socketpair</code>,</li>
-<li>fait un <code>fork</code>,</li>
-<li>utilise <code>ptrace(PTRACE_TRACEME)</code> dans l&rsquo;enfant,</li>
-<li>vérifie <code>getppid()</code>, <code>prctl(PR_SET_PDEATHSIG, SIGKILL)</code>, <code>raise(SIGSTOP)</code> etc.,</li>
-<li>surveille <code>/proc/self/status</code> (on retrouve les chaînes chiffrées <code>TracerPid:</code>),</li>
-<li>joue avec <code>clock_gettime</code>/<code>nanosleep</code> pour détecter un ralentissement dû à un debugger.</li>
-</ul>
-<p>En revanche, lancé normalement, le programme fonctionne :</p>
+<p>La fonction <code>main</code> (à <code>0x2620</code>) appelle une grosse routine à <code>0x3110</code> qui met en place tout un attirail anti-debug : création d&rsquo;une <code>socketpair</code>, <code>fork</code>, <code>ptrace(PTRACE_TRACEME)</code> dans l&rsquo;enfant, vérification de <code>getppid()</code>, <code>prctl(PR_SET_PDEATHSIG, SIGKILL)</code>, <code>raise(SIGSTOP)</code>, surveillance de <code>/proc/self/status</code> (on retrouve la chaîne chiffrée <code>TracerPid:</code>), et même des mesures de temps avec <code>clock_gettime</code>/<code>nanosleep</code> pour repérer un ralentissement dû à un débogueur. En revanche, exécuté normalement, le programme se comporte bien :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>cp<span class="w"> </span>TrickyTricks<span class="w"> </span>/tmp/.../TrickyTricks<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>chmod<span class="w"> </span>+x<span class="w"> </span>TrickyTricks
 <span class="nb">cd</span><span class="w"> </span>/tmp/...<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;AAAA&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>./TrickyTricks
 <span class="c1"># Enter text: Encrypted text written to flag.enc</span>
 <span class="c1"># hexdump flag.enc =&gt; 1e79aac6</span></code></pre></div>
-<p>Pas besoin de combattre l&rsquo;anti-debug : toute la partie utile est dans la section <code>.tricky</code> déchiffrée par le programme lui-même.</p>
-<hr>
-<h2 id="3-dechiffrer-la-section-tricky">3. Déchiffrer la section <code>.tricky</code></h2>
-<p>Dans le code non chiffré (<code>.text</code>), la fonction à <code>0x3500</code> fait exactement ceci :</p>
-<ol>
-<li>vérifie un « magic » dans <code>.data</code> (<code>0xc0ffee00d15ea5ed</code>) pour ne s&rsquo;exécuter qu&rsquo;une fois ;</li>
-<li><code>sysconf(_SC_PAGESIZE)</code> puis <code>mprotect</code> pour rendre la page de <code>.tricky</code> lisible/écrite/exécutable ;</li>
-<li>parcourt les <code>0x4061 - 0x35c4 = 0xa9d</code> octets à partir de <code>0x35c4</code> et applique :</li>
-</ol>
+<p>On n&rsquo;a pas besoin de livrer bataille à l&rsquo;anti-debug : toute la logique utile est dans la section <code>.tricky</code>, que le programme déchiffre lui-même.</p>
+<h2 id="deplier-la-section-tricky">Déplier la section .tricky</h2>
+<p>Dans le code non chiffré (<code>.text</code>), la fonction à <code>0x3500</code> fait exactement ce qu&rsquo;on soupçonnait. Elle vérifie d&rsquo;abord un « magic » dans <code>.data</code> (<code>0xc0ffee00d15ea5ed</code>) pour ne s&rsquo;exécuter qu&rsquo;une seule fois, puis appelle <code>sysconf(_SC_PAGESIZE)</code> et <code>mprotect</code> pour rendre la page de <code>.tricky</code> lisible, écrite et exécutable. Elle parcourt ensuite les <code>0x4061 - 0x35c4 = 0xa9d</code> octets à partir de <code>0x35c4</code> et applique :</p>
 <div class="code-block" data-lang="c"><div class="code-head"><span class="code-lang">c</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mh">0xa9d</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
 <span class="w">    </span><span class="n">buf</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">^=</span><span class="w"> </span><span class="p">(</span><span class="n">key</span><span class="p">[</span><span class="n">i</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0x0f</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0xff</span><span class="p">;</span></code></pre></div>
-<p>où <code>key</code> est la constante de 16 octets située en <code>.rodata</code> à <code>0x5200</code> :</p>
+<p>La <code>key</code> est une constante de 16 octets située dans <code>.rodata</code> à <code>0x5200</code> :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>9e 37 79 b9 7f 15 2c 81 4a d0 6e 28 af 1c 63 b5</code></pre></div>
-<ol start="4">
-<li>remet la page en lecture/exécution et efface le magic.</li>
-</ol>
-<p>On peut reproduire ça hors ligne en Python (c&rsquo;est ce que fait <code>solve.py</code>) et obtenir un code x86-64 tout à fait lisible. La section déchiffrée contient notamment le désassemblage de la vraie logique du challenge.</p>
-<hr>
-<h2 id="4-que-fait-reellement-le-binaire">4. Que fait réellement le binaire ?</h2>
-<p>Une fois <code>.tricky</code> déchiffrée, on voit que le « main » réel est à <code>0x3903</code> (c&rsquo;est le pointeur passé à la fonction <code>0x3110</code> au moment de l&rsquo;appel <code>call r14</code>). En résumé, il fait :</p>
+<p>La fonction remet ensuite la page en lecture/exécution et efface le magic. On peut reproduire cette boucle hors ligne en Python, et on obtient un code x86-64 parfaitement lisible.</p>
+<h2 id="sha-256-de-etcos-release-puis-rc4">SHA-256 de /etc/os-release, puis RC4</h2>
+<p>Une fois <code>.tricky</code> déchiffrée, le vrai « main » apparaît à <code>0x3903</code> (c&rsquo;est le pointeur passé à la routine <code>0x3110</code> au moment du <code>call r14</code>). Voici ce qu&rsquo;il fait, dans l&rsquo;ordre :</p>
 <ol>
-<li>Affiche <code>Enter text:</code> — la chaîne est stockée XORée par <code>0x3d</code> à <code>0x5068</code> ;</li>
-<li>Lit une ligne avec <code>getline</code> sur <code>stdin</code> ;</li>
-<li>Valide que l&rsquo;entrée est de l&rsquo;UTF-8 correct et retire <code>\n</code>/<code>\r</code> ;</li>
-<li>Appelle une fonction à <code>0x3bda</code> ;</li>
-<li>Calcule le SHA-256 du résultat de <code>0x3bda</code> (la fonction <code>0x3c39</code> est une implémentation complète de SHA-256 : padding, schedule, 64 rondes, constantes XORées dans <code>.rodata</code>) ;</li>
-<li>Chiffre le texte saisi avec <strong>RC4</strong> (fonction <code>0x3f6a</code> : KSA + PRGA classiques) en utilisant comme clé les 32 octets du SHA-256 ;</li>
-<li>Écrit le résultat dans <code>flag.enc</code> (le nom de fichier <code>flag.enc</code> est lui aussi XORé par <code>0x2e</code> à <code>0x5038</code>) ;</li>
-<li>Affiche <code>Encrypted text written to flag.enc\n</code> (XORé par <code>0x71</code> à <code>0x5040</code>).</li>
+<li>Il affiche <code>Enter text:</code> — la chaîne est stockée XORée par <code>0x3d</code> à <code>0x5068</code>.</li>
+<li>Il lit une ligne avec <code>getline</code> sur <code>stdin</code>.</li>
+<li>Il vérifie que l&rsquo;entrée est de l&rsquo;UTF-8 valide et retire <code>\n</code>/<code>\r</code>.</li>
+<li>Il appelle une fonction à <code>0x3bda</code>.</li>
+<li>Il calcule le SHA-256 du résultat de <code>0x3bda</code> : la fonction <code>0x3c39</code> est une implémentation complète de SHA-256 (padding, schedule, 64 rondes, constantes XORées dans <code>.rodata</code>).</li>
+<li>Il chiffre le texte saisi avec <strong>RC4</strong> (fonction <code>0x3f6a</code>, KSA + PRGA classiques) en prenant comme clé les 32 octets du SHA-256.</li>
+<li>Il écrit le résultat dans <code>flag.enc</code> (nom de fichier XORé par <code>0x2e</code> à <code>0x5038</code>).</li>
+<li>Il affiche <code>Encrypted text written to flag.enc\n</code> (XORé par <code>0x71</code> à <code>0x5040</code>).</li>
 </ol>
-<p>Le point crucial est donc la fonction <code>0x3bda</code>.</p>
-<h3 id="41-ce-que-fait-0x3bda">4.1 Ce que fait <code>0x3bda</code></h3>
-<p>Elle déchiffre une chaîne de 15 octets à <code>0x50c0</code> avec XOR <code>0x6b</code> :</p>
+<p>Tout repose donc sur <code>0x3bda</code>. Cette fonction déchiffre une chaîne de 15 octets à <code>0x50c0</code> avec un XOR <code>0x6b</code> :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>5d 17 06 11 5d 1d 01 5f 00 17 1e 17 13 01 17  XOR 0x6b
 =&gt; &quot;/etc/os-release&quot;</code></pre></div>
-<p>Puis elle appelle <code>0x3a5f("/etc/os-release")</code>, qui :</p>
-<ul>
-<li>ouvre le fichier en <code>"rb"</code> ;</li>
-<li>lit tout son contenu ;</li>
-<li>appelle <code>0x391d</code> pour chercher la ligne <code>NAME=...</code> (la clé <code>"NAME"</code> est stockée XORée par <code>0x91</code> à <code>0x50b8</code>) ;</li>
-<li>retire les guillemets et les espaces ;</li>
-<li>renvoie une copie allouée de la valeur de <code>NAME</code>.</li>
-</ul>
-<p>Donc, sur la machine de l&rsquo;auteur :</p>
-<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>clé RC4 = SHA-256( valeur de NAME dans /etc/os-release )</code></pre></div>
-<p>Le chiffrement du fichier <code>flag.enc</code> est donc :</p>
-<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>flag.enc = RC4( clé = SHA-256(NAME), plaintext = flag )</code></pre></div>
-<p>Et comme RC4 est symétrique, pour déchiffrer il suffit de connaître le <code>NAME</code> utilisé.</p>
-<hr>
-<h2 id="5-retrouver-le-name-de-la-distribution">5. Retrouver le <code>NAME</code> de la distribution</h2>
-<p>Sur notre machine (Kali), <code>NAME="Kali GNU/Linux"</code>. On peut vérifier que notre compréhension de l&rsquo;algorithme est exacte : le binaire, lancé sur l&rsquo;entrée <code>AAAA</code>, produit <code>1e79aac6</code>. Or :</p>
+<p>Puis elle appelle <code>0x3a5f("/etc/os-release")</code>, qui ouvre le fichier en <code>"rb"</code>, lit tout son contenu, appelle <code>0x391d</code> pour trouver la ligne <code>NAME=...</code> (la clé <code>"NAME"</code> est stockée XORée par <code>0x91</code> à <code>0x50b8</code>), retire les guillemets et les espaces, et renvoie une copie allouée de la valeur de <code>NAME</code>.</p>
+<p>Sur la machine de l&rsquo;auteur, le chiffrement est donc :</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>clé RC4  = SHA-256( valeur de NAME dans /etc/os-release )
+flag.enc = RC4( clé, plaintext = flag )</code></pre></div>
+<p>Et comme RC4 est symétrique, il suffit de retrouver le <code>NAME</code> exact pour déchiffrer.</p>
+<h2 id="lindice-du-gamingpad-mene-a-bazzite">L&rsquo;indice du gamingpad mène à Bazzite</h2>
+<p>Sur notre machine (Kali), <code>/etc/os-release</code> donne <code>NAME="Kali GNU/Linux"</code>. On peut vérifier que le modèle est juste : le binaire, lancé sur l&rsquo;entrée <code>AAAA</code>, produit <code>1e79aac6</code>. Or :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">key</span> <span class="o">=</span> <span class="n">SHA256</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;Kali GNU/Linux&quot;</span><span class="p">)</span>
 <span class="n">RC4</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="sa">b</span><span class="s2">&quot;AAAA&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="s2">&quot;1e79aac6&quot;</span><span class="p">)</span></code></pre></div>
-<p>Ça matche parfaitement : le modèle est validé.</p>
-<p>Pour <code>flag.enc</code>, il faut trouver le <code>NAME</code> de la machine de l&rsquo;auteur. L&rsquo;énoncé parle de « gamingpad » : on teste donc les distributions Linux connues, en particulier celles orientées gaming :</p>
-<p><code>Bazzite</code>, <code>SteamOS</code>, <code>Nobara Linux</code>, <code>Garuda Linux</code>, <code>CachyOS</code>, <code>PikaOS</code>, <code>ChimeraOS</code>, etc., ainsi que les distributions classiques.</p>
-<p>Un script teste chaque candidat : <code>SHA-256(candidat)</code> → clé RC4 → déchiffrement de <code>flag.enc</code> → on regarde si le résultat est un texte imprimable commençant par <code>shellmates{</code>.</p>
-<p>Premier hit :</p>
+<p>Ça correspond parfaitement, le padding SHA-256 et le RC4 sont donc bien compris. Pour <code>flag.enc</code>, il faut retrouver le <code>NAME</code> de la machine de l&rsquo;auteur. L&rsquo;énoncé parle de « gamingpad » : on essaie les distributions connues, en particulier celles orientées jeu : <code>Bazzite</code>, <code>SteamOS</code>, <code>Nobara Linux</code>, <code>Garuda Linux</code>, <code>CachyOS</code>, <code>PikaOS</code>, <code>ChimeraOS</code>, etc., sans oublier les distributions plus classiques.</p>
+<p>Pour chaque candidat, on calcule <code>SHA-256(candidat)</code>, on déchiffre <code>flag.enc</code> avec RC4 et on regarde si le résultat est du texte imprimable commençant par <code>shellmates{</code>. Le premier hit est :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>NAME = &quot;Bazzite&quot;
 clé  = e56d9ba4f5551d07412cad70537c2cd696f3ac5949643828e2b70fae4633e0b2
 flag = shellmates{4n07h3r_7r1ck_up_my_sl33v3}</code></pre></div>
-<p>Bazzite est bien une distribution Linux « gaming » (image Fedora Atomic optimisée pour le jeu, notamment sur Steam Deck / PC de salon), ce qui colle parfaitement à l&rsquo;indice « gamingpad ».</p>
-<hr>
-<h2 id="6-resolution-et-verification">6. Résolution et vérification</h2>
-<p>Le script <code>solve.py</code> dans <code>challenges/Reverse/trickytricks/</code> :</p>
-<ol>
-<li>reproduit le déchiffrement de <code>.tricky</code> et écrit <code>tricky.dec.bin</code> pour inspection ;</li>
-<li>essaie la liste de distributions ;</li>
-<li>affiche le flag et vérifie par ré-encryption RC4 que l&rsquo;on retombe sur <code>flag.enc</code>.</li>
-</ol>
-<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nb">cd</span><span class="w"> </span>challenges/Reverse/trickytricks
-python3<span class="w"> </span>solve.py</code></pre></div>
-<p>Sortie :</p>
+<p>Bazzite est bien une distribution Linux orientée jeu (image Fedora Atomic optimisée pour le gaming, notamment sur Steam Deck et PC de salon), ce qui colle avec l&rsquo;indice « gamingpad ».</p>
+<h2 id="le-script-de-resolution">Le script de résolution</h2>
+<p>Le script <code>challenges/Reverse/trickytricks/solve.py</code> reproduit le déchiffrement de <code>.tricky</code> (et écrit <code>tricky.dec.bin</code> pour inspection éventuelle), essaie la liste de distributions, affiche le flag et vérifie par ré-encryption RC4 qu&rsquo;on retombe bien sur <code>flag.enc</code> :</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Solveur du challenge Reverse/trickytricks (id 65).</span>
+
+<span class="sd">Le binaire chiffre le texte saisi (RC4) et l&#39;écrit dans flag.enc.</span>
+<span class="sd">La clé RC4 est SHA-256 du champ NAME lu dans /etc/os-release sur la machine</span>
+<span class="sd">qui a chiffré le flag. L&#39;indice « gamingpad » pointe vers la distribution</span>
+<span class="sd">Linux orientée jeu « Bazzite ».</span>
+
+<span class="sd">Ce script :</span>
+<span class="sd">  1) déchiffre la section .tricky du binaire (auto-déchiffrement XOR au</span>
+<span class="sd">     démarrage) pour tracer l&#39;algorithme (facultatif, mais utile pour vérifier) ;</span>
+<span class="sd">  2) essaie une liste de distributions connues, calcule SHA-256(NAME) et</span>
+<span class="sd">     tente un RC4 sur flag.enc ;</span>
+<span class="sd">  3) affiche le flag dès qu&#39;un texte lisible commençant par shellmates{ sort.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
+
+<span class="n">HERE</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+<span class="n">BIN</span> <span class="o">=</span> <span class="n">HERE</span> <span class="o">/</span> <span class="s2">&quot;TrickyTricks&quot;</span>
+<span class="n">ENC</span> <span class="o">=</span> <span class="n">HERE</span> <span class="o">/</span> <span class="s2">&quot;flag.enc&quot;</span>
+
+<span class="n">CANDIDATE_OS_NAMES</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="c1"># Distributions orientées gaming / desktop</span>
+    <span class="s2">&quot;Bazzite&quot;</span><span class="p">,</span> <span class="s2">&quot;SteamOS&quot;</span><span class="p">,</span> <span class="s2">&quot;Nobara Linux&quot;</span><span class="p">,</span> <span class="s2">&quot;Garuda Linux&quot;</span><span class="p">,</span> <span class="s2">&quot;CachyOS&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;PikaOS Linux&quot;</span><span class="p">,</span> <span class="s2">&quot;Athena OS&quot;</span><span class="p">,</span> <span class="s2">&quot;ChimeraOS&quot;</span><span class="p">,</span> <span class="s2">&quot;Drauger OS&quot;</span><span class="p">,</span>
+    <span class="c1"># Grandes distributions</span>
+    <span class="s2">&quot;Ubuntu&quot;</span><span class="p">,</span> <span class="s2">&quot;Debian GNU/Linux&quot;</span><span class="p">,</span> <span class="s2">&quot;Kali GNU/Linux&quot;</span><span class="p">,</span> <span class="s2">&quot;Arch Linux&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;Fedora Linux&quot;</span><span class="p">,</span> <span class="s2">&quot;Linux Mint&quot;</span><span class="p">,</span> <span class="s2">&quot;Pop!_OS&quot;</span><span class="p">,</span> <span class="s2">&quot;Manjaro Linux&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;EndeavourOS&quot;</span><span class="p">,</span> <span class="s2">&quot;Alpine Linux&quot;</span><span class="p">,</span> <span class="s2">&quot;openSUSE Tumbleweed&quot;</span><span class="p">,</span> <span class="s2">&quot;openSUSE Leap&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;Void&quot;</span><span class="p">,</span> <span class="s2">&quot;NixOS&quot;</span><span class="p">,</span> <span class="s2">&quot;Gentoo&quot;</span><span class="p">,</span> <span class="s2">&quot;MX Linux&quot;</span><span class="p">,</span> <span class="s2">&quot;Parrot GNU/Linux&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;Artix Linux&quot;</span><span class="p">,</span> <span class="s2">&quot;Slackware&quot;</span><span class="p">,</span> <span class="s2">&quot;Solus&quot;</span><span class="p">,</span> <span class="s2">&quot;Kubuntu&quot;</span><span class="p">,</span> <span class="s2">&quot;Xubuntu&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;Lubuntu&quot;</span><span class="p">,</span> <span class="s2">&quot;elementary OS&quot;</span><span class="p">,</span> <span class="s2">&quot;Zorin OS&quot;</span><span class="p">,</span> <span class="s2">&quot;KDE neon&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;Rocky Linux&quot;</span><span class="p">,</span> <span class="s2">&quot;AlmaLinux&quot;</span><span class="p">,</span> <span class="s2">&quot;CentOS Stream&quot;</span><span class="p">,</span> <span class="s2">&quot;Red Hat Enterprise Linux&quot;</span><span class="p">,</span>
+<span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">rc4</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+    <span class="n">S</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">256</span><span class="p">))</span>
+    <span class="n">j</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">256</span><span class="p">):</span>
+        <span class="n">j</span> <span class="o">=</span> <span class="p">(</span><span class="n">j</span> <span class="o">+</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">key</span><span class="p">[</span><span class="n">i</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">key</span><span class="p">)])</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>
+        <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">S</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">S</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+        <span class="n">i</span> <span class="o">=</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>
+        <span class="n">j</span> <span class="o">=</span> <span class="p">(</span><span class="n">j</span> <span class="o">+</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>
+        <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">S</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">S</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">b</span> <span class="o">^</span> <span class="n">S</span><span class="p">[(</span><span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">S</span><span class="p">[</span><span class="n">j</span><span class="p">])</span> <span class="o">&amp;</span> <span class="mh">0xFF</span><span class="p">])</span>
+    <span class="k">return</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">decrypt_tricky_section</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Reproduit le déchiffrement runtime de la section .tricky (offset 0x35c4).&quot;&quot;&quot;</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">(</span><span class="n">BIN</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">())</span>
+    <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="mh">0x35C4</span><span class="p">,</span> <span class="mh">0x4061</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="n">d</span><span class="p">[</span><span class="mh">0x5200</span><span class="p">:</span><span class="mh">0x5210</span><span class="p">]</span>  <span class="c1"># constante .rodata utilisée par la fonction 0x3500</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">end</span> <span class="o">-</span> <span class="n">start</span><span class="p">):</span>
+        <span class="n">d</span><span class="p">[</span><span class="n">start</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span> <span class="o">^=</span> <span class="p">(</span><span class="n">key</span><span class="p">[</span><span class="n">i</span> <span class="o">&amp;</span> <span class="mh">0xF</span><span class="p">]</span> <span class="o">+</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">HERE</span> <span class="o">/</span> <span class="s2">&quot;tricky.dec.bin&quot;</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">])</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] section .tricky déchiffrée -&gt; </span><span class="si">{</span><span class="n">out</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;(</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">])</span><span class="si">}</span><span class="s2"> octets, &#39;Enter text:&#39; visible dedans)&quot;</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">decrypt_tricky_section</span><span class="p">()</span>
+    <span class="n">ct</span> <span class="o">=</span> <span class="n">ENC</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">CANDIDATE_OS_NAMES</span><span class="p">:</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">name</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span>
+        <span class="n">pt</span> <span class="o">=</span> <span class="n">rc4</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">ct</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">pt</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;shellmates{&quot;</span><span class="p">)</span> <span class="ow">and</span> <span class="n">pt</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;}&quot;</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span>
+            <span class="mi">32</span> <span class="o">&lt;=</span> <span class="n">b</span> <span class="o">&lt;</span> <span class="mi">127</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">pt</span>
+        <span class="p">):</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] NAME /etc/os-release trouvé : </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] clé RC4 (SHA-256)           : </span><span class="si">{</span><span class="n">key</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] FLAG                        : </span><span class="si">{</span><span class="n">pt</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="c1"># Vérification par recoupement</span>
+            <span class="k">assert</span> <span class="n">rc4</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">pt</span><span class="p">)</span> <span class="o">==</span> <span class="n">ct</span>
+            <span class="k">return</span>
+    <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;Aucune distribution candidate n&#39;a fonctionné&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<p>Son exécution donne :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[*] section .tricky déchiffrée -&gt; tricky.dec.bin (2717 octets, &#39;Enter text:&#39; visible dedans)
 [*] NAME /etc/os-release trouvé : &#39;Bazzite&#39;
 [*] clé RC4 (SHA-256)           : e56d9ba4f5551d07412cad70537c2cd696f3ac5949643828e2b70fae4633e0b2
 [+] FLAG                        : shellmates{4n07h3r_7r1ck_up_my_sl33v3}</code></pre></div>
-<p>Vérifications par recoupement :</p>
-<ul>
-<li>le déchiffrement avec <code>SHA-256("Bazzite")</code> donne un texte parfaitement lisible au format <code>shellmates{...}</code> ;</li>
-<li>le ré-encryptage RC4 redonne exactement les 38 octets de <code>flag.enc</code> ;</li>
-<li>l&rsquo;implémentation Python (SHA-256 + RC4) reproduit à l&rsquo;octet près la sortie du vrai binaire sur notre machine (<code>Kali GNU/Linux</code> + <code>AAAA</code> → <code>1e79aac6</code>).</li>
-</ul>
-<p>Flag final :</p>
+<p>Trois recoupements confirment le résultat : le déchiffrement avec <code>SHA-256("Bazzite")</code> donne un texte lisible au format <code>shellmates{...}</code>, le ré-encryptage RC4 redonne exactement les 38 octets de <code>flag.enc</code>, et l&rsquo;implémentation Python reproduit à l&rsquo;octet près la sortie du vrai binaire sur notre machine (<code>Kali GNU/Linux</code> + <code>AAAA</code> → <code>1e79aac6</code>).</p>
+<h2 id="le-flag">Le flag</h2>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{4n07h3r_7r1ck_up_my_sl33v3}</code></pre></div>
-<hr>
-<h2 id="7-lecons-erreurs-de-debutant">7. Leçons / erreurs de débutant</h2>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
 <ul>
-<li><strong>L&rsquo;anti-debug n&rsquo;est pas le chiffrement</strong> : <code>ptrace</code>, <code>TracerPid</code>, timers… tout ça protège l&rsquo;exécution, mais la section <code>.tricky</code> est déchiffrée par une simple boucle XOR qu&rsquo;on peut reproduire statiquement en 5 lignes. Identifier une section exécutable « bizarre » et la fonction <code>mprotect</code> associée fait gagner beaucoup de temps.</li>
-<li><strong>Ne pas lancer le binaire sous <code>strace</code>/<code>gdb</code> sans réfléchir</strong> : ici ça déclenche <code>No tracing allowed!</code>. On peut tout de même exécuter le binaire normalement pour observer les entrées/sorties, et faire le reste en statique.</li>
-<li><strong>Reconnaître les primitives crypto</strong> : la présence de <code>0x428a2f98</code>/constantes de rondes et d&rsquo;un schedule de message montre que <code>0x3c39</code> est SHA-256 ; le KSA/PRGA avec S-box de 256 octets montre que <code>0x3f6a</code> est RC4. Pas besoin de réinventer la roue.</li>
-<li><strong>La clé dépend de l&rsquo;environnement</strong> : le piège principal est de croire que SHA-256 porte directement sur le texte. Ici, c&rsquo;est SHA-256 du champ <code>NAME</code> de <code>/etc/os-release</code>. L&rsquo;indice « gaming » de l&rsquo;énoncé oriente vers Bazzite.</li>
-<li><strong>Attention aux guillemets/retours ligne</strong> de <code>/etc/os-release</code> : <code>NAME="Bazzite"</code> → la valeur utilisée est <code>Bazzite</code> sans guillemets (le parseur de <code>0x391d</code> les retire).</li>
-<li><strong>Vérifier son modèle</strong> : reproduire le chiffrement d&rsquo;une entrée connue avec son propre OS (<code>Kali GNU/Linux</code> → <code>1e79aac6</code>) permet de s&rsquo;assurer qu&rsquo;on a bien compris le padding SHA-256 et RC4 avant de brute-forcer les noms de distributions.</li>
+<li><strong>Files provided:</strong> <code>TrickyTricks</code> (stripped x86-64 ELF), <code>flag.enc</code> (38 bytes)</li>
 </ul>
-<p>Fichiers produits dans <code>challenges/Reverse/trickytricks/</code> :</p>
-<ul>
-<li><code>solve.py</code> : déchiffrement de section + brute-force des distributions + vérification ;</li>
-<li><code>tricky.dec.bin</code> : section <code>.tricky</code> déchiffrée (analyse) ;</li>
-<li><code>terminal_capture.txt</code> : trace de l&rsquo;exécution du solveur.</li>
-</ul>
+<blockquote>
+<p><em>This binary encrypts my gamingpad. Can you reveal what it really does?</em></p>
+</blockquote>
+<p>We have a 64-bit Linux executable <code>TrickyTricks</code> and a 38-byte <code>flag.enc</code> file. When run, the binary asks for some text and writes a <code>flag.enc</code> file: it is an encryptor. So the provided <code>flag.enc</code> was produced by this program on the author&rsquo;s machine, and we need to recover the method to decrypt it. The word &ldquo;<strong>gamingpad</strong>&rdquo; in the prompt is probably not decorative: it may well refer to a gaming-oriented Linux distribution. We will come back to that.</p>
+<h2 id="en-an-elf-that-does-not-like-being-watched">An ELF that does not like being watched</h2>
+<p>First reflex, we look at the binary:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>file<span class="w"> </span>TrickyTricks
+readelf<span class="w"> </span>-S<span class="w"> </span>-W<span class="w"> </span>TrickyTricks
+strings<span class="w"> </span>-a<span class="w"> </span>TrickyTricks<span class="w"> </span><span class="p">|</span><span class="w"> </span>head</code></pre></div>
+<p>It is a stripped PIE ELF, with imports that are rather unusual for a simple encryptor:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>ptrace, fork, socketpair, pthread_create, pthread_mutex_lock,
+pthread_join, prctl, getppid, raise, nanosleep, clock_gettime,
+mprotect, sysconf</code></pre></div>
+<p>And above all, the section table contains a surprising entry:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[17] tricky    PROGBITS    0x35c4    0x35c4    0xa9d    AX</code></pre></div>
+<p>An executable section named <code>tricky</code>, <code>0xa9d</code> bytes long, at address <code>0x35c4</code>, whose contents look like high-entropy data. Everything points to encrypted code, decrypted only at runtime. Seeing <code>mprotect</code> among the imports is no surprise.</p>
+<p>If we try running the binary under <code>strace</code> or <code>gdb</code>, we quickly hit:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>No tracing allowed!</code></pre></div>
+<p>The <code>main</code> function (at <code>0x2620</code>) calls a big routine at <code>0x3110</code> that sets up a whole anti-debug arsenal: creating a <code>socketpair</code>, <code>fork</code>, <code>ptrace(PTRACE_TRACEME)</code> in the child, checking <code>getppid()</code>, <code>prctl(PR_SET_PDEATHSIG, SIGKILL)</code>, <code>raise(SIGSTOP)</code>, watching <code>/proc/self/status</code> (we find the encrypted string <code>TracerPid:</code>), and even time measurements with <code>clock_gettime</code>/<code>nanosleep</code> to spot slowdowns caused by a debugger. On the other hand, when run normally, the program behaves fine:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>cp<span class="w"> </span>TrickyTricks<span class="w"> </span>/tmp/.../TrickyTricks<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>chmod<span class="w"> </span>+x<span class="w"> </span>TrickyTricks
+<span class="nb">cd</span><span class="w"> </span>/tmp/...<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;AAAA&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>./TrickyTricks
+<span class="c1"># Enter text: Encrypted text written to flag.enc</span>
+<span class="c1"># hexdump flag.enc =&gt; 1e79aac6</span></code></pre></div>
+<p>We do not need to fight the anti-debug: all the useful logic lives in the <code>.tricky</code> section, which the program decrypts itself.</p>
+<h2 id="en-unfolding-the-tricky-section">Unfolding the .tricky section</h2>
+<p>In the unencrypted code (<code>.text</code>), the function at <code>0x3500</code> does exactly what we suspected. It first checks a &ldquo;magic&rdquo; value in <code>.data</code> (<code>0xc0ffee00d15ea5ed</code>) so it only runs once, then calls <code>sysconf(_SC_PAGESIZE)</code> and <code>mprotect</code> to make the <code>.tricky</code> page readable, writable and executable. It then walks the <code>0x4061 - 0x35c4 = 0xa9d</code> bytes starting at <code>0x35c4</code> and applies:</p>
+<div class="code-block" data-lang="c"><div class="code-head"><span class="code-lang">c</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mh">0xa9d</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">    </span><span class="n">buf</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">^=</span><span class="w"> </span><span class="p">(</span><span class="n">key</span><span class="p">[</span><span class="n">i</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0x0f</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mh">0xff</span><span class="p">;</span></code></pre></div>
+<p>The <code>key</code> is a 16-byte constant located in <code>.rodata</code> at <code>0x5200</code>:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>9e 37 79 b9 7f 15 2c 81 4a d0 6e 28 af 1c 63 b5</code></pre></div>
+<p>The function then restores the page to read/execute and clears the magic. We can reproduce this loop offline in Python, and we get perfectly readable x86-64 code.</p>
+<h2 id="en-sha-256-of-etcos-release-then-rc4">SHA-256 of /etc/os-release, then RC4</h2>
+<p>Once <code>.tricky</code> is decrypted, the real &ldquo;main&rdquo; appears at <code>0x3903</code> (it is the pointer passed to the <code>0x3110</code> routine at the <code>call r14</code>). Here is what it does, in order:</p>
+<ol>
+<li>It prints <code>Enter text:</code> — the string is stored XORed with <code>0x3d</code> at <code>0x5068</code>.</li>
+<li>It reads a line with <code>getline</code> from <code>stdin</code>.</li>
+<li>It checks that the input is valid UTF-8 and strips <code>\n</code>/<code>\r</code>.</li>
+<li>It calls a function at <code>0x3bda</code>.</li>
+<li>It computes the SHA-256 of the result of <code>0x3bda</code>: function <code>0x3c39</code> is a full SHA-256 implementation (padding, schedule, 64 rounds, constants XORed in <code>.rodata</code>).</li>
+<li>It encrypts the entered text with <strong>RC4</strong> (function <code>0x3f6a</code>, classic KSA + PRGA) using the 32 bytes of the SHA-256 as the key.</li>
+<li>It writes the result to <code>flag.enc</code> (filename XORed with <code>0x2e</code> at <code>0x5038</code>).</li>
+<li>It prints <code>Encrypted text written to flag.enc\n</code> (XORed with <code>0x71</code> at <code>0x5040</code>).</li>
+</ol>
+<p>Everything therefore rests on <code>0x3bda</code>. That function decrypts a 15-byte string at <code>0x50c0</code> with an XOR of <code>0x6b</code>:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>5d 17 06 11 5d 1d 01 5f 00 17 1e 17 13 01 17  XOR 0x6b
+=&gt; &quot;/etc/os-release&quot;</code></pre></div>
+<p>Then it calls <code>0x3a5f("/etc/os-release")</code>, which opens the file in <code>"rb"</code>, reads all of it, calls <code>0x391d</code> to find the <code>NAME=...</code> line (the <code>"NAME"</code> key is stored XORed with <code>0x91</code> at <code>0x50b8</code>), strips quotes and spaces, and returns a heap-allocated copy of the <code>NAME</code> value.</p>
+<p>On the author&rsquo;s machine, the encryption is therefore:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>RC4 key  = SHA-256( NAME value from /etc/os-release )
+flag.enc = RC4( key, plaintext = flag )</code></pre></div>
+<p>And since RC4 is symmetric, knowing the exact <code>NAME</code> is enough to decrypt.</p>
+<h2 id="en-the-gamingpad-hint-points-to-bazzite">The gamingpad hint points to Bazzite</h2>
+<p>On our machine (Kali), <code>/etc/os-release</code> gives <code>NAME="Kali GNU/Linux"</code>. We can check that the model is right: the binary, run on input <code>AAAA</code>, produces <code>1e79aac6</code>. And indeed:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">key</span> <span class="o">=</span> <span class="n">SHA256</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;Kali GNU/Linux&quot;</span><span class="p">)</span>
+<span class="n">RC4</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="sa">b</span><span class="s2">&quot;AAAA&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="s2">&quot;1e79aac6&quot;</span><span class="p">)</span></code></pre></div>
+<p>That matches perfectly, so the SHA-256 padding and RC4 are properly understood. For <code>flag.enc</code>, we need the author&rsquo;s machine&rsquo;s <code>NAME</code>. The prompt says &ldquo;gamingpad&rdquo;: we try well-known distributions, especially gaming-oriented ones: <code>Bazzite</code>, <code>SteamOS</code>, <code>Nobara Linux</code>, <code>Garuda Linux</code>, <code>CachyOS</code>, <code>PikaOS</code>, <code>ChimeraOS</code>, etc., without forgetting the more classic distributions.</p>
+<p>For each candidate, we compute <code>SHA-256(candidate)</code>, decrypt <code>flag.enc</code> with RC4, and check whether the result is printable text starting with <code>shellmates{</code>. The first hit is:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>NAME = &quot;Bazzite&quot;
+key  = e56d9ba4f5551d07412cad70537c2cd696f3ac5949643828e2b70fae4633e0b2
+flag = shellmates{4n07h3r_7r1ck_up_my_sl33v3}</code></pre></div>
+<p>Bazzite is indeed a gaming-oriented Linux distribution (a Fedora Atomic image optimized for gaming, notably on Steam Deck and living-room PCs), which fits the &ldquo;gamingpad&rdquo; hint.</p>
+<h2 id="en-the-solution-script">The solution script</h2>
+<p>The script <code>challenges/Reverse/trickytricks/solve.py</code> reproduces the <code>.tricky</code> decryption (and writes <code>tricky.dec.bin</code> for inspection), tries the list of distributions, prints the flag, and verifies by RC4 re-encryption that we get <code>flag.enc</code> back:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Solveur du challenge Reverse/trickytricks (id 65).</span>
+
+<span class="sd">Le binaire chiffre le texte saisi (RC4) et l&#39;écrit dans flag.enc.</span>
+<span class="sd">La clé RC4 est SHA-256 du champ NAME lu dans /etc/os-release sur la machine</span>
+<span class="sd">qui a chiffré le flag. L&#39;indice « gamingpad » pointe vers la distribution</span>
+<span class="sd">Linux orientée jeu « Bazzite ».</span>
+
+<span class="sd">Ce script :</span>
+<span class="sd">  1) déchiffre la section .tricky du binaire (auto-déchiffrement XOR au</span>
+<span class="sd">     démarrage) pour tracer l&#39;algorithme (facultatif, mais utile pour vérifier) ;</span>
+<span class="sd">  2) essaie une liste de distributions connues, calcule SHA-256(NAME) et</span>
+<span class="sd">     tente un RC4 sur flag.enc ;</span>
+<span class="sd">  3) affiche le flag dès qu&#39;un texte lisible commençant par shellmates{ sort.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
+
+<span class="n">HERE</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+<span class="n">BIN</span> <span class="o">=</span> <span class="n">HERE</span> <span class="o">/</span> <span class="s2">&quot;TrickyTricks&quot;</span>
+<span class="n">ENC</span> <span class="o">=</span> <span class="n">HERE</span> <span class="o">/</span> <span class="s2">&quot;flag.enc&quot;</span>
+
+<span class="n">CANDIDATE_OS_NAMES</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="c1"># Distributions orientées gaming / desktop</span>
+    <span class="s2">&quot;Bazzite&quot;</span><span class="p">,</span> <span class="s2">&quot;SteamOS&quot;</span><span class="p">,</span> <span class="s2">&quot;Nobara Linux&quot;</span><span class="p">,</span> <span class="s2">&quot;Garuda Linux&quot;</span><span class="p">,</span> <span class="s2">&quot;CachyOS&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;PikaOS Linux&quot;</span><span class="p">,</span> <span class="s2">&quot;Athena OS&quot;</span><span class="p">,</span> <span class="s2">&quot;ChimeraOS&quot;</span><span class="p">,</span> <span class="s2">&quot;Drauger OS&quot;</span><span class="p">,</span>
+    <span class="c1"># Grandes distributions</span>
+    <span class="s2">&quot;Ubuntu&quot;</span><span class="p">,</span> <span class="s2">&quot;Debian GNU/Linux&quot;</span><span class="p">,</span> <span class="s2">&quot;Kali GNU/Linux&quot;</span><span class="p">,</span> <span class="s2">&quot;Arch Linux&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;Fedora Linux&quot;</span><span class="p">,</span> <span class="s2">&quot;Linux Mint&quot;</span><span class="p">,</span> <span class="s2">&quot;Pop!_OS&quot;</span><span class="p">,</span> <span class="s2">&quot;Manjaro Linux&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;EndeavourOS&quot;</span><span class="p">,</span> <span class="s2">&quot;Alpine Linux&quot;</span><span class="p">,</span> <span class="s2">&quot;openSUSE Tumbleweed&quot;</span><span class="p">,</span> <span class="s2">&quot;openSUSE Leap&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;Void&quot;</span><span class="p">,</span> <span class="s2">&quot;NixOS&quot;</span><span class="p">,</span> <span class="s2">&quot;Gentoo&quot;</span><span class="p">,</span> <span class="s2">&quot;MX Linux&quot;</span><span class="p">,</span> <span class="s2">&quot;Parrot GNU/Linux&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;Artix Linux&quot;</span><span class="p">,</span> <span class="s2">&quot;Slackware&quot;</span><span class="p">,</span> <span class="s2">&quot;Solus&quot;</span><span class="p">,</span> <span class="s2">&quot;Kubuntu&quot;</span><span class="p">,</span> <span class="s2">&quot;Xubuntu&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;Lubuntu&quot;</span><span class="p">,</span> <span class="s2">&quot;elementary OS&quot;</span><span class="p">,</span> <span class="s2">&quot;Zorin OS&quot;</span><span class="p">,</span> <span class="s2">&quot;KDE neon&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;Rocky Linux&quot;</span><span class="p">,</span> <span class="s2">&quot;AlmaLinux&quot;</span><span class="p">,</span> <span class="s2">&quot;CentOS Stream&quot;</span><span class="p">,</span> <span class="s2">&quot;Red Hat Enterprise Linux&quot;</span><span class="p">,</span>
+<span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">rc4</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+    <span class="n">S</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">256</span><span class="p">))</span>
+    <span class="n">j</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">256</span><span class="p">):</span>
+        <span class="n">j</span> <span class="o">=</span> <span class="p">(</span><span class="n">j</span> <span class="o">+</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">key</span><span class="p">[</span><span class="n">i</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">key</span><span class="p">)])</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>
+        <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">S</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">S</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+        <span class="n">i</span> <span class="o">=</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>
+        <span class="n">j</span> <span class="o">=</span> <span class="p">(</span><span class="n">j</span> <span class="o">+</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>
+        <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">S</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">S</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">b</span> <span class="o">^</span> <span class="n">S</span><span class="p">[(</span><span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">S</span><span class="p">[</span><span class="n">j</span><span class="p">])</span> <span class="o">&amp;</span> <span class="mh">0xFF</span><span class="p">])</span>
+    <span class="k">return</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">decrypt_tricky_section</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Reproduit le déchiffrement runtime de la section .tricky (offset 0x35c4).&quot;&quot;&quot;</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">(</span><span class="n">BIN</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">())</span>
+    <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="mh">0x35C4</span><span class="p">,</span> <span class="mh">0x4061</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="n">d</span><span class="p">[</span><span class="mh">0x5200</span><span class="p">:</span><span class="mh">0x5210</span><span class="p">]</span>  <span class="c1"># constante .rodata utilisée par la fonction 0x3500</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">end</span> <span class="o">-</span> <span class="n">start</span><span class="p">):</span>
+        <span class="n">d</span><span class="p">[</span><span class="n">start</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span> <span class="o">^=</span> <span class="p">(</span><span class="n">key</span><span class="p">[</span><span class="n">i</span> <span class="o">&amp;</span> <span class="mh">0xF</span><span class="p">]</span> <span class="o">+</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">HERE</span> <span class="o">/</span> <span class="s2">&quot;tricky.dec.bin&quot;</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">])</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] section .tricky déchiffrée -&gt; </span><span class="si">{</span><span class="n">out</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> &quot;</span>
+          <span class="sa">f</span><span class="s2">&quot;(</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">])</span><span class="si">}</span><span class="s2"> octets, &#39;Enter text:&#39; visible dedans)&quot;</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">decrypt_tricky_section</span><span class="p">()</span>
+    <span class="n">ct</span> <span class="o">=</span> <span class="n">ENC</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">CANDIDATE_OS_NAMES</span><span class="p">:</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">name</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span>
+        <span class="n">pt</span> <span class="o">=</span> <span class="n">rc4</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">ct</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">pt</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;shellmates{&quot;</span><span class="p">)</span> <span class="ow">and</span> <span class="n">pt</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;}&quot;</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span>
+            <span class="mi">32</span> <span class="o">&lt;=</span> <span class="n">b</span> <span class="o">&lt;</span> <span class="mi">127</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">pt</span>
+        <span class="p">):</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] NAME /etc/os-release trouvé : </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] clé RC4 (SHA-256)           : </span><span class="si">{</span><span class="n">key</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] FLAG                        : </span><span class="si">{</span><span class="n">pt</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="c1"># Vérification par recoupement</span>
+            <span class="k">assert</span> <span class="n">rc4</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">pt</span><span class="p">)</span> <span class="o">==</span> <span class="n">ct</span>
+            <span class="k">return</span>
+    <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;Aucune distribution candidate n&#39;a fonctionné&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<p>Running it produces:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[*] section .tricky déchiffrée -&gt; tricky.dec.bin (2717 octets, &#39;Enter text:&#39; visible dedans)
+[*] NAME /etc/os-release trouvé : &#39;Bazzite&#39;
+[*] clé RC4 (SHA-256)           : e56d9ba4f5551d07412cad70537c2cd696f3ac5949643828e2b70fae4633e0b2
+[+] FLAG                        : shellmates{4n07h3r_7r1ck_up_my_sl33v3}</code></pre></div>
+<p>Three cross-checks confirm the result: decrypting with <code>SHA-256("Bazzite")</code> yields readable text in <code>shellmates{...}</code> format, RC4 re-encryption reproduces exactly the 38 bytes of <code>flag.enc</code>, and the Python implementation matches byte-for-byte the real binary&rsquo;s output on our machine (<code>Kali GNU/Linux</code> + <code>AAAA</code> → <code>1e79aac6</code>).</p>
+<h2 id="en-the-flag">The flag</h2>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{4n07h3r_7r1ck_up_my_sl33v3}</code></pre></div>
       </div>
 
       <div class="article-end">

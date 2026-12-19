@@ -79,9 +79,10 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>rock paper scammed</h1>
-      <p class="article-deck">Un jeu de pierre-feuille-ciseaux en ligne qui triche : l&#x27;endpoint /api/spectate laisse fuiter le coup de la maison.</p>
+      <p class="article-deck" data-lang-deck="fr">Un jeu de pierre-feuille-ciseaux en ligne qui triche : l&#x27;endpoint /api/spectate laisse fuiter le coup de la maison.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>The service is a rock-paper-scissors game against &quot;the house&quot;. You need 7 wins in a row to get the flag.</p>
       <div class="article-meta">
-        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>2 min read</span>
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 min read</span>
         
         <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       </div>
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#contexte-et-enonce">Contexte et énoncé</a></li><li><a href="#analyse">Analyse</a></li><li><a href="#resolution-pas-a-pas">Résolution pas à pas</a></li><li><a href="#flag">Flag</a></li><li><a href="#pourquoi-ca-marche-lecons-debutant">Pourquoi ça marche / leçons débutant</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#un-leurre-dans-le-html">Un leurre dans le HTML</a></li><li><a href="#gagner-sept-manches-daffilee">Gagner sept manches d&rsquo;affilée</a></li><li><a href="#le-script-de-resolution">Le script de résolution</a></li><li><a href="#le-flag">Le flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-a-decoy-in-the-html">A decoy in the HTML</a></li><li><a href="#en-winning-seven-rounds-in-a-row">Winning seven rounds in a row</a></li><li><a href="#en-the-solver-script">The solver script</a></li><li><a href="#en-the-flag">The flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#contexte-et-enonce">Contexte et énoncé</a></li><li><a href="#analyse">Analyse</a></li><li><a href="#resolution-pas-a-pas">Résolution pas à pas</a></li><li><a href="#flag">Flag</a></li><li><a href="#pourquoi-ca-marche-lecons-debutant">Pourquoi ça marche / leçons débutant</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#un-leurre-dans-le-html">Un leurre dans le HTML</a></li><li><a href="#gagner-sept-manches-daffilee">Gagner sept manches d&rsquo;affilée</a></li><li><a href="#le-script-de-resolution">Le script de résolution</a></li><li><a href="#le-flag">Le flag</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-a-decoy-in-the-html">A decoy in the HTML</a></li><li><a href="#en-winning-seven-rounds-in-a-row">Winning seven rounds in a row</a></li><li><a href="#en-the-solver-script">The solver script</a></li><li><a href="#en-the-flag">The flag</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,19 +111,16 @@
     <button class="flag-copy" type="button" data-copy="shellmates{1_CAME_T0_PLAY_R0CK_PAPER_SC1SS0RS_AND_LEFT_W1TH_A_DEGREE_1N_F1NANC1AL_FRAUD}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <h2 id="contexte-et-enonce">Contexte et énoncé</h2>
+      <div class="article-body" data-lang-body="fr">
 <blockquote>
 <p>i swear this mf is looking at my hand</p>
 </blockquote>
-<p><strong>Auteur :</strong> bl0rph<br>
-<strong>Service :</strong> https://warmup-rock-paper-scammed.challenges.bsides.shellmates.club</p>
-<p>Le jeu est un pierre-feuille-ciseaux contre « the house ». Il faut enchaîner <strong>7 victoires d&rsquo;affilée</strong> pour obtenir le flag.</p>
-<h2 id="analyse">Analyse</h2>
-<p>Comme pour l&rsquo;autre warmup, la page contient un leurre invisible en caractères Unicode <em>Tags</em> (<code>shellmates{rps_t4bl3_p4g3_r34d_wh0l3s4l3}</code> dans le HTML, et d&rsquo;autres variantes dans les réponses JSON). Ce n&rsquo;est pas le vrai flag.</p>
-<p>Le client stocke un cookie <code>match</code> signé contenant l&rsquo;état de la manche. Le jeu possède une page <code>spectate</code> et un script <code>/static/spectate.js</code>. En lisant ce script, on voit qu&rsquo;il interroge :</p>
+<p>Le service est un pierre-feuille-ciseaux contre « the house ». Il faut enchaîner <strong>7 victoires d&rsquo;affilée</strong> pour obtenir le flag.</p>
+<h2 id="un-leurre-dans-le-html">Un leurre dans le HTML</h2>
+<p>Comme pour l&rsquo;autre warmup, la page contient un leurre invisible en caractères Unicode <em>Tags</em> : <code>shellmates{rps_t4bl3_p4g3_r34d_wh0l3s4l3}</code> traîne dans le HTML, et d&rsquo;autres variantes dans les réponses JSON. Ce n&rsquo;est pas le vrai flag, juste un piège pour qui s&rsquo;arrête au premier <code>shellmates{...}</code> venu.</p>
+<p>Le client stocke un cookie <code>match</code> signé qui contient l&rsquo;état de la manche. En explorant les fichiers servis, on tombe sur une page <code>spectate</code> et son script <code>/static/spectate.js</code>. Ce script interroge :</p>
 <div class="code-block" data-lang="http"><div class="code-head"><span class="code-lang">http</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="err">GET /api/spectate</span></code></pre></div>
-<p>et que la réponse contient un objet <code>pending</code> avec le coup que la maison s&rsquo;apprête à jouer :</p>
+<p>et la réponse contient un objet <code>pending</code> avec le coup que la maison s&rsquo;apprête à jouer :</p>
 <div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;best&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;goal&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span>
@@ -133,34 +130,114 @@
 <span class="w">  </span><span class="nt">&quot;streak&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span>
 <span class="p">}</span></code></pre></div>
 <p>C&rsquo;est la faille : la « vue spectateur » utilise <strong>notre propre cookie de match</strong> et divulgue le coup de la maison avant qu&rsquo;on joue. L&rsquo;énoncé « i swear this mf is looking at my hand » est une blague sur l&rsquo;inverse : c&rsquo;est nous qui pouvons regarder la main de la maison.</p>
-<h2 id="resolution-pas-a-pas">Résolution pas à pas</h2>
+<h2 id="gagner-sept-manches-daffilee">Gagner sept manches d&rsquo;affilée</h2>
+<p>Le déroulement est simple une fois l&rsquo;oracle identifié. On commence par <code>GET /api/match</code> pour obtenir un cookie <code>match</code> et démarrer une partie. À chaque manche :</p>
 <ol>
-<li><code>GET /api/match</code> pour obtenir un cookie <code>match</code> et démarrer une partie.</li>
-<li>À chaque manche :
-   - <code>GET /api/spectate</code> → lire <code>pending.house</code>,
-   - choisir le coup qui le bat :<ul>
-<li><code>rock</code> → <code>paper</code></li>
-<li><code>paper</code> → <code>scissors</code></li>
-<li><code>scissors</code> → <code>rock</code></li>
+<li><code>GET /api/spectate</code> pour lire <code>pending.house</code> ;</li>
+<li>on choisit le coup qui le bat : <code>rock</code> → <code>paper</code>, <code>paper</code> → <code>scissors</code>, <code>scissors</code> → <code>rock</code> ;</li>
 <li><code>POST /api/play</code> avec <code>{"move": "&lt;coup&gt;"}</code>.</li>
-</ul>
-</li>
-<li>Répéter jusqu&rsquo;à <code>streak == 7</code> : la réponse du 7e coup contient le flag.</li>
 </ol>
+<p>On répète jusqu&rsquo;à <code>streak == 7</code> ; la réponse du 7e coup contient le flag. La session HTTP doit conserver le cookie <code>match</code> entre tous les appels, c&rsquo;est lui qui relie <code>/api/spectate</code> et <code>/api/play</code> à la même partie.</p>
+<h2 id="le-script-de-resolution">Le script de résolution</h2>
+<p>Le solveur <code>challenges/warmup/rock-paper-scammed/solve.py</code> automatise la boucle avec une <code>requests.Session</code> :</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;rock paper scammed (id 72) — solveur.</span>
+
+<span class="sd">La vue spectateur /api/spectate divulgue le coup en attente de la maison</span>
+<span class="sd">(pending.house) pour notre propre cookie de match. On contre ce coup a</span>
+<span class="sd">chaque round pour gagner 7 fois de suite et obtenir le flag.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">requests</span><span class="o">,</span><span class="w"> </span><span class="nn">urllib3</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<span class="n">urllib3</span><span class="o">.</span><span class="n">disable_warnings</span><span class="p">()</span>
+
+<span class="n">BASE</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="s2">&quot;https://warmup-rock-paper-scammed.challenges.bsides.shellmates.club&quot;</span>
+<span class="n">s</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">Session</span><span class="p">();</span> <span class="n">s</span><span class="o">.</span><span class="n">verify</span> <span class="o">=</span> <span class="kc">False</span><span class="p">;</span> <span class="n">s</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">&quot;Connection&quot;</span><span class="p">:</span> <span class="s2">&quot;close&quot;</span><span class="p">})</span>
+<span class="n">beats</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;rock&quot;</span><span class="p">:</span> <span class="s2">&quot;paper&quot;</span><span class="p">,</span> <span class="s2">&quot;paper&quot;</span><span class="p">:</span> <span class="s2">&quot;scissors&quot;</span><span class="p">,</span> <span class="s2">&quot;scissors&quot;</span><span class="p">:</span> <span class="s2">&quot;rock&quot;</span><span class="p">}</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[*] match:&quot;</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/api/match&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">json</span><span class="p">())</span>
+<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="n">sp</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/api/spectate&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+    <span class="n">house</span> <span class="o">=</span> <span class="n">sp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;pending&quot;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;house&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">house</span><span class="p">:</span>
+        <span class="k">break</span>
+    <span class="n">move</span> <span class="o">=</span> <span class="n">beats</span><span class="p">[</span><span class="n">house</span><span class="p">]</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/api/play&quot;</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;move&quot;</span><span class="p">:</span> <span class="n">move</span><span class="p">})</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] round </span><span class="si">{</span><span class="n">sp</span><span class="p">[</span><span class="s1">&#39;round&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">: house=</span><span class="si">{</span><span class="n">house</span><span class="si">}</span><span class="s2"> -&gt; play </span><span class="si">{</span><span class="n">move</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;result&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2"> streak=</span><span class="si">{</span><span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;streak&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;flag&quot;</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[+] FLAG:&quot;</span><span class="p">,</span> <span class="n">r</span><span class="p">[</span><span class="s2">&quot;flag&quot;</span><span class="p">])</span>
+        <span class="k">break</span></code></pre></div>
+<p>On le lance avec :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>python3<span class="w"> </span>challenges/warmup/rock-paper-scammed/solve.py</code></pre></div>
 <p>Extrait de sortie :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[*] round 1: house=paper -&gt; play scissors -&gt; win streak=1
 ...
 [*] round 7: house=scissors -&gt; play rock -&gt; win streak=7
 [+] FLAG: shellmates{1_CAME_T0_PLAY_R0CK_PAPER_SC1SS0RS_AND_LEFT_W1TH_A_DEGREE_1N_F1NANC1AL_FRAUD}</code></pre></div>
-<h2 id="flag">Flag</h2>
+<h2 id="le-flag">Le flag</h2>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{1_CAME_T0_PLAY_R0CK_PAPER_SC1SS0RS_AND_LEFT_W1TH_A_DEGREE_1N_F1NANC1AL_FRAUD}</code></pre></div>
-<h2 id="pourquoi-ca-marche-lecons-debutant">Pourquoi ça marche / leçons débutant</h2>
-<ul>
-<li>Un endpoint « spectateur » qui expose l&rsquo;état d&rsquo;une partie en cours peut devenir un oracle si l&rsquo;adversaire n&rsquo;est pas encore fixé.</li>
-<li>Ici, le coup de la maison est décidé <strong>avant</strong> le <code>POST /api/play</code> et stocké dans le cookie/état de match ; <code>/api/spectate</code> le renvoie sans vérifier qu&rsquo;on est réellement spectateur.</li>
-<li>Toujours tester les fonctionnalités annexes (vue spectateur, API de statut) pendant la reconnaissance.</li>
-</ul>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
+<blockquote>
+<p>i swear this mf is looking at my hand</p>
+</blockquote>
+<p>The service is a rock-paper-scissors game against &ldquo;the house&rdquo;. You need <strong>7 wins in a row</strong> to get the flag.</p>
+<h2 id="en-a-decoy-in-the-html">A decoy in the HTML</h2>
+<p>Like the other warmup, the page hides a decoy in Unicode <em>Tags</em> characters: <code>shellmates{rps_t4bl3_p4g3_r34d_wh0l3s4l3}</code> sits in the HTML, and other variants show up in the JSON responses. That is not the real flag, just a trap for anyone who stops at the first <code>shellmates{...}</code> they see.</p>
+<p>The client stores a signed <code>match</code> cookie holding the round state. While looking through the served files, we stumble on a <code>spectate</code> page and its script <code>/static/spectate.js</code>. That script calls:</p>
+<div class="code-block" data-lang="http"><div class="code-head"><span class="code-lang">http</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="err">GET /api/spectate</span></code></pre></div>
+<p>and the response contains a <code>pending</code> object with the move the house is about to play:</p>
+<div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;best&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;goal&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;history&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">  </span><span class="nt">&quot;pending&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;house&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;paper&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;player&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;round&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">&quot;round&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;streak&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span>
+<span class="p">}</span></code></pre></div>
+<p>There is the flaw: the spectator view uses <strong>our own match cookie</strong> and leaks the house&rsquo;s move before we play. The prompt &ldquo;i swear this mf is looking at my hand&rdquo; is a joke about the reverse situation: we are the ones who can look at the house&rsquo;s hand.</p>
+<h2 id="en-winning-seven-rounds-in-a-row">Winning seven rounds in a row</h2>
+<p>The flow is straightforward once the oracle is identified. First, <code>GET /api/match</code> to get a <code>match</code> cookie and start a game. Then, each round:</p>
+<ol>
+<li><code>GET /api/spectate</code> to read <code>pending.house</code>;</li>
+<li>pick the move that beats it: <code>rock</code> → <code>paper</code>, <code>paper</code> → <code>scissors</code>, <code>scissors</code> → <code>rock</code>;</li>
+<li><code>POST /api/play</code> with <code>{"move": "&lt;move&gt;"}</code>.</li>
+</ol>
+<p>Repeat until <code>streak == 7</code>; the response to the 7th move contains the flag. The HTTP session must keep the <code>match</code> cookie across all calls, since that is what ties <code>/api/spectate</code> and <code>/api/play</code> to the same game.</p>
+<h2 id="en-the-solver-script">The solver script</h2>
+<p>The solver <code>challenges/warmup/rock-paper-scammed/solve.py</code> automates the loop with a <code>requests.Session</code>:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;rock paper scammed (id 72) — solveur.</span>
+
+<span class="sd">La vue spectateur /api/spectate divulgue le coup en attente de la maison</span>
+<span class="sd">(pending.house) pour notre propre cookie de match. On contre ce coup a</span>
+<span class="sd">chaque round pour gagner 7 fois de suite et obtenir le flag.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">requests</span><span class="o">,</span><span class="w"> </span><span class="nn">urllib3</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<span class="n">urllib3</span><span class="o">.</span><span class="n">disable_warnings</span><span class="p">()</span>
+
+<span class="n">BASE</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="s2">&quot;https://warmup-rock-paper-scammed.challenges.bsides.shellmates.club&quot;</span>
+<span class="n">s</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">Session</span><span class="p">();</span> <span class="n">s</span><span class="o">.</span><span class="n">verify</span> <span class="o">=</span> <span class="kc">False</span><span class="p">;</span> <span class="n">s</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">&quot;Connection&quot;</span><span class="p">:</span> <span class="s2">&quot;close&quot;</span><span class="p">})</span>
+<span class="n">beats</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;rock&quot;</span><span class="p">:</span> <span class="s2">&quot;paper&quot;</span><span class="p">,</span> <span class="s2">&quot;paper&quot;</span><span class="p">:</span> <span class="s2">&quot;scissors&quot;</span><span class="p">,</span> <span class="s2">&quot;scissors&quot;</span><span class="p">:</span> <span class="s2">&quot;rock&quot;</span><span class="p">}</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[*] match:&quot;</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/api/match&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">json</span><span class="p">())</span>
+<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="n">sp</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/api/spectate&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+    <span class="n">house</span> <span class="o">=</span> <span class="n">sp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;pending&quot;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;house&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">house</span><span class="p">:</span>
+        <span class="k">break</span>
+    <span class="n">move</span> <span class="o">=</span> <span class="n">beats</span><span class="p">[</span><span class="n">house</span><span class="p">]</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/api/play&quot;</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;move&quot;</span><span class="p">:</span> <span class="n">move</span><span class="p">})</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] round </span><span class="si">{</span><span class="n">sp</span><span class="p">[</span><span class="s1">&#39;round&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">: house=</span><span class="si">{</span><span class="n">house</span><span class="si">}</span><span class="s2"> -&gt; play </span><span class="si">{</span><span class="n">move</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;result&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2"> streak=</span><span class="si">{</span><span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;streak&#39;</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;flag&quot;</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[+] FLAG:&quot;</span><span class="p">,</span> <span class="n">r</span><span class="p">[</span><span class="s2">&quot;flag&quot;</span><span class="p">])</span>
+        <span class="k">break</span></code></pre></div>
+<p>Run it with:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>python3<span class="w"> </span>challenges/warmup/rock-paper-scammed/solve.py</code></pre></div>
+<p>Sample output:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[*] round 1: house=paper -&gt; play scissors -&gt; win streak=1
+...
+[*] round 7: house=scissors -&gt; play rock -&gt; win streak=7
+[+] FLAG: shellmates{1_CAME_T0_PLAY_R0CK_PAPER_SC1SS0RS_AND_LEFT_W1TH_A_DEGREE_1N_F1NANC1AL_FRAUD}</code></pre></div>
+<h2 id="en-the-flag">The flag</h2>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{1_CAME_T0_PLAY_R0CK_PAPER_SC1SS0RS_AND_LEFT_W1TH_A_DEGREE_1N_F1NANC1AL_FRAUD}</code></pre></div>
       </div>
 
       <div class="article-end">

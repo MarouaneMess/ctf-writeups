@@ -7,11 +7,7 @@
 - **Fichier fourni :** `dist.zip` (contient `chall.py`, `helper.py`, `output.txt`)
 - **Flag :** `shellmates{h4D_a_n1C3_W4RMuP?}`
 
-## 1. Contexte et énoncé
-
-> Who cares if the nonce has been reused
-
-Le titre et la blague de l'énoncé donnent presque directement l'attaque : un **nonce réutilisé** dans des signatures ECDSA. Voyons le code fourni.
+Le titre et la petite phrase d'accroche — « Who cares if the nonce has been reused » — donnent presque la réponse : on a affaire à des signatures ECDSA où le même nonce a servi deux fois. Voyons ce que contient le code fourni.
 
 `chall.py` :
 
@@ -47,7 +43,7 @@ r2, s2, z2 = sign(msg2, d, k) # Ops!
 assert s1 != s2
 ```
 
-`helper.py` implémente les courbes elliptiques sur **secp256k1** (celle de Bitcoin) :
+`helper.py` implémente les courbes elliptiques sur secp256k1, celle de Bitcoin :
 
 ```python
 p = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F
@@ -60,7 +56,7 @@ Gy = 0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8
 G = (Gx, Gy)
 ```
 
-Les valeurs publiques dans `output.txt` :
+Et `output.txt` nous donne les valeurs publiques :
 
 ```text
 r = 26903313077186566861694467561701886227551392981622393565163967422040688683802
@@ -71,15 +67,15 @@ z2 = 496198459918645376085016772560703493638640792759778076488200646277751076351
 n = 115792089237316195423570985008687907852837564279074904382605163141518161494337
 ```
 
-## 2. Le point faible : nonce réutilisé
+## Le nonce partagé dans chall.py
 
-Dans ECDSA, pour signer un message de hash `z` avec la clé privée `d`, on choisit un nombre aléatoire secret `k` (le *nonce*), on calcule `R = kG`, `r = R.x mod n`, puis :
+Dans ECDSA, pour signer un message de hash `z` avec la clé privée `d`, on choisit un nombre aléatoire secret `k` (le nonce), on calcule `R = kG`, `r = R.x mod n`, puis :
 
 ```text
 s = k^-1 * (z + r * d)   (mod n)
 ```
 
-Le nonce `k` **doit être unique pour chaque signature**. Ici, le challenge utilise le même `k` pour signer `msg1` et `msg2` :
+Le nonce `k` doit être unique pour chaque signature. Ici, le challenge réutilise exactement le même `k` pour `msg1` et `msg2` :
 
 ```python
 k = randbelow(n - 1) + 1 # My nonce
@@ -88,9 +84,11 @@ r1, s1, z1 = sign(msg1, d, k)
 r2, s2, z2 = sign(msg2, d, k) # Ops!
 ```
 
-Comme `R = kG` est le même, on retrouve logiquement le même `r` dans les deux signatures (les deux lignes `r1` et `r2` ne sont d'ailleurs pas distinctes dans `output.txt`).
+Comme `R = kG` est identique, les deux signatures partagent logiquement le même `r` — dans `output.txt`, une seule valeur `r` est publiée.
 
-On a donc le système :
+## Deux signatures, une seule inconnue à éliminer
+
+On dispose donc du système :
 
 ```text
 s1 = k^-1 * (z1 + r * d)   (mod n)
@@ -103,32 +101,71 @@ En soustrayant les deux égalités, le terme `r * d` disparaît :
 s1 - s2 = k^-1 * (z1 - z2)   (mod n)
 ```
 
-D'où :
+D'où le nonce :
 
 ```text
 k = (z1 - z2) * (s1 - s2)^-1   (mod n)
 ```
 
-Puis on récupère la clé privée `d` à partir de la première équation :
+Puis la clé privée `d` se récupère depuis la première équation :
 
 ```text
 s1 * k = z1 + r * d   (mod n)
 d = (s1 * k - z1) * r^-1   (mod n)
 ```
 
-Et ici, `d` n'est rien d'autre que `bytes_to_long(flag)` ! Il suffit de reconvertir `d` en octets pour obtenir le flag.
+Et ici, `d` n'est rien d'autre que `bytes_to_long(flag)`. Il suffit de reconvertir cet entier en octets pour obtenir le flag. Pas besoin de logarithme discret : tout se joue en algèbre linéaire modulo `n`, avec des inverses modulaires.
 
-## 3. Résolution pas à pas
+## Retrouver le flag en Python
 
-Le script [`solve.py`](../../challenges/warmup/baby-ecc/solve.py) lit `output.txt` (ou le récupère dans `dist.zip`), applique les deux formules ci-dessus et vérifie les signatures.
+Le script `solve.py` lit `output.txt` directement ou dans `dist.zip`, extrait les valeurs, applique les deux formules et vérifie les signatures. Le voici en entier :
 
 ```python
-k = (z1 - z2) * pow(s1 - s2, -1, n) % n
-d = (s1 * k - z1) * pow(r, -1, n) % n
-flag = long_to_bytes(d)
+#!/usr/bin/env python3
+"""Baby ECC (id 78) — reutilisation de nonce ECDSA (secp256k1)."""
+import re
+import zipfile
+from pathlib import Path
+
+from Crypto.Util.number import long_to_bytes
+
+
+def load_output(base: Path) -> str:
+    txt = base / "output.txt"
+    if txt.exists():
+        return txt.read_text()
+    with zipfile.ZipFile(base / "dist.zip") as zf:
+        return zf.read("output.txt").decode()
+
+
+def main() -> None:
+    base = Path(__file__).resolve().parent
+    text = load_output(base)
+    vals = {k: int(v) for k, v in re.findall(r"^(\w+) = (\d+)$", text, re.M)}
+    r, s1, s2 = vals["r"], vals["s1"], vals["s2"]
+    z1, z2, n = vals["z1"], vals["z2"], vals["n"]
+
+    # s = k^-1 * (z + r*d)  (mod n), avec le meme k pour les deux signatures.
+    # En soustrayant : s1 - s2 = k^-1 * (z1 - z2)  (mod n).
+    k = (z1 - z2) * pow(s1 - s2, -1, n) % n
+    d = (s1 * k - z1) * pow(r, -1, n) % n
+
+    print(f"[+] nonce k = {k}")
+    print(f"[+] cle privee d = {d}")
+    flag = long_to_bytes(d)
+    print(f"[+] FLAG = {flag.decode()}")
+
+    # Verification : les deux signatures doivent se reconstruire avec k et d.
+    assert (pow(k, -1, n) * (z1 + r * d)) % n == s1
+    assert (pow(k, -1, n) * (z2 + r * d)) % n == s2
+    print("[+] Signatures verifiees pour les deux messages.")
+
+
+if __name__ == "__main__":
+    main()
 ```
 
-Sortie :
+Son exécution donne :
 
 ```text
 $ python3 solve.py
@@ -138,38 +175,18 @@ $ python3 solve.py
 [+] Signatures verifiees pour les deux messages.
 ```
 
-### Vérifications supplémentaires
+## Vérifications croisées
 
-Pour être certain qu'il n'y a pas de piège, on peut aussi vérifier que :
+Pour être certain qu'aucune donnée n'a été mal lue ou qu'aucun piège ne se cache dans les constantes, on peut recouper plusieurs éléments. D'abord, `z1` et `z2` correspondent bien aux SHA-256 des deux messages annoncés : `sha256(b"Welcome to Bsides Algiers 2026")` donne `z1` et `sha256(b"really hoping you will enjoy it")` donne `z2`. Ensuite, `r == (k * G).x mod n` en important `mul` et `G` depuis `helper.py` : on retrouve bien le `r` publié.
 
-1. `z1` et `z2` correspondent bien aux SHA-256 des deux messages annoncés :
-   - `sha256(b"Welcome to Bsides Algiers 2026")` → `z1`
-   - `sha256(b"really hoping you will enjoy it")` → `z2`
-   - Les deux correspondent.
-2. `r == (k * G).x mod n` : en important `mul` et `G` depuis `helper.py`, on retrouve bien le `r` publié.
-3. Les deux équations ECDSA se reconstruisent avec `k` et `d` :
+Enfin, les deux équations ECDSA se reconstruisent exactement avec `k` et `d` :
 
 ```python
 assert (pow(k, -1, n) * (z1 + r * d)) % n == s1
 assert (pow(k, -1, n) * (z2 + r * d)) % n == s2
 ```
 
-Les deux assertions passent : le flag est donc parfaitement cohérent avec toutes les données du challenge.
-
-## 4. Pourquoi ça marche (et ce qu'il faut retenir)
-
-- La sécurité d'ECDSA repose entièrement sur le secret et l'unicité du nonce `k`.
-- Si `k` est réutilisé pour deux signatures, n'importe qui peut calculer `k` puis `d` à partir de données publiques uniquement.
-- Si `k` est faible ou prévisible (par exemple généré avec un mauvais PRNG), il existe des attaques similaires (lattice/HNP) même sans réutilisation exacte.
-- En pratique, on génère `k` avec un générateur aléatoire cryptographique, ou on utilise un schéma déterministe comme RFC 6979.
-
-### Erreurs de débutant fréquentes
-
-- Croire qu'il faut résoudre un logarithme discret sur la courbe elliptique : ce n'est pas nécessaire ici. La réutilisation de `k` transforme le problème en simple algèbre linéaire modulo `n`.
-- Diviser « normalement » au lieu d'utiliser l'inverse modulaire : toutes les opérations se font modulo `n`, d'où `pow(x, -1, n)`.
-- Oublier que le flag est directement l'entier `d` (pas un message chiffré) : il suffit de faire `long_to_bytes(d)`.
-
-## 5. Flag
+Les deux assertions passent, et le flag est cohérent avec l'ensemble des données du challenge.
 
 ```text
 shellmates{h4D_a_n1C3_W4RMuP?}

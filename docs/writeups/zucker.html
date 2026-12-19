@@ -79,9 +79,10 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>Zucker</h1>
-      <p class="article-deck">Un RSA avec préfixe et suffixe connus : Coppersmith univarié (LLL) retrouve le message puis vérifie les deux chiffrés.</p>
+      <p class="article-deck" data-lang-deck="fr">Un RSA avec préfixe et suffixe connus : Coppersmith univarié (LLL) retrouve le message puis vérifie les deux chiffrés.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>Zucker is a slightly unusual asymmetric crypto challenge: we are given a dist.zip archive containing a generator chall.py and an output.txt file with two pairs (n, c). The statement itself is just a Latin quote, Aegroto dum…</p>
       <div class="article-meta">
-        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>10 min read</span>
         <span class="meta-item">challenge by <strong>sp1n0z4</strong></span>
         <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       </div>
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#enonce-et-fichiers-fournis">Énoncé et fichiers fournis</a></li><li><a href="#analyse">Analyse</a><ul class="toc-list"><li><a href="#ce-que-fait-le-chiffrement">Ce que fait le chiffrement</a></li><li><a href="#pourquoi-la-racine-cubique-directe-ne-suffit-pas">Pourquoi la racine cubique directe ne suffit pas</a></li></ul></li><li><a href="#attaque-de-coppersmith-howgrave-graham-pas-a-pas">Attaque de Coppersmith (Howgrave-Graham) pas à pas</a><ul class="toc-list"><li><a href="#choix-des-parametres">Choix des paramètres</a></li></ul></li><li><a href="#implementation">Implémentation</a></li><li><a href="#verification-solide-par-les-deux-chiffres">Vérification solide par les deux chiffrés</a></li><li><a href="#pieges-et-lecons">Pièges et leçons</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#ce-que-fabrique-le-serveur-de-chiffrement">Ce que fabrique le serveur de chiffrement</a></li><li><a href="#pourquoi-le-cube-seul-ne-suffit-pas">Pourquoi le cube seul ne suffit pas</a></li><li><a href="#construire-lattaque-de-coppersmith-pas-a-pas">Construire l&rsquo;attaque de Coppersmith pas à pas</a></li><li><a href="#le-script-de-resolution">Le script de résolution</a></li><li><a href="#verifier-sur-les-deux-chiffres">Vérifier sur les deux chiffrés</a></li><li><a href="#le-flag">Le flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-what-the-encryption-script-builds">What the encryption script builds</a></li><li><a href="#en-why-the-cube-alone-is-not-enough">Why the cube alone is not enough</a></li><li><a href="#en-building-the-coppersmith-attack-step-by-step">Building the Coppersmith attack step by step</a></li><li><a href="#en-the-solving-script">The solving script</a></li><li><a href="#en-checking-against-both-ciphertexts">Checking against both ciphertexts</a></li><li><a href="#en-the-flag">The flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#enonce-et-fichiers-fournis">Énoncé et fichiers fournis</a></li><li><a href="#analyse">Analyse</a><ul class="toc-list"><li><a href="#ce-que-fait-le-chiffrement">Ce que fait le chiffrement</a></li><li><a href="#pourquoi-la-racine-cubique-directe-ne-suffit-pas">Pourquoi la racine cubique directe ne suffit pas</a></li></ul></li><li><a href="#attaque-de-coppersmith-howgrave-graham-pas-a-pas">Attaque de Coppersmith (Howgrave-Graham) pas à pas</a><ul class="toc-list"><li><a href="#choix-des-parametres">Choix des paramètres</a></li></ul></li><li><a href="#implementation">Implémentation</a></li><li><a href="#verification-solide-par-les-deux-chiffres">Vérification solide par les deux chiffrés</a></li><li><a href="#pieges-et-lecons">Pièges et leçons</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#ce-que-fabrique-le-serveur-de-chiffrement">Ce que fabrique le serveur de chiffrement</a></li><li><a href="#pourquoi-le-cube-seul-ne-suffit-pas">Pourquoi le cube seul ne suffit pas</a></li><li><a href="#construire-lattaque-de-coppersmith-pas-a-pas">Construire l&rsquo;attaque de Coppersmith pas à pas</a></li><li><a href="#le-script-de-resolution">Le script de résolution</a></li><li><a href="#verifier-sur-les-deux-chiffres">Vérifier sur les deux chiffrés</a></li><li><a href="#le-flag">Le flag</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-what-the-encryption-script-builds">What the encryption script builds</a></li><li><a href="#en-why-the-cube-alone-is-not-enough">Why the cube alone is not enough</a></li><li><a href="#en-building-the-coppersmith-attack-step-by-step">Building the Coppersmith attack step by step</a></li><li><a href="#en-the-solving-script">The solving script</a></li><li><a href="#en-checking-against-both-ciphertexts">Checking against both ciphertexts</a></li><li><a href="#en-the-flag">The flag</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,9 +111,10 @@
     <button class="flag-copy" type="button" data-copy="shellmates{h1dd3n_h4rm0ny_b34ts_th3_0bv10us}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <h2 id="enonce-et-fichiers-fournis">Énoncé et fichiers fournis</h2>
-<p>L&rsquo;archive <code>dist.zip</code> contient <code>chall.py</code> et <code>output.txt</code>.</p>
+      <div class="article-body" data-lang-body="fr">
+<p>Zucker est un challenge de crypto asymétrique un peu particulier : on nous donne une archive <code>dist.zip</code> contenant un générateur <code>chall.py</code> et un fichier <code>output.txt</code> avec deux couples <code>(n, c)</code>. L&rsquo;énoncé se résume à une citation latine, <em>Aegroto dum anima est, spes est</em> (« tant qu&rsquo;il y a de la vie, il y a de l&rsquo;espoir »), signée de l&rsquo;auteur sp1n0z4. Pas d&rsquo;indice technique directement exploitable, donc tout se joue dans la lecture du code et dans la taille du message par rapport au module.</p>
+<h2 id="ce-que-fabrique-le-serveur-de-chiffrement">Ce que fabrique le serveur de chiffrement</h2>
+<p>Le script fourni est court :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Util.number</span><span class="w"> </span><span class="kn">import</span> <span class="n">getPrime</span><span class="p">,</span> <span class="n">bytes_to_long</span>
 
@@ -130,91 +131,192 @@
 <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
     <span class="n">n</span> <span class="o">=</span> <span class="n">cup</span><span class="p">()</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">n</span><span class="w"> </span><span class="si">= }</span><span class="se">\n</span><span class="s2">c = </span><span class="si">{</span><span class="nb">pow</span><span class="p">((</span><span class="n">m</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">64</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">bytes_to_long</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">urandom</span><span class="p">(</span><span class="mi">8</span><span class="p">)),</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span></code></pre></div>
-<p><code>output.txt</code> donne deux couples <code>(n, c)</code>.</p>
+<p>Deux choses sautent aux yeux. D&rsquo;abord, la génération de <code>n</code> impose <code>(p - 1) % 3 != 0</code> et <code>(q - 1) % 3 != 0</code>, autrement dit <code>p ≡ 2 (mod 3)</code> et <code>q ≡ 2 (mod 3)</code>. Cela garantit que <code>gcd(3, phi(n)) = 1</code>, donc que l&rsquo;exponentiation cubique <code>x -&gt; x^3 mod n</code> est une bijection sur <code>Z/nZ</code>. Le chiffrement est donc inversible… à condition de connaître la factorisation de <code>n</code>, ce qui n&rsquo;est pas le cas ici.</p>
+<p>Ensuite, le message chiffré n&rsquo;est pas directement le flag. On construit d&rsquo;abord</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>x = (m &lt;&lt; 64) | r</code></pre></div>
+<p>où <code>r = bytes_to_long(os.urandom(8))</code> est un entier aléatoire de 64 bits, puis on calcule <code>c = x^3 mod n</code>. Le décalage de 64 bits et l&rsquo;aléa ajoutent donc 64 bits d&rsquo;inconnue. Le challenge fait deux essais avec deux modules <code>n</code> différents et deux aléas différents.</p>
+<p>Le fichier <code>output.txt</code> contient les valeurs publiées :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>n = 123214315831012148595827379614770693446591546527968333509253499664824749361919740660861853872690803489162110577636260611828657409243086963197744090569610114027540071770440168947144399977428139801635811671879836850023851836677154307677739389624582741560174675947364947081887212956241037555377162068552589215587
 c = 101723580839658189751474425677492886434423599628577908183503687312564045338402945946690334135007258414111888991472733161589710122168347905428364834010760696617951947312705563834320008159946485926224275478971372175703091049045852961816451388899663512291968379094038241576325032639986168403712205091747970829858
 
 n = 53431694506474719331249857319501157899784009493086624879371793191073293145004130422495451899256845905604467814440016154188107884244940127879101858578831152818423963299539878456942414192755956003500440710824514342662707737326880500198249489685562841864061004429109862119849310657297304542441774482113591817043
 c = 2368015650290427280302689510104322683312109835454822242929267614956710378485179778623228788162457723931097442804694940677740703701508873224235572347171017163692157098383157529155247962967911001589565534641451926692033270393815949461523293694179419410486358347244554643834179615058252372395133852847638379026</code></pre></div>
-<h2 id="analyse">Analyse</h2>
-<h3 id="ce-que-fait-le-chiffrement">Ce que fait le chiffrement</h3>
-<p>Pour chaque essai, on génère deux nombres premiers <code>p</code>, <code>q</code> de 512 bits tels que
-<code>p ≡ 2 (mod 3)</code> et <code>q ≡ 2 (mod 3)</code>. On pose <code>n = p*q</code> puis on chiffre le message</p>
-<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>x = (m &lt;&lt; 64) | r</code></pre></div>
-<p>où <code>r</code> est un entier aléatoire de 64 bits (<code>os.urandom(8)</code>), en calculant</p>
-<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>c = x^3 mod n.</code></pre></div>
-<p>La condition sur <code>p</code> et <code>q</code> garantit que <code>3</code> est inversible modulo <code>phi(n)</code>, donc que
-l&rsquo;exponentiation cubique est une bijection modulo <code>n</code>. Sans la factorisation de <code>n</code>,
-impossible de calculer l&rsquo;inverse de 3 modulo <code>phi(n)</code> — c&rsquo;est le cœur du challenge.</p>
-<p>Deux observations cruciales :</p>
-<ol>
-<li><code>m</code> est le flag, donc son format est connu : préfixe <code>shellmates{</code> (11 octets) et
-   suffixe <code>}</code>. Sa longueur est entre 44 et 46 octets d&rsquo;après l&rsquo;assertion du source.</li>
-<li>Le message chiffré est <code>x = m * 2^64 + r</code> avec <code>0 &lt;= r &lt; 2^64</code>. Le décalage de 64 bits
-   et l&rsquo;aléa de 64 bits empêchent une lecture directe, mais <code>x</code> reste <strong>petit</strong> devant
-   <code>n</code> (environ 415 bits contre 1024 bits pour <code>n</code>).</li>
-</ol>
-<h3 id="pourquoi-la-racine-cubique-directe-ne-suffit-pas">Pourquoi la racine cubique directe ne suffit pas</h3>
-<p>On connaît <code>c = x^3 mod n</code>. Si on connaissait assez de bits de <code>x</code>, on pourrait utiliser
-le théorème de Coppersmith pour retrouver les bits inconnus. Sans le format du flag,
-<code>x</code> ferait 415 bits, soit <code>n^0.406</code>, au-dessus de la borne classique <code>n^(1/3) ≈ 2^341</code>
-pour un polynôme de degré 3.</p>
-<p>Cependant, grâce au format connu, on connaît déjà 11 octets au début de <code>m</code> et l&rsquo;octet
-<code>}</code> à la fin. Écrivons <code>L</code> la longueur du flag (44, 45 ou 46). On a :</p>
+<h2 id="pourquoi-le-cube-seul-ne-suffit-pas">Pourquoi le cube seul ne suffit pas</h2>
+<p>On connaît <code>c = x^3 mod n</code>. Si l&rsquo;on voulait prendre une racine cubique modulo <code>n</code>, il faudrait inverser 3 modulo <code>phi(n)</code>, donc factoriser <code>n</code>. Les deux facteurs <code>p</code> et <code>q</code> sont des premiers aléatoires de 512 bits : inutile d&rsquo;espérer une factorisation.</p>
+<p>L&rsquo;autre angle est de considérer que <code>x</code> est petit devant <code>n</code>. Le flag fait entre 44 et 46 octets d&rsquo;après l&rsquo;assertion du script, donc <code>x = m * 2^64 + r</code> pèse environ <code>8 * 44 + 64 = 416</code> bits, face à un module de 1024 bits. Ça reste toutefois au-dessus de la borne classique de Coppersmith pour un polynôme de degré 3, qui est de l&rsquo;ordre de <code>n^(1/3) ≈ 2^341</code>. Avec un <code>x</code> de 415 bits, on est à <code>n^0.406</code>, trop haut pour une attaque directe.</p>
+<p>C&rsquo;est ici que le format connu du flag devient décisif. On sait qu&rsquo;il commence par <code>shellmates{</code> (11 octets) et se termine par <code>}</code>. Si on note <code>L</code> sa longueur (44, 45 ou 46), on peut écrire</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>m = P * 256^(L-11) + W * 256 + 0x7d</code></pre></div>
-<p>avec <code>P = int.from_bytes(b"shellmates{", "big")</code> et <code>W &lt; 256^(L-12)</code> l&rsquo;intérieur inconnu.
-Donc</p>
+<p>avec <code>P = int.from_bytes(b"shellmates{", "big")</code> et <code>W &lt; 256^(L-12)</code> la partie intérieure inconnue. En remplaçant dans <code>x</code> :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>x = m * 2^64 + r
   = (P * 256^(L-11) + 0x7d) * 2^64 + W * 2^72 + r
   = A + y</code></pre></div>
-<p>où <code>A = (P * 256^(L-11) + 0x7d) * 2^64</code> est <strong>connu</strong>, et</p>
+<p>La constante <code>A = (P * 256^(L-11) + 0x7d) * 2^64</code> est entièrement connue. Tout ce qui reste inconnu est</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>y = W * 2^72 + r &lt; 2^(8L - 24)</code></pre></div>
-<p>est l&rsquo;inconnue. Pour <code>L = 44</code>, <code>y &lt; 2^328</code>, ce qui est maintenant <strong>en dessous</strong> de
-<code>n^(1/3) ≈ 2^341</code> ! On peut donc appliquer Coppersmith à</p>
-<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>f(y) = (A + y)^3 - c  mod n</code></pre></div>
-<p>pour retrouver la petite racine <code>y</code>, puis <code>x = A + y</code>, <code>m = x &gt;&gt; 64</code>, et donc le flag.</p>
-<h2 id="attaque-de-coppersmith-howgrave-graham-pas-a-pas">Attaque de Coppersmith (Howgrave-Graham) pas à pas</h2>
-<p>On utilise la construction classique pour un polynôme unitaire de degré <code>d = 3</code> modulo
-<code>N</code>, avec une borne <code>X = 2^328</code> sur la racine.</p>
-<p>On choisit deux paramètres <code>m</code> et <code>t</code> (attention : ce <code>m</code> de lattice n&rsquo;est pas le
-message) et on construit le réseau engendré par les coefficients des polynômes :</p>
+<p>Pour <code>L = 44</code>, cela donne <code>y &lt; 2^328</code>, ce qui repasse sous la borne <code>n^(1/3) ≈ 2^341</code>. On est donc ramené à chercher une petite racine <code>y</code> du polynôme</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>f(y) = (A + y)^3 - c  mod n.</code></pre></div>
+<p>Une fois <code>y</code> trouvé, on récupère <code>x = A + y</code>, puis <code>m = x &gt;&gt; 64</code>.</p>
+<h2 id="construire-lattaque-de-coppersmith-pas-a-pas">Construire l&rsquo;attaque de Coppersmith pas à pas</h2>
+<p>On utilise la construction classique de Howgrave-Graham pour un polynôme unitaire de degré <code>d = 3</code> modulo <code>N</code>, avec une borne <code>X = 2^328</code> sur la racine. On choisit deux paramètres <code>m</code> et <code>t</code> (le <code>m</code> de la lattice n&rsquo;a rien à voir avec le message) et on forme les polynômes :</p>
 <ul>
-<li><code>x^j * N^(m-i) * f(x)^i</code> pour <code>i = 0..m-1</code> et <code>j = 0..2</code> ;</li>
+<li><code>x^j * N^(m-i) * f(x)^i</code> pour <code>i = 0..m-1</code> et <code>j = 0..d-1</code> ;</li>
 <li><code>x^j * f(x)^m</code> pour <code>j = 0..t-1</code>.</li>
 </ul>
-<p>Chaque polynôme est évalué en la racine inconnue <code>y0</code> et est divisible par <code>N^m</code>. On
-met les coefficients dans une matrice, en multipliant la colonne du monôme <code>x^k</code> par
-<code>X^k</code>. Une réduction LLL fournit un vecteur court correspondant à un polynôme <code>h</code> tel
-que</p>
+<p>Chaque polynôme évalué en la racine inconnue <code>y0</code> est divisible par <code>N^m</code>. On place les coefficients dans une matrice en multipliant la colonne du monôme <code>x^k</code> par <code>X^k</code>, puis on réduit cette base par LLL. Un vecteur court donne un polynôme <code>h</code> vérifiant</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>|h(y0)| &lt;= sqrt(w) * ||h|| &lt; N^m</code></pre></div>
-<p>(avec <code>w</code> la dimension du réseau), donc <code>h(y0) = 0</code> dans les entiers. En prenant le PGCD
-de plusieurs polynômes courts obtenus, on isole le facteur <code>(x - y0)</code>.</p>
-<h3 id="choix-des-parametres">Choix des paramètres</h3>
-<p>La condition de taille (borne de Howgrave-Graham) pour <code>d = 3</code>, <code>N</code> de 1024 bits et
-<code>X = 2^328</code> donne un compromis optimal pour <code>t ≈ 0.06 m</code>. En pratique, avec <code>m = 18</code> et
-<code>t = 2</code>, la dimension est <code>w = 3*18 + 2 = 56</code>, et la marge est suffisante : on obtient
-8 vecteurs courts, donc plusieurs polynômes qui s&rsquo;annulent en <code>y0</code>.</p>
-<h2 id="implementation">Implémentation</h2>
-<p>Le script complet est <code>challenges/crypto/zucker/solve_zucker.py</code> (bibliothèques
-<code>fpylll</code> pour LLL et <code>sympy</code> pour les polynômes). Points clés :</p>
-<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">prefix</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;shellmates{&quot;</span>
-<span class="n">P</span> <span class="o">=</span> <span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="s1">&#39;big&#39;</span><span class="p">)</span>
-<span class="n">A</span> <span class="o">=</span> <span class="p">(</span><span class="n">P</span> <span class="o">*</span> <span class="p">(</span><span class="mi">256</span> <span class="o">**</span> <span class="p">(</span><span class="n">L</span> <span class="o">-</span> <span class="mi">11</span><span class="p">))</span> <span class="o">+</span> <span class="mh">0x7d</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">64</span><span class="p">)</span>
+<p>où <code>w</code> est la dimension du réseau. Comme <code>h(y0)</code> est entier et de valeur absolue strictement inférieure à <code>N^m</code>, il est forcément nul : <code>h(y0) = 0</code> dans les entiers. En prenant le PGCD de plusieurs polynômes courts obtenus, on isole le facteur <code>(x - y0)</code> et on lit la racine.</p>
+<p>Le dimensionnement pratique pour <code>d = 3</code>, un module de 1024 bits et <code>X = 2^328</code> donne un compromis optimal autour de <code>t ≈ 0.06 m</code>. Avec <code>m = 18</code> et <code>t = 2</code>, la dimension vaut <code>w = 3*18 + 2 = 56</code> et la marge est suffisante : plusieurs vecteurs passent sous la borne et fournissent assez de polynômes courts pour que le PGCD soit de degré 1.</p>
+<p>Un détail d&rsquo;implémentation important : dans le solveur, les coefficients des polynômes sont stockés du degré le plus bas au plus haut, alors que SymPy attend l&rsquo;ordre inverse. Il faut donc renverser la liste (<code>p[::-1]</code>) au moment de créer les <code>Poly</code>, sous peine d&rsquo;obtenir une racine rationnelle aberrante alors même que la réduction LLL est correcte.</p>
+<h2 id="le-script-de-resolution">Le script de résolution</h2>
+<p>Le solveur complet, <code>challenges/crypto/zucker/solve_zucker.py</code>, lit <code>output.txt</code>, essaie les longueurs 44 et 45 avec plusieurs couples <code>(m, t)</code>, réduit la lattice avec <code>fpylll</code>, extrait les polynômes courts et vérifie chaque candidat en recalculant <code>pow(xval, 3, N) == C</code> :</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span><span class="o">,</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fpylll</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntegerMatrix</span><span class="p">,</span> <span class="n">LLL</span>
 
-<span class="n">f</span> <span class="o">=</span> <span class="p">[</span> <span class="p">(</span><span class="nb">pow</span><span class="p">(</span><span class="n">A</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="n">N</span><span class="p">)</span> <span class="o">-</span> <span class="n">C</span><span class="p">)</span> <span class="o">%</span> <span class="n">N</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="o">*</span><span class="n">A</span><span class="o">*</span><span class="n">A</span><span class="p">)</span> <span class="o">%</span> <span class="n">N</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="o">*</span><span class="n">A</span><span class="p">)</span> <span class="o">%</span> <span class="n">N</span><span class="p">,</span> <span class="mi">1</span> <span class="p">]</span>  <span class="c1"># bas -&gt; haut</span>
-<span class="n">X</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="mi">8</span><span class="o">*</span><span class="n">L</span> <span class="o">-</span> <span class="mi">24</span><span class="p">)</span>
+<span class="n">txt</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="s1">&#39;output.txt&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+<span class="n">ns</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;n = (\d+)&#39;</span><span class="p">,</span> <span class="n">txt</span><span class="p">)]</span>
+<span class="n">cs</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;c = (\d+)&#39;</span><span class="p">,</span> <span class="n">txt</span><span class="p">)]</span>
+<span class="n">N</span><span class="p">,</span> <span class="n">C</span> <span class="o">=</span> <span class="n">ns</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">cs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 
-<span class="n">B</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">MOD</span> <span class="o">=</span> <span class="n">build_lattice</span><span class="p">(</span><span class="mi">18</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">N</span><span class="p">)</span>
-<span class="n">LLL</span><span class="o">.</span><span class="n">reduction</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">delta</span><span class="o">=</span><span class="mf">0.99</span><span class="p">)</span></code></pre></div>
-<p>On parcourt ensuite les lignes de la base réduite : celles dont la norme vérifie
-<code>norm &lt; N^m / sqrt(w)</code> donnent un polynôme qui s&rsquo;annule en <code>y0</code>. On calcule le PGCD des
-polynômes courts, ici de degré 1, et on extrait sa racine rationnelle :</p>
-<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">spolys</span> <span class="o">=</span> <span class="p">[</span><span class="n">Poly</span><span class="p">(</span><span class="n">p</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">x</span><span class="p">,</span> <span class="n">domain</span><span class="o">=</span><span class="s1">&#39;QQ&#39;</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">polys</span><span class="p">]</span>  <span class="c1"># p est bas -&gt; haut</span>
-<span class="n">g</span> <span class="o">=</span> <span class="n">spolys</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">spolys</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
-    <span class="n">g</span> <span class="o">=</span> <span class="n">gcd</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
-<span class="c1"># g.degree() == 1 -&gt; racine = -b/a</span></code></pre></div>
-<p>Résultat de l&rsquo;exécution :</p>
+<span class="k">def</span><span class="w"> </span><span class="nf">poly_mul</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">mod</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="o">+</span><span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">x</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">j</span><span class="p">,</span><span class="n">y</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">b</span><span class="p">):</span>
+                <span class="n">res</span><span class="p">[</span><span class="n">i</span><span class="o">+</span><span class="n">j</span><span class="p">]</span> <span class="o">+=</span> <span class="n">x</span><span class="o">*</span><span class="n">y</span>
+    <span class="k">if</span> <span class="n">mod</span><span class="p">:</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="p">[</span><span class="n">z</span> <span class="o">%</span> <span class="n">mod</span> <span class="k">for</span> <span class="n">z</span> <span class="ow">in</span> <span class="n">res</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">res</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">poly_shift</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">j</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">j</span> <span class="o">+</span> <span class="n">a</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">build_lattice</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">N</span><span class="p">):</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">d</span><span class="o">*</span><span class="n">m</span> <span class="o">+</span> <span class="n">t</span>
+    <span class="n">MOD</span> <span class="o">=</span> <span class="n">N</span><span class="o">**</span><span class="n">m</span>
+    <span class="n">fpows</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">1</span><span class="p">]]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">m</span><span class="o">+</span><span class="mi">1</span><span class="p">):</span>
+        <span class="n">fpows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">poly_mul</span><span class="p">(</span><span class="n">fpows</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">f</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+    <span class="n">B</span> <span class="o">=</span> <span class="n">IntegerMatrix</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
+    <span class="n">row</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">m</span><span class="p">):</span>
+        <span class="n">base</span> <span class="o">=</span> <span class="p">[</span><span class="n">coef</span> <span class="o">*</span> <span class="p">(</span><span class="n">N</span> <span class="o">**</span> <span class="p">(</span><span class="n">m</span><span class="o">-</span><span class="n">i</span><span class="p">))</span> <span class="k">for</span> <span class="n">coef</span> <span class="ow">in</span> <span class="n">fpows</span><span class="p">[</span><span class="n">i</span><span class="p">]]</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span><span class="p">):</span>
+            <span class="n">p</span> <span class="o">=</span> <span class="n">poly_shift</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">coef</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">p</span><span class="p">):</span>
+                <span class="n">B</span><span class="p">[</span><span class="n">row</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">coef</span> <span class="o">*</span> <span class="p">(</span><span class="n">X</span><span class="o">**</span><span class="n">k</span><span class="p">)</span>
+            <span class="n">row</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">poly_shift</span><span class="p">(</span><span class="n">fpows</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">j</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">coef</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">p</span><span class="p">):</span>
+            <span class="n">B</span><span class="p">[</span><span class="n">row</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">coef</span> <span class="o">*</span> <span class="p">(</span><span class="n">X</span><span class="o">**</span><span class="n">k</span><span class="p">)</span>
+        <span class="n">row</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">assert</span> <span class="n">row</span> <span class="o">==</span> <span class="n">w</span>
+    <span class="k">return</span> <span class="n">B</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">MOD</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">row_poly</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">mod</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">B</span><span class="o">.</span><span class="n">ncols</span>
+    <span class="n">poly</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">xp</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">w</span><span class="p">):</span>
+        <span class="n">val</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">B</span><span class="p">[</span><span class="n">r</span><span class="p">,</span> <span class="n">k</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">val</span> <span class="o">%</span> <span class="n">xp</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="n">coef</span> <span class="o">=</span> <span class="n">val</span> <span class="o">//</span> <span class="n">xp</span>
+        <span class="n">poly</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">coef</span><span class="p">)</span>
+        <span class="n">xp</span> <span class="o">*=</span> <span class="n">X</span>
+    <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">poly</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">poly</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">poly</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">poly</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">try_len</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">t</span><span class="p">):</span>
+    <span class="n">prefix</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;shellmates{&quot;</span>
+    <span class="n">P</span> <span class="o">=</span> <span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="s1">&#39;big&#39;</span><span class="p">)</span>
+    <span class="n">A</span> <span class="o">=</span> <span class="p">(</span><span class="n">P</span> <span class="o">*</span> <span class="p">(</span><span class="mi">256</span> <span class="o">**</span> <span class="p">(</span><span class="n">L</span> <span class="o">-</span> <span class="mi">11</span><span class="p">))</span> <span class="o">+</span> <span class="mh">0x7d</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">64</span><span class="p">)</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="p">[</span> <span class="p">(</span><span class="nb">pow</span><span class="p">(</span><span class="n">A</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="n">N</span><span class="p">)</span> <span class="o">-</span> <span class="n">C</span><span class="p">)</span> <span class="o">%</span> <span class="n">N</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="o">*</span><span class="n">A</span><span class="o">*</span><span class="n">A</span><span class="p">)</span> <span class="o">%</span> <span class="n">N</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="o">*</span><span class="n">A</span><span class="p">)</span> <span class="o">%</span> <span class="n">N</span><span class="p">,</span> <span class="mi">1</span> <span class="p">]</span>
+    <span class="n">xbits</span> <span class="o">=</span> <span class="mi">8</span><span class="o">*</span><span class="n">L</span> <span class="o">-</span> <span class="mi">24</span>
+    <span class="n">X</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">xbits</span>
+    <span class="n">B</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">MOD</span> <span class="o">=</span> <span class="n">build_lattice</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">N</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;[L=</span><span class="si">{</span><span class="n">L</span><span class="si">}</span><span class="s1"> m=</span><span class="si">{</span><span class="n">m</span><span class="si">}</span><span class="s1"> t=</span><span class="si">{</span><span class="n">t</span><span class="si">}</span><span class="s1">] dim=</span><span class="si">{</span><span class="n">w</span><span class="si">}</span><span class="s1"> entries~</span><span class="si">{</span><span class="p">(</span><span class="n">MOD</span><span class="o">.</span><span class="n">bit_length</span><span class="p">())</span><span class="si">}</span><span class="s1"> bits, running LLL...&#39;</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">LLL</span><span class="o">.</span><span class="n">reduction</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">delta</span><span class="o">=</span><span class="mf">0.99</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;  LLL done&#39;</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">bound</span> <span class="o">=</span> <span class="n">MOD</span> <span class="o">//</span> <span class="nb">int</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isqrt</span><span class="p">(</span><span class="n">w</span><span class="p">))</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="n">bestbits</span> <span class="o">=</span> <span class="nb">min</span><span class="p">((</span><span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">B</span><span class="p">[</span><span class="n">r</span><span class="p">,</span><span class="n">k</span><span class="p">])</span><span class="o">**</span><span class="mi">2</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">w</span><span class="p">)))</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span><span class="o">//</span><span class="mi">2</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">w</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  target norm bits ~ </span><span class="si">{</span><span class="n">bound</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span><span class="si">}</span><span class="s1"> ; shortest norm bits ~ </span><span class="si">{</span><span class="n">bestbits</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">polys</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">w</span><span class="p">):</span>
+        <span class="n">norm2</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">B</span><span class="p">[</span><span class="n">r</span><span class="p">,</span><span class="n">k</span><span class="p">])</span><span class="o">**</span><span class="mi">2</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">w</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">norm2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">norm2</span> <span class="o">&lt;</span> <span class="n">bound</span><span class="o">*</span><span class="n">bound</span><span class="p">:</span>
+            <span class="n">p</span> <span class="o">=</span> <span class="n">row_poly</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">MOD</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">p</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">polys</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">polys</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">8</span><span class="p">:</span>
+                    <span class="k">break</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  short polys: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">polys</span><span class="p">)</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">polys</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">sympy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Poly</span><span class="p">,</span> <span class="n">symbols</span><span class="p">,</span> <span class="n">gcd</span> <span class="k">as</span> <span class="n">sgcd</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">symbols</span><span class="p">(</span><span class="s1">&#39;x&#39;</span><span class="p">)</span>
+    <span class="n">spolys</span> <span class="o">=</span> <span class="p">[</span><span class="n">Poly</span><span class="p">(</span><span class="n">p</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">x</span><span class="p">,</span> <span class="n">domain</span><span class="o">=</span><span class="s1">&#39;QQ&#39;</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">polys</span><span class="p">]</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">spolys</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">spolys</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
+        <span class="n">g</span> <span class="o">=</span> <span class="n">sgcd</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;  gcd degree:&#39;</span><span class="p">,</span> <span class="n">g</span><span class="o">.</span><span class="n">degree</span><span class="p">(),</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">cands</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">sympy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Rational</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_roots</span><span class="p">(</span><span class="n">poly</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">deg</span> <span class="o">=</span> <span class="n">poly</span><span class="o">.</span><span class="n">degree</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">deg</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">poly</span><span class="o">.</span><span class="n">all_coeffs</span><span class="p">()</span>  <span class="c1"># a*x + b</span>
+                <span class="n">rr</span> <span class="o">=</span> <span class="n">Rational</span><span class="p">(</span><span class="o">-</span><span class="n">b</span><span class="p">,</span> <span class="n">a</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">rr</span><span class="o">.</span><span class="n">q</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="n">cands</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">rr</span><span class="o">.</span><span class="n">p</span><span class="p">))</span>
+                <span class="k">return</span>
+            <span class="k">for</span> <span class="n">rr</span><span class="p">,</span> <span class="n">mult</span> <span class="ow">in</span> <span class="n">Poly</span><span class="p">(</span><span class="n">poly</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">domain</span><span class="o">=</span><span class="s1">&#39;QQ&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">ground_roots</span><span class="p">()</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">rr</span> <span class="o">=</span> <span class="n">Rational</span><span class="p">(</span><span class="n">rr</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">rr</span><span class="o">.</span><span class="n">q</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="n">cands</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">rr</span><span class="o">.</span><span class="n">p</span><span class="p">))</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;  root find err&#39;</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">g</span><span class="o">.</span><span class="n">degree</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">add_roots</span><span class="p">(</span><span class="n">g</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">cands</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">spolys</span><span class="p">[:</span><span class="mi">3</span><span class="p">]:</span>
+            <span class="n">add_roots</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;  candidates:&#39;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">cands</span><span class="p">),</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">cands</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">y</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">y</span> <span class="o">&gt;=</span> <span class="n">X</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">xval</span> <span class="o">=</span> <span class="n">A</span> <span class="o">+</span> <span class="n">y</span>
+        <span class="n">mflag</span> <span class="o">=</span> <span class="n">xval</span> <span class="o">&gt;&gt;</span> <span class="mi">64</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">fb</span> <span class="o">=</span> <span class="n">mflag</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="s1">&#39;big&#39;</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">OverflowError</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">fb</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">prefix</span><span class="p">)</span> <span class="ow">and</span> <span class="n">fb</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;}&#39;</span><span class="p">):</span>
+            <span class="k">if</span> <span class="nb">pow</span><span class="p">(</span><span class="n">xval</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">N</span><span class="p">)</span> <span class="o">==</span> <span class="n">C</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;  FOUND&#39;</span><span class="p">,</span> <span class="n">fb</span><span class="p">)</span>
+                <span class="k">return</span> <span class="n">fb</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">&#39;__main__&#39;</span><span class="p">:</span>
+    <span class="n">configs</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="mi">44</span><span class="p">:</span> <span class="p">[(</span><span class="mi">18</span><span class="p">,</span><span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">18</span><span class="p">,</span><span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span><span class="mi">3</span><span class="p">)],</span>
+        <span class="mi">45</span><span class="p">:</span> <span class="p">[(</span><span class="mi">47</span><span class="p">,</span><span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">47</span><span class="p">,</span><span class="mi">3</span><span class="p">)],</span>
+    <span class="p">}</span>
+    <span class="n">argv</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+    <span class="n">lengths</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">argv</span><span class="p">[</span><span class="mi">0</span><span class="p">])]</span> <span class="k">if</span> <span class="n">argv</span> <span class="k">else</span> <span class="p">[</span><span class="mi">44</span><span class="p">,</span> <span class="mi">45</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">L</span> <span class="ow">in</span> <span class="n">lengths</span><span class="p">:</span>
+        <span class="k">for</span> <span class="p">(</span><span class="n">m</span><span class="p">,</span><span class="n">t</span><span class="p">)</span> <span class="ow">in</span> <span class="n">configs</span><span class="p">[</span><span class="n">L</span><span class="p">]:</span>
+            <span class="n">res</span> <span class="o">=</span> <span class="n">try_len</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">res</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;FLAG:&#39;</span><span class="p">,</span> <span class="n">res</span><span class="o">.</span><span class="n">decode</span><span class="p">())</span>
+                <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;not found&#39;</span><span class="p">)</span></code></pre></div>
+<p>Lancé depuis le dossier contenant <code>output.txt</code>, il traite d&rsquo;abord <code>L = 44</code> avec <code>m = 18, t = 2</code> et trouve immédiatement la racine :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[L=44 m=18 t=2] dim=56 entries~18423 bits, running LLL...
   LLL done
   target norm bits ~ 18420 ; shortest norm bits ~ 18396
@@ -223,46 +325,243 @@ polynômes courts, ici de degré 1, et on extrait sa racine rationnelle :</p>
   candidates: 1
   FOUND b&#39;shellmates{h1dd3n_h4rm0ny_b34ts_th3_0bv10us}&#39;
 FLAG: shellmates{h1dd3n_h4rm0ny_b34ts_th3_0bv10us}</code></pre></div>
-<p><strong>Flag : <code>shellmates{h1dd3n_h4rm0ny_b34ts_th3_0bv10us}</code></strong></p>
-<h2 id="verification-solide-par-les-deux-chiffres">Vérification solide par les deux chiffrés</h2>
-<p>Le challenge fournit <strong>deux</strong> chiffrés avec deux modules différents et deux aléas <code>r</code>
-différents. Une fois le flag <code>m</code> trouvé, on peut vérifier qu&rsquo;il correspond bien aux
-deux :</p>
-<ul>
-<li>Pour le premier module <code>n1</code>, le solveur a trouvé <code>y</code>, donc <code>x1 = m&lt;&lt;64 | r1</code>, et on
-  vérifie <code>pow(x1, 3, n1) == c1</code>.</li>
-<li>Pour le second module <code>n2</code>, on ne connaît pas <code>r2</code> a priori. Mais on sait qu&rsquo;il existe
-  <code>r2 &lt; 2^64</code> tel que <code>(m * 2^64 + r2)^3 ≡ c2 (mod n2)</code>. C&rsquo;est un tout petit problème de
-  racine : on refait Coppersmith avec <code>f(r) = (m * 2^64 + r)^3 - c2 mod n2</code>, borne
-  <code>2^64</code>, paramètres <code>m_param = 2</code>, <code>t = 0</code> (réseau de dimension 6 seulement).</li>
-</ul>
-<p>Le script <code>verify_zucker.py</code> fait cette double vérification :</p>
+<h2 id="verifier-sur-les-deux-chiffres">Vérifier sur les deux chiffrés</h2>
+<p>Le challenge fournit deux chiffrés avec deux modules et deux aléas distincts : c&rsquo;est une occasion idéale de confirmer le résultat sans se fier au simple format. Pour le premier module, le solveur a déjà vérifié <code>pow(A + y, 3, N1) == C1</code>. Pour le second, on ne connaît pas <code>r2</code>, mais il doit exister un <code>r2 &lt; 2^64</code> tel que <code>(m * 2^64 + r2)^3 ≡ c2 (mod n2)</code>. C&rsquo;est un problème de petite racine bien plus facile : on refait Coppersmith avec <code>f(r) = (m * 2^64 + r)^3 - c2 mod n2</code>, la borne <code>2^64</code> et les paramètres <code>m_param = 2</code>, <code>t = 0</code>, soit un réseau de dimension 6 seulement.</p>
+<p>Le script <code>verify_zucker.py</code> prend le flag en argument et retrouve ainsi les deux aléas :</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>python3<span class="w"> </span>verify_zucker.py<span class="w"> </span><span class="s1">&#39;shellmates{h1dd3n_h4rm0ny_b34ts_th3_0bv10us}&#39;</span></code></pre></div>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>flag: b&#39;shellmates{h1dd3n_h4rm0ny_b34ts_th3_0bv10us}&#39; len 44 m bits 351
 cipher 1: r = 9065242261599948970 ; verified = True
 cipher 2: r = 16434273967391026985 ; verified = True
 BOTH CIPHERTEXTS VERIFIED</code></pre></div>
-<p>Les deux équations sont satisfaites avec des <code>r</code> de 64 bits, ce qui confirme le flag de
-façon indépendante du simple format.</p>
-<h2 id="pieges-et-lecons">Pièges et leçons</h2>
+<p>Les deux équations cubiques sont satisfaites avec des <code>r</code> de 64 bits, ce qui valide le flag de façon indépendante.</p>
+<h2 id="le-flag">Le flag</h2>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{h1dd3n_h4rm0ny_b34ts_th3_0bv10us}</code></pre></div>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
+<p>Zucker is a slightly unusual asymmetric crypto challenge: we are given a <code>dist.zip</code> archive containing a generator <code>chall.py</code> and an <code>output.txt</code> file with two pairs <code>(n, c)</code>. The statement itself is just a Latin quote, <em>Aegroto dum anima est, spes est</em> (&ldquo;while there is life, there is hope&rdquo;), credited to author sp1n0z4. There is no directly usable technical hint, so everything comes down to reading the code and comparing the message size to the modulus.</p>
+<h2 id="en-what-the-encryption-script-builds">What the encryption script builds</h2>
+<p>The provided script is short:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Util.number</span><span class="w"> </span><span class="kn">import</span> <span class="n">getPrime</span><span class="p">,</span> <span class="n">bytes_to_long</span>
+
+<span class="n">FLAG</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;FLAG&quot;</span><span class="p">,</span> <span class="s2">&quot;shellmates</span><span class="si">{dummy_flag_dummy_flag_dummy_flag}</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">()</span>
+<span class="k">assert</span> <span class="mi">44</span> <span class="o">&lt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">FLAG</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">46</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cup</span><span class="p">():</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">p</span><span class="p">,</span> <span class="n">q</span> <span class="o">=</span> <span class="n">getPrime</span><span class="p">(</span><span class="mi">512</span><span class="p">),</span> <span class="n">getPrime</span><span class="p">(</span><span class="mi">512</span><span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="mi">3</span> <span class="ow">and</span> <span class="p">(</span><span class="n">q</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">p</span> <span class="o">*</span> <span class="n">q</span>
+
+<span class="n">m</span> <span class="o">=</span> <span class="n">bytes_to_long</span><span class="p">(</span><span class="n">FLAG</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="n">cup</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">n</span><span class="w"> </span><span class="si">= }</span><span class="se">\n</span><span class="s2">c = </span><span class="si">{</span><span class="nb">pow</span><span class="p">((</span><span class="n">m</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">64</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">bytes_to_long</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">urandom</span><span class="p">(</span><span class="mi">8</span><span class="p">)),</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span></code></pre></div>
+<p>Two things stand out immediately. First, the generation of <code>n</code> requires <code>(p - 1) % 3 != 0</code> and <code>(q - 1) % 3 != 0</code>, i.e. <code>p ≡ 2 (mod 3)</code> and <code>q ≡ 2 (mod 3)</code>. This guarantees <code>gcd(3, phi(n)) = 1</code>, so the cubing map <code>x -&gt; x^3 mod n</code> is a bijection on <code>Z/nZ</code>. Encryption is therefore invertible&hellip; provided you know the factorization of <code>n</code>, which you do not.</p>
+<p>Second, the encrypted value is not directly the flag. We first build</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>x = (m &lt;&lt; 64) | r</code></pre></div>
+<p>where <code>r = bytes_to_long(os.urandom(8))</code> is a random 64-bit integer, then compute <code>c = x^3 mod n</code>. The 64-bit shift and the random tail add 64 bits of uncertainty. The challenge performs two rounds with two different moduli <code>n</code> and two different random values.</p>
+<p>The published values in <code>output.txt</code> are:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>n = 123214315831012148595827379614770693446591546527968333509253499664824749361919740660861853872690803489162110577636260611828657409243086963197744090569610114027540071770440168947144399977428139801635811671879836850023851836677154307677739389624582741560174675947364947081887212956241037555377162068552589215587
+c = 101723580839658189751474425677492886434423599628577908183503687312564045338402945946690334135007258414111888991472733161589710122168347905428364834010760696617951947312705563834320008159946485926224275478971372175703091049045852961816451388899663512291968379094038241576325032639986168403712205091747970829858
+
+n = 53431694506474719331249857319501157899784009493086624879371793191073293145004130422495451899256845905604467814440016154188107884244940127879101858578831152818423963299539878456942414192755956003500440710824514342662707737326880500198249489685562841864061004429109862119849310657297304542441774482113591817043
+c = 2368015650290427280302689510104322683312109835454822242929267614956710378485179778623228788162457723931097442804694940677740703701508873224235572347171017163692157098383157529155247962967911001589565534641451926692033270393815949461523293694179419410486358347244554643834179615058252372395133852847638379026</code></pre></div>
+<h2 id="en-why-the-cube-alone-is-not-enough">Why the cube alone is not enough</h2>
+<p>We know <code>c = x^3 mod n</code>. Taking a cube root modulo <code>n</code> would require inverting 3 modulo <code>phi(n)</code>, hence factoring <code>n</code>. Both factors <code>p</code> and <code>q</code> are random 512-bit primes, so there is no hope of factoring.</p>
+<p>The other angle is that <code>x</code> is small compared to <code>n</code>. The flag is between 44 and 46 bytes according to the assertion, so <code>x = m * 2^64 + r</code> is about <code>8 * 44 + 64 = 416</code> bits, against a 1024-bit modulus. That is still above the classical Coppersmith bound for a degree-3 polynomial, which is around <code>n^(1/3) ≈ 2^341</code>. With a 415-bit <code>x</code> we sit at <code>n^0.406</code>, too high for a direct attack.</p>
+<p>This is where the known flag format becomes decisive. We know it starts with <code>shellmates{</code> (11 bytes) and ends with <code>}</code>. If we denote its length by <code>L</code> (44, 45 or 46), we can write</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>m = P * 256^(L-11) + W * 256 + 0x7d</code></pre></div>
+<p>with <code>P = int.from_bytes(b"shellmates{", "big")</code> and <code>W &lt; 256^(L-12)</code> the unknown inner part. Substituting into <code>x</code>:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>x = m * 2^64 + r
+  = (P * 256^(L-11) + 0x7d) * 2^64 + W * 2^72 + r
+  = A + y</code></pre></div>
+<p>The constant <code>A = (P * 256^(L-11) + 0x7d) * 2^64</code> is fully known. Everything unknown is</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>y = W * 2^72 + r &lt; 2^(8L - 24)</code></pre></div>
+<p>For <code>L = 44</code>, this gives <code>y &lt; 2^328</code>, which is back below <code>n^(1/3) ≈ 2^341</code>. We are reduced to finding a small root <code>y</code> of the polynomial</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>f(y) = (A + y)^3 - c  mod n.</code></pre></div>
+<p>Once <code>y</code> is found, we recover <code>x = A + y</code> and then <code>m = x &gt;&gt; 64</code>.</p>
+<h2 id="en-building-the-coppersmith-attack-step-by-step">Building the Coppersmith attack step by step</h2>
+<p>We use the standard Howgrave-Graham construction for a monic degree <code>d = 3</code> polynomial modulo <code>N</code>, with a root bound <code>X = 2^328</code>. We pick two parameters <code>m</code> and <code>t</code> (the lattice <code>m</code> has nothing to do with the message) and form the polynomials:</p>
 <ul>
-<li><strong>Ne pas essayer de factoriser <code>n</code></strong> : <code>p</code> et <code>q</code> sont des premiers aléatoires de 512
-  bits. La faiblesse est dans le message, pas dans le module.</li>
-<li><strong>La condition <code>(p-1) % 3</code> et <code>(q-1) % 3</code></strong> rend le cube bijectif modulo <code>n</code>, donc le
-  chiffrement est valide, mais elle n&rsquo;aide pas à inverser sans <code>phi(n)</code>.</li>
-<li><strong>L&rsquo;importance du format connu</strong> : sans <code>shellmates{...}</code>, <code>x</code> ferait 415 bits, trop
-  grand pour Coppersmith (<code>&gt; n^(1/3)</code>). En retirant le préfixe connu et le <code>}</code> final, il
-  ne reste qu&rsquo;une inconnue de 328 bits, sous la borne.</li>
-<li><strong>Le <code>&lt;&lt; 64</code> avec <code>r</code> aléatoire</strong> semble ajouter 64 bits d&rsquo;incertitude, mais combiné à
-  un flag de 44 octets, l&rsquo;inconnue totale reste à 328 bits. C&rsquo;était justement calculé
-  pour tomber juste sous <code>n^(1/3)</code>.</li>
-<li><strong>Piège d&rsquo;implémentation</strong> : SymPy attend les coefficients d&rsquo;un polynôme du degré le
-  plus haut au plus bas, alors que notre liste de coefficients était stockée dans
-  l&rsquo;ordre inverse. Sans inverser la liste, le PGCD calculé est faux (racine rationnelle
-  aberrante) même si le réseau est correct. Vérifier toujours que le polynôme reconstruit
-  s&rsquo;évalue bien à zéro en la racine attendue.</li>
-<li><strong>Toujours vérifier avec les deux chiffrés</strong> : cela élimine tout risque d&rsquo;erreur de
-  paramètre ou de faux positif.</li>
+<li><code>x^j * N^(m-i) * f(x)^i</code> for <code>i = 0..m-1</code> and <code>j = 0..d-1</code>;</li>
+<li><code>x^j * f(x)^m</code> for <code>j = 0..t-1</code>.</li>
 </ul>
+<p>Every one of these polynomials evaluates at the unknown root <code>y0</code> to a multiple of <code>N^m</code>. We put the coefficients in a matrix, scaling the column of monomial <code>x^k</code> by <code>X^k</code>, then reduce the basis with LLL. A short vector yields a polynomial <code>h</code> satisfying</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>|h(y0)| &lt;= sqrt(w) * ||h|| &lt; N^m</code></pre></div>
+<p>where <code>w</code> is the lattice dimension. Since <code>h(y0)</code> is an integer with absolute value strictly below <code>N^m</code>, it must be zero: <code>h(y0) = 0</code> over the integers. Taking the GCD of several short polynomials isolates the factor <code>(x - y0)</code> and exposes the root.</p>
+<p>In practice, for <code>d = 3</code>, a 1024-bit modulus and <code>X = 2^328</code>, a good trade-off sits near <code>t ≈ 0.06 m</code>. With <code>m = 18</code> and <code>t = 2</code>, the dimension is <code>w = 3*18 + 2 = 56</code> and there is enough margin: several vectors fall below the bound and supply enough short polynomials for the GCD to have degree 1.</p>
+<p>One implementation detail matters: in the solver, polynomial coefficients are stored from lowest to highest degree, while SymPy expects the reverse order. The list must be reversed (<code>p[::-1]</code>) when creating the <code>Poly</code> objects, otherwise you get a nonsensical rational root even though the LLL reduction is perfectly fine.</p>
+<h2 id="en-the-solving-script">The solving script</h2>
+<p>The complete solver, <code>challenges/crypto/zucker/solve_zucker.py</code>, reads <code>output.txt</code>, tries lengths 44 and 45 with several <code>(m, t)</code> pairs, reduces the lattice with <code>fpylll</code>, extracts the short polynomials and checks each candidate by recomputing <code>pow(xval, 3, N) == C</code>:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span><span class="o">,</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fpylll</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntegerMatrix</span><span class="p">,</span> <span class="n">LLL</span>
+
+<span class="n">txt</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="s1">&#39;output.txt&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+<span class="n">ns</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;n = (\d+)&#39;</span><span class="p">,</span> <span class="n">txt</span><span class="p">)]</span>
+<span class="n">cs</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;c = (\d+)&#39;</span><span class="p">,</span> <span class="n">txt</span><span class="p">)]</span>
+<span class="n">N</span><span class="p">,</span> <span class="n">C</span> <span class="o">=</span> <span class="n">ns</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">cs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">poly_mul</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">mod</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="o">+</span><span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">x</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">j</span><span class="p">,</span><span class="n">y</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">b</span><span class="p">):</span>
+                <span class="n">res</span><span class="p">[</span><span class="n">i</span><span class="o">+</span><span class="n">j</span><span class="p">]</span> <span class="o">+=</span> <span class="n">x</span><span class="o">*</span><span class="n">y</span>
+    <span class="k">if</span> <span class="n">mod</span><span class="p">:</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="p">[</span><span class="n">z</span> <span class="o">%</span> <span class="n">mod</span> <span class="k">for</span> <span class="n">z</span> <span class="ow">in</span> <span class="n">res</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">res</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">poly_shift</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">j</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">j</span> <span class="o">+</span> <span class="n">a</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">build_lattice</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">N</span><span class="p">):</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">d</span><span class="o">*</span><span class="n">m</span> <span class="o">+</span> <span class="n">t</span>
+    <span class="n">MOD</span> <span class="o">=</span> <span class="n">N</span><span class="o">**</span><span class="n">m</span>
+    <span class="n">fpows</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">1</span><span class="p">]]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">m</span><span class="o">+</span><span class="mi">1</span><span class="p">):</span>
+        <span class="n">fpows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">poly_mul</span><span class="p">(</span><span class="n">fpows</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">f</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+    <span class="n">B</span> <span class="o">=</span> <span class="n">IntegerMatrix</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
+    <span class="n">row</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">m</span><span class="p">):</span>
+        <span class="n">base</span> <span class="o">=</span> <span class="p">[</span><span class="n">coef</span> <span class="o">*</span> <span class="p">(</span><span class="n">N</span> <span class="o">**</span> <span class="p">(</span><span class="n">m</span><span class="o">-</span><span class="n">i</span><span class="p">))</span> <span class="k">for</span> <span class="n">coef</span> <span class="ow">in</span> <span class="n">fpows</span><span class="p">[</span><span class="n">i</span><span class="p">]]</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span><span class="p">):</span>
+            <span class="n">p</span> <span class="o">=</span> <span class="n">poly_shift</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">coef</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">p</span><span class="p">):</span>
+                <span class="n">B</span><span class="p">[</span><span class="n">row</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">coef</span> <span class="o">*</span> <span class="p">(</span><span class="n">X</span><span class="o">**</span><span class="n">k</span><span class="p">)</span>
+            <span class="n">row</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">poly_shift</span><span class="p">(</span><span class="n">fpows</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">j</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">coef</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">p</span><span class="p">):</span>
+            <span class="n">B</span><span class="p">[</span><span class="n">row</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">coef</span> <span class="o">*</span> <span class="p">(</span><span class="n">X</span><span class="o">**</span><span class="n">k</span><span class="p">)</span>
+        <span class="n">row</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">assert</span> <span class="n">row</span> <span class="o">==</span> <span class="n">w</span>
+    <span class="k">return</span> <span class="n">B</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">MOD</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">row_poly</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">mod</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">B</span><span class="o">.</span><span class="n">ncols</span>
+    <span class="n">poly</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">xp</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">w</span><span class="p">):</span>
+        <span class="n">val</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">B</span><span class="p">[</span><span class="n">r</span><span class="p">,</span> <span class="n">k</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">val</span> <span class="o">%</span> <span class="n">xp</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="n">coef</span> <span class="o">=</span> <span class="n">val</span> <span class="o">//</span> <span class="n">xp</span>
+        <span class="n">poly</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">coef</span><span class="p">)</span>
+        <span class="n">xp</span> <span class="o">*=</span> <span class="n">X</span>
+    <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">poly</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">poly</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">poly</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">poly</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">try_len</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">t</span><span class="p">):</span>
+    <span class="n">prefix</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;shellmates{&quot;</span>
+    <span class="n">P</span> <span class="o">=</span> <span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="s1">&#39;big&#39;</span><span class="p">)</span>
+    <span class="n">A</span> <span class="o">=</span> <span class="p">(</span><span class="n">P</span> <span class="o">*</span> <span class="p">(</span><span class="mi">256</span> <span class="o">**</span> <span class="p">(</span><span class="n">L</span> <span class="o">-</span> <span class="mi">11</span><span class="p">))</span> <span class="o">+</span> <span class="mh">0x7d</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">64</span><span class="p">)</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="p">[</span> <span class="p">(</span><span class="nb">pow</span><span class="p">(</span><span class="n">A</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="n">N</span><span class="p">)</span> <span class="o">-</span> <span class="n">C</span><span class="p">)</span> <span class="o">%</span> <span class="n">N</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="o">*</span><span class="n">A</span><span class="o">*</span><span class="n">A</span><span class="p">)</span> <span class="o">%</span> <span class="n">N</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="o">*</span><span class="n">A</span><span class="p">)</span> <span class="o">%</span> <span class="n">N</span><span class="p">,</span> <span class="mi">1</span> <span class="p">]</span>
+    <span class="n">xbits</span> <span class="o">=</span> <span class="mi">8</span><span class="o">*</span><span class="n">L</span> <span class="o">-</span> <span class="mi">24</span>
+    <span class="n">X</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">xbits</span>
+    <span class="n">B</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">MOD</span> <span class="o">=</span> <span class="n">build_lattice</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">N</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;[L=</span><span class="si">{</span><span class="n">L</span><span class="si">}</span><span class="s1"> m=</span><span class="si">{</span><span class="n">m</span><span class="si">}</span><span class="s1"> t=</span><span class="si">{</span><span class="n">t</span><span class="si">}</span><span class="s1">] dim=</span><span class="si">{</span><span class="n">w</span><span class="si">}</span><span class="s1"> entries~</span><span class="si">{</span><span class="p">(</span><span class="n">MOD</span><span class="o">.</span><span class="n">bit_length</span><span class="p">())</span><span class="si">}</span><span class="s1"> bits, running LLL...&#39;</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">LLL</span><span class="o">.</span><span class="n">reduction</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">delta</span><span class="o">=</span><span class="mf">0.99</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;  LLL done&#39;</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">bound</span> <span class="o">=</span> <span class="n">MOD</span> <span class="o">//</span> <span class="nb">int</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isqrt</span><span class="p">(</span><span class="n">w</span><span class="p">))</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="n">bestbits</span> <span class="o">=</span> <span class="nb">min</span><span class="p">((</span><span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">B</span><span class="p">[</span><span class="n">r</span><span class="p">,</span><span class="n">k</span><span class="p">])</span><span class="o">**</span><span class="mi">2</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">w</span><span class="p">)))</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span><span class="o">//</span><span class="mi">2</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">w</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  target norm bits ~ </span><span class="si">{</span><span class="n">bound</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span><span class="si">}</span><span class="s1"> ; shortest norm bits ~ </span><span class="si">{</span><span class="n">bestbits</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">polys</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">w</span><span class="p">):</span>
+        <span class="n">norm2</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">B</span><span class="p">[</span><span class="n">r</span><span class="p">,</span><span class="n">k</span><span class="p">])</span><span class="o">**</span><span class="mi">2</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">w</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">norm2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">norm2</span> <span class="o">&lt;</span> <span class="n">bound</span><span class="o">*</span><span class="n">bound</span><span class="p">:</span>
+            <span class="n">p</span> <span class="o">=</span> <span class="n">row_poly</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">MOD</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">p</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">polys</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">polys</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">8</span><span class="p">:</span>
+                    <span class="k">break</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;  short polys: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">polys</span><span class="p">)</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">polys</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">sympy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Poly</span><span class="p">,</span> <span class="n">symbols</span><span class="p">,</span> <span class="n">gcd</span> <span class="k">as</span> <span class="n">sgcd</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">symbols</span><span class="p">(</span><span class="s1">&#39;x&#39;</span><span class="p">)</span>
+    <span class="n">spolys</span> <span class="o">=</span> <span class="p">[</span><span class="n">Poly</span><span class="p">(</span><span class="n">p</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">x</span><span class="p">,</span> <span class="n">domain</span><span class="o">=</span><span class="s1">&#39;QQ&#39;</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">polys</span><span class="p">]</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">spolys</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">spolys</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
+        <span class="n">g</span> <span class="o">=</span> <span class="n">sgcd</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;  gcd degree:&#39;</span><span class="p">,</span> <span class="n">g</span><span class="o">.</span><span class="n">degree</span><span class="p">(),</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">cands</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">sympy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Rational</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_roots</span><span class="p">(</span><span class="n">poly</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">deg</span> <span class="o">=</span> <span class="n">poly</span><span class="o">.</span><span class="n">degree</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">deg</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">poly</span><span class="o">.</span><span class="n">all_coeffs</span><span class="p">()</span>  <span class="c1"># a*x + b</span>
+                <span class="n">rr</span> <span class="o">=</span> <span class="n">Rational</span><span class="p">(</span><span class="o">-</span><span class="n">b</span><span class="p">,</span> <span class="n">a</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">rr</span><span class="o">.</span><span class="n">q</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="n">cands</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">rr</span><span class="o">.</span><span class="n">p</span><span class="p">))</span>
+                <span class="k">return</span>
+            <span class="k">for</span> <span class="n">rr</span><span class="p">,</span> <span class="n">mult</span> <span class="ow">in</span> <span class="n">Poly</span><span class="p">(</span><span class="n">poly</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">domain</span><span class="o">=</span><span class="s1">&#39;QQ&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">ground_roots</span><span class="p">()</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">rr</span> <span class="o">=</span> <span class="n">Rational</span><span class="p">(</span><span class="n">rr</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">rr</span><span class="o">.</span><span class="n">q</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="n">cands</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">rr</span><span class="o">.</span><span class="n">p</span><span class="p">))</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;  root find err&#39;</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">g</span><span class="o">.</span><span class="n">degree</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">add_roots</span><span class="p">(</span><span class="n">g</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">cands</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">spolys</span><span class="p">[:</span><span class="mi">3</span><span class="p">]:</span>
+            <span class="n">add_roots</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;  candidates:&#39;</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">cands</span><span class="p">),</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">cands</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">y</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">y</span> <span class="o">&gt;=</span> <span class="n">X</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">xval</span> <span class="o">=</span> <span class="n">A</span> <span class="o">+</span> <span class="n">y</span>
+        <span class="n">mflag</span> <span class="o">=</span> <span class="n">xval</span> <span class="o">&gt;&gt;</span> <span class="mi">64</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">fb</span> <span class="o">=</span> <span class="n">mflag</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="s1">&#39;big&#39;</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">OverflowError</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">fb</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">prefix</span><span class="p">)</span> <span class="ow">and</span> <span class="n">fb</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;}&#39;</span><span class="p">):</span>
+            <span class="k">if</span> <span class="nb">pow</span><span class="p">(</span><span class="n">xval</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">N</span><span class="p">)</span> <span class="o">==</span> <span class="n">C</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;  FOUND&#39;</span><span class="p">,</span> <span class="n">fb</span><span class="p">)</span>
+                <span class="k">return</span> <span class="n">fb</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">&#39;__main__&#39;</span><span class="p">:</span>
+    <span class="n">configs</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="mi">44</span><span class="p">:</span> <span class="p">[(</span><span class="mi">18</span><span class="p">,</span><span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">18</span><span class="p">,</span><span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span><span class="mi">3</span><span class="p">)],</span>
+        <span class="mi">45</span><span class="p">:</span> <span class="p">[(</span><span class="mi">47</span><span class="p">,</span><span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">47</span><span class="p">,</span><span class="mi">3</span><span class="p">)],</span>
+    <span class="p">}</span>
+    <span class="n">argv</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+    <span class="n">lengths</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">argv</span><span class="p">[</span><span class="mi">0</span><span class="p">])]</span> <span class="k">if</span> <span class="n">argv</span> <span class="k">else</span> <span class="p">[</span><span class="mi">44</span><span class="p">,</span> <span class="mi">45</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">L</span> <span class="ow">in</span> <span class="n">lengths</span><span class="p">:</span>
+        <span class="k">for</span> <span class="p">(</span><span class="n">m</span><span class="p">,</span><span class="n">t</span><span class="p">)</span> <span class="ow">in</span> <span class="n">configs</span><span class="p">[</span><span class="n">L</span><span class="p">]:</span>
+            <span class="n">res</span> <span class="o">=</span> <span class="n">try_len</span><span class="p">(</span><span class="n">L</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">res</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;FLAG:&#39;</span><span class="p">,</span> <span class="n">res</span><span class="o">.</span><span class="n">decode</span><span class="p">())</span>
+                <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;not found&#39;</span><span class="p">)</span></code></pre></div>
+<p>Run from the directory containing <code>output.txt</code>, it first tries <code>L = 44</code> with <code>m = 18, t = 2</code> and finds the root right away:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[L=44 m=18 t=2] dim=56 entries~18423 bits, running LLL...
+  LLL done
+  target norm bits ~ 18420 ; shortest norm bits ~ 18396
+  short polys: 8
+  gcd degree: 1
+  candidates: 1
+  FOUND b&#39;shellmates{h1dd3n_h4rm0ny_b34ts_th3_0bv10us}&#39;
+FLAG: shellmates{h1dd3n_h4rm0ny_b34ts_th3_0bv10us}</code></pre></div>
+<h2 id="en-checking-against-both-ciphertexts">Checking against both ciphertexts</h2>
+<p>The challenge ships two ciphertexts with two moduli and two distinct random values: a perfect chance to confirm the result without trusting the format alone. For the first modulus, the solver already checked <code>pow(A + y, 3, N1) == C1</code>. For the second, we do not know <code>r2</code> in advance, but there must exist <code>r2 &lt; 2^64</code> such that <code>(m * 2^64 + r2)^3 ≡ c2 (mod n2)</code>. That is a much easier small-root problem: we rerun Coppersmith with <code>f(r) = (m * 2^64 + r)^3 - c2 mod n2</code>, bound <code>2^64</code> and parameters <code>m_param = 2</code>, <code>t = 0</code>, which gives a lattice of dimension only 6.</p>
+<p>The <code>verify_zucker.py</code> script takes the flag as an argument and recovers both random tails:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>python3<span class="w"> </span>verify_zucker.py<span class="w"> </span><span class="s1">&#39;shellmates{h1dd3n_h4rm0ny_b34ts_th3_0bv10us}&#39;</span></code></pre></div>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>flag: b&#39;shellmates{h1dd3n_h4rm0ny_b34ts_th3_0bv10us}&#39; len 44 m bits 351
+cipher 1: r = 9065242261599948970 ; verified = True
+cipher 2: r = 16434273967391026985 ; verified = True
+BOTH CIPHERTEXTS VERIFIED</code></pre></div>
+<p>Both cubic equations hold with 64-bit <code>r</code> values, which independently confirms the flag.</p>
+<h2 id="en-the-flag">The flag</h2>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{h1dd3n_h4rm0ny_b34ts_th3_0bv10us}</code></pre></div>
       </div>
 
       <div class="article-end">

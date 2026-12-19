@@ -79,9 +79,10 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>mechanical keyboard</h1>
-      <p class="article-deck">Des leurres Unicode invisibles dans une app de clavier gaming, et un endpoint /api/result qui fait trop confiance au client.</p>
+      <p class="article-deck" data-lang-deck="fr">Des leurres Unicode invisibles dans une app de clavier gaming, et un endpoint /api/result qui fait trop confiance au client.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>The site is a small typing game: you load a passage via /api/race, type the text, and the client sends the result to /api/result. The leaderboard shows a record of 50,000 wpm; you have to beat it to get the flag.</p>
       <div class="article-meta">
-        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 min read</span>
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 min read</span>
         
         <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       </div>
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#contexte-et-enonce">Contexte et énoncé</a></li><li><a href="#analyse">Analyse</a></li><li><a href="#resolution-pas-a-pas">Résolution pas à pas</a></li><li><a href="#flag">Flag</a></li><li><a href="#pourquoi-ca-marche-lecons-debutant">Pourquoi ça marche / leçons débutant</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#le-faux-flag-cache-dans-les-tags-unicode">Le faux flag caché dans les Tags Unicode</a></li><li><a href="#un-chronometre-fourni-par-le-client">Un chronomètre fourni par le client</a></li><li><a href="#battre-le-record-en-une-requete">Battre le record en une requête</a></li><li><a href="#le-script-de-resolution">Le script de résolution</a></li><li><a href="#le-flag">Le flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-the-fake-flag-hidden-in-unicode-tags">The fake flag hidden in Unicode Tags</a></li><li><a href="#en-a-stopwatch-supplied-by-the-client">A stopwatch supplied by the client</a></li><li><a href="#en-beating-the-record-in-one-request">Beating the record in one request</a></li><li><a href="#en-the-solve-script">The solve script</a></li><li><a href="#en-the-flag">The flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#contexte-et-enonce">Contexte et énoncé</a></li><li><a href="#analyse">Analyse</a></li><li><a href="#resolution-pas-a-pas">Résolution pas à pas</a></li><li><a href="#flag">Flag</a></li><li><a href="#pourquoi-ca-marche-lecons-debutant">Pourquoi ça marche / leçons débutant</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#le-faux-flag-cache-dans-les-tags-unicode">Le faux flag caché dans les Tags Unicode</a></li><li><a href="#un-chronometre-fourni-par-le-client">Un chronomètre fourni par le client</a></li><li><a href="#battre-le-record-en-une-requete">Battre le record en une requête</a></li><li><a href="#le-script-de-resolution">Le script de résolution</a></li><li><a href="#le-flag">Le flag</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-the-fake-flag-hidden-in-unicode-tags">The fake flag hidden in Unicode Tags</a></li><li><a href="#en-a-stopwatch-supplied-by-the-client">A stopwatch supplied by the client</a></li><li><a href="#en-beating-the-record-in-one-request">Beating the record in one request</a></li><li><a href="#en-the-solve-script">The solve script</a></li><li><a href="#en-the-flag">The flag</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,23 +111,21 @@
     <button class="flag-copy" type="button" data-copy="shellmates{MY_KEYB04RD_H4S_M0RE_H0RSEP0WER_THAN_Y0UR_ENT1RE_GAM1NG_SETUP}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <h2 id="contexte-et-enonce">Contexte et énoncé</h2>
+      <div class="article-body" data-lang-body="fr">
 <blockquote>
 <p>my keyboard has a gaming mode so this should be easy</p>
 </blockquote>
-<p><strong>Auteur :</strong> bl0rph<br>
-<strong>Service :</strong> https://warmup-mechanical-keyboard.challenges.bsides.shellmates.club</p>
 <p>Le site est un petit jeu de frappe : on charge un passage via <code>/api/race</code>, on tape le texte, et le client envoie le résultat à <code>/api/result</code>. Le leaderboard affiche un record à <strong>50 000 wpm</strong> ; il faut le battre pour obtenir le flag.</p>
-<h2 id="analyse">Analyse</h2>
-<p>En ouvrant la page, on trouve vite un piège : un long texte invisible composé de caractères Unicode de la zone <em>Tags</em> (U+E0000–U+E007F) est caché dans le HTML, par exemple après « leaderboard » :</p>
+<h2 id="le-faux-flag-cache-dans-les-tags-unicode">Le faux flag caché dans les Tags Unicode</h2>
+<p>En ouvrant la page, on tombe vite sur un piège : un long texte invisible composé de caractères Unicode de la zone <em>Tags</em> (U+E0000–U+E007F) est caché dans le HTML, par exemple après « leaderboard ». On peut le décoder en retirant l&rsquo;offset <code>0xE0000</code> de chaque caractère :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>python3<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;&#39;PY&#39;</span>
 <span class="s">data = open(&quot;kb.html&quot;, encoding=&quot;utf-8&quot;).read()</span>
 <span class="s">print(&quot;&quot;.join(chr(ord(c)-0xE0000) for c in data</span>
 <span class="s">              if 0xE0000 &lt;= ord(c) &lt;= 0xE007F and 0x20 &lt;= ord(c)-0xE0000 &lt;= 0x7e))</span>
 <span class="s">PY</span>
 <span class="c1"># shellmates{mk_l34d3rb04rd_r34d_wh0l3s4l3}</span></code></pre></div>
-<p>Ce n&rsquo;est <strong>pas</strong> le vrai flag : c&rsquo;est un leurre pour les lecteurs automatiques (le même type de leurre existe sur d&rsquo;autres pages de l&rsquo;événement). Le vrai jeu est dans l&rsquo;application.</p>
+<p>Ce n&rsquo;est <strong>pas</strong> le vrai flag : c&rsquo;est un leurre pour les lecteurs automatiques (le même type de leurre existe sur d&rsquo;autres pages de l&rsquo;événement). Le vrai jeu est dans l&rsquo;application, et le flag sérieux est renvoyé par le serveur quand le record est battu.</p>
+<h2 id="un-chronometre-fourni-par-le-client">Un chronomètre fourni par le client</h2>
 <p>Le JavaScript <code>static/game.js</code> révèle le fonctionnement :</p>
 <ul>
 <li><code>GET /api/race</code> renvoie un passage et un jeton signé <code>race</code> ;</li>
@@ -141,15 +139,10 @@
 <p>Le serveur recalcule les WPM à partir de <code>text</code> et de <code>duration_ms</code>. Le commentaire du code client dit même : « Once finished, round the time the same way the submission does ». Autrement dit, <strong>la durée est fournie par le client</strong> et le serveur ne vérifie pas qu&rsquo;elle correspond à un temps réel d&rsquo;écriture.</p>
 <p>Pour un passage de 238 caractères (sans espaces comptés différemment : 47,6 « mots » de 5 caractères), avec <code>duration_ms = 57</code> :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>wpm = (238 / 5) / (57 / 60000) ≈ 50 105 wpm</code></pre></div>
-<p>C&rsquo;est juste au-dessus du record de 50 000 wpm.</p>
-<h2 id="resolution-pas-a-pas">Résolution pas à pas</h2>
+<p>C&rsquo;est juste au-dessus du record de 50 000 wpm, avec une marge suffisante pour que l&rsquo;arrondi ne pose pas de problème.</p>
+<h2 id="battre-le-record-en-une-requete">Battre le record en une requête</h2>
+<p>Le script récupère donc une course via <code>/api/race</code>, puis poste le texte exact accompagné de <code>duration_ms: 57</code> sur <code>/api/result</code>, et lit le flag dans la réponse. On le lance avec :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>python3<span class="w"> </span>challenges/warmup/mechanical-keyboard/solve.py</code></pre></div>
-<p>Le script :</p>
-<ol>
-<li>récupère <code>/api/race</code> (texte + jeton signé),</li>
-<li>poste le texte exact avec <code>duration_ms: 57</code>,</li>
-<li>lit le flag dans la réponse.</li>
-</ol>
 <p>Réponse du serveur :</p>
 <div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;beat&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
@@ -158,14 +151,93 @@
 <span class="w">  </span><span class="nt">&quot;record&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">50000</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;wpm&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">50105</span>
 <span class="p">}</span></code></pre></div>
-<h2 id="flag">Flag</h2>
+<p>Le champ <code>beat</code> passe à <code>true</code>, <code>wpm</code> vaut bien <code>50105</code>, et le serveur renvoie le flag dans le même JSON. Le script accepte aussi une URL de base en argument (<code>sys.argv[1]</code>) s&rsquo;il faut viser une autre instance.</p>
+<h2 id="le-script-de-resolution">Le script de résolution</h2>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;mechanical keyboard (id 71) — solveur.</span>
+
+<span class="sd">Le client envoie au serveur le texte exact et une duree en millisecondes ;</span>
+<span class="sd">le serveur calcule les WPM et renvoie le flag si le record de 50 000 WPM est</span>
+<span class="sd">battu. On recupere une course (texte + jeton signe), puis on poste le texte</span>
+<span class="sd">complet avec duration_ms=57 (~50 105 WPM pour 238 caracteres).</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">requests</span><span class="o">,</span><span class="w"> </span><span class="nn">urllib3</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<span class="n">urllib3</span><span class="o">.</span><span class="n">disable_warnings</span><span class="p">()</span>
+
+<span class="n">BASE</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="s2">&quot;https://warmup-mechanical-keyboard.challenges.bsides.shellmates.club&quot;</span>
+<span class="n">s</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">Session</span><span class="p">();</span> <span class="n">s</span><span class="o">.</span><span class="n">verify</span> <span class="o">=</span> <span class="kc">False</span><span class="p">;</span> <span class="n">s</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">&quot;Connection&quot;</span><span class="p">:</span> <span class="s2">&quot;close&quot;</span><span class="p">})</span>
+<span class="n">race</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/api/race&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+<span class="n">payload</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;race&quot;</span><span class="p">:</span> <span class="n">race</span><span class="p">[</span><span class="s2">&quot;race&quot;</span><span class="p">],</span> <span class="s2">&quot;text&quot;</span><span class="p">:</span> <span class="n">race</span><span class="p">[</span><span class="s2">&quot;text&quot;</span><span class="p">],</span> <span class="s2">&quot;duration_ms&quot;</span><span class="p">:</span> <span class="mi">57</span><span class="p">}</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/api/result&quot;</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="n">payload</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">ok</span> <span class="ow">and</span> <span class="n">r</span><span class="o">.</span><span class="n">json</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;flag&quot;</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[+] FLAG:&quot;</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">json</span><span class="p">()[</span><span class="s2">&quot;flag&quot;</span><span class="p">])</span></code></pre></div>
+<h2 id="le-flag">Le flag</h2>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{MY_KEYB04RD_H4S_M0RE_H0RSEP0WER_THAN_Y0UR_ENT1RE_GAM1NG_SETUP}</code></pre></div>
-<h2 id="pourquoi-ca-marche-lecons-debutant">Pourquoi ça marche / leçons débutant</h2>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
+<blockquote>
+<p>my keyboard has a gaming mode so this should be easy</p>
+</blockquote>
+<p>The site is a small typing game: you load a passage via <code>/api/race</code>, type the text, and the client sends the result to <code>/api/result</code>. The leaderboard shows a record of <strong>50,000 wpm</strong>; you have to beat it to get the flag.</p>
+<h2 id="en-the-fake-flag-hidden-in-unicode-tags">The fake flag hidden in Unicode Tags</h2>
+<p>Opening the page, you quickly run into a trap: a long invisible text made of Unicode <em>Tags</em> characters (U+E0000–U+E007F) is hidden in the HTML, for instance after &ldquo;leaderboard&rdquo;. You can decode it by subtracting the <code>0xE0000</code> offset from each character:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>python3<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;&#39;PY&#39;</span>
+<span class="s">data = open(&quot;kb.html&quot;, encoding=&quot;utf-8&quot;).read()</span>
+<span class="s">print(&quot;&quot;.join(chr(ord(c)-0xE0000) for c in data</span>
+<span class="s">              if 0xE0000 &lt;= ord(c) &lt;= 0xE007F and 0x20 &lt;= ord(c)-0xE0000 &lt;= 0x7e))</span>
+<span class="s">PY</span>
+<span class="c1"># shellmates{mk_l34d3rb04rd_r34d_wh0l3s4l3}</span></code></pre></div>
+<p>That is <strong>not</strong> the real flag: it&rsquo;s a decoy for automated readers (the same kind of decoy exists on other pages of the event). The real game lives in the application, and the real flag is returned by the server once the record is beaten.</p>
+<h2 id="en-a-stopwatch-supplied-by-the-client">A stopwatch supplied by the client</h2>
+<p>The <code>static/game.js</code> JavaScript reveals how it works:</p>
 <ul>
-<li><strong>Ne jamais faire confiance à une mesure envoyée par le client</strong> (ici <code>duration_ms</code>) pour valider un score ou débloquer une récompense.</li>
-<li>Les textes invisibles en Unicode <em>Tags</em> sont des leurres : il faut les repérer, mais pas les confondre avec le flag renvoyé par la logique applicative.</li>
-<li>Le flag est vérifié par la réponse directe du serveur (<code>beat: true</code> + <code>flag</code>), pas deviné.</li>
+<li><code>GET /api/race</code> returns a passage and a signed <code>race</code> token;</li>
+<li>once the text is fully typed, the client does:</li>
 </ul>
+<div class="code-block" data-lang="js"><div class="code-head"><span class="code-lang">js</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nx">fetch</span><span class="p">(</span><span class="s2">&quot;/api/result&quot;</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">method</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;POST&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">headers</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s2">&quot;Content-Type&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;application/json&quot;</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">body</span><span class="o">:</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span><span class="w"> </span><span class="nx">race</span><span class="p">,</span><span class="w"> </span><span class="nx">text</span><span class="o">:</span><span class="w"> </span><span class="nx">typed</span><span class="p">,</span><span class="w"> </span><span class="nx">duration_ms</span><span class="o">:</span><span class="w"> </span><span class="nx">durationMs</span><span class="w"> </span><span class="p">}),</span>
+<span class="p">});</span></code></pre></div>
+<p>The server recomputes the WPM from <code>text</code> and <code>duration_ms</code>. The client-side comment even says: &ldquo;Once finished, round the time the same way the submission does&rdquo;. In other words, <strong>the duration comes from the client</strong>, and the server never checks that it matches a real typing time.</p>
+<p>For a 238-character passage (with spaces counted differently: 47.6 &ldquo;words&rdquo; of 5 characters), with <code>duration_ms = 57</code>:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>wpm = (238 / 5) / (57 / 60000) ≈ 50 105 wpm</code></pre></div>
+<p>That is just above the 50,000 wpm record, with enough margin that rounding isn&rsquo;t a concern.</p>
+<h2 id="en-beating-the-record-in-one-request">Beating the record in one request</h2>
+<p>The script therefore fetches a race via <code>/api/race</code>, posts the exact text along with <code>duration_ms: 57</code> to <code>/api/result</code>, and reads the flag from the response. Run it with:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>python3<span class="w"> </span>challenges/warmup/mechanical-keyboard/solve.py</code></pre></div>
+<p>Server response:</p>
+<div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;beat&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;flag&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;shellmates{MY_KEYB04RD_H4S_M0RE_H0RSEP0WER_THAN_Y0UR_ENT1RE_GAM1NG_SETUP}&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;message&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;New record. thock_prophet has been informed.&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;record&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">50000</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;wpm&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">50105</span>
+<span class="p">}</span></code></pre></div>
+<p>The <code>beat</code> field flips to <code>true</code>, <code>wpm</code> is indeed <code>50105</code>, and the server returns the flag in the same JSON. The script also accepts a base URL as its first argument (<code>sys.argv[1]</code>) if you need to target another instance.</p>
+<h2 id="en-the-solve-script">The solve script</h2>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;mechanical keyboard (id 71) — solveur.</span>
+
+<span class="sd">Le client envoie au serveur le texte exact et une duree en millisecondes ;</span>
+<span class="sd">le serveur calcule les WPM et renvoie le flag si le record de 50 000 WPM est</span>
+<span class="sd">battu. On recupere une course (texte + jeton signe), puis on poste le texte</span>
+<span class="sd">complet avec duration_ms=57 (~50 105 WPM pour 238 caracteres).</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">requests</span><span class="o">,</span><span class="w"> </span><span class="nn">urllib3</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<span class="n">urllib3</span><span class="o">.</span><span class="n">disable_warnings</span><span class="p">()</span>
+
+<span class="n">BASE</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="s2">&quot;https://warmup-mechanical-keyboard.challenges.bsides.shellmates.club&quot;</span>
+<span class="n">s</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">Session</span><span class="p">();</span> <span class="n">s</span><span class="o">.</span><span class="n">verify</span> <span class="o">=</span> <span class="kc">False</span><span class="p">;</span> <span class="n">s</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">&quot;Connection&quot;</span><span class="p">:</span> <span class="s2">&quot;close&quot;</span><span class="p">})</span>
+<span class="n">race</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/api/race&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+<span class="n">payload</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;race&quot;</span><span class="p">:</span> <span class="n">race</span><span class="p">[</span><span class="s2">&quot;race&quot;</span><span class="p">],</span> <span class="s2">&quot;text&quot;</span><span class="p">:</span> <span class="n">race</span><span class="p">[</span><span class="s2">&quot;text&quot;</span><span class="p">],</span> <span class="s2">&quot;duration_ms&quot;</span><span class="p">:</span> <span class="mi">57</span><span class="p">}</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/api/result&quot;</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="n">payload</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">ok</span> <span class="ow">and</span> <span class="n">r</span><span class="o">.</span><span class="n">json</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;flag&quot;</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[+] FLAG:&quot;</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">json</span><span class="p">()[</span><span class="s2">&quot;flag&quot;</span><span class="p">])</span></code></pre></div>
+<h2 id="en-the-flag">The flag</h2>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{MY_KEYB04RD_H4S_M0RE_H0RSEP0WER_THAN_Y0UR_ENT1RE_GAM1NG_SETUP}</code></pre></div>
       </div>
 
       <div class="article-end">

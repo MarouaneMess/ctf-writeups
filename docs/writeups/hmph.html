@@ -93,8 +93,7 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#challenge-description">Challenge description</a></li><li><a href="#tldr">TL;DR</a></li><li><a href="#1-first-look-at-the-artifact">1. First look at the artifact</a></li><li><a href="#2-identifying-the-file">2. Identifying the file</a></li><li><a href="#3-recovering-the-binary">3. Recovering the binary</a></li><li><a href="#4-unpacking-the-executable">4. Unpacking the executable</a><ul class="toc-list"><li><a href="#decompiler-trouble">Decompiler trouble</a></li></ul></li><li><a href="#5-what-the-binary-actually-does">5. What the binary actually does</a></li><li><a href="#6-talking-to-the-c2">6. Talking to the C2</a></li><li><a href="#7-things-i-tried-that-did-not-work">7. Things I tried that did not work</a></li><li><a href="#8-final-flag">8. Final flag</a></li><li><a href="#9-takeaways">9. Takeaways</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <ul class="toc-list"><li><a href="#challenge-description">Challenge description</a></li><li><a href="#tldr">TL;DR</a></li><li><a href="#1-first-look-at-the-artifact">1. First look at the artifact</a></li><li><a href="#2-identifying-the-file">2. Identifying the file</a></li><li><a href="#3-recovering-the-binary">3. Recovering the binary</a></li><li><a href="#4-unpacking-the-executable">4. Unpacking the executable</a><ul class="toc-list"><li><a href="#decompiler-trouble">Decompiler trouble</a></li></ul></li><li><a href="#5-what-the-binary-actually-does">5. What the binary actually does</a></li><li><a href="#6-talking-to-the-c2">6. Talking to the C2</a></li><li><a href="#7-things-i-tried-that-did-not-work">7. Things I tried that did not work</a></li><li><a href="#8-final-flag">8. Final flag</a></li><li><a href="#9-takeaways">9. Takeaways</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a>
   </div>
 </aside>
     <article class="prose" id="article">
@@ -112,7 +111,7 @@
   </div>
 </div>
       <div class="article-body">
-      <h2 id="challenge-description">Challenge description</h2>
+<h2 id="challenge-description">Challenge description</h2>
 <blockquote>
 <p>Our EDR flagged and deleted a suspicious executable from an employee&rsquo;s workstation before anyone could grab a copy. The binary is gone - but the host still remembers that it ran. We pulled the application-compatibility artifact during triage.</p>
 <p>Figure out what the thing was, and finish what it started.</p>

@@ -79,9 +79,10 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>Dull Ride</h1>
-      <p class="article-deck">Un contrat qui stocke le hash d’un nombre et attend le plus petit nombre somme de deux cubes de deux façons : taxicab(2) = 1729. PoW, Anvil, guess(1729), flag.</p>
+      <p class="article-deck" data-lang-deck="fr">Un contrat qui stocke le hash d’un nombre et attend le plus petit nombre somme de deux cubes de deux façons : taxicab(2) = 1729. PoW, Anvil, guess(1729), flag.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>This challenge gives us two Solidity contracts: DullRide.sol, which defines a Guess contract, and Setup.sol, a thin wrapper that exposes a simple isSolved(). The portal spins up a per-player Anvil instance behind the usual…</p>
       <div class="article-meta">
-        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
         <span class="meta-item">challenge by <strong>0xkryvon</strong></span>
         <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       </div>
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#enonce">Énoncé</a></li><li><a href="#1-analyse-des-contrats">1. Analyse des contrats</a></li><li><a href="#2-lenigme-le-nombre-taxicab2">2. L&rsquo;énigme : le nombre taxicab(2)</a></li><li><a href="#3-verification-du-hash">3. Vérification du hash</a></li><li><a href="#4-resolution-sur-linstance-distante">4. Résolution sur l&rsquo;instance distante</a></li><li><a href="#5-flag">5. Flag</a></li><li><a href="#pourquoi-ca-marche-lecons">Pourquoi ça marche / leçons</a></li><li><a href="#fichiers">Fichiers</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#les-deux-contrats">Les deux contrats</a></li><li><a href="#1729-le-nombre-qui-tombe-juste">1729, le nombre qui tombe juste</a></li><li><a href="#verifier-le-hash-avant-denvoyer-quoi-que-ce-soit">Vérifier le hash avant d&rsquo;envoyer quoi que ce soit</a></li><li><a href="#le-portail-le-pow-et-linstance-anvil">Le portail, le PoW et l&rsquo;instance Anvil</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#le-flag">Le flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-the-two-contracts">The two contracts</a></li><li><a href="#en-1729-the-number-that-just-fits">1729, the number that just fits</a></li><li><a href="#en-checking-the-hash-before-anything-else">Checking the hash before anything else</a></li><li><a href="#en-the-portal-the-pow-and-the-anvil-instance">The portal, the PoW, and the Anvil instance</a></li><li><a href="#en-the-complete-script">The complete script</a></li><li><a href="#en-the-flag">The flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#enonce">Énoncé</a></li><li><a href="#1-analyse-des-contrats">1. Analyse des contrats</a></li><li><a href="#2-lenigme-le-nombre-taxicab2">2. L&rsquo;énigme : le nombre taxicab(2)</a></li><li><a href="#3-verification-du-hash">3. Vérification du hash</a></li><li><a href="#4-resolution-sur-linstance-distante">4. Résolution sur l&rsquo;instance distante</a></li><li><a href="#5-flag">5. Flag</a></li><li><a href="#pourquoi-ca-marche-lecons">Pourquoi ça marche / leçons</a></li><li><a href="#fichiers">Fichiers</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#les-deux-contrats">Les deux contrats</a></li><li><a href="#1729-le-nombre-qui-tombe-juste">1729, le nombre qui tombe juste</a></li><li><a href="#verifier-le-hash-avant-denvoyer-quoi-que-ce-soit">Vérifier le hash avant d&rsquo;envoyer quoi que ce soit</a></li><li><a href="#le-portail-le-pow-et-linstance-anvil">Le portail, le PoW et l&rsquo;instance Anvil</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#le-flag">Le flag</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-the-two-contracts">The two contracts</a></li><li><a href="#en-1729-the-number-that-just-fits">1729, the number that just fits</a></li><li><a href="#en-checking-the-hash-before-anything-else">Checking the hash before anything else</a></li><li><a href="#en-the-portal-the-pow-and-the-anvil-instance">The portal, the PoW, and the Anvil instance</a></li><li><a href="#en-the-complete-script">The complete script</a></li><li><a href="#en-the-flag">The flag</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,18 +111,15 @@
     <button class="flag-copy" type="button" data-copy="shellmates{r4m4nuj4n_w0uld_b3_pr0ud}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <h2 id="enonce">Énoncé</h2>
+      <div class="article-body" data-lang-body="fr">
+<p>Le challenge nous met face à deux contrats Solidity : <code>DullRide.sol</code>, qui définit un contrat <code>Guess</code>, et <code>Setup.sol</code>, un wrapper qui expose un simple <code>isSolved()</code>. Le portail fournit une instance Anvil par joueur, protégée par le PoW pwn.red habituel, et débloque <code>/flag</code> dès que <code>Setup</code> est marqué résolu. Derrière cette mécanique très classique se cache une devinette mathématique plutôt jolie.</p>
 <blockquote>
-<p>If you don&rsquo;t solve this challenge, I won&rsquo;t author blockchain challenges anymore.</p>
-<ul>
-<li><a href="https://blockchain-dull-ride.challenges.bsides.shellmates.club/" target="_blank" rel="noopener noreferrer">Play</a></li>
-</ul>
-<p><strong>Author:</strong> 0xkryvon</p>
+<p><em>If you don&rsquo;t solve this challenge, I won&rsquo;t author blockchain challenges anymore.</em><br>
+<strong>Auteur :</strong> 0xkryvon<br>
+<strong>URL :</strong> https://blockchain-dull-ride.challenges.bsides.shellmates.club/</p>
 </blockquote>
-<p>Deux contrats sont fournis : <code>DullRide.sol</code> (qui définit le contrat <code>Guess</code>) et <code>Setup.sol</code>. Le portail lance une instance Anvil par joueur, protégée par le même Proof-of-Work pwn.red que les autres challenges blockchain, et expose <code>/flag</code> quand le contrat <code>Setup</code> est résolu.</p>
-<h2 id="1-analyse-des-contrats">1. Analyse des contrats</h2>
-<p><code>DullRide.sol</code> :</p>
+<h2 id="les-deux-contrats">Les deux contrats</h2>
+<p>Le cœur du challenge tient dans <code>DullRide.sol</code> :</p>
 <div class="code-block" data-lang="solidity"><div class="code-head"><span class="code-lang">solidity</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="c1">// SPDX-License-Identifier: MIT</span>
 <span class="k">pragma solidity</span><span class="w"> </span><span class="o">^</span><span class="k">0.8.20</span><span class="p">;</span>
 
@@ -141,7 +138,7 @@
 <span class="w">        </span>solved<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">true</span><span class="p">;</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="p">}</span></code></pre></div>
-<p><code>Setup.sol</code> :</p>
+<p>Le reste est un simple habillage :</p>
 <div class="code-block" data-lang="solidity"><div class="code-head"><span class="code-lang">solidity</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kt">import</span><span class="w"> </span><span class="p">{</span>Guess<span class="p">}</span><span class="w"> </span>from<span class="w"> </span><span class="s2">&quot;./DullRide.sol&quot;</span><span class="p">;</span>
 
 <span class="k">contract</span><span class="w"> </span><span class="ni">Setup</span><span class="w"> </span><span class="p">{</span>
@@ -155,51 +152,44 @@
 <span class="w">        </span><span class="kt">return</span><span class="w"> </span>guessContract<span class="p">.</span>solved<span class="p">();</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="p">}</span></code></pre></div>
-<p>Le fonctionnement est direct :</p>
-<ol>
-<li>le contrat <code>Guess</code> stocke uniquement le hash <code>keccak256(abi.encode(n))</code> d&rsquo;un nombre secret <code>n</code> ;</li>
-<li>la fonction <code>guess(n)</code> vérifie que le hash correspond et, si oui, met <code>solved = true</code> ;</li>
-<li><code>Setup.isSolved()</code> renvoie simplement <code>guessContract.solved()</code>.</li>
-</ol>
-<p>Il n&rsquo;y a aucun contrôle d&rsquo;accès : n&rsquo;importe quelle adresse peut appeler <code>guess(n)</code>. Tout le challenge consiste donc à trouver le nombre <code>n</code>.</p>
-<h2 id="2-lenigme-le-nombre-taxicab2">2. L&rsquo;énigme : le nombre taxicab(2)</h2>
-<p>L&rsquo;indice du contrat est explicite :</p>
+<p>Le contrat <code>Guess</code> ne stocke donc rien d&rsquo;autre que l&rsquo;empreinte <code>keccak256(abi.encode(n))</code> d&rsquo;un entier secret. La fonction <code>guess(uint256 n)</code> recalcule ce hash à partir de l&rsquo;argument fourni et, s&rsquo;il correspond à la constante <code>ANSWER</code>, passe <code>solved</code> à <code>true</code>. Comme <code>Setup.isSolved()</code> ne fait que lire cet état, et qu&rsquo;aucun contrôle d&rsquo;accès n&rsquo;encadre <code>guess</code>, n&rsquo;importe quelle adresse peut valider le challenge : toute la difficulté consiste à retrouver le fameux <code>n</code>.</p>
+<h2 id="1729-le-nombre-qui-tombe-juste">1729, le nombre qui tombe juste</h2>
+<p>Le commentaire du contrat ne laisse planer aucun doute :</p>
 <blockquote>
-<p>« I am the smallest number that can be written as the sum of two positive cubes in two different ways. »</p>
+<p><em>I am the smallest number that can be written as the sum of two positive cubes in two different ways.</em></p>
 </blockquote>
-<p>C&rsquo;est la définition du <strong>nombre taxicab(2)</strong>, rendu célèbre par l&rsquo;anecdote de Hardy et Ramanujan : <strong>1729</strong>.</p>
-<p>On vérifie :</p>
-<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>1^3  + 12^3 = 1    + 1728 = 1729
-9^3  + 10^3 = 729  + 1000 = 1729</code></pre></div>
-<p>C&rsquo;est bien le plus petit entier positif ayant deux représentations distinctes comme somme de deux cubes positifs.</p>
-<h2 id="3-verification-du-hash">3. Vérification du hash</h2>
-<p><code>abi.encode(n)</code> pour un <code>uint256</code> est simplement l&rsquo;entier codé sur 32 octets big-endian. Pour <code>1729 = 0x6c1</code> :</p>
+<p>C&rsquo;est la définition même du <strong>nombre taxicab(2)</strong>, rendu célèbre par l&rsquo;anecdote de Hardy et Ramanujan : <strong>1729</strong>. On peut le vérifier à la main en deux lignes :</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>1^3  + 12^3 = 1   + 1728 = 1729
+9^3  + 10^3 = 729 + 1000 = 1729</code></pre></div>
+<p>Il s&rsquo;agit bien du plus petit entier positif possédant deux représentations distinctes comme somme de deux cubes positifs. Reste à confirmer que c&rsquo;est bien ce nombre que le contrat attend, plutôt que de le supposer.</p>
+<h2 id="verifier-le-hash-avant-denvoyer-quoi-que-ce-soit">Vérifier le hash avant d&rsquo;envoyer quoi que ce soit</h2>
+<p>Pour un <code>uint256</code>, <code>abi.encode(n)</code> n&rsquo;est rien d&rsquo;autre que l&rsquo;entier codé en big-endian sur 32 octets. Avec Foundry, on peut retrouver l&rsquo;empreinte exacte :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>$<span class="w"> </span>cast<span class="w"> </span>abi-encode<span class="w"> </span><span class="s2">&quot;f(uint256)&quot;</span><span class="w"> </span><span class="m">1729</span>
 0x00000000000000000000000000000000000000000000000000000000000006c1
 
 $<span class="w"> </span>cast<span class="w"> </span>keccak<span class="w"> </span><span class="k">$(</span>cast<span class="w"> </span>abi-encode<span class="w"> </span><span class="s2">&quot;f(uint256)&quot;</span><span class="w"> </span><span class="m">1729</span><span class="k">)</span>
 0x76771c02f9df833c35efe606b1301d192e9d94d2e76a17acdf31b47424f1a210</code></pre></div>
-<p>On retrouve exactement la constante <code>ANSWER</code> du contrat :</p>
+<p>Le résultat correspond caractère pour caractère à la constante <code>ANSWER</code> :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>0x76771c02f9df833c35efe606b1301d192e9d94d2e76a17acdf31b47424f1a210</code></pre></div>
-<p>Équivalent en Python :</p>
+<p>On obtient le même résultat en Python, par exemple avec PyCryptodome :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Hash</span><span class="w"> </span><span class="kn">import</span> <span class="n">keccak</span>
 <span class="n">h</span> <span class="o">=</span> <span class="n">keccak</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">digest_bits</span><span class="o">=</span><span class="mi">256</span><span class="p">)</span>
 <span class="n">h</span><span class="o">.</span><span class="n">update</span><span class="p">((</span><span class="mi">1729</span><span class="p">)</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">(</span><span class="mi">32</span><span class="p">,</span> <span class="s2">&quot;big&quot;</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">h</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">())</span>
 <span class="c1"># 76771c02f9df833c35efe606b1301d192e9d94d2e76a17acdf31b47424f1a210</span></code></pre></div>
-<p>La réponse est donc bien <code>1729</code>.</p>
-<h2 id="4-resolution-sur-linstance-distante">4. Résolution sur l&rsquo;instance distante</h2>
-<p>Le script <code>solve.py</code> du dossier challenge fait tout le parcours. Le portail fonctionne comme pour The BSides Secret / The Casbah Wraith :</p>
+<p>La réponse est donc bien <code>1729</code> : le hash nous sert de vérification définitive avant de dépenser la moindre transaction.</p>
+<h2 id="le-portail-le-pow-et-linstance-anvil">Le portail, le PoW et l&rsquo;instance Anvil</h2>
+<p>Le script <code>solve.py</code> du dossier challenge déroule tout le parcours. Le portail fonctionne de la même manière que sur les autres challenges blockchain de la plateforme :</p>
 <ol>
-<li><code>GET /challenge</code> renvoie <code>s.&lt;d_b64&gt;.&lt;x_b64&gt;</code> avec <code>d = 10000</code> ;</li>
-<li>on calcule <code>d</code> fois <code>x = 1 XOR pow(x, 2^1277, 2^1279 - 1)</code> puis on renvoie <code>s.</code> + base64 de <code>x</code> sur 160 octets ;</li>
-<li><code>POST /solution</code> débloque l&rsquo;instance ;</li>
-<li><code>POST /launch</code> renvoie le RPC Anvil, la clé privée du wallet, l&rsquo;adresse de <code>Setup</code> et l&rsquo;adresse du wallet.</li>
+<li><code>GET /challenge</code> renvoie une chaîne <code>s.&lt;d_b64&gt;.&lt;x_b64&gt;</code> avec <code>d = 10000</code> ;</li>
+<li>il faut calculer <code>d</code> itérations de <code>x = 1 XOR pow(x, 2^1277, 2^1279 - 1)</code>, puis renvoyer <code>s.</code> suivi du base64 de <code>x</code> codé sur 160 octets ;</li>
+<li><code>POST /solution</code> valide ce PoW et débloque l&rsquo;instance ;</li>
+<li><code>POST /launch</code> renvoie l&rsquo;URL RPC Anvil, la clé privée du wallet joueur, l&rsquo;adresse du contrat <code>Setup</code> et l&rsquo;adresse du wallet.</li>
 </ol>
-<p>Exécution réelle :</p>
+<p>Ensuite, le script lit l&rsquo;adresse du contrat <code>Guess</code> via <code>Setup.guessContract()</code>, vérifie que <code>solved()</code> vaut encore <code>false</code>, envoie <code>guess(1729)</code> depuis le wallet joueur, puis contrôle <code>isSolved()</code>. Une fois le contrat marqué résolu, un simple <code>GET /flag</code> avec le cookie de session du portail renvoie le flag.</p>
+<p>Voici la sortie réelle de l&rsquo;exécution :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nb">cd</span><span class="w"> </span>/home/marouane/Downloads/bsidesCTF/challenges/blockchain/dull-ride
 python3<span class="w"> </span>solve.py</code></pre></div>
-<p>Sortie (extraits) :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[1] Récupération du challenge PoW
     challenge : s.AAAnEA==.qxRyONtCy/fccnPkN1NS0Q==
     PoW résolu en 7.7s
@@ -217,7 +207,7 @@ python3<span class="w"> </span>solve.py</code></pre></div>
     /flag : 200 {&quot;flag&quot;:&quot;shellmates{r4m4nuj4n_w0uld_b3_pr0ud}&quot;,&quot;message&quot;:&quot;Congratulations!&quot;,&quot;success&quot;:true}
 
 FLAG: shellmates{r4m4nuj4n_w0uld_b3_pr0ud}</code></pre></div>
-<p>Les commandes <code>cast</code> équivalentes, si on veut refaire les étapes à la main :</p>
+<p>Si l&rsquo;on préfère refaire les étapes à la main avec <code>cast</code>, le déroulé équivalent est le suivant :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nv">RPC</span><span class="o">=</span><span class="s1">&#39;https://.../ed706521-...?token=...&#39;</span>
 <span class="nv">SETUP</span><span class="o">=</span><span class="s1">&#39;0x45544cd4B98a3ac888c39AaCDC06c6aa418ad9d6&#39;</span>
 
@@ -233,26 +223,385 @@ cast<span class="w"> </span>call<span class="w"> </span>--rpc-url<span class="w"
 cast<span class="w"> </span>send<span class="w"> </span>--rpc-url<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$RPC</span><span class="s2">&quot;</span><span class="w"> </span>--private-key<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$PRIVKEY</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>0x7153627Bf9f66e7481dC34a27940f176E9897001<span class="w"> </span><span class="s1">&#39;guess(uint256)&#39;</span><span class="w"> </span><span class="m">1729</span>
 
-<span class="c1"># Vérifier</span>
+<span class="c1"># Vérifier le résultat</span>
 cast<span class="w"> </span>call<span class="w"> </span>--rpc-url<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$RPC</span><span class="s2">&quot;</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$SETUP</span><span class="s2">&quot;</span><span class="w"> </span><span class="s1">&#39;isSolved()(bool)&#39;</span>
 <span class="c1"># true</span>
 cast<span class="w"> </span>storage<span class="w"> </span>--rpc-url<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$RPC</span><span class="s2">&quot;</span><span class="w"> </span>0x7153627Bf9f66e7481dC34a27940f176E9897001<span class="w"> </span><span class="m">0</span>
 <span class="c1"># 0x...0001  -&gt; bool solved = true</span></code></pre></div>
-<p>Puis <code>GET /flag</code> avec le cookie de session du portail renvoie le flag.</p>
-<h2 id="5-flag">5. Flag</h2>
+<h2 id="le-script-complet">Le script complet</h2>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Dull Ride (blockchain, id 124) — solveur automatique.</span>
+
+<span class="sd">Énigme du contrat Guess :</span>
+<span class="sd">  « I am the smallest number that can be written as the sum of two positive</span>
+<span class="sd">    cubes in two different ways. »</span>
+<span class="sd">C&#39;est le nombre taxicab(2) de Hardy-Ramanujan : 1729</span>
+<span class="sd">  = 1^3 + 12^3 = 9^3 + 10^3.</span>
+<span class="sd">Le contrat vérifie keccak256(abi.encode(1729)) == ANSWER, ce qui correspond</span>
+<span class="sd">bien au hash stocké (0x76771c...a210). Il suffit d&#39;appeler guess(1729).</span>
+
+<span class="sd">Déroulé :</span>
+<span class="sd">  1. GET /challenge -&gt; PoW pwn.red (d itérations de x = 1 ^ pow(x,2^1277,2^1279-1)).</span>
+<span class="sd">  2. POST /solution.</span>
+<span class="sd">  3. POST /launch -&gt; RPC_URL, PRIVKEY, SETUP_CONTRACT_ADDR, WALLET_ADDR.</span>
+<span class="sd">  4. On lit guessContract() sur Setup.</span>
+<span class="sd">  5. cast send guess(1729) depuis le wallet joueur.</span>
+<span class="sd">  6. Vérifie isSolved() == true puis GET /flag.</span>
+
+<span class="sd">Prérequis : python3, requests, gmpy2 (optionnel), cast (Foundry).</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">gmpy2</span>
+<span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+    <span class="n">gmpy2</span> <span class="o">=</span> <span class="kc">None</span>
+
+<span class="n">BASE</span> <span class="o">=</span> <span class="s2">&quot;https://blockchain-dull-ride.challenges.bsides.shellmates.club&quot;</span>
+<span class="n">E_S</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">1279</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+<span class="n">E_E</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">1277</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">solve_pow</span><span class="p">(</span><span class="n">challenge</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">ver</span><span class="p">,</span> <span class="n">d_b64</span><span class="p">,</span> <span class="n">x_b64</span> <span class="o">=</span> <span class="n">challenge</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">ver</span> <span class="o">==</span> <span class="s2">&quot;s&quot;</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">base64</span><span class="o">.</span><span class="n">b64decode</span><span class="p">(</span><span class="n">d_b64</span><span class="p">),</span> <span class="s2">&quot;big&quot;</span><span class="p">)</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">base64</span><span class="o">.</span><span class="n">b64decode</span><span class="p">(</span><span class="n">x_b64</span><span class="p">),</span> <span class="s2">&quot;big&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">gmpy2</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">gmpy2</span><span class="o">.</span><span class="n">mpz</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="n">e</span> <span class="o">=</span> <span class="n">gmpy2</span><span class="o">.</span><span class="n">mpz</span><span class="p">(</span><span class="n">E_E</span><span class="p">)</span>
+        <span class="n">mod</span> <span class="o">=</span> <span class="n">gmpy2</span><span class="o">.</span><span class="n">mpz</span><span class="p">(</span><span class="n">E_S</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span><span class="p">):</span>
+            <span class="n">x</span> <span class="o">=</span> <span class="n">gmpy2</span><span class="o">.</span><span class="n">mpz</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">^</span> <span class="n">gmpy2</span><span class="o">.</span><span class="n">powmod</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">mod</span><span class="p">)</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span><span class="p">):</span>
+            <span class="n">x</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">^</span> <span class="nb">pow</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">E_E</span><span class="p">,</span> <span class="n">E_S</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">((</span><span class="mi">1279</span> <span class="o">+</span> <span class="mi">7</span><span class="p">)</span> <span class="o">//</span> <span class="mi">8</span><span class="p">,</span> <span class="s2">&quot;big&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="s2">&quot;s.&quot;</span> <span class="o">+</span> <span class="n">base64</span><span class="o">.</span><span class="n">b64encode</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cast</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">120</span><span class="p">):</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">&quot;cast&quot;</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">],</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">res</span><span class="o">.</span><span class="n">returncode</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;cast </span><span class="si">{</span><span class="s1">&#39; &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">args</span><span class="p">[:</span><span class="mi">4</span><span class="p">])</span><span class="si">}</span><span class="s2"> a échoué :</span><span class="se">\n</span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">stderr</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">res</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">session</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">Session</span><span class="p">()</span>
+    <span class="n">session</span><span class="o">.</span><span class="n">headers</span><span class="p">[</span><span class="s2">&quot;User-Agent&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;Mozilla/5.0&quot;</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[1] Récupération du challenge PoW&quot;</span><span class="p">)</span>
+    <span class="n">chal</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/challenge&quot;</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span><span class="o">.</span><span class="n">json</span><span class="p">()[</span><span class="s2">&quot;challenge&quot;</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    challenge :&quot;</span><span class="p">,</span> <span class="n">chal</span><span class="p">)</span>
+    <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="n">sol</span> <span class="o">=</span> <span class="n">solve_pow</span><span class="p">(</span><span class="n">chal</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;    PoW résolu en </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">s&quot;</span><span class="p">)</span>
+
+    <span class="n">r</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/solution&quot;</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;solution&quot;</span><span class="p">:</span> <span class="n">sol</span><span class="p">},</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[2] /solution :&quot;</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+    <span class="n">r</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+
+    <span class="n">r</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/launch&quot;</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[3] /launch :&quot;</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">)</span>
+    <span class="n">r</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    réponse launch :&quot;</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">data</span><span class="p">)[:</span><span class="mi">500</span><span class="p">])</span>
+
+    <span class="n">creds</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="n">creds</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+    <span class="n">rpc_url</span> <span class="o">=</span> <span class="n">creds</span><span class="p">[</span><span class="s2">&quot;RPC_URL&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">{ORIGIN}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">BASE</span><span class="p">)</span>
+    <span class="n">privkey</span> <span class="o">=</span> <span class="n">creds</span><span class="p">[</span><span class="s2">&quot;PRIVKEY&quot;</span><span class="p">]</span>
+    <span class="n">setup</span> <span class="o">=</span> <span class="n">creds</span><span class="p">[</span><span class="s2">&quot;SETUP_CONTRACT_ADDR&quot;</span><span class="p">]</span>
+    <span class="n">wallet</span> <span class="o">=</span> <span class="n">creds</span><span class="p">[</span><span class="s2">&quot;WALLET_ADDR&quot;</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    RPC    :&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    SETUP  :&quot;</span><span class="p">,</span> <span class="n">setup</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    WALLET :&quot;</span><span class="p">,</span> <span class="n">wallet</span><span class="p">)</span>
+
+    <span class="n">guess_contract</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;call&quot;</span><span class="p">,</span> <span class="s2">&quot;--rpc-url&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">,</span> <span class="n">setup</span><span class="p">,</span> <span class="s2">&quot;guessContract()(address)&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[4] guessContract =&quot;</span><span class="p">,</span> <span class="n">guess_contract</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    solved avant =&quot;</span><span class="p">,</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;call&quot;</span><span class="p">,</span> <span class="s2">&quot;--rpc-url&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">,</span> <span class="n">guess_contract</span><span class="p">,</span> <span class="s2">&quot;solved()(bool)&quot;</span><span class="p">))</span>
+
+    <span class="c1"># Nombre taxicab(2) : plus petit entier somme de deux cubes positifs de</span>
+    <span class="c1"># deux façons différentes.</span>
+    <span class="n">answer</span> <span class="o">=</span> <span class="mi">1729</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[5] Appel de guess(</span><span class="si">{</span><span class="n">answer</span><span class="si">}</span><span class="s2">) depuis le wallet joueur...&quot;</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;send&quot;</span><span class="p">,</span> <span class="s2">&quot;--rpc-url&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">,</span> <span class="s2">&quot;--private-key&quot;</span><span class="p">,</span> <span class="n">privkey</span><span class="p">,</span>
+               <span class="n">guess_contract</span><span class="p">,</span> <span class="s2">&quot;guess(uint256)&quot;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">answer</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    tx :&quot;</span><span class="p">,</span> <span class="n">out</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">out</span> <span class="k">else</span> <span class="s2">&quot;ok&quot;</span><span class="p">)</span>
+
+    <span class="n">solved</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;call&quot;</span><span class="p">,</span> <span class="s2">&quot;--rpc-url&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">,</span> <span class="n">setup</span><span class="p">,</span> <span class="s2">&quot;isSolved()(bool)&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    isSolved =&quot;</span><span class="p">,</span> <span class="n">solved</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">solved</span> <span class="o">!=</span> <span class="s2">&quot;true&quot;</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;Le contrat n&#39;est pas marqué résolu.&quot;</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[6] GET /flag ...&quot;</span><span class="p">)</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/flag&quot;</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    /flag :&quot;</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;shellmates\{[^}]+\}&quot;</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">m</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">FLAG:&quot;</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Pas de flag dans la réponse /flag&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<h2 id="le-flag">Le flag</h2>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{r4m4nuj4n_w0uld_b3_pr0ud}</code></pre></div>
-<h2 id="pourquoi-ca-marche-lecons">Pourquoi ça marche / leçons</h2>
-<ul>
-<li><strong>Un hash n&rsquo;est pas un chiffrement.</strong> Le contrat ne cache pas le nombre au sens cryptographique : il en stocke seulement l&rsquo;empreinte. Si la valeur cherchée appartient à un petit espace ou est un nombre célèbre (ici 1729), il suffit de la retrouver par réflexion, par force brute, ou en vérifiant des candidats connus contre le hash.</li>
-<li><strong>La réponse est dans l&rsquo;énoncé.</strong> « Plus petit nombre somme de deux cubes positifs de deux façons différentes » est une définition mathématique classique : le nombre taxicab(2) vaut 1729. Lire attentivement l&rsquo;énoncé et le commentaire du contrat donne la piste.</li>
-<li><strong>Vérifier avant d&rsquo;envoyer une transaction.</strong> Le hash <code>ANSWER</code> permet de confirmer que 1729 est bien la bonne réponse : <code>keccak256(abi.encode(1729)) == ANSWER</code>. Pas besoin de deviner ni de soumettre à l&rsquo;aveugle.</li>
-<li><strong>Aucun contrôle d&rsquo;accès sur <code>guess</code>.</strong> La fonction est publique ; une fois la bonne valeur trouvée, n&rsquo;importe quel compte peut la fournir. Le wrapper <code>Setup</code> sert uniquement à exposer un <code>isSolved()</code> standard au portail.</li>
-<li><strong>Comprendre <code>abi.encode</code>.</strong> Pour un <code>uint256</code>, l&rsquo;encodage ABI est le big-endian sur 32 octets, d&rsquo;où <code>keccak256(0x00...06c1)</code>. C&rsquo;est important pour recalculer le hash avec <code>cast keccak</code> ou Python.</li>
-</ul>
-<h2 id="fichiers">Fichiers</h2>
-<ul>
-<li><code>challenges/blockchain/dull-ride/solve.py</code> — solveur complet (PoW, lancement, lecture de <code>guessContract</code>, appel <code>guess(1729)</code>, vérification <code>isSolved</code>, récupération du flag).</li>
-</ul>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
+<p>This challenge gives us two Solidity contracts: <code>DullRide.sol</code>, which defines a <code>Guess</code> contract, and <code>Setup.sol</code>, a thin wrapper that exposes a simple <code>isSolved()</code>. The portal spins up a per-player Anvil instance behind the usual pwn.red proof-of-work and serves <code>/flag</code> as soon as <code>Setup</code> reports solved. Underneath that very standard plumbing sits a nice little mathematical riddle.</p>
+<blockquote>
+<p><em>If you don&rsquo;t solve this challenge, I won&rsquo;t author blockchain challenges anymore.</em><br>
+<strong>Author:</strong> 0xkryvon<br>
+<strong>URL:</strong> https://blockchain-dull-ride.challenges.bsides.shellmates.club/</p>
+</blockquote>
+<h2 id="en-the-two-contracts">The two contracts</h2>
+<p>The heart of the challenge lives in <code>DullRide.sol</code>:</p>
+<div class="code-block" data-lang="solidity"><div class="code-head"><span class="code-lang">solidity</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="c1">// SPDX-License-Identifier: MIT</span>
+<span class="k">pragma solidity</span><span class="w"> </span><span class="o">^</span><span class="k">0.8.20</span><span class="p">;</span>
+
+<span class="c1">/// @notice Guess the famous number.</span>
+<span class="c1">/// I am the smallest number that can be written as the sum of</span>
+<span class="c1">/// two positive cubes in two different ways.</span>
+<span class="k">contract</span><span class="w"> </span><span class="ni">Guess</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// keccak256(abi.encode(&lt;the number&gt;)), so the source doesn&#39;t give it away</span>
+<span class="w">    </span><span class="kt">bytes32</span><span class="w"> </span><span class="k">private </span><span class="nv">constant</span><span class="w"> </span>ANSWER<span class="w"> </span><span class="o">=</span>
+<span class="w">        </span><span class="mh">0x76771c02f9df833c35efe606b1301d192e9d94d2e76a17acdf31b47424f1a210</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="k">public </span><span class="nv">solved</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kt">function</span><span class="w"> </span><span class="nv">guess</span><span class="p">(</span><span class="kt">uint256</span><span class="w"> </span><span class="nv">n</span><span class="p">)</span><span class="w"> </span><span class="kt">external</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">require</span><span class="p">(</span><span class="nb">keccak256</span><span class="p">(</span>abi<span class="p">.</span>encode<span class="p">(</span>n<span class="p">))</span><span class="w"> </span><span class="o">==</span><span class="w"> </span>ANSWER<span class="p">,</span><span class="w"> </span><span class="s2">&quot;nope&quot;</span><span class="p">);</span>
+<span class="w">        </span>solved<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">true</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>Everything else is just scaffolding:</p>
+<div class="code-block" data-lang="solidity"><div class="code-head"><span class="code-lang">solidity</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kt">import</span><span class="w"> </span><span class="p">{</span>Guess<span class="p">}</span><span class="w"> </span>from<span class="w"> </span><span class="s2">&quot;./DullRide.sol&quot;</span><span class="p">;</span>
+
+<span class="k">contract</span><span class="w"> </span><span class="ni">Setup</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span>Guess<span class="w"> </span><span class="kt">public</span><span class="w"> </span>guessContract<span class="p">;</span>
+
+<span class="w">    </span><span class="kt">constructor</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span>guessContract<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">new</span><span class="w"> </span>Guess<span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kt">function</span><span class="w"> </span><span class="nv">isSolved</span><span class="p">()</span><span class="w"> </span><span class="kt">external</span><span class="w"> </span>view<span class="w"> </span><span class="kt">returns</span><span class="w"> </span><span class="p">(</span><span class="kt">bool</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">return</span><span class="w"> </span>guessContract<span class="p">.</span>solved<span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>So <code>Guess</code> stores nothing but the <code>keccak256(abi.encode(n))</code> digest of a secret integer. When we call <code>guess(uint256 n)</code>, the contract hashes our argument and flips <code>solved</code> to <code>true</code> if the digest matches <code>ANSWER</code>. Since <code>Setup.isSolved()</code> merely reads that state and <code>guess</code> has no access control at all, any address can validate the challenge: the whole game is figuring out <code>n</code>.</p>
+<h2 id="en-1729-the-number-that-just-fits">1729, the number that just fits</h2>
+<p>The contract comment leaves very little room for doubt:</p>
+<blockquote>
+<p><em>I am the smallest number that can be written as the sum of two positive cubes in two different ways.</em></p>
+</blockquote>
+<p>That is the textbook definition of the <strong>taxicab(2) number</strong>, made famous by the Hardy–Ramanujan anecdote: <strong>1729</strong>. A quick mental check confirms it:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>1^3  + 12^3 = 1   + 1728 = 1729
+9^3  + 10^3 = 729 + 1000 = 1729</code></pre></div>
+<p>It really is the smallest positive integer with two distinct representations as the sum of two positive cubes. What we still need is proof that this is the value the contract expects, rather than a guess.</p>
+<h2 id="en-checking-the-hash-before-anything-else">Checking the hash before anything else</h2>
+<p>For a <code>uint256</code>, <code>abi.encode(n)</code> is simply the integer encoded big-endian on 32 bytes. With Foundry we can recompute the digest exactly:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>$<span class="w"> </span>cast<span class="w"> </span>abi-encode<span class="w"> </span><span class="s2">&quot;f(uint256)&quot;</span><span class="w"> </span><span class="m">1729</span>
+0x00000000000000000000000000000000000000000000000000000000000006c1
+
+$<span class="w"> </span>cast<span class="w"> </span>keccak<span class="w"> </span><span class="k">$(</span>cast<span class="w"> </span>abi-encode<span class="w"> </span><span class="s2">&quot;f(uint256)&quot;</span><span class="w"> </span><span class="m">1729</span><span class="k">)</span>
+0x76771c02f9df833c35efe606b1301d192e9d94d2e76a17acdf31b47424f1a210</code></pre></div>
+<p>The output matches the <code>ANSWER</code> constant character for character:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>0x76771c02f9df833c35efe606b1301d192e9d94d2e76a17acdf31b47424f1a210</code></pre></div>
+<p>We get the same result in Python, for instance with PyCryptodome:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Hash</span><span class="w"> </span><span class="kn">import</span> <span class="n">keccak</span>
+<span class="n">h</span> <span class="o">=</span> <span class="n">keccak</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">digest_bits</span><span class="o">=</span><span class="mi">256</span><span class="p">)</span>
+<span class="n">h</span><span class="o">.</span><span class="n">update</span><span class="p">((</span><span class="mi">1729</span><span class="p">)</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">(</span><span class="mi">32</span><span class="p">,</span> <span class="s2">&quot;big&quot;</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">h</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">())</span>
+<span class="c1"># 76771c02f9df833c35efe606b1301d192e9d94d2e76a17acdf31b47424f1a210</span></code></pre></div>
+<p>So the answer is definitely <code>1729</code>, and the hash gives us solid confirmation before spending any transaction.</p>
+<h2 id="en-the-portal-the-pow-and-the-anvil-instance">The portal, the PoW, and the Anvil instance</h2>
+<p>The challenge&rsquo;s <code>solve.py</code> walks the entire path. The portal behaves the same way as on the platform&rsquo;s other blockchain challenges:</p>
+<ol>
+<li><code>GET /challenge</code> returns a string <code>s.&lt;d_b64&gt;.&lt;x_b64&gt;</code> with <code>d = 10000</code>;</li>
+<li>we compute <code>d</code> iterations of <code>x = 1 XOR pow(x, 2^1277, 2^1279 - 1)</code>, then send back <code>s.</code> followed by the base64 of <code>x</code> encoded on 160 bytes;</li>
+<li><code>POST /solution</code> validates the PoW and unlocks the instance;</li>
+<li><code>POST /launch</code> returns the Anvil RPC URL, the player wallet&rsquo;s private key, the <code>Setup</code> contract address, and the wallet address.</li>
+</ol>
+<p>From there the script reads the <code>Guess</code> contract address via <code>Setup.guessContract()</code>, checks that <code>solved()</code> is still <code>false</code>, sends <code>guess(1729)</code> from the player wallet, then checks <code>isSolved()</code>. Once the contract is solved, a plain <code>GET /flag</code> with the portal session cookie returns the flag.</p>
+<p>Here is the actual run:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nb">cd</span><span class="w"> </span>/home/marouane/Downloads/bsidesCTF/challenges/blockchain/dull-ride
+python3<span class="w"> </span>solve.py</code></pre></div>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[1] Récupération du challenge PoW
+    challenge : s.AAAnEA==.qxRyONtCy/fccnPkN1NS0Q==
+    PoW résolu en 7.7s
+[2] /solution : 200 {&quot;message&quot;:&quot;Challenge solved successfully&quot;}
+[3] /launch : 200
+    RPC    : https://blockchain-dull-ride.challenges.bsides.shellmates.club/ed706521-...?token=...
+    SETUP  : 0x45544cd4B98a3ac888c39AaCDC06c6aa418ad9d6
+    WALLET : 0xF68119eef855C0513f3C7D123AFf6dAe78B5AA71
+[4] guessContract = 0x7153627Bf9f66e7481dC34a27940f176E9897001
+    solved avant = false
+[5] Appel de guess(1729) depuis le wallet joueur...
+    tx : blockHash            0x1345fea386bb44eab885088a01eceeafa90d3a3527fc0000686aedd1e27a06e0
+    isSolved = true
+[6] GET /flag ...
+    /flag : 200 {&quot;flag&quot;:&quot;shellmates{r4m4nuj4n_w0uld_b3_pr0ud}&quot;,&quot;message&quot;:&quot;Congratulations!&quot;,&quot;success&quot;:true}
+
+FLAG: shellmates{r4m4nuj4n_w0uld_b3_pr0ud}</code></pre></div>
+<p>If you prefer redoing the steps by hand with <code>cast</code>, the equivalent sequence is:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nv">RPC</span><span class="o">=</span><span class="s1">&#39;https://.../ed706521-...?token=...&#39;</span>
+<span class="nv">SETUP</span><span class="o">=</span><span class="s1">&#39;0x45544cd4B98a3ac888c39AaCDC06c6aa418ad9d6&#39;</span>
+
+<span class="c1"># Fetch the Guess contract address</span>
+cast<span class="w"> </span>call<span class="w"> </span>--rpc-url<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$RPC</span><span class="s2">&quot;</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$SETUP</span><span class="s2">&quot;</span><span class="w"> </span><span class="s1">&#39;guessContract()(address)&#39;</span>
+<span class="c1"># 0x7153627Bf9f66e7481dC34a27940f176E9897001</span>
+
+<span class="c1"># Check the initial state</span>
+cast<span class="w"> </span>call<span class="w"> </span>--rpc-url<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$RPC</span><span class="s2">&quot;</span><span class="w"> </span>0x7153627Bf9f66e7481dC34a27940f176E9897001<span class="w"> </span><span class="s1">&#39;solved()(bool)&#39;</span>
+<span class="c1"># false</span>
+
+<span class="c1"># Send the answer 1729 from the player wallet</span>
+cast<span class="w"> </span>send<span class="w"> </span>--rpc-url<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$RPC</span><span class="s2">&quot;</span><span class="w"> </span>--private-key<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$PRIVKEY</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>0x7153627Bf9f66e7481dC34a27940f176E9897001<span class="w"> </span><span class="s1">&#39;guess(uint256)&#39;</span><span class="w"> </span><span class="m">1729</span>
+
+<span class="c1"># Check the result</span>
+cast<span class="w"> </span>call<span class="w"> </span>--rpc-url<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$RPC</span><span class="s2">&quot;</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$SETUP</span><span class="s2">&quot;</span><span class="w"> </span><span class="s1">&#39;isSolved()(bool)&#39;</span>
+<span class="c1"># true</span>
+cast<span class="w"> </span>storage<span class="w"> </span>--rpc-url<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$RPC</span><span class="s2">&quot;</span><span class="w"> </span>0x7153627Bf9f66e7481dC34a27940f176E9897001<span class="w"> </span><span class="m">0</span>
+<span class="c1"># 0x...0001  -&gt; bool solved = true</span></code></pre></div>
+<h2 id="en-the-complete-script">The complete script</h2>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Dull Ride (blockchain, id 124) — solveur automatique.</span>
+
+<span class="sd">Énigme du contrat Guess :</span>
+<span class="sd">  « I am the smallest number that can be written as the sum of two positive</span>
+<span class="sd">    cubes in two different ways. »</span>
+<span class="sd">C&#39;est le nombre taxicab(2) de Hardy-Ramanujan : 1729</span>
+<span class="sd">  = 1^3 + 12^3 = 9^3 + 10^3.</span>
+<span class="sd">Le contrat vérifie keccak256(abi.encode(1729)) == ANSWER, ce qui correspond</span>
+<span class="sd">bien au hash stocké (0x76771c...a210). Il suffit d&#39;appeler guess(1729).</span>
+
+<span class="sd">Déroulé :</span>
+<span class="sd">  1. GET /challenge -&gt; PoW pwn.red (d itérations de x = 1 ^ pow(x,2^1277,2^1279-1)).</span>
+<span class="sd">  2. POST /solution.</span>
+<span class="sd">  3. POST /launch -&gt; RPC_URL, PRIVKEY, SETUP_CONTRACT_ADDR, WALLET_ADDR.</span>
+<span class="sd">  4. On lit guessContract() sur Setup.</span>
+<span class="sd">  5. cast send guess(1729) depuis le wallet joueur.</span>
+<span class="sd">  6. Vérifie isSolved() == true puis GET /flag.</span>
+
+<span class="sd">Prérequis : python3, requests, gmpy2 (optionnel), cast (Foundry).</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">gmpy2</span>
+<span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+    <span class="n">gmpy2</span> <span class="o">=</span> <span class="kc">None</span>
+
+<span class="n">BASE</span> <span class="o">=</span> <span class="s2">&quot;https://blockchain-dull-ride.challenges.bsides.shellmates.club&quot;</span>
+<span class="n">E_S</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">1279</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+<span class="n">E_E</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">1277</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">solve_pow</span><span class="p">(</span><span class="n">challenge</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">ver</span><span class="p">,</span> <span class="n">d_b64</span><span class="p">,</span> <span class="n">x_b64</span> <span class="o">=</span> <span class="n">challenge</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">ver</span> <span class="o">==</span> <span class="s2">&quot;s&quot;</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">base64</span><span class="o">.</span><span class="n">b64decode</span><span class="p">(</span><span class="n">d_b64</span><span class="p">),</span> <span class="s2">&quot;big&quot;</span><span class="p">)</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">base64</span><span class="o">.</span><span class="n">b64decode</span><span class="p">(</span><span class="n">x_b64</span><span class="p">),</span> <span class="s2">&quot;big&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">gmpy2</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">gmpy2</span><span class="o">.</span><span class="n">mpz</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="n">e</span> <span class="o">=</span> <span class="n">gmpy2</span><span class="o">.</span><span class="n">mpz</span><span class="p">(</span><span class="n">E_E</span><span class="p">)</span>
+        <span class="n">mod</span> <span class="o">=</span> <span class="n">gmpy2</span><span class="o">.</span><span class="n">mpz</span><span class="p">(</span><span class="n">E_S</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span><span class="p">):</span>
+            <span class="n">x</span> <span class="o">=</span> <span class="n">gmpy2</span><span class="o">.</span><span class="n">mpz</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">^</span> <span class="n">gmpy2</span><span class="o">.</span><span class="n">powmod</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">mod</span><span class="p">)</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span><span class="p">):</span>
+            <span class="n">x</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">^</span> <span class="nb">pow</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">E_E</span><span class="p">,</span> <span class="n">E_S</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">((</span><span class="mi">1279</span> <span class="o">+</span> <span class="mi">7</span><span class="p">)</span> <span class="o">//</span> <span class="mi">8</span><span class="p">,</span> <span class="s2">&quot;big&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="s2">&quot;s.&quot;</span> <span class="o">+</span> <span class="n">base64</span><span class="o">.</span><span class="n">b64encode</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cast</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">120</span><span class="p">):</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">&quot;cast&quot;</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">],</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">res</span><span class="o">.</span><span class="n">returncode</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;cast </span><span class="si">{</span><span class="s1">&#39; &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">args</span><span class="p">[:</span><span class="mi">4</span><span class="p">])</span><span class="si">}</span><span class="s2"> a échoué :</span><span class="se">\n</span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">stderr</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">res</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">session</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">Session</span><span class="p">()</span>
+    <span class="n">session</span><span class="o">.</span><span class="n">headers</span><span class="p">[</span><span class="s2">&quot;User-Agent&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;Mozilla/5.0&quot;</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[1] Récupération du challenge PoW&quot;</span><span class="p">)</span>
+    <span class="n">chal</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/challenge&quot;</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span><span class="o">.</span><span class="n">json</span><span class="p">()[</span><span class="s2">&quot;challenge&quot;</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    challenge :&quot;</span><span class="p">,</span> <span class="n">chal</span><span class="p">)</span>
+    <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="n">sol</span> <span class="o">=</span> <span class="n">solve_pow</span><span class="p">(</span><span class="n">chal</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;    PoW résolu en </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">s&quot;</span><span class="p">)</span>
+
+    <span class="n">r</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/solution&quot;</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;solution&quot;</span><span class="p">:</span> <span class="n">sol</span><span class="p">},</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[2] /solution :&quot;</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+    <span class="n">r</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+
+    <span class="n">r</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/launch&quot;</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[3] /launch :&quot;</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">)</span>
+    <span class="n">r</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    réponse launch :&quot;</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">data</span><span class="p">)[:</span><span class="mi">500</span><span class="p">])</span>
+
+    <span class="n">creds</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="n">creds</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+    <span class="n">rpc_url</span> <span class="o">=</span> <span class="n">creds</span><span class="p">[</span><span class="s2">&quot;RPC_URL&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">{ORIGIN}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">BASE</span><span class="p">)</span>
+    <span class="n">privkey</span> <span class="o">=</span> <span class="n">creds</span><span class="p">[</span><span class="s2">&quot;PRIVKEY&quot;</span><span class="p">]</span>
+    <span class="n">setup</span> <span class="o">=</span> <span class="n">creds</span><span class="p">[</span><span class="s2">&quot;SETUP_CONTRACT_ADDR&quot;</span><span class="p">]</span>
+    <span class="n">wallet</span> <span class="o">=</span> <span class="n">creds</span><span class="p">[</span><span class="s2">&quot;WALLET_ADDR&quot;</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    RPC    :&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    SETUP  :&quot;</span><span class="p">,</span> <span class="n">setup</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    WALLET :&quot;</span><span class="p">,</span> <span class="n">wallet</span><span class="p">)</span>
+
+    <span class="n">guess_contract</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;call&quot;</span><span class="p">,</span> <span class="s2">&quot;--rpc-url&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">,</span> <span class="n">setup</span><span class="p">,</span> <span class="s2">&quot;guessContract()(address)&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[4] guessContract =&quot;</span><span class="p">,</span> <span class="n">guess_contract</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    solved avant =&quot;</span><span class="p">,</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;call&quot;</span><span class="p">,</span> <span class="s2">&quot;--rpc-url&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">,</span> <span class="n">guess_contract</span><span class="p">,</span> <span class="s2">&quot;solved()(bool)&quot;</span><span class="p">))</span>
+
+    <span class="c1"># Nombre taxicab(2) : plus petit entier somme de deux cubes positifs de</span>
+    <span class="c1"># deux façons différentes.</span>
+    <span class="n">answer</span> <span class="o">=</span> <span class="mi">1729</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[5] Appel de guess(</span><span class="si">{</span><span class="n">answer</span><span class="si">}</span><span class="s2">) depuis le wallet joueur...&quot;</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;send&quot;</span><span class="p">,</span> <span class="s2">&quot;--rpc-url&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">,</span> <span class="s2">&quot;--private-key&quot;</span><span class="p">,</span> <span class="n">privkey</span><span class="p">,</span>
+               <span class="n">guess_contract</span><span class="p">,</span> <span class="s2">&quot;guess(uint256)&quot;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">answer</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    tx :&quot;</span><span class="p">,</span> <span class="n">out</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">out</span> <span class="k">else</span> <span class="s2">&quot;ok&quot;</span><span class="p">)</span>
+
+    <span class="n">solved</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;call&quot;</span><span class="p">,</span> <span class="s2">&quot;--rpc-url&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">,</span> <span class="n">setup</span><span class="p">,</span> <span class="s2">&quot;isSolved()(bool)&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    isSolved =&quot;</span><span class="p">,</span> <span class="n">solved</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">solved</span> <span class="o">!=</span> <span class="s2">&quot;true&quot;</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;Le contrat n&#39;est pas marqué résolu.&quot;</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[6] GET /flag ...&quot;</span><span class="p">)</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/flag&quot;</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    /flag :&quot;</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;shellmates\{[^}]+\}&quot;</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">m</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">FLAG:&quot;</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Pas de flag dans la réponse /flag&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<h2 id="en-the-flag">The flag</h2>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{r4m4nuj4n_w0uld_b3_pr0ud}</code></pre></div>
       </div>
 
       <div class="article-end">

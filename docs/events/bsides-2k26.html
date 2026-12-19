@@ -104,6 +104,9 @@
           </select>
         </label>
       </div>
+      <div class="filters" id="filters" role="group" aria-label="Filter by category">
+        <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">All <span>55</span></button><button class="chip" type="button" data-filter="web" aria-pressed="false" style="--cat:#5bd6ff">Web <span>11</span></button><button class="chip" type="button" data-filter="forensics" aria-pressed="false" style="--cat:#ffb86b">Forensics <span>6</span></button><button class="chip" type="button" data-filter="misc" aria-pressed="false" style="--cat:#c792ea">Misc <span>6</span></button><button class="chip" type="button" data-filter="rev" aria-pressed="false" style="--cat:#ff6ac1">Reverse Engineering <span>9</span></button><button class="chip" type="button" data-filter="crypto" aria-pressed="false" style="--cat:#64d8cb">Cryptography <span>11</span></button><button class="chip" type="button" data-filter="pwn" aria-pressed="false" style="--cat:#ff5555">Binary Exploitation <span>9</span></button><button class="chip" type="button" data-filter="blockchain" aria-pressed="false" style="--cat:#f5c2e7">Blockchain <span>3</span></button>
+      </div>
       <div class="results-line">
         <span id="results-count">55 writeups</span>
         <button class="clear-btn" id="clear-filters" type="button" hidden>Clear filters ×</button>
@@ -116,7 +119,7 @@
   data-difficulty="medium"
   data-title="dull ride"
   data-points="500"
-  data-search="dull ride blockchain medium solved un contrat qui stocke le hash d’un nombre et attend le plus petit nombre somme de deux cubes de deux façons : taxicab(2) = 1729. pow, anvil, guess(1729), flag. solidity taxicab keccak anvil shellmates{r4m4nuj4n_w0uld_b3_pr0ud} 0xkryvon"
+  data-search="dull ride blockchain medium solved un contrat qui stocke le hash d’un nombre et attend le plus petit nombre somme de deux cubes de deux façons : taxicab(2) = 1729. pow, anvil, guess(1729), flag. this challenge gives us two solidity contracts: dullride.sol, which defines a guess contract, and setup.sol, a thin wrapper that exposes a simple issolved(). the portal spins up a per-player anvil instance behind the usual… solidity taxicab keccak anvil shellmates{r4m4nuj4n_w0uld_b3_pr0ud} 0xkryvon"
   style="--cat:#f5c2e7">
   <a class="card-link" href="../writeups/dull-ride.html" aria-label="Read Dull Ride writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -126,10 +129,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Dull Ride</h3>
-    <p class="card-excerpt">Un contrat qui stocke le hash d’un nombre et attend le plus petit nombre somme de deux cubes de deux façons : taxicab(2) = 1729. PoW, Anvil, guess(1729), flag.</p>
+    <p class="card-excerpt" data-fr="Un contrat qui stocke le hash d’un nombre et attend le plus petit nombre somme de deux cubes de deux façons : taxicab(2) = 1729. PoW, Anvil, guess(1729), flag." data-en="This challenge gives us two Solidity contracts: DullRide.sol, which defines a Guess contract, and Setup.sol, a thin wrapper that exposes a simple isSolved(). The portal spins up a per-player Anvil instance behind the usual…">Un contrat qui stocke le hash d’un nombre et attend le plus petit nombre somme de deux cubes de deux façons : taxicab(2) = 1729. PoW, Anvil, guess(1729), flag.</p>
     <div class="card-tags"><span class="tag">solidity</span><span class="tag">taxicab</span><span class="tag">keccak</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -141,7 +144,7 @@
   data-difficulty="medium"
   data-title="the bsides secret"
   data-points="500"
-  data-search="the bsides secret blockchain medium solved un contrat solidity, un pow pwn.red et une clé de 16 bits à brute-forcer : on prouve la propriété du secret via talk(key). solidity anvil pow keccak shellmates{trust_byt3cod3_not_comp1ler_prom1ses} "
+  data-search="the bsides secret blockchain medium solved un contrat solidity, un pow pwn.red et une clé de 16 bits à brute-forcer : on prouve la propriété du secret via talk(key). a message has been hidden in the bsides algiers blockchain oracle, and we are asked to uncover it and prove that it belongs to us. the challenge gives us two solidity contracts, setup.sol and bsidessecret.sol, along with a web… solidity anvil pow keccak shellmates{trust_byt3cod3_not_comp1ler_prom1ses} "
   style="--cat:#f5c2e7">
   <a class="card-link" href="../writeups/the-bsides-secret.html" aria-label="Read The BSides Secret writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -151,10 +154,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">The BSides Secret</h3>
-    <p class="card-excerpt">Un contrat Solidity, un PoW pwn.red et une clé de 16 bits à brute-forcer : on prouve la propriété du secret via talk(key).</p>
+    <p class="card-excerpt" data-fr="Un contrat Solidity, un PoW pwn.red et une clé de 16 bits à brute-forcer : on prouve la propriété du secret via talk(key)." data-en="A message has been hidden in the BSides Algiers blockchain oracle, and we are asked to uncover it and prove that it belongs to us. The challenge gives us two Solidity contracts, Setup.sol and BSidesSecret.sol, along with a web…">Un contrat Solidity, un PoW pwn.red et une clé de 16 bits à brute-forcer : on prouve la propriété du secret via talk(key).</p>
     <div class="card-tags"><span class="tag">solidity</span><span class="tag">anvil</span><span class="tag">pow</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>10 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -166,7 +169,7 @@
   data-difficulty="hard"
   data-title="the casbah wraith"
   data-points="500"
-  data-search="the casbah wraith blockchain hard solved deux verrous solidity à ouvrir : contournement de tx.origin via contrat attaquant, puis copie storage d’un tableau dynamique qui efface ward et seal pour vider la réserve. solidity anvil tx.origin storage corruption shellmates{trust_byt3cod3_not_comp1ler_prom1ses} 0xkryvon"
+  data-search="the casbah wraith blockchain hard solved deux verrous solidity à ouvrir : contournement de tx.origin via contrat attaquant, puis copie storage d’un tableau dynamique qui efface ward et seal pour vider la réserve. we&#x27;re given two solidity contracts, casbahcrypt.sol and setup.sol, along with a web portal that spins up a private anvil instance per player behind a proof-of-work and exposes a /flag endpoint to call once the challenge is… solidity anvil tx.origin storage corruption shellmates{trust_byt3cod3_not_comp1ler_prom1ses} 0xkryvon"
   style="--cat:#f5c2e7">
   <a class="card-link" href="../writeups/the-casbah-wraith.html" aria-label="Read The Casbah Wraith writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -176,10 +179,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">The Casbah Wraith</h3>
-    <p class="card-excerpt">Deux verrous Solidity à ouvrir : contournement de tx.origin via contrat attaquant, puis copie storage d’un tableau dynamique qui efface ward et seal pour vider la réserve.</p>
+    <p class="card-excerpt" data-fr="Deux verrous Solidity à ouvrir : contournement de tx.origin via contrat attaquant, puis copie storage d’un tableau dynamique qui efface ward et seal pour vider la réserve." data-en="We&#x27;re given two Solidity contracts, CasbahCrypt.sol and Setup.sol, along with a web portal that spins up a private Anvil instance per player behind a Proof-of-Work and exposes a /flag endpoint to call once the challenge is…">Deux verrous Solidity à ouvrir : contournement de tx.origin via contrat attaquant, puis copie storage d’un tableau dynamique qui efface ward et seal pour vider la réserve.</p>
     <div class="card-tags"><span class="tag">solidity</span><span class="tag">anvil</span><span class="tag">tx.origin</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>11 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>14 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -191,7 +194,7 @@
   data-difficulty="medium"
   data-title="ad infinitum"
   data-points="500"
-  data-search="ad infinitum cryptography medium solved un nombre quadratique périodique et son développement en fraction continue : la période livre directement le flag. continued fractions quadratic irrational number theory shellmates{n0th1ng_n3w_und3r_th3_sun} "
+  data-search="ad infinitum cryptography medium solved un nombre quadratique périodique et son développement en fraction continue : la période livre directement le flag. ad infinitum, by sp1n0z4, gives us only a cryptic line in the description: &quot;even a toddler can solve this&quot;. we get chall.py and an output.txt (packed together in challenges/crypto/ad-infinitum/dist.zip). the script derives a… continued fractions quadratic irrational number theory shellmates{n0th1ng_n3w_und3r_th3_sun} "
   style="--cat:#64d8cb">
   <a class="card-link" href="../writeups/ad-infinitum.html" aria-label="Read Ad Infinitum writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -201,7 +204,7 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Ad Infinitum</h3>
-    <p class="card-excerpt">Un nombre quadratique périodique et son développement en fraction continue : la période livre directement le flag.</p>
+    <p class="card-excerpt" data-fr="Un nombre quadratique périodique et son développement en fraction continue : la période livre directement le flag." data-en="Ad Infinitum, by sp1n0z4, gives us only a cryptic line in the description: &quot;even a toddler can solve this&quot;. We get chall.py and an output.txt (packed together in challenges/crypto/ad-infinitum/dist.zip). The script derives a…">Un nombre quadratique périodique et son développement en fraction continue : la période livre directement le flag.</p>
     <div class="card-tags"><span class="tag">continued fractions</span><span class="tag">quadratic irrational</span><span class="tag">number theory</span></div>
     <div class="card-foot">
       <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
@@ -216,7 +219,7 @@
   data-difficulty="easy"
   data-title="baby ecc"
   data-points="250"
-  data-search="baby ecc cryptography easy solved réutilisation de nonce ecdsa sur secp256k1 : on retrouve la clé privée à partir de deux signatures qui partagent le même k. ecdsa nonce reuse elliptic curves warmup shellmates{h4d_a_n1c3_w4rmup?} "
+  data-search="baby ecc cryptography easy solved réutilisation de nonce ecdsa sur secp256k1 : on retrouve la clé privée à partir de deux signatures qui partagent le même k. the title and the one-line prompt — &quot;who cares if the nonce has been reused&quot; — practically give the attack away: we are looking at ecdsa signatures where the same nonce was used twice. let&#x27;s look at the provided code. ecdsa nonce reuse elliptic curves warmup shellmates{h4d_a_n1c3_w4rmup?} "
   style="--cat:#64d8cb">
   <a class="card-link" href="../writeups/baby-ecc.html" aria-label="Read Baby ECC writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -226,7 +229,7 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Baby ECC</h3>
-    <p class="card-excerpt">Réutilisation de nonce ECDSA sur secp256k1 : on retrouve la clé privée à partir de deux signatures qui partagent le même k.</p>
+    <p class="card-excerpt" data-fr="Réutilisation de nonce ECDSA sur secp256k1 : on retrouve la clé privée à partir de deux signatures qui partagent le même k." data-en="The title and the one-line prompt — &quot;Who cares if the nonce has been reused&quot; — practically give the attack away: we are looking at ECDSA signatures where the same nonce was used twice. Let&#x27;s look at the provided code.">Réutilisation de nonce ECDSA sur secp256k1 : on retrouve la clé privée à partir de deux signatures qui partagent le même k.</p>
     <div class="card-tags"><span class="tag">ecdsa</span><span class="tag">nonce reuse</span><span class="tag">elliptic curves</span></div>
     <div class="card-foot">
       <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
@@ -241,7 +244,7 @@
   data-difficulty="easy"
   data-title="baby rsa"
   data-points="250"
-  data-search="baby rsa cryptography easy solved deux facteurs rsa trop proches : la factorisation de fermat tombe en une itération, puis le déchiffrement donne le flag. rsa fermat warmup shellmates{4a530388554fdd65e793139981cdd4fb} "
+  data-search="baby rsa cryptography easy solved deux facteurs rsa trop proches : la factorisation de fermat tombe en une itération, puis le déchiffrement donne le flag. &quot;let&#x27;s warm up for crypto&quot; — that is the whole prompt for baby rsa. the author is 0xy4c1n3, and the provided file is a dist.zip archive containing the generation script chall.py and the public values output.txt. rsa fermat warmup shellmates{4a530388554fdd65e793139981cdd4fb} "
   style="--cat:#64d8cb">
   <a class="card-link" href="../writeups/baby-rsa.html" aria-label="Read Baby RSA writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -251,10 +254,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Baby RSA</h3>
-    <p class="card-excerpt">Deux facteurs RSA trop proches : la factorisation de Fermat tombe en une itération, puis le déchiffrement donne le flag.</p>
+    <p class="card-excerpt" data-fr="Deux facteurs RSA trop proches : la factorisation de Fermat tombe en une itération, puis le déchiffrement donne le flag." data-en="&quot;Let&#x27;s warm up for crypto&quot; — that is the whole prompt for Baby RSA. The author is 0xy4c1n3, and the provided file is a dist.zip archive containing the generation script chall.py and the public values output.txt.">Deux facteurs RSA trop proches : la factorisation de Fermat tombe en une itération, puis le déchiffrement donne le flag.</p>
     <div class="card-tags"><span class="tag">rsa</span><span class="tag">fermat</span><span class="tag">warmup</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -266,7 +269,7 @@
   data-difficulty="insane"
   data-title="boneh appetit"
   data-points="500"
-  data-search="boneh appetit cryptography insane solved un oracle diffie-hellman transformé en hidden number problem : 32 tickets, lll puis coppersmith degré 3. hnp lll coppersmith dh oracle shellmates{3v3n_th3_w4lls_h4v3_34rs} "
+  data-search="boneh appetit cryptography insane solved un oracle diffie-hellman transformé en hidden number problem : 32 tickets, lll puis coppersmith degré 3. we are given a service that never returns the flag. it starts by generating a 1024-bit rsa modulus, a generator g = 4, a diffie-hellman secret a, and four random coefficients f[0..3], then computes a value lucky from the flag: hnp lll coppersmith dh oracle shellmates{3v3n_th3_w4lls_h4v3_34rs} "
   style="--cat:#64d8cb">
   <a class="card-link" href="../writeups/boneh-appetit.html" aria-label="Read Boneh Appetit writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -276,10 +279,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Boneh Appetit</h3>
-    <p class="card-excerpt">Un oracle Diffie-Hellman transformé en Hidden Number Problem : 32 tickets, LLL puis Coppersmith degré 3.</p>
+    <p class="card-excerpt" data-fr="Un oracle Diffie-Hellman transformé en Hidden Number Problem : 32 tickets, LLL puis Coppersmith degré 3." data-en="We are given a service that never returns the flag. It starts by generating a 1024-bit RSA modulus, a generator g = 4, a Diffie-Hellman secret a, and four random coefficients f[0..3], then computes a value lucky from the flag:">Un oracle Diffie-Hellman transformé en Hidden Number Problem : 32 tickets, LLL puis Coppersmith degré 3.</p>
     <div class="card-tags"><span class="tag">hnp</span><span class="tag">lll</span><span class="tag">coppersmith</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>10 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -291,7 +294,7 @@
   data-difficulty="hard"
   data-title="camel"
   data-points="500"
-  data-search="camel cryptography hard solved un système d’approximations rationnelles simultanées : réduction lll pour retrouver a puis validation par les équations et la primalité. lll rational approximation number theory shellmates{b4by_lll_3ich_ya_galil} y8w3ly"
+  data-search="camel cryptography hard solved un système d’approximations rationnelles simultanées : réduction lll pour retrouver a puis validation par les équations et la primalité. we are given two files: a short chall.py and an output.txt holding fifteen large integers, each about 527 bits long. the generation script is only a few lines and immediately frames the problem: lll rational approximation number theory shellmates{b4by_lll_3ich_ya_galil} y8w3ly"
   style="--cat:#64d8cb">
   <a class="card-link" href="../writeups/camel.html" aria-label="Read Camel writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -301,10 +304,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Camel</h3>
-    <p class="card-excerpt">Un système d’approximations rationnelles simultanées : réduction LLL pour retrouver a puis validation par les équations et la primalité.</p>
+    <p class="card-excerpt" data-fr="Un système d’approximations rationnelles simultanées : réduction LLL pour retrouver a puis validation par les équations et la primalité." data-en="We are given two files: a short chall.py and an output.txt holding fifteen large integers, each about 527 bits long. The generation script is only a few lines and immediately frames the problem:">Un système d’approximations rationnelles simultanées : réduction LLL pour retrouver a puis validation par les équations et la primalité.</p>
     <div class="card-tags"><span class="tag">lll</span><span class="tag">rational approximation</span><span class="tag">number theory</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -316,7 +319,7 @@
   data-difficulty="medium"
   data-title="easy gauloises"
   data-points="500"
-  data-search="easy gauloises cryptography medium solved version facile de gauloises : reconstruction bit par bit de p et q par élimination de gauss sur gf(2) à partir des équations a, b, c, puis déchiffrement rsa. rsa gauloises gf2 linear algebra shellmates{bff803a2847d28a5dc3f3befcfc27f90} krypt00"
+  data-search="easy gauloises cryptography medium solved version facile de gauloises : reconstruction bit par bit de p et q par élimination de gauss sur gf(2) à partir des équations a, b, c, puis déchiffrement rsa. easy gauloises is the easy version of gauloises (id 49), meant for onsite players, with the terse prompt &quot;this is just an easy version of the gauloises challenges, mainly for onsite players&quot;. the author is krypt00, and the… rsa gauloises gf2 linear algebra shellmates{bff803a2847d28a5dc3f3befcfc27f90} krypt00"
   style="--cat:#64d8cb">
   <a class="card-link" href="../writeups/easy-gauloises.html" aria-label="Read Easy Gauloises writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -326,10 +329,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Easy Gauloises</h3>
-    <p class="card-excerpt">Version facile de Gauloises : reconstruction bit par bit de p et q par élimination de Gauss sur GF(2) à partir des équations a, b, c, puis déchiffrement RSA.</p>
+    <p class="card-excerpt" data-fr="Version facile de Gauloises : reconstruction bit par bit de p et q par élimination de Gauss sur GF(2) à partir des équations a, b, c, puis déchiffrement RSA." data-en="Easy Gauloises is the easy version of Gauloises (id 49), meant for onsite players, with the terse prompt &quot;This is just an easy version of the Gauloises challenges, mainly for onsite players&quot;. The author is krypt00, and the…">Version facile de Gauloises : reconstruction bit par bit de p et q par élimination de Gauss sur GF(2) à partir des équations a, b, c, puis déchiffrement RSA.</p>
     <div class="card-tags"><span class="tag">rsa</span><span class="tag">gauloises</span><span class="tag">gf2</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>13 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -341,7 +344,7 @@
   data-difficulty="hard"
   data-title="four of a kind"
   data-points="500"
-  data-search="four of a kind cryptography hard solved un oracle de hash tronqué à 64 bits : une attaque de wagner 4-xor retrouve quatre entrées de xor nul en quelques secondes. wagner xor sha256 birthday shellmates{th3_4byss_g4z3s_b4ck} sp1n0z4"
+  data-search="four of a kind cryptography hard solved un oracle de hash tronqué à 64 bits : une attaque de wagner 4-xor retrouve quatre entrées de xor nul en quelques secondes. we are given a small archive, dist.zip, containing a single file, server.py: wagner xor sha256 birthday shellmates{th3_4byss_g4z3s_b4ck} sp1n0z4"
   style="--cat:#64d8cb">
   <a class="card-link" href="../writeups/four-of-a-kind.html" aria-label="Read Four Of A Kind writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -351,10 +354,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Four Of A Kind</h3>
-    <p class="card-excerpt">Un oracle de hash tronqué à 64 bits : une attaque de Wagner 4-XOR retrouve quatre entrées de XOR nul en quelques secondes.</p>
+    <p class="card-excerpt" data-fr="Un oracle de hash tronqué à 64 bits : une attaque de Wagner 4-XOR retrouve quatre entrées de XOR nul en quelques secondes." data-en="We are given a small archive, dist.zip, containing a single file, server.py:">Un oracle de hash tronqué à 64 bits : une attaque de Wagner 4-XOR retrouve quatre entrées de XOR nul en quelques secondes.</p>
     <div class="card-tags"><span class="tag">wagner</span><span class="tag">xor</span><span class="tag">sha256</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>10 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -366,7 +369,7 @@
   data-difficulty="hard"
   data-title="gauloises"
   data-points="500"
-  data-search="gauloises cryptography hard solved un oracle rsa qui expose dp et des mots de p et q : on reconstruit les facteurs bit par bit à partir de n = p*q. rsa dp leak lattice oracle shellmates{4f02cb4cdb34fdd82694cc260a153fcc} "
+  data-search="gauloises cryptography hard solved un oracle rsa qui expose dp et des mots de p et q : on reconstruit les facteurs bit par bit à partir de n = p*q. gauloises is a cryptography challenge by krypt00 whose entire description is one line: &quot;izouss would have loved this challenge&quot;. we are given a connection to nc crypto-gauloises.challenges.bsides.shellmates.club 11104 and a… rsa dp leak lattice oracle shellmates{4f02cb4cdb34fdd82694cc260a153fcc} "
   style="--cat:#64d8cb">
   <a class="card-link" href="../writeups/gauloises.html" aria-label="Read Gauloises writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -376,10 +379,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Gauloises</h3>
-    <p class="card-excerpt">Un oracle RSA qui expose dp et des mots de p et q : on reconstruit les facteurs bit par bit à partir de n = p*q.</p>
+    <p class="card-excerpt" data-fr="Un oracle RSA qui expose dp et des mots de p et q : on reconstruit les facteurs bit par bit à partir de n = p*q." data-en="Gauloises is a cryptography challenge by krypt00 whose entire description is one line: &quot;Izouss would have loved this challenge&quot;. We are given a connection to nc crypto-gauloises.challenges.bsides.shellmates.club 11104 and a…">Un oracle RSA qui expose dp et des mots de p et q : on reconstruit les facteurs bit par bit à partir de n = p*q.</p>
     <div class="card-tags"><span class="tag">rsa</span><span class="tag">dp leak</span><span class="tag">lattice</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>13 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -391,7 +394,7 @@
   data-difficulty="hard"
   data-title="the rains of castamere"
   data-points="500"
-  data-search="the rains of castamere cryptography hard solved cinq hints tronqués d&#x27;un même masque b : on élimine b par différences et on résout un système entier par lll + cvp. lattice hnp lll cvp truncated shellmates{dcd4eac106f7ec1c93aebae019fe8068} "
+  data-search="the rains of castamere cryptography hard solved cinq hints tronqués d&#x27;un même masque b : on élimine b par différences et on résout un système entier par lll + cvp. the server generates a secret from four random integers w = (w0, w1, w2, w3) of respective sizes 43, 52, 61, and 70 bits, then concatenates them into a 226-bit secret: lattice hnp lll cvp truncated shellmates{dcd4eac106f7ec1c93aebae019fe8068} "
   style="--cat:#64d8cb">
   <a class="card-link" href="../writeups/the-rains-of-castamere.html" aria-label="Read The Rains of Castamere writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -401,10 +404,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">The Rains of Castamere</h3>
-    <p class="card-excerpt">Cinq hints tronqués d&#x27;un même masque b : on élimine b par différences et on résout un système entier par LLL + CVP.</p>
+    <p class="card-excerpt" data-fr="Cinq hints tronqués d&#x27;un même masque b : on élimine b par différences et on résout un système entier par LLL + CVP." data-en="The server generates a secret from four random integers W = (W0, W1, W2, W3) of respective sizes 43, 52, 61, and 70 bits, then concatenates them into a 226-bit secret:">Cinq hints tronqués d&#x27;un même masque b : on élimine b par différences et on résout un système entier par LLL + CVP.</p>
     <div class="card-tags"><span class="tag">lattice</span><span class="tag">hnp</span><span class="tag">lll</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -416,7 +419,7 @@
   data-difficulty="hard"
   data-title="trails"
   data-points="500"
-  data-search="trails cryptography hard solved la version corrigée de trails : retrouver x, y, z via une cubique modulo g (pgcd, cantor-zassenhaus, tonelli-shanks), puis reconstruire p et q. rsa trails finite fields cantor-zassenhaus tonelli-shanks shellmates{f3272c9f33b998f0c8b270486ef2cd46} krypt00"
+  data-search="trails cryptography hard solved la version corrigée de trails : retrouver x, y, z via une cubique modulo g (pgcd, cantor-zassenhaus, tonelli-shanks), puis reconstruire p et q. this challenge is the fixed and relaunched version of trails (id 52). this time the archive no longer leaks the real flag.txt by mistake: it only contains chall.py and output.txt, with g, t, n, e and ct. so we genuinely have… rsa trails finite fields cantor-zassenhaus tonelli-shanks shellmates{f3272c9f33b998f0c8b270486ef2cd46} krypt00"
   style="--cat:#64d8cb">
   <a class="card-link" href="../writeups/trails-123.html" aria-label="Read Trails writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -426,10 +429,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Trails</h3>
-    <p class="card-excerpt">La version corrigée de Trails : retrouver x, y, z via une cubique modulo g (PGCD, Cantor-Zassenhaus, Tonelli-Shanks), puis reconstruire p et q.</p>
+    <p class="card-excerpt" data-fr="La version corrigée de Trails : retrouver x, y, z via une cubique modulo g (PGCD, Cantor-Zassenhaus, Tonelli-Shanks), puis reconstruire p et q." data-en="This challenge is the fixed and relaunched version of Trails (id 52). This time the archive no longer leaks the real flag.txt by mistake: it only contains chall.py and output.txt, with g, t, n, e and ct. So we genuinely have…">La version corrigée de Trails : retrouver x, y, z via une cubique modulo g (PGCD, Cantor-Zassenhaus, Tonelli-Shanks), puis reconstruire p et q.</p>
     <div class="card-tags"><span class="tag">rsa</span><span class="tag">trails</span><span class="tag">finite fields</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>8 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>13 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -441,7 +444,7 @@
   data-difficulty="hard"
   data-title="zucker"
   data-points="500"
-  data-search="zucker cryptography hard solved un rsa avec préfixe et suffixe connus : coppersmith univarié (lll) retrouve le message puis vérifie les deux chiffrés. rsa coppersmith lll shellmates{h1dd3n_h4rm0ny_b34ts_th3_0bv10us} sp1n0z4"
+  data-search="zucker cryptography hard solved un rsa avec préfixe et suffixe connus : coppersmith univarié (lll) retrouve le message puis vérifie les deux chiffrés. zucker is a slightly unusual asymmetric crypto challenge: we are given a dist.zip archive containing a generator chall.py and an output.txt file with two pairs (n, c). the statement itself is just a latin quote, aegroto dum… rsa coppersmith lll shellmates{h1dd3n_h4rm0ny_b34ts_th3_0bv10us} sp1n0z4"
   style="--cat:#64d8cb">
   <a class="card-link" href="../writeups/zucker.html" aria-label="Read Zucker writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -451,10 +454,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Zucker</h3>
-    <p class="card-excerpt">Un RSA avec préfixe et suffixe connus : Coppersmith univarié (LLL) retrouve le message puis vérifie les deux chiffrés.</p>
+    <p class="card-excerpt" data-fr="Un RSA avec préfixe et suffixe connus : Coppersmith univarié (LLL) retrouve le message puis vérifie les deux chiffrés." data-en="Zucker is a slightly unusual asymmetric crypto challenge: we are given a dist.zip archive containing a generator chall.py and an output.txt file with two pairs (n, c). The statement itself is just a Latin quote, Aegroto dum…">Un RSA avec préfixe et suffixe connus : Coppersmith univarié (LLL) retrouve le message puis vérifie les deux chiffrés.</p>
     <div class="card-tags"><span class="tag">rsa</span><span class="tag">coppersmith</span><span class="tag">lll</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>10 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -466,7 +469,7 @@
   data-difficulty="insane"
   data-title="anonymous launch"
   data-points="500"
-  data-search="anonymous launch forensics insane solved une exfiltration tls via un worker compromis : le keylog est carvé dans l’image ext4, tshark déchiffre le flux et révèle credentials et clé de signature. tls pcap ext4 keylog tshark shellmates{s3://ec3-stage-6ae736f7/keytable-974347_svc-lakespan-etl:bpkgtbqrl7hcxbfkwli7v99xae9upqcjgklj_0ddfd562af3ad46486cc12b7fbc1bd209fe8fffc244e121e3ed20a9d98840237} tarek-ait"
+  data-search="anonymous launch forensics insane solved une exfiltration tls via un worker compromis : le keylog est carvé dans l’image ext4, tshark déchiffre le flux et révèle credentials et clé de signature. on december 17, 2026, shortly after 00:59 utc, the egress monitor fired rule egr-04: a tls connection was leaving the data-platform segment (10.84.12.0/24) for a destination missing from the allowlist. the alert detail expired… tls pcap ext4 keylog tshark shellmates{s3://ec3-stage-6ae736f7/keytable-974347_svc-lakespan-etl:bpkgtbqrl7hcxbfkwli7v99xae9upqcjgklj_0ddfd562af3ad46486cc12b7fbc1bd209fe8fffc244e121e3ed20a9d98840237} tarek-ait"
   style="--cat:#ffb86b">
   <a class="card-link" href="../writeups/anonymous-launch.html" aria-label="Read anonymous launch writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -476,10 +479,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">anonymous launch</h3>
-    <p class="card-excerpt">Une exfiltration TLS via un worker compromis : le keylog est carvé dans l’image ext4, tshark déchiffre le flux et révèle credentials et clé de signature.</p>
+    <p class="card-excerpt" data-fr="Une exfiltration TLS via un worker compromis : le keylog est carvé dans l’image ext4, tshark déchiffre le flux et révèle credentials et clé de signature." data-en="On December 17, 2026, shortly after 00:59 UTC, the egress monitor fired rule EGR-04: a TLS connection was leaving the data-platform segment (10.84.12.0/24) for a destination missing from the allowlist. The alert detail expired…">Une exfiltration TLS via un worker compromis : le keylog est carvé dans l’image ext4, tshark déchiffre le flux et révèle credentials et clé de signature.</p>
     <div class="card-tags"><span class="tag">tls</span><span class="tag">pcap</span><span class="tag">ext4</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>16 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>19 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -491,7 +494,7 @@
   data-difficulty="hard"
   data-title="grand theft auto viix"
   data-points="500"
-  data-search="grand theft auto viix forensics hard solved un dump mémoire de client v2x : les cam décodés en uper et les quatre bits bas d&#x27;exteriorlights cachent le flag en hexadécimal. core dump uper asn.1 v2x shellmates{gr4nd_th3ft_4ut0_thr0ugh_th3_3xt3r10r_l1ghts_r3sp3ct+} "
+  data-search="grand theft auto viix forensics hard solved un dump mémoire de client v2x : les cam décodés en uper et les quatre bits bas d&#x27;exteriorlights cachent le flag en hexadécimal. we are given two files: v2x-client.core, a linux x86-64 core dump of the /opt/mta/bin/v2x-client process, and v2x-client.log, the client&#x27;s log. the challenge says a v2x misbehaviour detection system flagged unusual lamp… core dump uper asn.1 v2x shellmates{gr4nd_th3ft_4ut0_thr0ugh_th3_3xt3r10r_l1ghts_r3sp3ct+} "
   style="--cat:#ffb86b">
   <a class="card-link" href="../writeups/grand-theft-auto-viix.html" aria-label="Read Grand Theft Auto VIIX writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -501,10 +504,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Grand Theft Auto VIIX</h3>
-    <p class="card-excerpt">Un dump mémoire de client V2X : les CAM décodés en UPER et les quatre bits bas d&#x27;exteriorLights cachent le flag en hexadécimal.</p>
+    <p class="card-excerpt" data-fr="Un dump mémoire de client V2X : les CAM décodés en UPER et les quatre bits bas d&#x27;exteriorLights cachent le flag en hexadécimal." data-en="We are given two files: v2x-client.core, a Linux x86-64 core dump of the /opt/mta/bin/v2x-client process, and v2x-client.log, the client&#x27;s log. The challenge says a V2X misbehaviour detection system flagged unusual lamp…">Un dump mémoire de client V2X : les CAM décodés en UPER et les quatre bits bas d&#x27;exteriorLights cachent le flag en hexadécimal.</p>
     <div class="card-tags"><span class="tag">core dump</span><span class="tag">uper</span><span class="tag">asn.1</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>8 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>10 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -516,7 +519,7 @@
   data-difficulty="medium"
   data-title="policies"
   data-points="500"
-  data-search="policies forensics medium solved un cpassword gpp déchiffré avec la clé aes publique, puis le mot de passe réutilisé pour ouvrir une archive winzip aes. gpp cpassword zip winzip aes shellmates{qu1ck_d0p4m1n3_b3f0r3_r34l1ty_h1t} "
+  data-search="policies forensics medium solved un cpassword gpp déchiffré avec la clé aes publique, puis le mot de passe réutilisé pour ouvrir une archive winzip aes. the challenge comes down to one small archive, policies.zip, with a very short prompt: gpp cpassword zip winzip aes shellmates{qu1ck_d0p4m1n3_b3f0r3_r34l1ty_h1t} "
   style="--cat:#ffb86b">
   <a class="card-link" href="../writeups/policies.html" aria-label="Read Policies writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -526,10 +529,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Policies</h3>
-    <p class="card-excerpt">Un cpassword GPP déchiffré avec la clé AES publique, puis le mot de passe réutilisé pour ouvrir une archive WinZip AES.</p>
+    <p class="card-excerpt" data-fr="Un cpassword GPP déchiffré avec la clé AES publique, puis le mot de passe réutilisé pour ouvrir une archive WinZip AES." data-en="The challenge comes down to one small archive, Policies.zip, with a very short prompt:">Un cpassword GPP déchiffré avec la clé AES publique, puis le mot de passe réutilisé pour ouvrir une archive WinZip AES.</p>
     <div class="card-tags"><span class="tag">gpp</span><span class="tag">cpassword</span><span class="tag">zip</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -541,7 +544,7 @@
   data-difficulty="insane"
   data-title="tidb ayayay"
   data-points="500"
-  data-search="tidb ayayay forensics insane solved une enquête soc sur un cluster tidb partagé : capture réseau, logs serveur et image ext4 pour identifier un principal global non provisionné. tidb pcap logs ext4 shellmates{c-739904_2099704_st-ac73d0_69691} "
+  data-search="tidb ayayay forensics insane solved une enquête soc sur un cluster tidb partagé : capture réseau, logs serveur et image ext4 pour identifier un principal global non provisionné. thornwick sites hosts wordpress/woocommerce websites. each site has a database on sitedb, a shared tidb cluster. every site gets a dedicated account (su&lt;n&gt;) that should only have rights on its own schema (sdb&lt;n&gt;). customers… tidb pcap logs ext4 shellmates{c-739904_2099704_st-ac73d0_69691} "
   style="--cat:#ffb86b">
   <a class="card-link" href="../writeups/tidb-ayayay.html" aria-label="Read tidb ayayay writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -551,10 +554,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">tidb ayayay</h3>
-    <p class="card-excerpt">Une enquête SOC sur un cluster TiDB partagé : capture réseau, logs serveur et image ext4 pour identifier un principal global non provisionné.</p>
+    <p class="card-excerpt" data-fr="Une enquête SOC sur un cluster TiDB partagé : capture réseau, logs serveur et image ext4 pour identifier un principal global non provisionné." data-en="Thornwick Sites hosts WordPress/WooCommerce websites. Each site has a database on SiteDB, a shared TiDB cluster. Every site gets a dedicated account (su&lt;n&gt;) that should only have rights on its own schema (sdb&lt;n&gt;). Customers…">Une enquête SOC sur un cluster TiDB partagé : capture réseau, logs serveur et image ext4 pour identifier un principal global non provisionné.</p>
     <div class="card-tags"><span class="tag">tidb</span><span class="tag">pcap</span><span class="tag">logs</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>17 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>19 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -566,7 +569,7 @@
   data-difficulty="insane"
   data-title="untrusted plugin"
   data-points="500"
-  data-search="untrusted plugin forensics insane solved une image ext4 de /var : le journal révèle une requête non approuvée, un conteneur, un site et un fichier supprimé exécuté sur le nœud. ext4 journal docker carving shellmates{set-template-autoupdate_7cd8c517-f0f7-443a-8a2e-c8a392e55dfd_7712c972-ccd2-43b4-a30a-81f95b1c3845_0b4b3b31-b846-47bd-b013-56cc23857efa} "
+  data-search="untrusted plugin forensics insane solved une image ext4 de /var : le journal révèle une requête non approuvée, un conteneur, un site et un fichier supprimé exécuté sur le nœud. the untrusted-plugin.zip archive drops us into an incident-response analyst&#x27;s shoes. it contains ir-brief.md, a checksums.txt file, and above all node07-var.img, a raw 201,326,592-byte ext4 image with no partition table that… ext4 journal docker carving shellmates{set-template-autoupdate_7cd8c517-f0f7-443a-8a2e-c8a392e55dfd_7712c972-ccd2-43b4-a30a-81f95b1c3845_0b4b3b31-b846-47bd-b013-56cc23857efa} "
   style="--cat:#ffb86b">
   <a class="card-link" href="../writeups/untrusted-plugin.html" aria-label="Read untrusted plugin writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -576,10 +579,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">untrusted plugin</h3>
-    <p class="card-excerpt">Une image ext4 de /var : le journal révèle une requête non approuvée, un conteneur, un site et un fichier supprimé exécuté sur le nœud.</p>
+    <p class="card-excerpt" data-fr="Une image ext4 de /var : le journal révèle une requête non approuvée, un conteneur, un site et un fichier supprimé exécuté sur le nœud." data-en="The untrusted-plugin.zip archive drops us into an incident-response analyst&#x27;s shoes. It contains IR-BRIEF.md, a checksums.txt file, and above all node07-var.img, a raw 201,326,592-byte ext4 image with no partition table that…">Une image ext4 de /var : le journal révèle une requête non approuvée, un conteneur, un site et un fichier supprimé exécuté sur le nœud.</p>
     <div class="card-tags"><span class="tag">ext4</span><span class="tag">journal</span><span class="tag">docker</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>10 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>14 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -591,7 +594,7 @@
   data-difficulty="hard"
   data-title="zippet2"
   data-points="500"
-  data-search="zippet2 forensics hard solved un en-tête zip local et un répertoire central qui ne sont pas d&#x27;accord : 47 octets cachés forment un flux deflate qui utilise data.bin comme dictionnaire. zip deflate zdict rot13 shellmates{n0w_m4yb3_u_kn0w_m00r3_4b0u7_z1p_f1l35} "
+  data-search="zippet2 forensics hard solved un en-tête zip local et un répertoire central qui ne sont pas d&#x27;accord : 47 octets cachés forment un flux deflate qui utilise data.bin comme dictionnaire. the challenge hands us an archive, zippet2.zip, with two cryptic lines attached: zip deflate zdict rot13 shellmates{n0w_m4yb3_u_kn0w_m00r3_4b0u7_z1p_f1l35} "
   style="--cat:#ffb86b">
   <a class="card-link" href="../writeups/zippet2.html" aria-label="Read Zippet2 writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -601,58 +604,8 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Zippet2</h3>
-    <p class="card-excerpt">Un en-tête ZIP local et un répertoire central qui ne sont pas d&#x27;accord : 47 octets cachés forment un flux deflate qui utilise data.bin comme dictionnaire.</p>
+    <p class="card-excerpt" data-fr="Un en-tête ZIP local et un répertoire central qui ne sont pas d&#x27;accord : 47 octets cachés forment un flux deflate qui utilise data.bin comme dictionnaire." data-en="The challenge hands us an archive, Zippet2.zip, with two cryptic lines attached:">Un en-tête ZIP local et un répertoire central qui ne sont pas d&#x27;accord : 47 octets cachés forment un flux deflate qui utilise data.bin comme dictionnaire.</p>
     <div class="card-tags"><span class="tag">zip</span><span class="tag">deflate</span><span class="tag">zdict</span></div>
-    <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
-      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
-      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-    </div>
-  </a>
-</article>
-<article class="card" data-card
-  data-category="misc"
-  data-event="bsides-2k26"
-  data-difficulty="hard"
-  data-title="dead air"
-  data-points="500"
-  data-search="dead air misc hard solved 64 connexions http/2 lentes : 56 leurres d’attaque, mais 8 connexions covert encodent des symboles quaternaires dans les délais entre trames continuation. http/2 pcap hpack covert channel shellmates{th3_g4ps_sp34k_l0ud3r_th4n_th3_b1ts} l&#x27;coach"
-  style="--cat:#c792ea">
-  <a class="card-link" href="../writeups/dead-air.html" aria-label="Read Dead Air writeup">
-    <div class="card-glow" aria-hidden="true"></div>
-    <div class="card-top">
-      <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
-      <span class="card-points">500<small>pts</small></span>
-    </div>
-    <div class="card-event">BSides Algiers 2k26</div>
-    <h3 class="card-title">Dead Air</h3>
-    <p class="card-excerpt">64 connexions HTTP/2 lentes : 56 leurres d’attaque, mais 8 connexions covert encodent des symboles quaternaires dans les délais entre trames CONTINUATION.</p>
-    <div class="card-tags"><span class="tag">http/2</span><span class="tag">pcap</span><span class="tag">hpack</span></div>
-    <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
-      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
-      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-    </div>
-  </a>
-</article>
-<article class="card" data-card
-  data-category="misc"
-  data-event="bsides-2k26"
-  data-difficulty="insane"
-  data-title="patchwork"
-  data-points="500"
-  data-search="patchwork misc insane solved dix clients ont entraîné un lenet ensemble sans partager d’images : l’inversion des gradients par l-bfgs reconstruit les patchs 32x32 et révèle la phrase. federated learning gradient inversion lenet l-bfgs shellmates{gr4d13nts_n3v3r_f0rg3t} l&#x27;coach"
-  style="--cat:#c792ea">
-  <a class="card-link" href="../writeups/patchwork.html" aria-label="Read Patchwork writeup">
-    <div class="card-glow" aria-hidden="true"></div>
-    <div class="card-top">
-      <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
-      <span class="card-points">500<small>pts</small></span>
-    </div>
-    <div class="card-event">BSides Algiers 2k26</div>
-    <h3 class="card-title">Patchwork</h3>
-    <p class="card-excerpt">Dix clients ont entraîné un LeNet ensemble sans partager d’images : l’inversion des gradients par L-BFGS reconstruit les patchs 32x32 et révèle la phrase.</p>
-    <div class="card-tags"><span class="tag">federated learning</span><span class="tag">gradient inversion</span><span class="tag">lenet</span></div>
     <div class="card-foot">
       <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
@@ -664,9 +617,59 @@
   data-category="misc"
   data-event="bsides-2k26"
   data-difficulty="hard"
+  data-title="dead air"
+  data-points="500"
+  data-search="dead air misc hard solved 64 connexions http/2 lentes : 56 leurres d’attaque, mais 8 connexions covert encodent des symboles quaternaires dans les délais entre trames continuation. the brief includes a useful note about the capture: http/2 pcap hpack covert channel shellmates{th3_g4ps_sp34k_l0ud3r_th4n_th3_b1ts} l&#x27;coach"
+  style="--cat:#c792ea">
+  <a class="card-link" href="../writeups/dead-air.html" aria-label="Read Dead Air writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Dead Air</h3>
+    <p class="card-excerpt" data-fr="64 connexions HTTP/2 lentes : 56 leurres d’attaque, mais 8 connexions covert encodent des symboles quaternaires dans les délais entre trames CONTINUATION." data-en="The brief includes a useful note about the capture:">64 connexions HTTP/2 lentes : 56 leurres d’attaque, mais 8 connexions covert encodent des symboles quaternaires dans les délais entre trames CONTINUATION.</p>
+    <div class="card-tags"><span class="tag">http/2</span><span class="tag">pcap</span><span class="tag">hpack</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>13 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="misc"
+  data-event="bsides-2k26"
+  data-difficulty="insane"
+  data-title="patchwork"
+  data-points="500"
+  data-search="patchwork misc insane solved dix clients ont entraîné un lenet ensemble sans partager d’images : l’inversion des gradients par l-bfgs reconstruit les patchs 32x32 et révèle la phrase. we&#x27;re given patchwork.zip, containing three things: client.py, the code each client runs; global.pt, the weights of a shared lenet before training; and an updates/ folder with ten .pt files with random names, each holding the… federated learning gradient inversion lenet l-bfgs shellmates{gr4d13nts_n3v3r_f0rg3t} l&#x27;coach"
+  style="--cat:#c792ea">
+  <a class="card-link" href="../writeups/patchwork.html" aria-label="Read Patchwork writeup">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-top">
+      <span class="badge badge-cat" style="--cat:#c792ea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5.5L5.5 17A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-4L14 8.5V3"/><path d="M7.5 15h9"/></svg><span>Misc</span></span>
+      <span class="card-points">500<small>pts</small></span>
+    </div>
+    <div class="card-event">BSides Algiers 2k26</div>
+    <h3 class="card-title">Patchwork</h3>
+    <p class="card-excerpt" data-fr="Dix clients ont entraîné un LeNet ensemble sans partager d’images : l’inversion des gradients par L-BFGS reconstruit les patchs 32x32 et révèle la phrase." data-en="We&#x27;re given patchwork.zip, containing three things: client.py, the code each client runs; global.pt, the weights of a shared LeNet before training; and an updates/ folder with ten .pt files with random names, each holding the…">Dix clients ont entraîné un LeNet ensemble sans partager d’images : l’inversion des gradients par L-BFGS reconstruit les patchs 32x32 et révèle la phrase.</p>
+    <div class="card-tags"><span class="tag">federated learning</span><span class="tag">gradient inversion</span><span class="tag">lenet</span></div>
+    <div class="card-foot">
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>10 min read</span>
+      <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
+      <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+  </a>
+</article>
+<article class="card" data-card
+  data-category="misc"
+  data-event="bsides-2k26"
+  data-difficulty="hard"
   data-title="pickle forge"
   data-points="500"
-  data-search="pickle forge misc hard solved un cookie de session flask signé contenant un objet pickle : le client_secret sso réutilisé comme secret_key permet de re-signer un pickle malveillant et d’exfiltrer /flag.txt. flask pickle oauth session forgery shellmates{p1ckl3_f0rg3d_s3ss10n_rc3} h4ds"
+  data-search="pickle forge misc hard solved un cookie de session flask signé contenant un objet pickle : le client_secret sso réutilisé comme secret_key permet de re-signer un pickle malveillant et d’exfiltrer /flag.txt. the service is a flask website: the ashcombe museum, with public pages (visits, exhibitions, collection, news…) and a members&#x27; area reachable at /login. the challenge name, &quot;pickle forge&quot;, and the line &quot;a little bit guessy&quot;… flask pickle oauth session forgery shellmates{p1ckl3_f0rg3d_s3ss10n_rc3} h4ds"
   style="--cat:#c792ea">
   <a class="card-link" href="../writeups/pickle-forge.html" aria-label="Read Pickle Forge writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -676,10 +679,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Pickle Forge</h3>
-    <p class="card-excerpt">Un cookie de session Flask signé contenant un objet pickle : le client_secret SSO réutilisé comme SECRET_KEY permet de re-signer un pickle malveillant et d’exfiltrer /flag.txt.</p>
+    <p class="card-excerpt" data-fr="Un cookie de session Flask signé contenant un objet pickle : le client_secret SSO réutilisé comme SECRET_KEY permet de re-signer un pickle malveillant et d’exfiltrer /flag.txt." data-en="The service is a Flask website: the Ashcombe Museum, with public pages (visits, exhibitions, collection, news…) and a members&#x27; area reachable at /login. The challenge name, &quot;Pickle Forge&quot;, and the line &quot;A little bit guessy&quot;…">Un cookie de session Flask signé contenant un objet pickle : le client_secret SSO réutilisé comme SECRET_KEY permet de re-signer un pickle malveillant et d’exfiltrer /flag.txt.</p>
     <div class="card-tags"><span class="tag">flask</span><span class="tag">pickle</span><span class="tag">oauth</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -691,7 +694,7 @@
   data-difficulty="hard"
   data-title="pivot"
   data-points="500"
-  data-search="pivot misc hard solved path traversal encodé, ssrf sur 127.1 et zip-slip dans un hook : une chaîne complète du conteneur jusqu&#x27;au flag root. path traversal ssrf zip slip docker shellmates{r34d_f3tch_p1v0t_z1p_sl1p_r00t} "
+  data-search="pivot misc hard solved path traversal encodé, ssrf sur 127.1 et zip-slip dans un hook : une chaîne complète du conteneur jusqu&#x27;au flag root. the challenge is tagged misc, of type docker, with the tags zip-slip, path-traversal and ssrf. we connect over tls to a service that is nothing more than a small text menu: path traversal ssrf zip slip docker shellmates{r34d_f3tch_p1v0t_z1p_sl1p_r00t} "
   style="--cat:#c792ea">
   <a class="card-link" href="../writeups/pivot.html" aria-label="Read Pivot writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -701,10 +704,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Pivot</h3>
-    <p class="card-excerpt">Path traversal encodé, SSRF sur 127.1 et zip-slip dans un hook : une chaîne complète du conteneur jusqu&#x27;au flag root.</p>
+    <p class="card-excerpt" data-fr="Path traversal encodé, SSRF sur 127.1 et zip-slip dans un hook : une chaîne complète du conteneur jusqu&#x27;au flag root." data-en="The challenge is tagged misc, of type docker, with the tags zip-slip, path-traversal and ssrf. We connect over TLS to a service that is nothing more than a small text menu:">Path traversal encodé, SSRF sur 127.1 et zip-slip dans un hook : une chaîne complète du conteneur jusqu&#x27;au flag root.</p>
     <div class="card-tags"><span class="tag">path traversal</span><span class="tag">ssrf</span><span class="tag">zip slip</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>11 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -716,7 +719,7 @@
   data-difficulty="medium"
   data-title="polyglot"
   data-points="500"
-  data-search="polyglot misc medium solved un fichier de 229 octets valide en python, node, ruby et bash : les différences de chaînes et commentaires font imprimer le token. polyglot python node ruby bash shellmates{0n3_f1l3_f0ur_t0ngu3s_r34l_p0lygl0t} "
+  data-search="polyglot misc medium solved un fichier de 229 octets valide en python, node, ruby et bash : les différences de chaînes et commentaires font imprimer le token. the service shipped with the challenge performs no black magic: it takes a single text file, feeds it to four interpreters in turn (python 3, node.js, ruby and bash), and checks that each one produces a different output from… polyglot python node ruby bash shellmates{0n3_f1l3_f0ur_t0ngu3s_r34l_p0lygl0t} "
   style="--cat:#c792ea">
   <a class="card-link" href="../writeups/polyglot.html" aria-label="Read Polyglot writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -726,10 +729,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Polyglot</h3>
-    <p class="card-excerpt">Un fichier de 229 octets valide en Python, Node, Ruby et Bash : les différences de chaînes et commentaires font imprimer le token.</p>
+    <p class="card-excerpt" data-fr="Un fichier de 229 octets valide en Python, Node, Ruby et Bash : les différences de chaînes et commentaires font imprimer le token." data-en="The service shipped with the challenge performs no black magic: it takes a single text file, feeds it to four interpreters in turn (Python 3, Node.js, Ruby and Bash), and checks that each one produces a different output from…">Un fichier de 229 octets valide en Python, Node, Ruby et Bash : les différences de chaînes et commentaires font imprimer le token.</p>
     <div class="card-tags"><span class="tag">polyglot</span><span class="tag">python</span><span class="tag">node</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>10 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -741,7 +744,7 @@
   data-difficulty="hard"
   data-title="shellbox"
   data-points="500"
-  data-search="shellbox misc hard solved un service de streaming vidéo avec un abonnement premium : contourner le paywall pour récupérer ce que cachent les vidéos premium. web paywall video shellmates{guessy_nah?} y8w3ly"
+  data-search="shellbox misc hard solved un service de streaming vidéo avec un abonnement premium : contourner le paywall pour récupérer ce que cachent les vidéos premium. shellbox is a misc challenge (id 122, 500 pts, dynamic) by author y8w3ly, reachable at https://misc-shellbox.challenges.bsides.shellmates.club. the service presents itself as a small video streaming platform with a premium… web paywall video shellmates{guessy_nah?} y8w3ly"
   style="--cat:#c792ea">
   <a class="card-link" href="../writeups/shellbox.html" aria-label="Read shellbox writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -751,10 +754,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">shellbox</h3>
-    <p class="card-excerpt">Un service de streaming vidéo avec un abonnement premium : contourner le paywall pour récupérer ce que cachent les vidéos premium.</p>
+    <p class="card-excerpt" data-fr="Un service de streaming vidéo avec un abonnement premium : contourner le paywall pour récupérer ce que cachent les vidéos premium." data-en="shellbox is a misc challenge (id 122, 500 pts, dynamic) by author y8w3ly, reachable at https://misc-shellbox.challenges.bsides.shellmates.club. The service presents itself as a small video streaming platform with a premium…">Un service de streaming vidéo avec un abonnement premium : contourner le paywall pour récupérer ce que cachent les vidéos premium.</p>
     <div class="card-tags"><span class="tag">web</span><span class="tag">paywall</span><span class="tag">video</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>10 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>14 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -766,7 +769,7 @@
   data-difficulty="hard"
   data-title="64towhat"
   data-points="500"
-  data-search="64towhat binary exploitation hard solved un filtre seccomp qui vérifie les numéros de syscall sans vérifier l’architecture : un shellcode i386 de 40 octets passe par int 0x80. seccomp i386 shellcode syscall shellmates{r3tf_t0_0x23_0ld_sch00l_sysc4lls} t4k1"
+  data-search="64towhat binary exploitation hard solved un filtre seccomp qui vérifie les numéros de syscall sans vérifier l’architecture : un shellcode i386 de 40 octets passe par int 0x80. the challenge runs on a docker instance launched through the api (challengeid: 90). once the instance was up, it gave us the host imwtgphbw7oybhi1386g4n-pwn-64towhat.instances.bsides.shellmates.club:443 with conntype: tcp, and… seccomp i386 shellcode syscall shellmates{r3tf_t0_0x23_0ld_sch00l_sysc4lls} t4k1"
   style="--cat:#ff5555">
   <a class="card-link" href="../writeups/64towhat.html" aria-label="Read 64ToWhat writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -776,7 +779,7 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">64ToWhat</h3>
-    <p class="card-excerpt">Un filtre seccomp qui vérifie les numéros de syscall sans vérifier l’architecture : un shellcode i386 de 40 octets passe par int 0x80.</p>
+    <p class="card-excerpt" data-fr="Un filtre seccomp qui vérifie les numéros de syscall sans vérifier l’architecture : un shellcode i386 de 40 octets passe par int 0x80." data-en="The challenge runs on a Docker instance launched through the API (challengeid: 90). Once the instance was up, it gave us the host imwtgphbw7oybhi1386g4n-pwn-64towhat.instances.bsides.shellmates.club:443 with conntype: tcp, and…">Un filtre seccomp qui vérifie les numéros de syscall sans vérifier l’architecture : un shellcode i386 de 40 octets passe par int 0x80.</p>
     <div class="card-tags"><span class="tag">seccomp</span><span class="tag">i386</span><span class="tag">shellcode</span></div>
     <div class="card-foot">
       <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
@@ -791,7 +794,7 @@
   data-difficulty="easy"
   data-title="babybof"
   data-points="250"
-  data-search="babybof binary exploitation easy solved un débordement de name[32] dans une structure qui contient aussi le champ admin : il suffit d&#x27;écrire une valeur non nulle. buffer overflow struct warmup shellmates{st4ck_n31ghb0urs_c4n_b3_n01sy} "
+  data-search="babybof binary exploitation easy solved un débordement de name[32] dans une structure qui contient aussi le champ admin : il suffit d&#x27;écrire une valeur non nulle. the service asks for our name and then prints &quot;admins only.&quot; unless we are admin. the good news is that the provided folder contains the full source code. this is an introduction to stack buffer overflows, built around a… buffer overflow struct warmup shellmates{st4ck_n31ghb0urs_c4n_b3_n01sy} "
   style="--cat:#ff5555">
   <a class="card-link" href="../writeups/babybof.html" aria-label="Read BabyBof writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -801,7 +804,7 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">BabyBof</h3>
-    <p class="card-excerpt">Un débordement de name[32] dans une structure qui contient aussi le champ admin : il suffit d&#x27;écrire une valeur non nulle.</p>
+    <p class="card-excerpt" data-fr="Un débordement de name[32] dans une structure qui contient aussi le champ admin : il suffit d&#x27;écrire une valeur non nulle." data-en="The service asks for our name and then prints &quot;Admins only.&quot; unless we are admin. The good news is that the provided folder contains the full source code. This is an introduction to stack buffer overflows, built around a…">Un débordement de name[32] dans une structure qui contient aussi le champ admin : il suffit d&#x27;écrire une valeur non nulle.</p>
     <div class="card-tags"><span class="tag">buffer overflow</span><span class="tag">struct</span><span class="tag">warmup</span></div>
     <div class="card-foot">
       <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 min read</span>
@@ -816,7 +819,7 @@
   data-difficulty="easy"
   data-title="babyheap"
   data-points="250"
-  data-search="babyheap binary exploitation easy solved un bio trop court déborde jusqu&#x27;au pointeur user situé à l&#x27;offset 0x30 : on écrit « admin » et win() affiche le flag. heap overflow struct glibc warmup shellmates{h34p_chunks_l1v3_n3xt_d00r_t00} "
+  data-search="babyheap binary exploitation easy solved un bio trop court déborde jusqu&#x27;au pointeur user situé à l&#x27;offset 0x30 : on écrit « admin » et win() affiche le flag. babyheap is a pwn warmup challenge (id 79, dynamic) by author t4k1, served at nc warmup-baby-heap.challenges.bsides.shellmates.club 12003. the dist.zip archive provides main.c, a dockerfile and the binary chall. the statement… heap overflow struct glibc warmup shellmates{h34p_chunks_l1v3_n3xt_d00r_t00} "
   style="--cat:#ff5555">
   <a class="card-link" href="../writeups/babyheap.html" aria-label="Read BabyHeap writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -826,7 +829,7 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">BabyHeap</h3>
-    <p class="card-excerpt">Un bio trop court déborde jusqu&#x27;au pointeur user situé à l&#x27;offset 0x30 : on écrit « admin » et win() affiche le flag.</p>
+    <p class="card-excerpt" data-fr="Un bio trop court déborde jusqu&#x27;au pointeur user situé à l&#x27;offset 0x30 : on écrit « admin » et win() affiche le flag." data-en="BabyHeap is a pwn warmup challenge (id 79, dynamic) by author t4k1, served at nc warmup-baby-heap.challenges.bsides.shellmates.club 12003. The dist.zip archive provides main.c, a Dockerfile and the binary chall. The statement…">Un bio trop court déborde jusqu&#x27;au pointeur user situé à l&#x27;offset 0x30 : on écrit « admin » et win() affiche le flag.</p>
     <div class="card-tags"><span class="tag">heap overflow</span><span class="tag">struct</span><span class="tag">glibc</span></div>
     <div class="card-foot">
       <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 min read</span>
@@ -841,7 +844,7 @@
   data-difficulty="easy"
   data-title="babyret2win"
   data-points="250"
-  data-search="babyret2win binary exploitation easy solved le grand classique : une fonction win() jamais appelée, un buffer de 32 octets, et un gadget ret pour l&#x27;alignement. ret2win rop warmup shellmates{r3turn_t0_s3nd3r_r3turn_t0_w1n} "
+  data-search="babyret2win binary exploitation easy solved le grand classique : une fonction win() jamais appelée, un buffer de 32 octets, et un gadget ret pour l&#x27;alignement. the code in main.c boils down to two functions: ret2win rop warmup shellmates{r3turn_t0_s3nd3r_r3turn_t0_w1n} "
   style="--cat:#ff5555">
   <a class="card-link" href="../writeups/babyret2win.html" aria-label="Read BabyRet2Win writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -851,10 +854,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">BabyRet2Win</h3>
-    <p class="card-excerpt">Le grand classique : une fonction win() jamais appelée, un buffer de 32 octets, et un gadget ret pour l&#x27;alignement.</p>
+    <p class="card-excerpt" data-fr="Le grand classique : une fonction win() jamais appelée, un buffer de 32 octets, et un gadget ret pour l&#x27;alignement." data-en="The code in main.c boils down to two functions:">Le grand classique : une fonction win() jamais appelée, un buffer de 32 octets, et un gadget ret pour l&#x27;alignement.</p>
     <div class="card-tags"><span class="tag">ret2win</span><span class="tag">rop</span><span class="tag">warmup</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -866,7 +869,7 @@
   data-difficulty="hard"
   data-title="fauxpassport"
   data-points="500"
-  data-search="fauxpassport binary exploitation hard solved un passeport et un tampon : un off-by-one fixe le stamp, puis un fastbin dup écrit cleared=0x1337 pour afficher le flag. heap fastbin dup glibc 2.23 off-by-one shellmates{0ff_by_0n3_s1gn4tur3_f0rg3d_th3_st4mp} t4k1"
+  data-search="fauxpassport binary exploitation hard solved un passeport et un tampon : un off-by-one fixe le stamp, puis un fastbin dup écrit cleared=0x1337 pour afficher le flag. the service behaves like a customs desk. you can sign your passport (enter a name), display it, declare a bag (allocate a buffer and write into it), drop a bag (free), or try to cross the border to read flag.txt. the main.c… heap fastbin dup glibc 2.23 off-by-one shellmates{0ff_by_0n3_s1gn4tur3_f0rg3d_th3_st4mp} t4k1"
   style="--cat:#ff5555">
   <a class="card-link" href="../writeups/fauxpassport.html" aria-label="Read FauxPassport writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -876,10 +879,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">FauxPassport</h3>
-    <p class="card-excerpt">Un passeport et un tampon : un off-by-one fixe le stamp, puis un fastbin dup écrit cleared=0x1337 pour afficher le flag.</p>
+    <p class="card-excerpt" data-fr="Un passeport et un tampon : un off-by-one fixe le stamp, puis un fastbin dup écrit cleared=0x1337 pour afficher le flag." data-en="The service behaves like a customs desk. You can sign your passport (enter a name), display it, declare a bag (allocate a buffer and write into it), drop a bag (free), or try to cross the border to read flag.txt. The main.c…">Un passeport et un tampon : un off-by-one fixe le stamp, puis un fastbin dup écrit cleared=0x1337 pour afficher le flag.</p>
     <div class="card-tags"><span class="tag">heap</span><span class="tag">fastbin dup</span><span class="tag">glibc 2.23</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>8 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -891,7 +894,7 @@
   data-difficulty="hard"
   data-title="heap quest"
   data-points="500"
-  data-search="heap quest binary exploitation hard solved un coffre passé par valeur dont le destructeur libère items sans remettre le pointeur à null : uaf, leaks libc/pie/heap, faux vtable setcontext et system lit flag.txt. heap use-after-free libc leak setcontext vtable shellmates{l4rg3b1n_gr3w_th3_p4rty_0n_4_h34p_qu3st} al-wasmo"
+  data-search="heap quest binary exploitation hard solved un coffre passé par valeur dont le destructeur libère items sans remettre le pointeur à null : uaf, leaks libc/pie/heap, faux vtable setcontext et system lit flag.txt. the service is a tiny c++ rpg: you can recruit up to 8 heroes (warrior, mage, archer), rename them, display their name, make them attack, and manage up to 16 chest objects holding bytes. the challenge description gives two… heap use-after-free libc leak setcontext vtable shellmates{l4rg3b1n_gr3w_th3_p4rty_0n_4_h34p_qu3st} al-wasmo"
   style="--cat:#ff5555">
   <a class="card-link" href="../writeups/heap-quest.html" aria-label="Read Heap Quest writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -901,10 +904,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Heap Quest</h3>
-    <p class="card-excerpt">Un coffre passé par valeur dont le destructeur libère items sans remettre le pointeur à NULL : UAF, leaks libc/PIE/heap, faux vtable setcontext et system lit flag.txt.</p>
+    <p class="card-excerpt" data-fr="Un coffre passé par valeur dont le destructeur libère items sans remettre le pointeur à NULL : UAF, leaks libc/PIE/heap, faux vtable setcontext et system lit flag.txt." data-en="The service is a tiny C++ RPG: you can recruit up to 8 heroes (Warrior, Mage, Archer), rename them, display their name, make them attack, and manage up to 16 Chest objects holding bytes. The challenge description gives two…">Un coffre passé par valeur dont le destructeur libère items sans remettre le pointeur à NULL : UAF, leaks libc/PIE/heap, faux vtable setcontext et system lit flag.txt.</p>
     <div class="card-tags"><span class="tag">heap</span><span class="tag">use-after-free</span><span class="tag">libc leak</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>11 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -916,7 +919,7 @@
   data-difficulty="hard"
   data-title="ndayresearcher"
   data-points="500"
-  data-search="ndayresearcher binary exploitation hard solved un binaire setuid et un format string contrôlé par la locale : output_charset transforme le token en %s et vide /root/flag.txt. setuid locale format string n-day shellmates{0utput_ch4rs3t_turn5_k4t4k4n4_1nt0_f0rm4t_str1ng5} "
+  data-search="ndayresearcher binary exploitation hard solved un binaire setuid et un format string contrôlé par la locale : output_charset transforme le token en %s et vide /root/flag.txt. the challenge puts us in the shoes of a researcher who has to turn a security advisory into an exploit. we have a setuid-root binary, labtoken, and a lab machine on which we need to read /root/flag.txt. no poc is given: we… setuid locale format string n-day shellmates{0utput_ch4rs3t_turn5_k4t4k4n4_1nt0_f0rm4t_str1ng5} "
   style="--cat:#ff5555">
   <a class="card-link" href="../writeups/ndayresearcher.html" aria-label="Read NDayResearcher writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -926,10 +929,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">NDayResearcher</h3>
-    <p class="card-excerpt">Un binaire setuid et un format string contrôlé par la locale : OUTPUT_CHARSET transforme le token en %s et vide /root/flag.txt.</p>
+    <p class="card-excerpt" data-fr="Un binaire setuid et un format string contrôlé par la locale : OUTPUT_CHARSET transforme le token en %s et vide /root/flag.txt." data-en="The challenge puts us in the shoes of a researcher who has to turn a security advisory into an exploit. We have a setuid-root binary, labtoken, and a lab machine on which we need to read /root/flag.txt. No PoC is given: we…">Un binaire setuid et un format string contrôlé par la locale : OUTPUT_CHARSET transforme le token en %s et vide /root/flag.txt.</p>
     <div class="card-tags"><span class="tag">setuid</span><span class="tag">locale</span><span class="tag">format string</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -941,7 +944,7 @@
   data-difficulty="hard"
   data-title="notfound"
   data-points="500"
-  data-search="notfound binary exploitation hard solved pas de libc : off-by-one pour fuiter le canary, pivot vers la bss et ret2dlresolve pour appeler system sans libc. ret2dlresolve canary rop bss pivot shellmates{m1r4g3_l1bc_sp0tt3d_by_1ts_l4st_n1bbl3s} "
+  data-search="notfound binary exploitation hard solved pas de libc : off-by-one pour fuiter le canary, pivot vers la bss et ret2dlresolve pour appeler system sans libc. the theme is clear: no libc is provided and the service doesn&#x27;t leak one. so there&#x27;s no classic ret2libc with system and &quot;/bin/sh&quot; at known addresses. the intended path is ret2dlresolve: let the dynamic linker (ld.so) resolve… ret2dlresolve canary rop bss pivot shellmates{m1r4g3_l1bc_sp0tt3d_by_1ts_l4st_n1bbl3s} "
   style="--cat:#ff5555">
   <a class="card-link" href="../writeups/notfound.html" aria-label="Read NotFound writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -951,10 +954,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">NotFound</h3>
-    <p class="card-excerpt">Pas de libc : off-by-one pour fuiter le canary, pivot vers la BSS et ret2dlresolve pour appeler system sans libc.</p>
+    <p class="card-excerpt" data-fr="Pas de libc : off-by-one pour fuiter le canary, pivot vers la BSS et ret2dlresolve pour appeler system sans libc." data-en="The theme is clear: no libc is provided and the service doesn&#x27;t leak one. So there&#x27;s no classic ret2libc with system and &quot;/bin/sh&quot; at known addresses. The intended path is ret2dlresolve: let the dynamic linker (ld.so) resolve…">Pas de libc : off-by-one pour fuiter le canary, pivot vers la BSS et ret2dlresolve pour appeler system sans libc.</p>
     <div class="card-tags"><span class="tag">ret2dlresolve</span><span class="tag">canary</span><span class="tag">rop</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>10 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -966,7 +969,7 @@
   data-difficulty="medium"
   data-title="readwritewhat"
   data-points="500"
-  data-search="readwritewhat binary exploitation medium solved un éditeur de fichiers qui interdit flag.txt : /proc/self/maps fuite la base pie et /proc/self/mem réécrit la chaîne .rodata. proc/self/mem pie leak file editor shellmates{pr0c_s3lf_m3m_d03snt_c4r3_4b0ut_p3rm1ss10ns} "
+  data-search="readwritewhat binary exploitation medium solved un éditeur de fichiers qui interdit flag.txt : /proc/self/maps fuite la base pie et /proc/self/mem réécrit la chaîne .rodata. readwritewhat is a pwn challenge (id 76, dynamic) served at nc pwn-readwritewhat.challenges.bsides.shellmates.club 11411. we are given dist.zip containing the source main.c and the binary chall. the statement is very short: &quot;a… proc/self/mem pie leak file editor shellmates{pr0c_s3lf_m3m_d03snt_c4r3_4b0ut_p3rm1ss10ns} "
   style="--cat:#ff5555">
   <a class="card-link" href="../writeups/readwritewhat.html" aria-label="Read ReadWriteWhat writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -976,10 +979,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">ReadWriteWhat</h3>
-    <p class="card-excerpt">Un éditeur de fichiers qui interdit flag.txt : /proc/self/maps fuite la base PIE et /proc/self/mem réécrit la chaîne .rodata.</p>
+    <p class="card-excerpt" data-fr="Un éditeur de fichiers qui interdit flag.txt : /proc/self/maps fuite la base PIE et /proc/self/mem réécrit la chaîne .rodata." data-en="ReadWriteWhat is a pwn challenge (id 76, dynamic) served at nc pwn-readwritewhat.challenges.bsides.shellmates.club 11411. We are given dist.zip containing the source main.c and the binary chall. The statement is very short: &quot;A…">Un éditeur de fichiers qui interdit flag.txt : /proc/self/maps fuite la base PIE et /proc/self/mem réécrit la chaîne .rodata.</p>
     <div class="card-tags"><span class="tag">proc/self/mem</span><span class="tag">pie leak</span><span class="tag">file editor</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -991,7 +994,7 @@
   data-difficulty="medium"
   data-title="chained wordle"
   data-points="500"
-  data-search="chained wordle reverse engineering medium solved quatre sections elf chiffrées par xorshift32 et une chaîne de hashs md5 : les trois mots du flag se retrouvent par variantes leet. elf xorshift32 md5 bruteforce shellmates{3x3cut3_th3n_d3crypt} "
+  data-search="chained wordle reverse engineering medium solved quatre sections elf chiffrées par xorshift32 et une chaîne de hashs md5 : les trois mots du flag se retrouvent par variantes leet. we are given a single stripped x86-64 elf binary: chainedwordle (31 kb). when run, it asks for three pieces of a password (7, 4, then 7 characters) and prints: elf xorshift32 md5 bruteforce shellmates{3x3cut3_th3n_d3crypt} "
   style="--cat:#ff6ac1">
   <a class="card-link" href="../writeups/chained-wordle.html" aria-label="Read Chained Wordle writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -1001,10 +1004,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Chained Wordle</h3>
-    <p class="card-excerpt">Quatre sections ELF chiffrées par xorshift32 et une chaîne de hashs MD5 : les trois mots du flag se retrouvent par variantes leet.</p>
+    <p class="card-excerpt" data-fr="Quatre sections ELF chiffrées par xorshift32 et une chaîne de hashs MD5 : les trois mots du flag se retrouvent par variantes leet." data-en="We are given a single stripped x86-64 ELF binary: chainedwordle (31 KB). When run, it asks for three pieces of a password (7, 4, then 7 characters) and prints:">Quatre sections ELF chiffrées par xorshift32 et une chaîne de hashs MD5 : les trois mots du flag se retrouvent par variantes leet.</p>
     <div class="card-tags"><span class="tag">elf</span><span class="tag">xorshift32</span><span class="tag">md5</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>8 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -1016,7 +1019,7 @@
   data-difficulty="easy"
   data-title="codecracker"
   data-points="250"
-  data-search="codecracker reverse engineering easy solved une appimage electron à reconstituer depuis deux morceaux : le code de la safe est caché dans renderer.js derrière un xor. electron appimage xor warmup shellmates{w3lc0m3_t0_th3_cr3w_r00k13} "
+  data-search="codecracker reverse engineering easy solved une appimage electron à reconstituer depuis deux morceaux : le code de la safe est caché dans renderer.js derrière un xor. the challenge presents us with an electron application disguised as an electronic safe: we need to find the three-digit combination that makes the flag appear. electron appimage xor warmup shellmates{w3lc0m3_t0_th3_cr3w_r00k13} "
   style="--cat:#ff6ac1">
   <a class="card-link" href="../writeups/codecracker.html" aria-label="Read CodeCracker writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -1026,7 +1029,7 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">CodeCracker</h3>
-    <p class="card-excerpt">Une AppImage Electron à reconstituer depuis deux morceaux : le code de la safe est caché dans renderer.js derrière un XOR.</p>
+    <p class="card-excerpt" data-fr="Une AppImage Electron à reconstituer depuis deux morceaux : le code de la safe est caché dans renderer.js derrière un XOR." data-en="The challenge presents us with an Electron application disguised as an electronic safe: we need to find the three-digit combination that makes the flag appear.">Une AppImage Electron à reconstituer depuis deux morceaux : le code de la safe est caché dans renderer.js derrière un XOR.</p>
     <div class="card-tags"><span class="tag">electron</span><span class="tag">appimage</span><span class="tag">xor</span></div>
     <div class="card-foot">
       <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
@@ -1041,7 +1044,7 @@
   data-difficulty="hard"
   data-title="edge_echo"
   data-points="500"
-  data-search="edge_echo reverse engineering hard solved un module qui parle via microsoft edge : shellcode xoré, blob xorshift32 et clé rc4 déchiffrent le flag statiquement. pe shellcode rc4 xorshift32 shellmates{3dg3_3ch03s_p0st_1337} h4ds"
+  data-search="edge_echo reverse engineering hard solved un module qui parle via microsoft edge : shellcode xoré, blob xorshift32 et clé rc4 déchiffrent le flag statiquement. we are handed a 64-bit windows executable, edgeecho.exe, with no symbols, along with this line: &quot;a strange module has started speaking through microsoft edge. find out what it says.&quot; a binary that mentions edge is often either… pe shellcode rc4 xorshift32 shellmates{3dg3_3ch03s_p0st_1337} h4ds"
   style="--cat:#ff6ac1">
   <a class="card-link" href="../writeups/edge-echo.html" aria-label="Read Edge_echo writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -1051,10 +1054,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Edge_echo</h3>
-    <p class="card-excerpt">Un module qui parle via Microsoft Edge : shellcode XORé, blob xorshift32 et clé RC4 déchiffrent le flag statiquement.</p>
+    <p class="card-excerpt" data-fr="Un module qui parle via Microsoft Edge : shellcode XORé, blob xorshift32 et clé RC4 déchiffrent le flag statiquement." data-en="We are handed a 64-bit Windows executable, edgeecho.exe, with no symbols, along with this line: &quot;A strange module has started speaking through Microsoft Edge. Find out what it says.&quot; A binary that mentions Edge is often either…">Un module qui parle via Microsoft Edge : shellcode XORé, blob xorshift32 et clé RC4 déchiffrent le flag statiquement.</p>
     <div class="card-tags"><span class="tag">pe</span><span class="tag">shellcode</span><span class="tag">rc4</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>8 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -1066,7 +1069,7 @@
   data-difficulty="medium"
   data-title="lastmission"
   data-points="250"
-  data-search="lastmission reverse engineering medium solved une appimage upxée, une séquence de six actions à retrouver dans recovery_tape, puis aes-gcm pour révéler la photo du port. appimage upx aes-gcm forensics visuelle shellmates{th3_l4st_fr4m3_n3v3r_l13s} "
+  data-search="lastmission reverse engineering medium solved une appimage upxée, une séquence de six actions à retrouver dans recovery_tape, puis aes-gcm pour révéler la photo du port. the description sets the scene: appimage upx aes-gcm forensics visuelle shellmates{th3_l4st_fr4m3_n3v3r_l13s} "
   style="--cat:#ff6ac1">
   <a class="card-link" href="../writeups/lastmission.html" aria-label="Read LastMission writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -1076,7 +1079,7 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">LastMission</h3>
-    <p class="card-excerpt">Une AppImage UPXée, une séquence de six actions à retrouver dans recovery_tape, puis AES-GCM pour révéler la photo du port.</p>
+    <p class="card-excerpt" data-fr="Une AppImage UPXée, une séquence de six actions à retrouver dans recovery_tape, puis AES-GCM pour révéler la photo du port." data-en="The description sets the scene:">Une AppImage UPXée, une séquence de six actions à retrouver dans recovery_tape, puis AES-GCM pour révéler la photo du port.</p>
     <div class="card-tags"><span class="tag">appimage</span><span class="tag">upx</span><span class="tag">aes-gcm</span></div>
     <div class="card-foot">
       <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
@@ -1091,7 +1094,7 @@
   data-difficulty="insane"
   data-title="old and not reliable"
   data-points="500"
-  data-search="old and not reliable reverse engineering insane solved un format d&#x27;image arim piégé : le chunk cmt déborde la pile, le chunk pix est un loader qui déchiffre un elf upx via memfd. arim rop upx memfd aes-ctr shellmates{m3mfd_3x3c_th3_l4st_f4ult_n3v3r_r4n} "
+  data-search="old and not reliable reverse engineering insane solved un format d&#x27;image arim piégé : le chunk cmt déborde la pile, le chunk pix est un loader qui déchiffre un elf upx via memfd. we&#x27;re given old-not-reliable.tar.xz (about 20 mb), containing the filesystem of a linux container. the interesting pieces are: arim rop upx memfd aes-ctr shellmates{m3mfd_3x3c_th3_l4st_f4ult_n3v3r_r4n} "
   style="--cat:#ff6ac1">
   <a class="card-link" href="../writeups/old-and-not-reliable.html" aria-label="Read Old and Not Reliable writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -1101,10 +1104,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Old and Not Reliable</h3>
-    <p class="card-excerpt">Un format d&#x27;image ARIM piégé : le chunk CMT déborde la pile, le chunk PIX est un loader qui déchiffre un ELF UPX via memfd.</p>
+    <p class="card-excerpt" data-fr="Un format d&#x27;image ARIM piégé : le chunk CMT déborde la pile, le chunk PIX est un loader qui déchiffre un ELF UPX via memfd." data-en="We&#x27;re given old-not-reliable.tar.xz (about 20 MB), containing the filesystem of a Linux container. The interesting pieces are:">Un format d&#x27;image ARIM piégé : le chunk CMT déborde la pile, le chunk PIX est un loader qui déchiffre un ELF UPX via memfd.</p>
     <div class="card-tags"><span class="tag">arim</span><span class="tag">rop</span><span class="tag">upx</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>12 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -1116,7 +1119,7 @@
   data-difficulty="hard"
   data-title="signalta3bladi"
   data-points="500"
-  data-search="signalta3bladi reverse engineering hard solved un téléphone android et une app de messagerie type signal : le link code traîne dans un snapshot, puis hkdf et chacha20 livrent les messages. android react-native hermes chacha20 shellmates{w4sl4_s34l3d_bu7_n07_s3cr37} "
+  data-search="signalta3bladi reverse engineering hard solved un téléphone android et une app de messagerie type signal : le link code traîne dans un snapshot, puis hkdf et chacha20 livrent les messages. we are handed signalta3bladi-phone.zip (29 mb), a filesystem dump of t4k1&#x27;s android phone. the installed messaging app is dz.wasla.messenger (&quot;wasla&quot;), a react native app that advertises itself as a secure algerian alternative… android react-native hermes chacha20 shellmates{w4sl4_s34l3d_bu7_n07_s3cr37} "
   style="--cat:#ff6ac1">
   <a class="card-link" href="../writeups/signalta3bladi.html" aria-label="Read SignalTa3Bladi writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -1126,10 +1129,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">SignalTa3Bladi</h3>
-    <p class="card-excerpt">Un téléphone Android et une app de messagerie type Signal : le link code traîne dans un snapshot, puis HKDF et ChaCha20 livrent les messages.</p>
+    <p class="card-excerpt" data-fr="Un téléphone Android et une app de messagerie type Signal : le link code traîne dans un snapshot, puis HKDF et ChaCha20 livrent les messages." data-en="We are handed signalta3bladi-phone.zip (29 MB), a filesystem dump of t4k1&#x27;s Android phone. The installed messaging app is dz.wasla.messenger (&quot;Wasla&quot;), a React Native app that advertises itself as a secure Algerian alternative…">Un téléphone Android et une app de messagerie type Signal : le link code traîne dans un snapshot, puis HKDF et ChaCha20 livrent les messages.</p>
     <div class="card-tags"><span class="tag">android</span><span class="tag">react-native</span><span class="tag">hermes</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -1141,7 +1144,7 @@
   data-difficulty="medium"
   data-title="space miner"
   data-points="500"
-  data-search="space miner reverse engineering medium solved un client de minage spatial : get /token puis post /score avec score=1000 renvoie directement le flag en json. http client reverse api shellmates{m1n3_1000_1s_just_4_sugg3st10n} h4ds"
+  data-search="space miner reverse engineering medium solved un client de minage spatial : get /token puis post /score avec score=1000 renvoie directement le flag en json. the zip contains a stripped 64-bit linux binary spaceminer and an mit license indicating that it&#x27;s the open-source game space miner by james william fletcher. the binary uses glfw/opengl: it&#x27;s a small game where you pilot a… http client reverse api shellmates{m1n3_1000_1s_just_4_sugg3st10n} h4ds"
   style="--cat:#ff6ac1">
   <a class="card-link" href="../writeups/space-miner.html" aria-label="Read Space Miner writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -1151,10 +1154,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Space Miner</h3>
-    <p class="card-excerpt">Un client de minage spatial : GET /token puis POST /score avec score=1000 renvoie directement le flag en JSON.</p>
+    <p class="card-excerpt" data-fr="Un client de minage spatial : GET /token puis POST /score avec score=1000 renvoie directement le flag en JSON." data-en="The zip contains a stripped 64-bit Linux binary spaceminer and an MIT license indicating that it&#x27;s the open-source game Space Miner by James William Fletcher. The binary uses GLFW/OpenGL: it&#x27;s a small game where you pilot a…">Un client de minage spatial : GET /token puis POST /score avec score=1000 renvoie directement le flag en JSON.</p>
     <div class="card-tags"><span class="tag">http client</span><span class="tag">reverse</span><span class="tag">api</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -1166,7 +1169,7 @@
   data-difficulty="easy"
   data-title="theescape"
   data-points="250"
-  data-search="theescape reverse engineering easy solved quatre bornes radio et un jeu d&#x27;évasion : on reproduit receive(), on dérive la clé aes-gcm et on déchiffre le flag. aes-gcm python radio warmup shellmates{n0_r04dbl0ck_st0ps_th3_cr3w} "
+  data-search="theescape reverse engineering easy solved quatre bornes radio et un jeu d&#x27;évasion : on reproduit receive(), on dérive la clé aes-gcm et on déchiffre le flag. the prompt sets the scene: aes-gcm python radio warmup shellmates{n0_r04dbl0ck_st0ps_th3_cr3w} "
   style="--cat:#ff6ac1">
   <a class="card-link" href="../writeups/theescape.html" aria-label="Read TheEscape writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -1176,10 +1179,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">TheEscape</h3>
-    <p class="card-excerpt">Quatre bornes radio et un jeu d&#x27;évasion : on reproduit receive(), on dérive la clé AES-GCM et on déchiffre le flag.</p>
+    <p class="card-excerpt" data-fr="Quatre bornes radio et un jeu d&#x27;évasion : on reproduit receive(), on dérive la clé AES-GCM et on déchiffre le flag." data-en="The prompt sets the scene:">Quatre bornes radio et un jeu d&#x27;évasion : on reproduit receive(), on dérive la clé AES-GCM et on déchiffre le flag.</p>
     <div class="card-tags"><span class="tag">aes-gcm</span><span class="tag">python</span><span class="tag">radio</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -1191,7 +1194,7 @@
   data-difficulty="hard"
   data-title="trickytricks"
   data-points="500"
-  data-search="trickytricks reverse engineering hard solved anti-debug et section .tricky chiffrée : la clé rc4 dérive du champ name de /etc/os-release (bazzite) et déchiffre flag.enc. anti-debug xor rc4 sha256 shellmates{4n07h3r_7r1ck_up_my_sl33v3} h4ds"
+  data-search="trickytricks reverse engineering hard solved anti-debug et section .tricky chiffrée : la clé rc4 dérive du champ name de /etc/os-release (bazzite) et déchiffre flag.enc. we have a 64-bit linux executable trickytricks and a 38-byte flag.enc file. when run, the binary asks for some text and writes a flag.enc file: it is an encryptor. so the provided flag.enc was produced by this program on the… anti-debug xor rc4 sha256 shellmates{4n07h3r_7r1ck_up_my_sl33v3} h4ds"
   style="--cat:#ff6ac1">
   <a class="card-link" href="../writeups/trickytricks.html" aria-label="Read TrickyTricks writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -1201,10 +1204,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">TrickyTricks</h3>
-    <p class="card-excerpt">Anti-debug et section .tricky chiffrée : la clé RC4 dérive du champ NAME de /etc/os-release (Bazzite) et déchiffre flag.enc.</p>
+    <p class="card-excerpt" data-fr="Anti-debug et section .tricky chiffrée : la clé RC4 dérive du champ NAME de /etc/os-release (Bazzite) et déchiffre flag.enc." data-en="We have a 64-bit Linux executable TrickyTricks and a 38-byte flag.enc file. When run, the binary asks for some text and writes a flag.enc file: it is an encryptor. So the provided flag.enc was produced by this program on the…">Anti-debug et section .tricky chiffrée : la clé RC4 dérive du champ NAME de /etc/os-release (Bazzite) et déchiffre flag.enc.</p>
     <div class="card-tags"><span class="tag">anti-debug</span><span class="tag">xor</span><span class="tag">rc4</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>8 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -1216,7 +1219,7 @@
   data-difficulty="hard"
   data-title="cursor parallax"
   data-points="500"
-  data-search="cursor parallax web hard solved pas de javascript côté bot : une police ttf à ligatures transforme la largeur du flag en décalage d&#x27;iframe, lue par la télémétrie du curseur. css exfil opentype ttf font ligatures shellmates{th3_curs0r_kn0ws_th3_w4y} "
+  data-search="cursor parallax web hard solved pas de javascript côté bot : une police ttf à ligatures transforme la largeur du flag en décalage d&#x27;iframe, lue par la télémétrie du curseur. the &quot;atlas studio&quot; app lets users create videos, upload assets, define a css theme and request an editorial review. for each request, a playwright bot opens the moderation page with an atlasreviewer cookie, renders an iframe… css exfil opentype ttf font ligatures shellmates{th3_curs0r_kn0ws_th3_w4y} "
   style="--cat:#5bd6ff">
   <a class="card-link" href="../writeups/cursor-parallax.html" aria-label="Read Cursor Parallax writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -1226,10 +1229,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Cursor Parallax</h3>
-    <p class="card-excerpt">Pas de JavaScript côté bot : une police TTF à ligatures transforme la largeur du flag en décalage d&#x27;iframe, lue par la télémétrie du curseur.</p>
+    <p class="card-excerpt" data-fr="Pas de JavaScript côté bot : une police TTF à ligatures transforme la largeur du flag en décalage d&#x27;iframe, lue par la télémétrie du curseur." data-en="The &quot;Atlas Studio&quot; app lets users create videos, upload assets, define a CSS theme and request an editorial review. For each request, a Playwright bot opens the moderation page with an atlasreviewer cookie, renders an iframe…">Pas de JavaScript côté bot : une police TTF à ligatures transforme la largeur du flag en décalage d&#x27;iframe, lue par la télémétrie du curseur.</p>
     <div class="card-tags"><span class="tag">css exfil</span><span class="tag">opentype</span><span class="tag">ttf</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>11 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -1241,7 +1244,7 @@
   data-difficulty="insane"
   data-title="elden lord: messmer the impaler"
   data-points="500"
-  data-search="elden lord: messmer the impaler web insane solved ssti jinja2 non sandboxée sur /decree avec blacklist : {% print(...) %}, request et attributs dynamiques permettent d’atteindre open et de lire /srv/flag.txt. jinja2 ssti blacklist bypass shadow keep shellmates{m3ssm3r_th3_1mp4l3rs_fl4m3} al coach"
+  data-search="elden lord: messmer the impaler web insane solved ssti jinja2 non sandboxée sur /decree avec blacklist : {% print(...) %}, request et attributs dynamiques permettent d’atteindre open et de lire /srv/flag.txt. messmer the impaler is a web challenge by al coach hosted at https://web-elden-lord.challenges.bsides.shellmates.club, with a dist.zip archive containing the flask application. the description sets the tone: jinja2 ssti blacklist bypass shadow keep shellmates{m3ssm3r_th3_1mp4l3rs_fl4m3} al coach"
   style="--cat:#5bd6ff">
   <a class="card-link" href="../writeups/elden-lord-messmer-the-impaler.html" aria-label="Read Elden Lord: Messmer the Impaler writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -1251,10 +1254,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Elden Lord: Messmer the Impaler</h3>
-    <p class="card-excerpt">SSTI Jinja2 non sandboxée sur /decree avec blacklist : {% print(...) %}, request et attributs dynamiques permettent d’atteindre open et de lire /srv/flag.txt.</p>
+    <p class="card-excerpt" data-fr="SSTI Jinja2 non sandboxée sur /decree avec blacklist : {% print(...) %}, request et attributs dynamiques permettent d’atteindre open et de lire /srv/flag.txt." data-en="Messmer the Impaler is a web challenge by al coach hosted at https://web-elden-lord.challenges.bsides.shellmates.club, with a dist.zip archive containing the Flask application. The description sets the tone:">SSTI Jinja2 non sandboxée sur /decree avec blacklist : {% print(...) %}, request et attributs dynamiques permettent d’atteindre open et de lire /srv/flag.txt.</p>
     <div class="card-tags"><span class="tag">jinja2</span><span class="tag">ssti</span><span class="tag">blacklist bypass</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>8 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>20 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -1266,7 +1269,7 @@
   data-difficulty="hard"
   data-title="elden lord: the forge"
   data-points="500"
-  data-search="elden lord: the forge web hard solved trois fragments à forger : une simulation caelid à rejouer, un endpoint de patch caché et une course sur margit. game logic race condition hidden endpoint web shellmates{dr4g0n_sl4y3r_b0rn_ch0s3n_f3ll_0m3n} "
+  data-search="elden lord: the forge web hard solved trois fragments à forger : une simulation caelid à rejouer, un endpoint de patch caché et une course sur margit. the application is an elden ring / berserk-themed web rpg. after registering and going through a prologue, you explore a map (/home), a merchant (/murkwater: patches), a forge (/hewg), the roundtable (/roundtable) and a boss… game logic race condition hidden endpoint web shellmates{dr4g0n_sl4y3r_b0rn_ch0s3n_f3ll_0m3n} "
   style="--cat:#5bd6ff">
   <a class="card-link" href="../writeups/elden-lord-the-forge.html" aria-label="Read Elden Lord: The Forge writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -1276,10 +1279,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Elden Lord: The Forge</h3>
-    <p class="card-excerpt">Trois fragments à forger : une simulation Caelid à rejouer, un endpoint de patch caché et une course sur Margit.</p>
+    <p class="card-excerpt" data-fr="Trois fragments à forger : une simulation Caelid à rejouer, un endpoint de patch caché et une course sur Margit." data-en="The application is an Elden Ring / Berserk-themed web RPG. After registering and going through a prologue, you explore a map (/home), a merchant (/murkwater: Patches), a forge (/hewg), the Roundtable (/roundtable) and a boss…">Trois fragments à forger : une simulation Caelid à rejouer, un endpoint de patch caché et une course sur Margit.</p>
     <div class="card-tags"><span class="tag">game logic</span><span class="tag">race condition</span><span class="tag">hidden endpoint</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>21 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -1291,7 +1294,7 @@
   data-difficulty="hard"
   data-title="elden lord: the hidden dimension"
   data-points="500"
-  data-search="elden lord: the hidden dimension web hard solved le proxy go bloque /hidden-dimension par substring mais laisse passer une seconde requête pipelinée dans le corps bufferisé : smuggling vers le backend qui renvoie le flag dans un png. request smuggling go proxy http pipeline hidden dimension shellmates{sl1pp3d_thr0ugh_th3_s34ms} al coach"
+  data-search="elden lord: the hidden dimension web hard solved le proxy go bloque /hidden-dimension par substring mais laisse passer une seconde requête pipelinée dans le corps bufferisé : smuggling vers le backend qui renvoie le flag dans un png. the prompt sets the tone: request smuggling go proxy http pipeline hidden dimension shellmates{sl1pp3d_thr0ugh_th3_s34ms} al coach"
   style="--cat:#5bd6ff">
   <a class="card-link" href="../writeups/elden-lord-the-hidden-dimension.html" aria-label="Read Elden Lord: The Hidden Dimension writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -1301,10 +1304,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Elden Lord: The Hidden Dimension</h3>
-    <p class="card-excerpt">Le proxy Go bloque /hidden-dimension par substring mais laisse passer une seconde requête pipelinée dans le corps bufferisé : smuggling vers le backend qui renvoie le flag dans un PNG.</p>
+    <p class="card-excerpt" data-fr="Le proxy Go bloque /hidden-dimension par substring mais laisse passer une seconde requête pipelinée dans le corps bufferisé : smuggling vers le backend qui renvoie le flag dans un PNG." data-en="The prompt sets the tone:">Le proxy Go bloque /hidden-dimension par substring mais laisse passer une seconde requête pipelinée dans le corps bufferisé : smuggling vers le backend qui renvoie le flag dans un PNG.</p>
     <div class="card-tags"><span class="tag">request smuggling</span><span class="tag">go proxy</span><span class="tag">http pipeline</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -1316,7 +1319,7 @@
   data-difficulty="insane"
   data-title="elden lord: the protectors of the erdtree"
   data-points="500"
-  data-search="elden lord: the protectors of the erdtree web insane solved prototype pollution via deepmerge sur /morgott/configure pour obtenir firsthalf, puis rce handlebars 4.7.8 (constructor → function → process.env.radagon_flag) pour secondhalf. prototype pollution handlebars rce deepmerge shellmates{y0u_4r3_th3_3ld3n_l0rd_54c21bdf2075} al coach"
+  data-search="elden lord: the protectors of the erdtree web insane solved prototype pollution via deepmerge sur /morgott/configure pour obtenir firsthalf, puis rce handlebars 4.7.8 (constructor → function → process.env.radagon_flag) pour secondhalf. the provided application is a node/express server (server.js) with two routers. the first, morgott (/morgott), exposes post /morgott/configure, which takes a json &quot;tribute&quot; object and recursively merges it into throneconfig… prototype pollution handlebars rce deepmerge shellmates{y0u_4r3_th3_3ld3n_l0rd_54c21bdf2075} al coach"
   style="--cat:#5bd6ff">
   <a class="card-link" href="../writeups/elden-lord-the-protectors-of-the-erdtree.html" aria-label="Read Elden Lord: The Protectors of the Erdtree writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -1326,10 +1329,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Elden Lord: The Protectors of the Erdtree</h3>
-    <p class="card-excerpt">Prototype pollution via deepMerge sur /morgott/configure pour obtenir firstHalf, puis RCE Handlebars 4.7.8 (constructor → Function → process.env.RADAGON_FLAG) pour secondHalf.</p>
+    <p class="card-excerpt" data-fr="Prototype pollution via deepMerge sur /morgott/configure pour obtenir firstHalf, puis RCE Handlebars 4.7.8 (constructor → Function → process.env.RADAGON_FLAG) pour secondHalf." data-en="The provided application is a Node/Express server (server.js) with two routers. The first, Morgott (/morgott), exposes POST /morgott/configure, which takes a JSON &quot;tribute&quot; object and recursively merges it into throneConfig…">Prototype pollution via deepMerge sur /morgott/configure pour obtenir firstHalf, puis RCE Handlebars 4.7.8 (constructor → Function → process.env.RADAGON_FLAG) pour secondHalf.</p>
     <div class="card-tags"><span class="tag">prototype pollution</span><span class="tag">handlebars</span><span class="tag">rce</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>8 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -1341,7 +1344,7 @@
   data-difficulty="hard"
   data-title="elden lord: the two halves"
   data-points="500"
-  data-search="elden lord: the two halves web hard solved injection de filtre prisma dans /api/filter : la relation seller transforme les objets en oracle booléen pour extraire le mot de passe de radagon. prisma injection boolean oracle web shellmates{5a7390f597380ac8de3c62da69ec5623} "
+  data-search="elden lord: the two halves web hard solved injection de filtre prisma dans /api/filter : la relation seller transforme les objets en oracle booléen pour extraire le mot de passe de radagon. this is the same elden lord application as the forge, but this challenge is independent and focuses on the merchants and the shop. the challenge text is already a nice description of the mechanism: a secret &quot;split in two&quot; that… prisma injection boolean oracle web shellmates{5a7390f597380ac8de3c62da69ec5623} "
   style="--cat:#5bd6ff">
   <a class="card-link" href="../writeups/elden-lord-the-two-halves.html" aria-label="Read Elden Lord: The Two Halves writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -1351,10 +1354,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Elden Lord: The Two Halves</h3>
-    <p class="card-excerpt">Injection de filtre Prisma dans /api/filter : la relation seller transforme les objets en oracle booléen pour extraire le mot de passe de Radagon.</p>
+    <p class="card-excerpt" data-fr="Injection de filtre Prisma dans /api/filter : la relation seller transforme les objets en oracle booléen pour extraire le mot de passe de Radagon." data-en="This is the same Elden Lord application as The Forge, but this challenge is independent and focuses on the merchants and the shop. The challenge text is already a nice description of the mechanism: a secret &quot;split in two&quot; that…">Injection de filtre Prisma dans /api/filter : la relation seller transforme les objets en oracle booléen pour extraire le mot de passe de Radagon.</p>
     <div class="card-tags"><span class="tag">prisma injection</span><span class="tag">boolean oracle</span><span class="tag">web</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -1366,7 +1369,7 @@
   data-difficulty="hard"
   data-title="libraryvault"
   data-points="500"
-  data-search="libraryvault web hard solved un oracle d&#x27;ordre sur order by passwordhash et des sondes md5 pour balayer 10^9 mots de passe emp-######### jusqu&#x27;au compte admin. sqlite oracle md5 bruteforce shellmates{s0rt3d_by_h4sh_l34ks_th3_h34d_l1br4r14n} "
+  data-search="libraryvault web hard solved un oracle d&#x27;ordre sur order by passwordhash et des sondes md5 pour balayer 10^9 mots de passe emp-######### jusqu&#x27;au compte admin. libraryvault is a small flask book-catalogue app with an admin account. the flag is read by the /admin route: sqlite oracle md5 bruteforce shellmates{s0rt3d_by_h4sh_l34ks_th3_h34d_l1br4r14n} "
   style="--cat:#5bd6ff">
   <a class="card-link" href="../writeups/libraryvault.html" aria-label="Read LibraryVault writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -1376,10 +1379,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">LibraryVault</h3>
-    <p class="card-excerpt">Un oracle d&#x27;ordre sur ORDER BY passwordhash et des sondes MD5 pour balayer 10^9 mots de passe EMP-######### jusqu&#x27;au compte admin.</p>
+    <p class="card-excerpt" data-fr="Un oracle d&#x27;ordre sur ORDER BY passwordhash et des sondes MD5 pour balayer 10^9 mots de passe EMP-######### jusqu&#x27;au compte admin." data-en="LibraryVault is a small Flask book-catalogue app with an admin account. The flag is read by the /admin route:">Un oracle d&#x27;ordre sur ORDER BY passwordhash et des sondes MD5 pour balayer 10^9 mots de passe EMP-######### jusqu&#x27;au compte admin.</p>
     <div class="card-tags"><span class="tag">sqlite</span><span class="tag">oracle</span><span class="tag">md5</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>19 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -1391,7 +1394,7 @@
   data-difficulty="hard"
   data-title="margin call"
   data-points="500"
-  data-search="margin call web hard solved un bot playwright de revue staff : ancrage css + titre rtl + container queries détournent tab+enter vers « send reply » au lieu de « save internal », publiant le brouillon contenant le flag. playwright css anchor positioning bot rtl ui confusion shellmates{th3_m4rg1n_m4d3_th3_c4ll} opxp"
+  data-search="margin call web hard solved un bot playwright de revue staff : ancrage css + titre rtl + container queries détournent tab+enter vers « send reply » au lieu de « save internal », publiant le brouillon contenant le flag. margin call is a whitebox web challenge by opxp, with a client service at https://web-margin-call.challenges.bsides.shellmates.club and a staff portal at https://review-web-margin-call.challenges.bsides.shellmates.club. the… playwright css anchor positioning bot rtl ui confusion shellmates{th3_m4rg1n_m4d3_th3_c4ll} opxp"
   style="--cat:#5bd6ff">
   <a class="card-link" href="../writeups/margin-call.html" aria-label="Read Margin Call writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -1401,10 +1404,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Margin Call</h3>
-    <p class="card-excerpt">Un bot Playwright de revue staff : ancrage CSS + titre RTL + container queries détournent Tab+Enter vers « Send reply » au lieu de « Save internal », publiant le brouillon contenant le flag.</p>
+    <p class="card-excerpt" data-fr="Un bot Playwright de revue staff : ancrage CSS + titre RTL + container queries détournent Tab+Enter vers « Send reply » au lieu de « Save internal », publiant le brouillon contenant le flag." data-en="Margin Call is a whitebox web challenge by opxp, with a client service at https://web-margin-call.challenges.bsides.shellmates.club and a staff portal at https://review-web-margin-call.challenges.bsides.shellmates.club. The…">Un bot Playwright de revue staff : ancrage CSS + titre RTL + container queries détournent Tab+Enter vers « Send reply » au lieu de « Save internal », publiant le brouillon contenant le flag.</p>
     <div class="card-tags"><span class="tag">playwright</span><span class="tag">css anchor positioning</span><span class="tag">bot</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -1416,7 +1419,7 @@
   data-difficulty="easy"
   data-title="mechanical keyboard"
   data-points="250"
-  data-search="mechanical keyboard web easy solved des leurres unicode invisibles dans une app de clavier gaming, et un endpoint /api/result qui fait trop confiance au client. unicode tags api warmup shellmates{my_keyb04rd_h4s_m0re_h0rsep0wer_than_y0ur_ent1re_gam1ng_setup} "
+  data-search="mechanical keyboard web easy solved des leurres unicode invisibles dans une app de clavier gaming, et un endpoint /api/result qui fait trop confiance au client. the site is a small typing game: you load a passage via /api/race, type the text, and the client sends the result to /api/result. the leaderboard shows a record of 50,000 wpm; you have to beat it to get the flag. unicode tags api warmup shellmates{my_keyb04rd_h4s_m0re_h0rsep0wer_than_y0ur_ent1re_gam1ng_setup} "
   style="--cat:#5bd6ff">
   <a class="card-link" href="../writeups/mechanical-keyboard.html" aria-label="Read mechanical keyboard writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -1426,10 +1429,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">mechanical keyboard</h3>
-    <p class="card-excerpt">Des leurres Unicode invisibles dans une app de clavier gaming, et un endpoint /api/result qui fait trop confiance au client.</p>
+    <p class="card-excerpt" data-fr="Des leurres Unicode invisibles dans une app de clavier gaming, et un endpoint /api/result qui fait trop confiance au client." data-en="The site is a small typing game: you load a passage via /api/race, type the text, and the client sends the result to /api/result. The leaderboard shows a record of 50,000 wpm; you have to beat it to get the flag.">Des leurres Unicode invisibles dans une app de clavier gaming, et un endpoint /api/result qui fait trop confiance au client.</p>
     <div class="card-tags"><span class="tag">unicode</span><span class="tag">tags</span><span class="tag">api</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -1441,7 +1444,7 @@
   data-difficulty="easy"
   data-title="rock paper scammed"
   data-points="250"
-  data-search="rock paper scammed web easy solved un jeu de pierre-feuille-ciseaux en ligne qui triche : l&#x27;endpoint /api/spectate laisse fuiter le coup de la maison. api spectate logic bug warmup shellmates{1_came_t0_play_r0ck_paper_sc1ss0rs_and_left_w1th_a_degree_1n_f1nanc1al_fraud} "
+  data-search="rock paper scammed web easy solved un jeu de pierre-feuille-ciseaux en ligne qui triche : l&#x27;endpoint /api/spectate laisse fuiter le coup de la maison. the service is a rock-paper-scissors game against &quot;the house&quot;. you need 7 wins in a row to get the flag. api spectate logic bug warmup shellmates{1_came_t0_play_r0ck_paper_sc1ss0rs_and_left_w1th_a_degree_1n_f1nanc1al_fraud} "
   style="--cat:#5bd6ff">
   <a class="card-link" href="../writeups/rock-paper-scammed.html" aria-label="Read rock paper scammed writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -1451,10 +1454,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">rock paper scammed</h3>
-    <p class="card-excerpt">Un jeu de pierre-feuille-ciseaux en ligne qui triche : l&#x27;endpoint /api/spectate laisse fuiter le coup de la maison.</p>
+    <p class="card-excerpt" data-fr="Un jeu de pierre-feuille-ciseaux en ligne qui triche : l&#x27;endpoint /api/spectate laisse fuiter le coup de la maison." data-en="The service is a rock-paper-scissors game against &quot;the house&quot;. You need 7 wins in a row to get the flag.">Un jeu de pierre-feuille-ciseaux en ligne qui triche : l&#x27;endpoint /api/spectate laisse fuiter le coup de la maison.</p>
     <div class="card-tags"><span class="tag">api</span><span class="tag">spectate</span><span class="tag">logic bug</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>2 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>
@@ -1466,7 +1469,7 @@
   data-difficulty="medium"
   data-title="sing the access"
   data-points="500"
-  data-search="sing the access web medium solved un convertisseur de présentations en ligne : une référence odp vers /var/log/conversion.log mène au log worker puis à un idor sur les résultats. odp ssrf idor file read shellmates{gh0stwr1t3r_sa1d_y0ur_d0cum3nts_w3r3_c0nf1d3nt1al} "
+  data-search="sing the access web medium solved un convertisseur de présentations en ligne : une référence odp vers /var/log/conversion.log mène au log worker puis à un idor sur les résultats. sing the access is a web challenge by bl0rph, of type docker: you start an instance via post /api/v1/container and track its status with /api/v1/dockerstatus?challengeid=68. the description is short: odp ssrf idor file read shellmates{gh0stwr1t3r_sa1d_y0ur_d0cum3nts_w3r3_c0nf1d3nt1al} "
   style="--cat:#5bd6ff">
   <a class="card-link" href="../writeups/sing-the-access.html" aria-label="Read Sing the Access writeup">
     <div class="card-glow" aria-hidden="true"></div>
@@ -1476,10 +1479,10 @@
     </div>
     <div class="card-event">BSides Algiers 2k26</div>
     <h3 class="card-title">Sing the Access</h3>
-    <p class="card-excerpt">Un convertisseur de présentations en ligne : une référence ODP vers /var/log/conversion.log mène au log worker puis à un IDOR sur les résultats.</p>
+    <p class="card-excerpt" data-fr="Un convertisseur de présentations en ligne : une référence ODP vers /var/log/conversion.log mène au log worker puis à un IDOR sur les résultats." data-en="Sing the Access is a web challenge by bl0rph, of type docker: you start an instance via POST /api/v1/container and track its status with /api/v1/dockerstatus?challengeid=68. The description is short:">Un convertisseur de présentations en ligne : une référence ODP vers /var/log/conversion.log mène au log worker puis à un IDOR sur les résultats.</p>
     <div class="card-tags"><span class="tag">odp</span><span class="tag">ssrf</span><span class="tag">idor</span></div>
     <div class="card-foot">
-      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 min read</span>
+      <span class="card-meta"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
       <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       <span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </div>

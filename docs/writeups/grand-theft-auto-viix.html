@@ -79,9 +79,10 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>Grand Theft Auto VIIX</h1>
-      <p class="article-deck">Un dump mémoire de client V2X : les CAM décodés en UPER et les quatre bits bas d&#x27;exteriorLights cachent le flag en hexadécimal.</p>
+      <p class="article-deck" data-lang-deck="fr">Un dump mémoire de client V2X : les CAM décodés en UPER et les quatre bits bas d&#x27;exteriorLights cachent le flag en hexadécimal.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>We are given two files: v2x-client.core, a Linux x86-64 core dump of the /opt/mta/bin/v2x-client process, and v2x-client.log, the client&#x27;s log. The challenge says a V2X misbehaviour detection system flagged unusual lamp…</p>
       <div class="article-meta">
-        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>8 min read</span>
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>10 min read</span>
         
         <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       </div>
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#contexte-et-enonce">Contexte et énoncé</a></li><li><a href="#premiere-analyse-des-fichiers">Première analyse des fichiers</a><ul class="toc-list"><li><a href="#le-journal">Le journal</a></li><li><a href="#le-core-dump">Le core dump</a></li></ul></li><li><a href="#decoder-les-cam-uper">Décoder les CAM UPER</a></li><li><a href="#isoler-le-vehicule-compromis-et-ses-pseudonymes">Isoler le véhicule compromis et ses pseudonymes</a></li><li><a href="#lire-le-canal-cache-dans-exteriorlights">Lire le canal caché dans exteriorLights</a></li><li><a href="#flag">Flag</a></li><li><a href="#pourquoi-ca-marche">Pourquoi ça marche</a></li><li><a href="#lecons-et-pieges-de-debutant">Leçons et pièges de débutant</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#ce-que-le-journal-laisse-entrevoir">Ce que le journal laisse entrevoir</a></li><li><a href="#fouiller-le-core-dump">Fouiller le core dump</a></li><li><a href="#reconstruire-les-messages-cam-en-uper">Reconstruire les messages CAM en UPER</a></li><li><a href="#sept-pseudonymes-pour-un-seul-vehicule">Sept pseudonymes pour un seul véhicule</a></li><li><a href="#le-canal-cache-dans-exteriorlights">Le canal caché dans exteriorLights</a></li><li><a href="#le-script-de-resolution">Le script de résolution</a></li><li><a href="#le-flag">Le flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-what-the-log-lets-slip">What the log lets slip</a></li><li><a href="#en-digging-into-the-core-dump">Digging into the core dump</a></li><li><a href="#en-rebuilding-the-cam-messages-in-uper">Rebuilding the CAM messages in UPER</a></li><li><a href="#en-seven-pseudonyms-for-a-single-vehicle">Seven pseudonyms for a single vehicle</a></li><li><a href="#en-the-hidden-channel-in-exteriorlights">The hidden channel in exteriorLights</a></li><li><a href="#en-the-solution-script">The solution script</a></li><li><a href="#en-the-flag">The flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#contexte-et-enonce">Contexte et énoncé</a></li><li><a href="#premiere-analyse-des-fichiers">Première analyse des fichiers</a><ul class="toc-list"><li><a href="#le-journal">Le journal</a></li><li><a href="#le-core-dump">Le core dump</a></li></ul></li><li><a href="#decoder-les-cam-uper">Décoder les CAM UPER</a></li><li><a href="#isoler-le-vehicule-compromis-et-ses-pseudonymes">Isoler le véhicule compromis et ses pseudonymes</a></li><li><a href="#lire-le-canal-cache-dans-exteriorlights">Lire le canal caché dans exteriorLights</a></li><li><a href="#flag">Flag</a></li><li><a href="#pourquoi-ca-marche">Pourquoi ça marche</a></li><li><a href="#lecons-et-pieges-de-debutant">Leçons et pièges de débutant</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#ce-que-le-journal-laisse-entrevoir">Ce que le journal laisse entrevoir</a></li><li><a href="#fouiller-le-core-dump">Fouiller le core dump</a></li><li><a href="#reconstruire-les-messages-cam-en-uper">Reconstruire les messages CAM en UPER</a></li><li><a href="#sept-pseudonymes-pour-un-seul-vehicule">Sept pseudonymes pour un seul véhicule</a></li><li><a href="#le-canal-cache-dans-exteriorlights">Le canal caché dans exteriorLights</a></li><li><a href="#le-script-de-resolution">Le script de résolution</a></li><li><a href="#le-flag">Le flag</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-what-the-log-lets-slip">What the log lets slip</a></li><li><a href="#en-digging-into-the-core-dump">Digging into the core dump</a></li><li><a href="#en-rebuilding-the-cam-messages-in-uper">Rebuilding the CAM messages in UPER</a></li><li><a href="#en-seven-pseudonyms-for-a-single-vehicle">Seven pseudonyms for a single vehicle</a></li><li><a href="#en-the-hidden-channel-in-exteriorlights">The hidden channel in exteriorLights</a></li><li><a href="#en-the-solution-script">The solution script</a></li><li><a href="#en-the-flag">The flag</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,69 +111,22 @@
     <button class="flag-copy" type="button" data-copy="shellmates{gr4nd_th3ft_4ut0_thr0ugh_th3_3xt3r10r_l1ghts_R3SP3CT+}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <h2 id="contexte-et-enonce">Contexte et énoncé</h2>
-<p>Le challenge fournit deux fichiers :</p>
-<ul>
-<li><code>v2x-client.core</code> : core dump ELF 64 bits d&rsquo;un processus Linux
-  <code>/opt/mta/bin/v2x-client</code> ;</li>
-<li><code>v2x-client.log</code> : journal du client V2X.</li>
-</ul>
-<p>L&rsquo;énoncé :</p>
-<blockquote>
-<p>Our V2X misbehaviour detection system flagged unusual lamp behaviour from one
-of the vehicles on the network. We suspect that vehicle is compromised and is
-leaking data off the fleet.
-We dumped the memory of its V2X client process, together with the process log,
-for investigation.
-Find what is being leaked.
-The dump is from a 64-bit Linux x86-64 process. The executable is not included
-and neither are its symbols. The vehicle was not alone on the network and
-other stations were transmitting.</p>
-</blockquote>
-<p>Le titre « Grand Theft Auto VIIX » et l&rsquo;indice sur le comportement des
-<strong>lampes</strong> (<code>exteriorLights</code>) orientent vers les messages CAM (Cooperative
-Awareness Message) V2X. Un CAM contient un « low frequency container » avec
-l&rsquo;état des feux extérieurs du véhicule : c&rsquo;est un canal caché tout trouvé.</p>
-<h2 id="premiere-analyse-des-fichiers">Première analyse des fichiers</h2>
-<h3 id="le-journal">Le journal</h3>
-<p><code>v2x-client.log</code> contient 1226 lignes :</p>
-<ul>
-<li>démarrage de <code>v2x-client 4.2.1 (vanetza 12eb84d)</code> ;</li>
-<li>codec <code>uper</code>, modules <code>EN302637-2v141-CAM</code>, <code>TS102894-2v131-CDD</code> ;</li>
-<li>chargement de <code>7 tickets</code> d&rsquo;autorisation ;</li>
-<li>attachement de <code>aux-telemetry 0.4.1</code> (profil 1, canal <code>aux0</code>), ouverture de
-  <code>/opt/mta/etc/aux.d/profile.bin</code> puis suppression de la source ;</li>
-<li>1212 lignes <code>received packet from &lt;MAC&gt; (&lt;n&gt; bytes)</code> provenant de 5 adresses
-  MAC voisines (<code>02:1a:9c:40:11:20</code> à <code>24</code>) ;</li>
-<li>6 rotations de ticket : <code>authorisation ticket rotated (pool index 1..6),
-  station ID reassigned by pseudonym manager</code>.</li>
-</ul>
-<p>Le log ne contient pas les charges utiles des paquets : il donne surtout le
-contexte (module CAM, 7 pseudonymes, profil auxiliaire suspect).</p>
-<h3 id="le-core-dump">Le core dump</h3>
-<p><code>readelf -n</code> montre les modules chargés (dont <code>EN302637-2v141-CAM</code> et
-<code>TS102894-2v131-CDD</code> via vanetza) et les segments mémoire. Le tas du processus
-se trouve dans le segment à l&rsquo;adresse virtuelle <code>0x55f3b5716000</code>, taille
-<code>0x52000</code>. En cherchant des chaînes, on retrouve les lignes du log et des
-arguments :</p>
+      <div class="article-body" data-lang-body="fr">
+<p>On nous donne deux fichiers : <code>v2x-client.core</code>, un core dump Linux x86-64 du processus <code>/opt/mta/bin/v2x-client</code>, et <code>v2x-client.log</code>, le journal de ce même client. L&rsquo;énoncé explique qu&rsquo;un système de détection de mauvais comportements V2X a signalé des changements de lampes inhabituels chez l&rsquo;un des véhicules du réseau. Ce véhicule est suspecté d&rsquo;être compromis et de faire fuiter des données, et on nous demande de trouver ce qui est exfiltré. L&rsquo;exécutable n&rsquo;est pas fourni, pas plus que ses symboles, et l&rsquo;on précise que d&rsquo;autres stations émettaient en même temps sur le réseau.</p>
+<p>Le titre du challenge et la mention des <strong>lampes</strong> (<code>exteriorLights</code> dans le vocabulaire V2X) sont les premiers gros indices : un message CAM (<em>Cooperative Awareness Message</em>) transporte un conteneur basse fréquence qui décrit notamment l&rsquo;état des feux extérieurs d&rsquo;un véhicule. C&rsquo;est un endroit idéal pour glisser un canal couvert.</p>
+<h2 id="ce-que-le-journal-laisse-entrevoir">Ce que le journal laisse entrevoir</h2>
+<p><code>v2x-client.log</code> fait 1226 lignes. On y lit le démarrage de <code>v2x-client 4.2.1 (vanetza 12eb84d)</code>, l&rsquo;utilisation du codec <code>uper</code> avec les modules <code>EN302637-2v141-CAM</code> et <code>TS102894-2v131-CDD</code>, puis le chargement de <code>7 tickets</code> d&rsquo;autorisation. Un peu plus loin, le client attache <code>aux-telemetry 0.4.1</code> avec le profil 1 sur le canal <code>aux0</code>, ouvre <code>/opt/mta/etc/aux.d/profile.bin</code>, puis supprime la source. Ce module auxiliaire et la disparition immédiate de son fichier sentent déjà le détournement.</p>
+<p>Le reste du journal est très répétitif : 1212 lignes <code>received packet from &lt;MAC&gt; (&lt;n&gt; bytes)</code> provenant de cinq adresses MAC voisines (<code>02:1a:9c:40:11:20</code> à <code>...:24</code>), ponctuées par six rotations de ticket (<code>authorisation ticket rotated (pool index 1..6), station ID reassigned by pseudonym manager</code>). Les charges utiles des paquets n&rsquo;apparaissent pas dans le log, mais on a le contexte : sept pseudonymes pour le véhicule, un module CAM, et un profil auxiliaire injecté puis retiré.</p>
+<h2 id="fouiller-le-core-dump">Fouiller le core dump</h2>
+<p><code>readelf -n</code> sur <code>v2x-client.core</code> montre les modules chargés, dont les deux modules vanetza déjà vus, ainsi que les segments mémoire. Le tas du processus est le segment situé à l&rsquo;adresse virtuelle <code>0x55f3b5716000</code>, de taille <code>0x52000</code>. En cherchant des chaînes dans le dump, on retrouve des lignes du journal et surtout les arguments passés au client :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>--tx-ring 640
 --decoded-retain 6
 --rx-cache 96
 --aux-profile /opt/mta/etc/aux.d/profile.bin
 --station-id 2040966425</code></pre></div>
-<p><code>2040966425</code> en hexadécimal vaut <code>0x79a6ad19</code> : c&rsquo;est l&rsquo;identifiant de station
-initial du véhicule. Les options <code>tx-ring 640</code> et <code>rx-cache 96</code> indiquent que le
-tas contient des anneaux de trames CAM conservées en mémoire.</p>
-<h2 id="decoder-les-cam-uper">Décoder les CAM UPER</h2>
-<p>Les messages CAM sont encodés en <strong>UPER</strong> (Unaligned Packed Encoding Rules,
-ASN.1). Le journal donne exactement les modules utilisés :</p>
-<ul>
-<li><code>EN302637-2v141-CAM</code> : spécification CAM ETSI EN 302 637-2 v1.4.1 ;</li>
-<li><code>TS102894-2v131-CDD</code> : dictionnaire commun ETSI TS 102 894-2 v1.3.1.</li>
-</ul>
-<p>On récupère ces deux fichiers ASN.1 (par exemple depuis le dépôt Vanetza) et on
-compile avec <code>asn1tools</code> :</p>
+<p><code>2040966425</code> vaut <code>0x79a6ad19</code> en hexadécimal : c&rsquo;est l&rsquo;identifiant de station initial du véhicule. Les options <code>--tx-ring 640</code> et <code>--rx-cache 96</code> sont une bonne nouvelle : le tas contient des anneaux de trames CAM conservées en mémoire, y compris celles qui ont été émises avant que le profil auxiliaire ne soit supprimé.</p>
+<h2 id="reconstruire-les-messages-cam-en-uper">Reconstruire les messages CAM en UPER</h2>
+<p>Les CAM sont encodés en <strong>UPER</strong> (<em>Unaligned Packed Encoding Rules</em>, ASN.1). Le journal nous donne gratuitement les deux fichiers de spécification à utiliser : <code>EN302637-2v141-CAM</code> (ETSI EN 302 637-2 v1.4.1) et <code>TS102894-2v131-CDD</code> (ETSI TS 102 894-2 v1.3.1). On les récupère par exemple depuis le dépôt Vanetza, puis on les compile avec <code>asn1tools</code> :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>pip<span class="w"> </span>install<span class="w"> </span>asn1tools
 python3<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;&#39;PY&#39;</span>
 <span class="s">import asn1tools</span>
@@ -181,13 +134,7 @@ python3<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;
 <span class="s">    [&quot;EN302637-2v141-CAM.asn&quot;, &quot;TS102894-2v131-CDD.asn&quot;], &quot;uper&quot;</span>
 <span class="s">)</span>
 <span class="s">PY</span></code></pre></div>
-<p>L&rsquo;en-tête ITS PDU d&rsquo;un CAM est :</p>
-<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>protocolVersion = 2   (1 octet)
-messageID       = 2   (1 octet, cam)
-stationID       = 4 octets big-endian</code></pre></div>
-<p>On cherche donc les motifs <code>02 02</code> dans les segments du core et on tente de les
-décoder comme <code>CAM</code>. Le script <code>solve.py</code> en décode <strong>809</strong> dans l&rsquo;ensemble des
-segments (dont la grande majorité dans le tas). Un exemple de CAM décodé :</p>
+<p>L&rsquo;en-tête ITS PDU d&rsquo;un CAM est simple : <code>protocolVersion = 2</code> sur un octet, <code>messageID = 2</code> (cam) sur un octet, puis <code>stationID</code> sur quatre octets en big-endian. On peut donc scanner les segments du core à la recherche du motif <code>02 02</code> et tenter de décoder chaque occurrence comme un <code>CAM</code>. Le script en décode <strong>809</strong> au total, la grande majorité dans le tas. Voici à quoi ressemble un message décodé :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span>
  <span class="s1">&#39;header&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;protocolVersion&#39;</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s1">&#39;messageID&#39;</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s1">&#39;stationID&#39;</span><span class="p">:</span> <span class="mi">2040966425</span><span class="p">},</span>
  <span class="s1">&#39;cam&#39;</span><span class="p">:</span> <span class="p">{</span>
@@ -211,7 +158,7 @@ segments (dont la grande majorité dans le tas). Un exemple de CAM décodé :</p
    <span class="p">}</span>
  <span class="p">}</span>
 <span class="p">}</span></code></pre></div>
-<p>Le champ intéressant est :</p>
+<p>Le champ qui nous intéresse est défini ainsi dans le dictionnaire CDD :</p>
 <div class="code-block" data-lang="asn1"><div class="code-head"><span class="code-lang">asn1</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n n-Type">BasicVehicleContainerLowFrequency</span><span class="w"> </span><span class="o">::=</span><span class="w"> </span><span class="kd">SEQUENCE</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nv">vehicleRole</span><span class="w">      </span><span class="n n-Type">VehicleRole</span><span class="p">,</span>
 <span class="w">    </span><span class="nv">exteriorLights</span><span class="w">   </span><span class="n n-Type">ExteriorLights</span><span class="p">,</span>
@@ -227,18 +174,8 @@ segments (dont la grande majorité dans le tas). Un exemple de CAM décodé :</p
 <span class="w">    </span><span class="nv">fogLightOn</span><span class="w">               </span><span class="p">(</span><span class="mi">6</span><span class="p">),</span>
 <span class="w">    </span><span class="nv">parkingLightsOn</span><span class="w">          </span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
 <span class="p">}</span><span class="w"> </span><span class="p">(</span><span class="kd">SIZE</span><span class="p">(</span><span class="mi">8</span><span class="p">))</span></code></pre></div>
-<h2 id="isoler-le-vehicule-compromis-et-ses-pseudonymes">Isoler le véhicule compromis et ses pseudonymes</h2>
-<p>En regroupant les CAM décodés par <code>stationID</code>, on observe deux populations :</p>
-<ul>
-<li>cinq stations avec <code>exteriorLights</code> <strong>toujours égal à <code>0x80</code></strong> et peu de
-  messages (10 à 26 CAM) : ce sont les autres stations/voisins, sans variation
-  de feux ;</li>
-<li>sept identifiants de station avec beaucoup de CAM et des <code>exteriorLights</code>
-  variant entre <code>0x80</code> et <code>0x8f</code> : ce sont les <strong>7 pseudonymes</strong> du véhicule
-  compromis, un par ticket d&rsquo;autorisation.</li>
-</ul>
-<p>Les sept pseudonymes et leurs plages de <code>generationDeltaTime</code> (ms modulo
-65536) sont :</p>
+<h2 id="sept-pseudonymes-pour-un-seul-vehicule">Sept pseudonymes pour un seul véhicule</h2>
+<p>En regroupant les CAM décodés par <code>stationID</code>, deux populations très nettes apparaissent. D&rsquo;un côté, cinq stations ont un <code>exteriorLights</code> <strong>toujours égal à <code>0x80</code></strong> et n&rsquo;ont émis que 10 à 26 CAM chacune : ce sont les autres stations du réseau, avec un état de feux fixe. De l&rsquo;autre, sept identifiants de station concentrent beaucoup plus de messages et leurs <code>exteriorLights</code> varient entre <code>0x80</code> et <code>0x8f</code>. Ce sont les <strong>sept pseudonymes</strong> du véhicule compromis, un par ticket d&rsquo;autorisation.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -285,43 +222,151 @@ segments (dont la grande majorité dans le tas). Un exemple de CAM décodé :</p
 </tr>
 </tbody>
 </table></div>
-<p>L&rsquo;identifiant initial du log est <code>0x79a6ad19</code> ; les rotations de tickets
-expliquent le passage aux six autres pseudonymes. En remettant les messages
-dans l&rsquo;ordre chronologique modulo 65536 à partir de <code>generationDeltaTime =
-35954</code> (début du pseudonyme initial), on obtient une trajectoire continue
-(latitude/longitude qui avancent de ~1,5 m par CAM de 100 ms) et <strong>647 CAM
-uniques</strong>.</p>
-<p>Quelques remarques sur les copies :</p>
-<ul>
-<li>le tas contient plusieurs copies des mêmes CAM (anneaux/caches) ;</li>
-<li>trois copies « corrompues » au voisinage des rotations avaient
-  <code>exteriorLights = 0x00</code> et une longitude incohérente ; on garde la copie non
-  nulle, cohérente avec la trajectoire ;</li>
-<li>il manque quelques CAM au tout début de la fenêtre du pseudonyme initial
-  (slotsécrasés/perdus), mais le message est répété et donc entièrement
-  récupérable.</li>
-</ul>
-<h2 id="lire-le-canal-cache-dans-exteriorlights">Lire le canal caché dans <code>exteriorLights</code></h2>
-<p>Les valeurs <code>exteriorLights</code> du véhicule compromis sont toutes de la forme
-<code>0x8X</code> : le bit 0 (feux de croisement) est allumé, et les quatre bits de poids
-faible (<code>X</code>) varient. En prenant le demi-octet bas de chaque CAM dans l&rsquo;ordre
-chronologique et en l&rsquo;écrivant en hexadécimal, on obtient une longue chaîne de
-caractères hexadécimaux :</p>
+<p>L&rsquo;identifiant initial du journal, <code>0x79a6ad19</code>, est bien le premier de la liste ; les rotations de tickets expliquent le passage aux six autres. Il faut ensuite remettre les messages dans l&rsquo;ordre chronologique : <code>generationDeltaTime</code> est un compteur de millisecondes modulo 65536, il boucle donc et ne peut pas être trié naïvement par valeur croissante. En partant de <code>generationDeltaTime = 35954</code> (début du pseudonyme initial) et en calculant l&rsquo;écart modulo 65536, on reconstitue une trajectoire continue, avec des latitudes et longitudes qui avancent d&rsquo;environ 1,5 mètre tous les 100 ms. Au total, cela donne <strong>647 CAM uniques</strong>.</p>
+<p>Le tas contient plusieurs copies des mêmes messages, à cause des anneaux et des caches. Trois copies situées au voisinage des rotations de ticket étaient corrompues (<code>exteriorLights = 0x00</code> et longitude incohérente) ; on garde la copie non nulle et cohérente avec la trajectoire. Il manque aussi quelques CAM tout au début de la fenêtre du pseudonyme initial, écrasés ou perdus dans le ring, mais le message étant émis en boucle, cela ne gêne pas la récupération.</p>
+<h2 id="le-canal-cache-dans-exteriorlights">Le canal caché dans exteriorLights</h2>
+<p>Toutes les valeurs <code>exteriorLights</code> du véhicule compromis sont de la forme <code>0x8X</code> : le bit 0 (feux de croisement) reste allumé, tandis que les quatre bits de poids faible varient. En prenant le demi-octet bas de chaque CAM dans l&rsquo;ordre chronologique et en l&rsquo;écrivant en hexadécimal, on obtient :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">hex_stream</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">format</span><span class="p">(</span><span class="n">lights</span> <span class="o">&amp;</span> <span class="mh">0x0F</span><span class="p">,</span> <span class="s2">&quot;x&quot;</span><span class="p">)</span> <span class="k">for</span> <span class="n">lights</span> <span class="ow">in</span> <span class="n">ordered_lights</span><span class="p">)</span></code></pre></div>
-<p>En regroupant les caractères deux par deux et en décodant chaque paire comme un
-octet hexadécimal (<code>bytes.fromhex</code>), on lit de l&rsquo;ASCII ! Par exemple, un extrait
-du flux donne :</p>
+<p>En regroupant ces caractères hexadécimaux deux par deux et en décodant chaque paire comme un octet, on tombe directement sur de l&rsquo;ASCII :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>73 68 65 6c 6c 6d 61 74 65 73 7b 67 72 34 6e 64 5f ...
  s  h  e  l  l  m  a  t  e  s  {  g  r  4  n  d  _  ...</code></pre></div>
 <p>Le message complet est :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{gr4nd_th3ft_4ut0_thr0ugh_th3_3xt3r10r_l1ghts_R3SP3CT+}</code></pre></div>
-<p>Il est répété en boucle toutes les <strong>142 CAM</strong> : 130 CAM pour les 65 caractères
-du flag (2 CAM = 1 caractère ASCII car chaque CAM porte un chiffre hexadécimal)
-suivi de 12 CAM codant 6 octets binaires <code>9c be aa 55 01 41</code>, qui servent de
-séparateur/marqueur. Sur les 647 CAM ordonnés, on retrouve <strong>trois copies
-complètes</strong> du flag aux indices 118, 260 et 402, identiques, plus des copies
-partielles au début/à la fin (à cause de la fenêtre circulaire du ring).</p>
-<p>Le script <code>solve.py</code> affiche :</p>
+<p>Il est répété en boucle toutes les <strong>142 CAM</strong> : 130 CAM pour les 65 caractères du flag (chaque CAM porte un chiffre hexadécimal, donc deux CAM pour un caractère ASCII), suivis de 12 CAM qui encodent six octets binaires <code>9c be aa 55 01 41</code> servant de séparateur. Sur les 647 CAM ordonnés, on retrouve trois copies complètes du flag aux indices 118, 260 et 402, identiques, plus des copies partielles au début et à la fin à cause de la fenêtre circulaire du ring.</p>
+<h2 id="le-script-de-resolution">Le script de résolution</h2>
+<p>Le fichier <code>challenges/forensics/grand-theft-auto-viix/solve.py</code> télécharge les fichiers ASN.1 s&rsquo;ils ne sont pas déjà dans le dossier <code>asn1/</code>, scanne le core, déduplique et ordonne les CAM, puis reconstruit le flux hexadécimal et extrait le flag :</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Solveur Grand Theft Auto VIIX (forensics, id 84).</span>
+
+<span class="sd">Décode les CAM UPER (EN 302 637-2 v1.4.1 / TS 102 894-2 v1.3.1) présents</span>
+<span class="sd">dans le core dump, isole les 7 pseudonymes du véhicule compromis et lit le</span>
+<span class="sd">canal caché dans exteriorLights (lowFrequencyContainer).</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">collections</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zlib</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">asn1tools</span>
+<span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="s2">&quot;pip install asn1tools&quot;</span><span class="p">)</span>
+
+<span class="n">HERE</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span>
+<span class="n">CORE</span> <span class="o">=</span> <span class="n">HERE</span> <span class="o">/</span> <span class="s2">&quot;v2x-client.core&quot;</span>
+<span class="n">ASN_DIR</span> <span class="o">=</span> <span class="n">HERE</span> <span class="o">/</span> <span class="s2">&quot;asn1&quot;</span>
+<span class="n">ASN_FILES</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;EN302637-2v141-CAM.asn&quot;</span><span class="p">,</span> <span class="s2">&quot;TS102894-2v131-CDD.asn&quot;</span><span class="p">]</span>
+<span class="n">BASE_URL</span> <span class="o">=</span> <span class="s2">&quot;https://raw.githubusercontent.com/riebl/vanetza/master/asn1/&quot;</span>
+
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">ASN_FILES</span><span class="p">:</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">ASN_DIR</span> <span class="o">/</span> <span class="n">name</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">p</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="n">ASN_DIR</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] téléchargement </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlretrieve</span><span class="p">(</span><span class="n">BASE_URL</span> <span class="o">+</span> <span class="n">name</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
+
+<span class="n">spec</span> <span class="o">=</span> <span class="n">asn1tools</span><span class="o">.</span><span class="n">compile_files</span><span class="p">([</span><span class="nb">str</span><span class="p">(</span><span class="n">ASN_DIR</span> <span class="o">/</span> <span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">ASN_FILES</span><span class="p">],</span> <span class="s2">&quot;uper&quot;</span><span class="p">)</span>
+<span class="n">core</span> <span class="o">=</span> <span class="n">CORE</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+
+<span class="c1"># Segments PT_LOAD du core.</span>
+<span class="n">e_phoff</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;Q&quot;</span><span class="p">,</span> <span class="n">core</span><span class="p">,</span> <span class="mi">32</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">e_phentsize</span><span class="p">,</span> <span class="n">e_phnum</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;HH&quot;</span><span class="p">,</span> <span class="n">core</span><span class="p">,</span> <span class="mi">54</span><span class="p">)</span>
+<span class="n">segments</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">e_phnum</span><span class="p">):</span>
+    <span class="n">off</span> <span class="o">=</span> <span class="n">e_phoff</span> <span class="o">+</span> <span class="n">i</span> <span class="o">*</span> <span class="n">e_phentsize</span>
+    <span class="n">p_type</span><span class="p">,</span> <span class="n">p_flags</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;II&quot;</span><span class="p">,</span> <span class="n">core</span><span class="p">,</span> <span class="n">off</span><span class="p">)</span>
+    <span class="n">p_offset</span><span class="p">,</span> <span class="n">p_vaddr</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">p_filesz</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;QQQQQQ&quot;</span><span class="p">,</span> <span class="n">core</span><span class="p">,</span> <span class="n">off</span> <span class="o">+</span> <span class="mi">8</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">p_type</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">segments</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">p_vaddr</span><span class="p">,</span> <span class="n">core</span><span class="p">[</span><span class="n">p_offset</span><span class="p">:</span><span class="n">p_offset</span> <span class="o">+</span> <span class="n">p_filesz</span><span class="p">]))</span>
+
+<span class="c1"># Scan des CAM : en-tête ITS PDU 02 02 (protocolVersion=2, messageID=cam(2)).</span>
+<span class="n">cams</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">vaddr</span><span class="p">,</span> <span class="n">seg</span> <span class="ow">in</span> <span class="n">segments</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">finditer</span><span class="p">(</span><span class="sa">rb</span><span class="s2">&quot;\x02\x02&quot;</span><span class="p">,</span> <span class="n">seg</span><span class="p">):</span>
+        <span class="n">off</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">v</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">&quot;CAM&quot;</span><span class="p">,</span> <span class="n">seg</span><span class="p">[</span><span class="n">off</span><span class="p">:</span><span class="n">off</span> <span class="o">+</span> <span class="mi">400</span><span class="p">])</span>
+            <span class="n">cp</span> <span class="o">=</span> <span class="n">v</span><span class="p">[</span><span class="s2">&quot;cam&quot;</span><span class="p">][</span><span class="s2">&quot;camParameters&quot;</span><span class="p">]</span>
+            <span class="n">lfc</span> <span class="o">=</span> <span class="n">cp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;lowFrequencyContainer&quot;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">lfc</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">lfc</span> <span class="o">=</span> <span class="n">lfc</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+            <span class="n">lights</span> <span class="o">=</span> <span class="n">lfc</span><span class="p">[</span><span class="s2">&quot;exteriorLights&quot;</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">rp</span> <span class="o">=</span> <span class="n">cp</span><span class="p">[</span><span class="s2">&quot;basicContainer&quot;</span><span class="p">][</span><span class="s2">&quot;referencePosition&quot;</span><span class="p">]</span>
+            <span class="n">cams</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="p">{</span>
+                    <span class="s2">&quot;seg&quot;</span><span class="p">:</span> <span class="n">vaddr</span><span class="p">,</span>
+                    <span class="s2">&quot;off&quot;</span><span class="p">:</span> <span class="n">off</span><span class="p">,</span>
+                    <span class="s2">&quot;sid&quot;</span><span class="p">:</span> <span class="n">v</span><span class="p">[</span><span class="s2">&quot;header&quot;</span><span class="p">][</span><span class="s2">&quot;stationID&quot;</span><span class="p">],</span>
+                    <span class="s2">&quot;gen&quot;</span><span class="p">:</span> <span class="n">v</span><span class="p">[</span><span class="s2">&quot;cam&quot;</span><span class="p">][</span><span class="s2">&quot;generationDeltaTime&quot;</span><span class="p">],</span>
+                    <span class="s2">&quot;station_type&quot;</span><span class="p">:</span> <span class="n">cp</span><span class="p">[</span><span class="s2">&quot;basicContainer&quot;</span><span class="p">][</span><span class="s2">&quot;stationType&quot;</span><span class="p">],</span>
+                    <span class="s2">&quot;lights&quot;</span><span class="p">:</span> <span class="n">lights</span><span class="p">,</span>
+                    <span class="s2">&quot;lat&quot;</span><span class="p">:</span> <span class="n">rp</span><span class="p">[</span><span class="s2">&quot;latitude&quot;</span><span class="p">],</span>
+                    <span class="s2">&quot;lon&quot;</span><span class="p">:</span> <span class="n">rp</span><span class="p">[</span><span class="s2">&quot;longitude&quot;</span><span class="p">],</span>
+                <span class="p">}</span>
+            <span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">continue</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">cams</span><span class="p">)</span><span class="si">}</span><span class="s2"> CAM décodés dans les segments du core&quot;</span><span class="p">)</span>
+
+<span class="c1"># Le véhicule compromis est celui dont les feux varient (0x80..0x8f).</span>
+<span class="c1"># Les autres stations (RSU/voisins) ont exteriorLights == 0x80 en permanence.</span>
+<span class="n">by_sid</span> <span class="o">=</span> <span class="n">collections</span><span class="o">.</span><span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cams</span><span class="p">:</span>
+    <span class="n">by_sid</span><span class="p">[</span><span class="n">c</span><span class="p">[</span><span class="s2">&quot;sid&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+<span class="n">own_sids</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">sid</span><span class="p">,</span> <span class="n">lst</span> <span class="ow">in</span> <span class="n">by_sid</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">distinct</span> <span class="o">=</span> <span class="p">{</span><span class="n">c</span><span class="p">[</span><span class="s2">&quot;lights&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">lst</span><span class="p">}</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">distinct</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">4</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="s2">&quot;lights&quot;</span><span class="p">]</span> <span class="o">&amp;</span> <span class="mh">0x0F</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">lst</span><span class="p">):</span>
+        <span class="n">own_sids</span><span class="p">[</span><span class="n">sid</span><span class="p">]</span> <span class="o">=</span> <span class="n">lst</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] pseudonymes du véhicule (rotation de tickets) : </span><span class="si">{</span><span class="p">[</span><span class="nb">hex</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="nb">sorted</span><span class="p">(</span><span class="n">own_sids</span><span class="p">)]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># Déduplication (le heap contient des copies ring/cache). Quelques copies</span>
+<span class="c1"># corrompues ont exteriorLights=0x00 ; on garde la version non nulle.</span>
+<span class="n">chosen</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">sid</span><span class="p">,</span> <span class="n">lst</span> <span class="ow">in</span> <span class="n">own_sids</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">grouped</span> <span class="o">=</span> <span class="n">collections</span><span class="o">.</span><span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">lst</span><span class="p">:</span>
+        <span class="n">grouped</span><span class="p">[(</span><span class="n">sid</span><span class="p">,</span> <span class="n">c</span><span class="p">[</span><span class="s2">&quot;gen&quot;</span><span class="p">])]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">copies</span> <span class="ow">in</span> <span class="n">grouped</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">nz</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">copies</span> <span class="k">if</span> <span class="n">c</span><span class="p">[</span><span class="s2">&quot;lights&quot;</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">]</span>
+        <span class="n">chosen</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">nz</span> <span class="ow">or</span> <span class="n">copies</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="c1"># L&#39;identifiant de station initial du log est 2040966425 = 0x79a6ad19.</span>
+<span class="n">initial_sid</span> <span class="o">=</span> <span class="mi">2040966425</span>
+<span class="n">start_gen</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="s2">&quot;gen&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="p">(</span><span class="n">sid</span><span class="p">,</span> <span class="n">g</span><span class="p">),</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">chosen</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">sid</span> <span class="o">==</span> <span class="n">initial_sid</span><span class="p">)</span>
+<span class="n">seq</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="p">(</span><span class="n">sid</span><span class="p">,</span> <span class="n">gen</span><span class="p">),</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">chosen</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="p">(</span><span class="n">gen</span> <span class="o">-</span> <span class="n">start_gen</span><span class="p">)</span> <span class="o">%</span> <span class="mi">65536</span>
+    <span class="n">seq</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">t</span><span class="p">,</span> <span class="n">sid</span><span class="p">,</span> <span class="n">gen</span><span class="p">,</span> <span class="n">c</span><span class="p">[</span><span class="s2">&quot;lights&quot;</span><span class="p">]))</span>
+<span class="n">seq</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">seq</span><span class="p">)</span><span class="si">}</span><span class="s2"> CAM uniques ordonnés à partir de generationDeltaTime=</span><span class="si">{</span><span class="n">start_gen</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># Les 4 bits bas de exteriorLights sont des chiffres hexadécimaux (ASCII hex).</span>
+<span class="n">hex_stream</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">format</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">&amp;</span> <span class="mh">0x0F</span><span class="p">,</span> <span class="s2">&quot;x&quot;</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">seq</span><span class="p">)</span>
+<span class="n">cyc</span> <span class="o">=</span> <span class="n">hex_stream</span> <span class="o">+</span> <span class="n">hex_stream</span>
+<span class="n">pat</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;shellmates{&quot;</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span>
+<span class="n">starts</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">hex_stream</span><span class="p">))</span> <span class="k">if</span> <span class="n">cyc</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">pat</span><span class="p">,</span> <span class="n">i</span><span class="p">)]</span>
+<span class="n">flags</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">st</span> <span class="ow">in</span> <span class="n">starts</span><span class="p">:</span>
+    <span class="n">seg</span> <span class="o">=</span> <span class="n">cyc</span><span class="p">[</span><span class="n">st</span><span class="p">:</span><span class="n">st</span> <span class="o">+</span> <span class="mi">300</span><span class="p">]</span>
+    <span class="n">q</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">j</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">seg</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">200</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span> <span class="k">if</span> <span class="n">seg</span><span class="p">[</span><span class="n">j</span><span class="p">:</span><span class="n">j</span> <span class="o">+</span> <span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;7d&quot;</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">q</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">continue</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">seg</span><span class="p">[:</span><span class="n">q</span> <span class="o">+</span> <span class="mi">2</span><span class="p">])</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">&quot;ascii&quot;</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+        <span class="k">continue</span>
+    <span class="k">if</span> <span class="n">msg</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">flags</span><span class="p">:</span>
+        <span class="n">flags</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] copie complète @ index </span><span class="si">{</span><span class="n">st</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">msg</span><span class="si">}</span><span class="s2"> (séparateur suivant: </span><span class="si">{</span><span class="n">seg</span><span class="p">[</span><span class="n">q</span><span class="o">+</span><span class="mi">2</span><span class="p">:</span><span class="n">q</span><span class="o">+</span><span class="mi">14</span><span class="p">]</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">flags</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="n">flags</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;FLAG:&quot;</span><span class="p">,</span> <span class="n">flags</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span></code></pre></div>
+<p>Son exécution donne :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[*] 809 CAM décodés dans les segments du core
 [*] pseudonymes du véhicule (rotation de tickets) :
     [&#39;0x3ca0024c&#39;, &#39;0x3e3ceb2e&#39;, &#39;0x3fd1259e&#39;, &#39;0x48010d4d&#39;,
@@ -331,43 +376,278 @@ partielles au début/à la fin (à cause de la fenêtre circulaire du ring).</p>
 [+] copie complète @ index 260: shellmates{gr4nd_th3ft_4ut0_thr0ugh_th3_3xt3r10r_l1ghts_R3SP3CT+} (séparateur suivant: 9cbeaa550141)
 [+] copie complète @ index 402: shellmates{gr4nd_th3ft_4ut0_thr0ugh_th3_3xt3r10r_l1ghts_R3SP3CT+} (séparateur suivant: 9cbeaa550141)
 FLAG: shellmates{gr4nd_th3ft_4ut0_thr0ugh_th3_3xt3r10r_l1ghts_R3SP3CT+}</code></pre></div>
-<p>Remarque sur le <code>+</code> : le flux contient bien <code>... 52 33 53 50 33 43 54 2b 7d</code>
-(<code>R3SP3CT+}</code>) suivi du séparateur <code>9cbeaa550141</code>. Le <code>+</code> (<code>0x2b</code>) est donc à
-l&rsquo;intérieur du flag, avant l&rsquo;accolade fermante.</p>
-<h2 id="flag">Flag</h2>
+<p>Petit détail qui peut surprendre dans le flag : le <code>+</code> final avant l&rsquo;accolade. Le flux contient bien <code>... 52 33 53 50 33 43 54 2b 7d</code> (<code>R3SP3CT+}</code>), immédiatement suivi du séparateur <code>9cbeaa550141</code>. Le <code>+</code> (<code>0x2b</code>) fait donc partie intégrante du flag, il n&rsquo;est pas collé par l&rsquo;affichage.</p>
+<h2 id="le-flag">Le flag</h2>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{gr4nd_th3ft_4ut0_thr0ugh_th3_3xt3r10r_l1ghts_R3SP3CT+}</code></pre></div>
-<h2 id="pourquoi-ca-marche">Pourquoi ça marche</h2>
-<ul>
-<li>Le profil <code>aux-telemetry</code> chargé au démarrage (puis supprimé) détourne le
-  champ <code>lowFrequencyContainer.exteriorLights</code> du CAM. Au lieu de refléter
-  seulement l&rsquo;état des lampes, ses 4 bits bas encodent un chiffre hexadécimal
-  par CAM.</li>
-<li>Deux CAM consécutifs (100 ms chacun) portent les deux chiffres hexadécimaux
-  d&rsquo;un caractère ASCII. Le message est émis en boucle, avec un séparateur
-  binaire de 6 octets (<code>9cbeaa550141</code>) tous les 142 CAM.</li>
-<li>La détection de miscomportement V2X a remarqué les changements anormaux des
-  feux ; le dump mémoire du client contient l&rsquo;anneau des CAM transmis
-  (<code>tx-ring</code>), donc tout le flux caché, même après disparition du profil.</li>
-<li>Les autres stations ont un <code>exteriorLights</code> fixe à <code>0x80</code>, ce qui permet de
-  distinguer le véhicule compromis et ses 7 pseudonymes.</li>
-</ul>
-<h2 id="lecons-et-pieges-de-debutant">Leçons et pièges de débutant</h2>
-<ul>
-<li>Penser à <strong>décoder les protocoles</strong> (ASN.1 UPER) plutôt que de chercher des
-  chaînes en clair dans le core : le flag n&rsquo;apparaît jamais tel quel.</li>
-<li><code>generationDeltaTime</code> est un compteur de millisecondes modulo 65536 : il faut
-  ordonner cycliquement les messages, pas simplement par valeur croissante.</li>
-<li>Un même véhicule change d&rsquo;identifiant de station à chaque rotation de ticket :
-  ne pas traiter chaque <code>stationID</code> comme un véhicule différent.</li>
-<li>Le dump contient des copies multiples et quelques copies corrompues ; il faut
-  dédupliquer et vérifier la cohérence (position, vitesse) avant de lire le
-  canal.</li>
-<li>Un champ BIT STRING comme <code>exteriorLights</code> peut cacher un canal covert : les
-  4 bits bas sont ici des chiffres hexadécimaux, et il faut les regrouper deux
-  par deux pour obtenir de l&rsquo;ASCII.</li>
-<li>Script de résolution sauvegardé : <code>challenges/forensics/grand-theft-auto-viix/solve.py</code>
-  (les fichiers ASN.1 sont dans <code>challenges/forensics/grand-theft-auto-viix/asn1/</code>).</li>
-</ul>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
+<p>We are given two files: <code>v2x-client.core</code>, a Linux x86-64 core dump of the <code>/opt/mta/bin/v2x-client</code> process, and <code>v2x-client.log</code>, the client&rsquo;s log. The challenge says a V2X misbehaviour detection system flagged unusual lamp behaviour on one of the vehicles on the network. That vehicle is suspected of being compromised and leaking data, and we need to find out what is being leaked. The executable is not provided, nor are its symbols, and we are told that other stations were transmitting on the network at the same time.</p>
+<p>The challenge title and the mention of <strong>lamps</strong> (<code>exteriorLights</code> in V2X terminology) are the first big hints: a CAM (<em>Cooperative Awareness Message</em>) carries a low-frequency container that describes, among other things, the vehicle&rsquo;s exterior light status. That is a perfect place to hide a covert channel.</p>
+<h2 id="en-what-the-log-lets-slip">What the log lets slip</h2>
+<p><code>v2x-client.log</code> is 1226 lines long. It shows <code>v2x-client 4.2.1 (vanetza 12eb84d)</code> starting up, the <code>uper</code> codec with the <code>EN302637-2v141-CAM</code> and <code>TS102894-2v131-CDD</code> modules, and the loading of <code>7 tickets</code>. A little further on, the client attaches <code>aux-telemetry 0.4.1</code> with profile 1 on channel <code>aux0</code>, opens <code>/opt/mta/etc/aux.d/profile.bin</code>, then deletes the source. That auxiliary module and the immediate removal of its file already smell like tampering.</p>
+<p>The rest of the log is very repetitive: 1212 <code>received packet from &lt;MAC&gt; (&lt;n&gt; bytes)</code> lines coming from five neighbouring MAC addresses (<code>02:1a:9c:40:11:20</code> through <code>...:24</code>), interspersed with six ticket rotations (<code>authorisation ticket rotated (pool index 1..6), station ID reassigned by pseudonym manager</code>). The packet payloads do not appear in the log, but we do get the context: seven pseudonyms for the vehicle, a CAM module, and an auxiliary profile injected and then removed.</p>
+<h2 id="en-digging-into-the-core-dump">Digging into the core dump</h2>
+<p><code>readelf -n</code> on <code>v2x-client.core</code> lists the loaded modules, including the two vanetza modules already seen, as well as the memory segments. The process heap is the segment at virtual address <code>0x55f3b5716000</code>, with size <code>0x52000</code>. Searching the dump for strings turns up log lines and, more importantly, the arguments passed to the client:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>--tx-ring 640
+--decoded-retain 6
+--rx-cache 96
+--aux-profile /opt/mta/etc/aux.d/profile.bin
+--station-id 2040966425</code></pre></div>
+<p><code>2040966425</code> is <code>0x79a6ad19</code> in hexadecimal: that is the vehicle&rsquo;s initial station ID. The <code>--tx-ring 640</code> and <code>--rx-cache 96</code> options are good news: the heap contains rings of retained CAM frames, including the ones transmitted before the auxiliary profile was removed.</p>
+<h2 id="en-rebuilding-the-cam-messages-in-uper">Rebuilding the CAM messages in UPER</h2>
+<p>CAM messages are encoded in <strong>UPER</strong> (<em>Unaligned Packed Encoding Rules</em>, ASN.1). The log conveniently tells us which two specification files to use: <code>EN302637-2v141-CAM</code> (ETSI EN 302 637-2 v1.4.1) and <code>TS102894-2v131-CDD</code> (ETSI TS 102 894-2 v1.3.1). We can fetch them, for instance from the Vanetza repository, then compile them with <code>asn1tools</code>:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>pip<span class="w"> </span>install<span class="w"> </span>asn1tools
+python3<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;&#39;PY&#39;</span>
+<span class="s">import asn1tools</span>
+<span class="s">spec = asn1tools.compile_files(</span>
+<span class="s">    [&quot;EN302637-2v141-CAM.asn&quot;, &quot;TS102894-2v131-CDD.asn&quot;], &quot;uper&quot;</span>
+<span class="s">)</span>
+<span class="s">PY</span></code></pre></div>
+<p>The ITS PDU header of a CAM is straightforward: <code>protocolVersion = 2</code> on one byte, <code>messageID = 2</code> (cam) on one byte, then <code>stationID</code> on four big-endian bytes. So we can scan the core segments for the <code>02 02</code> pattern and try to decode each hit as a <code>CAM</code>. The script decodes <strong>809</strong> of them in total, the vast majority in the heap. Here is what a decoded message looks like:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span>
+ <span class="s1">&#39;header&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;protocolVersion&#39;</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s1">&#39;messageID&#39;</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s1">&#39;stationID&#39;</span><span class="p">:</span> <span class="mi">2040966425</span><span class="p">},</span>
+ <span class="s1">&#39;cam&#39;</span><span class="p">:</span> <span class="p">{</span>
+   <span class="s1">&#39;generationDeltaTime&#39;</span><span class="p">:</span> <span class="mi">44357</span><span class="p">,</span>
+   <span class="s1">&#39;camParameters&#39;</span><span class="p">:</span> <span class="p">{</span>
+     <span class="s1">&#39;basicContainer&#39;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s1">&#39;stationType&#39;</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span>
+        <span class="s1">&#39;referencePosition&#39;</span><span class="p">:</span> <span class="p">{</span>
+           <span class="s1">&#39;latitude&#39;</span><span class="p">:</span> <span class="mi">531083063</span><span class="p">,</span> <span class="s1">&#39;longitude&#39;</span><span class="p">:</span> <span class="mi">87290836</span><span class="p">,</span> <span class="o">...</span>
+        <span class="p">}</span>
+     <span class="p">},</span>
+     <span class="s1">&#39;highFrequencyContainer&#39;</span><span class="p">:</span> <span class="p">(</span><span class="s1">&#39;basicVehicleContainerHighFrequency&#39;</span><span class="p">,</span> <span class="p">{</span><span class="o">...</span><span class="p">}),</span>
+     <span class="s1">&#39;lowFrequencyContainer&#39;</span><span class="p">:</span> <span class="p">(</span>
+        <span class="s1">&#39;basicVehicleContainerLowFrequency&#39;</span><span class="p">,</span>
+        <span class="p">{</span>
+          <span class="s1">&#39;vehicleRole&#39;</span><span class="p">:</span> <span class="s1">&#39;default&#39;</span><span class="p">,</span>
+          <span class="s1">&#39;exteriorLights&#39;</span><span class="p">:</span> <span class="p">(</span><span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x83</span><span class="s1">&#39;</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span>
+          <span class="s1">&#39;pathHistory&#39;</span><span class="p">:</span> <span class="p">[</span><span class="o">...</span><span class="p">]</span>
+        <span class="p">}</span>
+     <span class="p">)</span>
+   <span class="p">}</span>
+ <span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>The field we care about is defined as follows in the CDD dictionary:</p>
+<div class="code-block" data-lang="asn1"><div class="code-head"><span class="code-lang">asn1</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n n-Type">BasicVehicleContainerLowFrequency</span><span class="w"> </span><span class="o">::=</span><span class="w"> </span><span class="kd">SEQUENCE</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nv">vehicleRole</span><span class="w">      </span><span class="n n-Type">VehicleRole</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">exteriorLights</span><span class="w">   </span><span class="n n-Type">ExteriorLights</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">pathHistory</span><span class="w">      </span><span class="n n-Type">PathHistory</span>
+<span class="p">}</span>
+<span class="n n-Type">ExteriorLights</span><span class="w"> </span><span class="o">::=</span><span class="w"> </span><span class="kt">BIT STRING</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nv">lowBeamHeadlightsOn</span><span class="w">      </span><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
+<span class="w">    </span><span class="nv">highBeamHeadlightsOn</span><span class="w">     </span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
+<span class="w">    </span><span class="nv">leftTurnSignalOn</span><span class="w">         </span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
+<span class="w">    </span><span class="nv">rightTurnSignalOn</span><span class="w">        </span><span class="p">(</span><span class="mi">3</span><span class="p">),</span>
+<span class="w">    </span><span class="nv">daytimeRunningLightsOn</span><span class="w">   </span><span class="p">(</span><span class="mi">4</span><span class="p">),</span>
+<span class="w">    </span><span class="nv">reverseLightOn</span><span class="w">           </span><span class="p">(</span><span class="mi">5</span><span class="p">),</span>
+<span class="w">    </span><span class="nv">fogLightOn</span><span class="w">               </span><span class="p">(</span><span class="mi">6</span><span class="p">),</span>
+<span class="w">    </span><span class="nv">parkingLightsOn</span><span class="w">          </span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+<span class="p">}</span><span class="w"> </span><span class="p">(</span><span class="kd">SIZE</span><span class="p">(</span><span class="mi">8</span><span class="p">))</span></code></pre></div>
+<h2 id="en-seven-pseudonyms-for-a-single-vehicle">Seven pseudonyms for a single vehicle</h2>
+<p>Grouping the decoded CAMs by <code>stationID</code> reveals two very distinct populations. On one side, five stations have an <code>exteriorLights</code> value of <strong>always <code>0x80</code></strong> and only emitted 10 to 26 CAMs each: those are the other stations on the network, with a fixed light state. On the other side, seven station IDs carry far more messages and their <code>exteriorLights</code> vary between <code>0x80</code> and <code>0x8f</code>. Those are the <strong>seven pseudonyms</strong> of the compromised vehicle, one per authorisation ticket.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>stationID</th>
+<th style="text-align: right;">generation range</th>
+<th style="text-align: right;">unique CAMs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x79a6ad19</code></td>
+<td style="text-align: right;">35954 → 44457</td>
+<td style="text-align: right;">77</td>
+</tr>
+<tr>
+<td><code>0x61784f50</code></td>
+<td style="text-align: right;">44557 → 55461</td>
+<td style="text-align: right;">110</td>
+</tr>
+<tr>
+<td><code>0x48010d4d</code></td>
+<td style="text-align: right;">55561 → 65464 then 28 → 928</td>
+<td style="text-align: right;">110</td>
+</tr>
+<tr>
+<td><code>0x3e3ceb2e</code></td>
+<td style="text-align: right;">1028 → 11932</td>
+<td style="text-align: right;">110</td>
+</tr>
+<tr>
+<td><code>0x3ca0024c</code></td>
+<td style="text-align: right;">12032 → 22935</td>
+<td style="text-align: right;">110</td>
+</tr>
+<tr>
+<td><code>0x3fd1259e</code></td>
+<td style="text-align: right;">23035 → 33939</td>
+<td style="text-align: right;">110</td>
+</tr>
+<tr>
+<td><code>0x505670eb</code></td>
+<td style="text-align: right;">34039 → 35939</td>
+<td style="text-align: right;">20</td>
+</tr>
+</tbody>
+</table></div>
+<p>The initial ID from the log, <code>0x79a6ad19</code>, is indeed the first in the list; the ticket rotations explain the switch to the six others. Next we need to put the messages back in chronological order: <code>generationDeltaTime</code> is a millisecond counter modulo 65536, so it wraps and cannot simply be sorted by increasing value. Starting from <code>generationDeltaTime = 35954</code> (the beginning of the initial pseudonym) and computing the offset modulo 65536, we reconstruct a continuous trajectory, with latitude and longitude advancing by roughly 1.5 metres every 100 ms. All in all, that gives <strong>647 unique CAMs</strong>.</p>
+<p>The heap holds several copies of the same messages because of the rings and caches. Three copies near the ticket rotations were corrupted (<code>exteriorLights = 0x00</code> and an inconsistent longitude); we keep the non-zero copy consistent with the trajectory. A few CAMs are also missing right at the start of the initial pseudonym&rsquo;s window, overwritten or lost in the ring, but since the message is sent in a loop, it does not hinder recovery.</p>
+<h2 id="en-the-hidden-channel-in-exteriorlights">The hidden channel in exteriorLights</h2>
+<p>Every <code>exteriorLights</code> value of the compromised vehicle has the form <code>0x8X</code>: bit 0 (low beam headlights) stays on, while the four low-order bits vary. Taking the low nibble of each CAM in chronological order and formatting it as hex yields:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">hex_stream</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">format</span><span class="p">(</span><span class="n">lights</span> <span class="o">&amp;</span> <span class="mh">0x0F</span><span class="p">,</span> <span class="s2">&quot;x&quot;</span><span class="p">)</span> <span class="k">for</span> <span class="n">lights</span> <span class="ow">in</span> <span class="n">ordered_lights</span><span class="p">)</span></code></pre></div>
+<p>Grouping these hex characters two by two and decoding each pair as a byte lands us straight on ASCII:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>73 68 65 6c 6c 6d 61 74 65 73 7b 67 72 34 6e 64 5f ...
+ s  h  e  l  l  m  a  t  e  s  {  g  r  4  n  d  _  ...</code></pre></div>
+<p>The full message is:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{gr4nd_th3ft_4ut0_thr0ugh_th3_3xt3r10r_l1ghts_R3SP3CT+}</code></pre></div>
+<p>It repeats in a loop every <strong>142 CAMs</strong>: 130 CAMs for the flag&rsquo;s 65 characters (each CAM carries one hex digit, so two CAMs per ASCII character), followed by 12 CAMs encoding six binary bytes <code>9c be aa 55 01 41</code> that act as a separator. Across the 647 ordered CAMs, we find three complete, identical copies of the flag at indices 118, 260 and 402, plus partial copies at the start and end because of the ring&rsquo;s circular window.</p>
+<h2 id="en-the-solution-script">The solution script</h2>
+<p>The file <code>challenges/forensics/grand-theft-auto-viix/solve.py</code> downloads the ASN.1 files if they are not already in the <code>asn1/</code> folder, scans the core, deduplicates and orders the CAMs, then rebuilds the hex stream and extracts the flag:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Solveur Grand Theft Auto VIIX (forensics, id 84).</span>
+
+<span class="sd">Décode les CAM UPER (EN 302 637-2 v1.4.1 / TS 102 894-2 v1.3.1) présents</span>
+<span class="sd">dans le core dump, isole les 7 pseudonymes du véhicule compromis et lit le</span>
+<span class="sd">canal caché dans exteriorLights (lowFrequencyContainer).</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">collections</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zlib</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">asn1tools</span>
+<span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="s2">&quot;pip install asn1tools&quot;</span><span class="p">)</span>
+
+<span class="n">HERE</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span>
+<span class="n">CORE</span> <span class="o">=</span> <span class="n">HERE</span> <span class="o">/</span> <span class="s2">&quot;v2x-client.core&quot;</span>
+<span class="n">ASN_DIR</span> <span class="o">=</span> <span class="n">HERE</span> <span class="o">/</span> <span class="s2">&quot;asn1&quot;</span>
+<span class="n">ASN_FILES</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;EN302637-2v141-CAM.asn&quot;</span><span class="p">,</span> <span class="s2">&quot;TS102894-2v131-CDD.asn&quot;</span><span class="p">]</span>
+<span class="n">BASE_URL</span> <span class="o">=</span> <span class="s2">&quot;https://raw.githubusercontent.com/riebl/vanetza/master/asn1/&quot;</span>
+
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">ASN_FILES</span><span class="p">:</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">ASN_DIR</span> <span class="o">/</span> <span class="n">name</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">p</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="n">ASN_DIR</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] téléchargement </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlretrieve</span><span class="p">(</span><span class="n">BASE_URL</span> <span class="o">+</span> <span class="n">name</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
+
+<span class="n">spec</span> <span class="o">=</span> <span class="n">asn1tools</span><span class="o">.</span><span class="n">compile_files</span><span class="p">([</span><span class="nb">str</span><span class="p">(</span><span class="n">ASN_DIR</span> <span class="o">/</span> <span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">ASN_FILES</span><span class="p">],</span> <span class="s2">&quot;uper&quot;</span><span class="p">)</span>
+<span class="n">core</span> <span class="o">=</span> <span class="n">CORE</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+
+<span class="c1"># Segments PT_LOAD du core.</span>
+<span class="n">e_phoff</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;Q&quot;</span><span class="p">,</span> <span class="n">core</span><span class="p">,</span> <span class="mi">32</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">e_phentsize</span><span class="p">,</span> <span class="n">e_phnum</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;HH&quot;</span><span class="p">,</span> <span class="n">core</span><span class="p">,</span> <span class="mi">54</span><span class="p">)</span>
+<span class="n">segments</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">e_phnum</span><span class="p">):</span>
+    <span class="n">off</span> <span class="o">=</span> <span class="n">e_phoff</span> <span class="o">+</span> <span class="n">i</span> <span class="o">*</span> <span class="n">e_phentsize</span>
+    <span class="n">p_type</span><span class="p">,</span> <span class="n">p_flags</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;II&quot;</span><span class="p">,</span> <span class="n">core</span><span class="p">,</span> <span class="n">off</span><span class="p">)</span>
+    <span class="n">p_offset</span><span class="p">,</span> <span class="n">p_vaddr</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">p_filesz</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;QQQQQQ&quot;</span><span class="p">,</span> <span class="n">core</span><span class="p">,</span> <span class="n">off</span> <span class="o">+</span> <span class="mi">8</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">p_type</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">segments</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">p_vaddr</span><span class="p">,</span> <span class="n">core</span><span class="p">[</span><span class="n">p_offset</span><span class="p">:</span><span class="n">p_offset</span> <span class="o">+</span> <span class="n">p_filesz</span><span class="p">]))</span>
+
+<span class="c1"># Scan des CAM : en-tête ITS PDU 02 02 (protocolVersion=2, messageID=cam(2)).</span>
+<span class="n">cams</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">vaddr</span><span class="p">,</span> <span class="n">seg</span> <span class="ow">in</span> <span class="n">segments</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">finditer</span><span class="p">(</span><span class="sa">rb</span><span class="s2">&quot;\x02\x02&quot;</span><span class="p">,</span> <span class="n">seg</span><span class="p">):</span>
+        <span class="n">off</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">v</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">&quot;CAM&quot;</span><span class="p">,</span> <span class="n">seg</span><span class="p">[</span><span class="n">off</span><span class="p">:</span><span class="n">off</span> <span class="o">+</span> <span class="mi">400</span><span class="p">])</span>
+            <span class="n">cp</span> <span class="o">=</span> <span class="n">v</span><span class="p">[</span><span class="s2">&quot;cam&quot;</span><span class="p">][</span><span class="s2">&quot;camParameters&quot;</span><span class="p">]</span>
+            <span class="n">lfc</span> <span class="o">=</span> <span class="n">cp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;lowFrequencyContainer&quot;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">lfc</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">lfc</span> <span class="o">=</span> <span class="n">lfc</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+            <span class="n">lights</span> <span class="o">=</span> <span class="n">lfc</span><span class="p">[</span><span class="s2">&quot;exteriorLights&quot;</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">rp</span> <span class="o">=</span> <span class="n">cp</span><span class="p">[</span><span class="s2">&quot;basicContainer&quot;</span><span class="p">][</span><span class="s2">&quot;referencePosition&quot;</span><span class="p">]</span>
+            <span class="n">cams</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="p">{</span>
+                    <span class="s2">&quot;seg&quot;</span><span class="p">:</span> <span class="n">vaddr</span><span class="p">,</span>
+                    <span class="s2">&quot;off&quot;</span><span class="p">:</span> <span class="n">off</span><span class="p">,</span>
+                    <span class="s2">&quot;sid&quot;</span><span class="p">:</span> <span class="n">v</span><span class="p">[</span><span class="s2">&quot;header&quot;</span><span class="p">][</span><span class="s2">&quot;stationID&quot;</span><span class="p">],</span>
+                    <span class="s2">&quot;gen&quot;</span><span class="p">:</span> <span class="n">v</span><span class="p">[</span><span class="s2">&quot;cam&quot;</span><span class="p">][</span><span class="s2">&quot;generationDeltaTime&quot;</span><span class="p">],</span>
+                    <span class="s2">&quot;station_type&quot;</span><span class="p">:</span> <span class="n">cp</span><span class="p">[</span><span class="s2">&quot;basicContainer&quot;</span><span class="p">][</span><span class="s2">&quot;stationType&quot;</span><span class="p">],</span>
+                    <span class="s2">&quot;lights&quot;</span><span class="p">:</span> <span class="n">lights</span><span class="p">,</span>
+                    <span class="s2">&quot;lat&quot;</span><span class="p">:</span> <span class="n">rp</span><span class="p">[</span><span class="s2">&quot;latitude&quot;</span><span class="p">],</span>
+                    <span class="s2">&quot;lon&quot;</span><span class="p">:</span> <span class="n">rp</span><span class="p">[</span><span class="s2">&quot;longitude&quot;</span><span class="p">],</span>
+                <span class="p">}</span>
+            <span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">continue</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">cams</span><span class="p">)</span><span class="si">}</span><span class="s2"> CAM décodés dans les segments du core&quot;</span><span class="p">)</span>
+
+<span class="c1"># Le véhicule compromis est celui dont les feux varient (0x80..0x8f).</span>
+<span class="c1"># Les autres stations (RSU/voisins) ont exteriorLights == 0x80 en permanence.</span>
+<span class="n">by_sid</span> <span class="o">=</span> <span class="n">collections</span><span class="o">.</span><span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cams</span><span class="p">:</span>
+    <span class="n">by_sid</span><span class="p">[</span><span class="n">c</span><span class="p">[</span><span class="s2">&quot;sid&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+<span class="n">own_sids</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">sid</span><span class="p">,</span> <span class="n">lst</span> <span class="ow">in</span> <span class="n">by_sid</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">distinct</span> <span class="o">=</span> <span class="p">{</span><span class="n">c</span><span class="p">[</span><span class="s2">&quot;lights&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">lst</span><span class="p">}</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">distinct</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">4</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="s2">&quot;lights&quot;</span><span class="p">]</span> <span class="o">&amp;</span> <span class="mh">0x0F</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">lst</span><span class="p">):</span>
+        <span class="n">own_sids</span><span class="p">[</span><span class="n">sid</span><span class="p">]</span> <span class="o">=</span> <span class="n">lst</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] pseudonymes du véhicule (rotation de tickets) : </span><span class="si">{</span><span class="p">[</span><span class="nb">hex</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="nb">sorted</span><span class="p">(</span><span class="n">own_sids</span><span class="p">)]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># Déduplication (le heap contient des copies ring/cache). Quelques copies</span>
+<span class="c1"># corrompues ont exteriorLights=0x00 ; on garde la version non nulle.</span>
+<span class="n">chosen</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">sid</span><span class="p">,</span> <span class="n">lst</span> <span class="ow">in</span> <span class="n">own_sids</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">grouped</span> <span class="o">=</span> <span class="n">collections</span><span class="o">.</span><span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">lst</span><span class="p">:</span>
+        <span class="n">grouped</span><span class="p">[(</span><span class="n">sid</span><span class="p">,</span> <span class="n">c</span><span class="p">[</span><span class="s2">&quot;gen&quot;</span><span class="p">])]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">copies</span> <span class="ow">in</span> <span class="n">grouped</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">nz</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">copies</span> <span class="k">if</span> <span class="n">c</span><span class="p">[</span><span class="s2">&quot;lights&quot;</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">]</span>
+        <span class="n">chosen</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">nz</span> <span class="ow">or</span> <span class="n">copies</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="c1"># L&#39;identifiant de station initial du log est 2040966425 = 0x79a6ad19.</span>
+<span class="n">initial_sid</span> <span class="o">=</span> <span class="mi">2040966425</span>
+<span class="n">start_gen</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="s2">&quot;gen&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="p">(</span><span class="n">sid</span><span class="p">,</span> <span class="n">g</span><span class="p">),</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">chosen</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">sid</span> <span class="o">==</span> <span class="n">initial_sid</span><span class="p">)</span>
+<span class="n">seq</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="p">(</span><span class="n">sid</span><span class="p">,</span> <span class="n">gen</span><span class="p">),</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">chosen</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="p">(</span><span class="n">gen</span> <span class="o">-</span> <span class="n">start_gen</span><span class="p">)</span> <span class="o">%</span> <span class="mi">65536</span>
+    <span class="n">seq</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">t</span><span class="p">,</span> <span class="n">sid</span><span class="p">,</span> <span class="n">gen</span><span class="p">,</span> <span class="n">c</span><span class="p">[</span><span class="s2">&quot;lights&quot;</span><span class="p">]))</span>
+<span class="n">seq</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">seq</span><span class="p">)</span><span class="si">}</span><span class="s2"> CAM uniques ordonnés à partir de generationDeltaTime=</span><span class="si">{</span><span class="n">start_gen</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># Les 4 bits bas de exteriorLights sont des chiffres hexadécimaux (ASCII hex).</span>
+<span class="n">hex_stream</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">format</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">&amp;</span> <span class="mh">0x0F</span><span class="p">,</span> <span class="s2">&quot;x&quot;</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">seq</span><span class="p">)</span>
+<span class="n">cyc</span> <span class="o">=</span> <span class="n">hex_stream</span> <span class="o">+</span> <span class="n">hex_stream</span>
+<span class="n">pat</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;shellmates{&quot;</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span>
+<span class="n">starts</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">hex_stream</span><span class="p">))</span> <span class="k">if</span> <span class="n">cyc</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">pat</span><span class="p">,</span> <span class="n">i</span><span class="p">)]</span>
+<span class="n">flags</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">st</span> <span class="ow">in</span> <span class="n">starts</span><span class="p">:</span>
+    <span class="n">seg</span> <span class="o">=</span> <span class="n">cyc</span><span class="p">[</span><span class="n">st</span><span class="p">:</span><span class="n">st</span> <span class="o">+</span> <span class="mi">300</span><span class="p">]</span>
+    <span class="n">q</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">j</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">seg</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">200</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span> <span class="k">if</span> <span class="n">seg</span><span class="p">[</span><span class="n">j</span><span class="p">:</span><span class="n">j</span> <span class="o">+</span> <span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;7d&quot;</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">q</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">continue</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">seg</span><span class="p">[:</span><span class="n">q</span> <span class="o">+</span> <span class="mi">2</span><span class="p">])</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">&quot;ascii&quot;</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+        <span class="k">continue</span>
+    <span class="k">if</span> <span class="n">msg</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">flags</span><span class="p">:</span>
+        <span class="n">flags</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] copie complète @ index </span><span class="si">{</span><span class="n">st</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">msg</span><span class="si">}</span><span class="s2"> (séparateur suivant: </span><span class="si">{</span><span class="n">seg</span><span class="p">[</span><span class="n">q</span><span class="o">+</span><span class="mi">2</span><span class="p">:</span><span class="n">q</span><span class="o">+</span><span class="mi">14</span><span class="p">]</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">flags</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="n">flags</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;FLAG:&quot;</span><span class="p">,</span> <span class="n">flags</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span></code></pre></div>
+<p>Running it produces:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[*] 809 CAM décodés dans les segments du core
+[*] pseudonymes du véhicule (rotation de tickets) :
+    [&#39;0x3ca0024c&#39;, &#39;0x3e3ceb2e&#39;, &#39;0x3fd1259e&#39;, &#39;0x48010d4d&#39;,
+     &#39;0x505670eb&#39;, &#39;0x61784f50&#39;, &#39;0x79a6ad19&#39;]
+[*] 647 CAM uniques ordonnés à partir de generationDeltaTime=35954
+[+] copie complète @ index 118: shellmates{gr4nd_th3ft_4ut0_thr0ugh_th3_3xt3r10r_l1ghts_R3SP3CT+} (séparateur suivant: 9cbeaa550141)
+[+] copie complète @ index 260: shellmates{gr4nd_th3ft_4ut0_thr0ugh_th3_3xt3r10r_l1ghts_R3SP3CT+} (séparateur suivant: 9cbeaa550141)
+[+] copie complète @ index 402: shellmates{gr4nd_th3ft_4ut0_thr0ugh_th3_3xt3r10r_l1ghts_R3SP3CT+} (séparateur suivant: 9cbeaa550141)
+FLAG: shellmates{gr4nd_th3ft_4ut0_thr0ugh_th3_3xt3r10r_l1ghts_R3SP3CT+}</code></pre></div>
+<p>One small detail that might be surprising in the flag: the trailing <code>+</code> before the closing brace. The stream really contains <code>... 52 33 53 50 33 43 54 2b 7d</code> (<code>R3SP3CT+}</code>), immediately followed by the <code>9cbeaa550141</code> separator. So the <code>+</code> (<code>0x2b</code>) is genuinely part of the flag and not an artefact of the output.</p>
+<h2 id="en-the-flag">The flag</h2>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{gr4nd_th3ft_4ut0_thr0ugh_th3_3xt3r10r_l1ghts_R3SP3CT+}</code></pre></div>
       </div>
 
       <div class="article-end">

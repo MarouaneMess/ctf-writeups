@@ -79,9 +79,10 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>Policies</h1>
-      <p class="article-deck">Un cpassword GPP déchiffré avec la clé AES publique, puis le mot de passe réutilisé pour ouvrir une archive WinZip AES.</p>
+      <p class="article-deck" data-lang-deck="fr">Un cpassword GPP déchiffré avec la clé AES publique, puis le mot de passe réutilisé pour ouvrir une archive WinZip AES.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>The challenge comes down to one small archive, Policies.zip, with a very short prompt:</p>
       <div class="article-meta">
-        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 min read</span>
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
         
         <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       </div>
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#contexte-et-enonce">Contexte et énoncé</a></li><li><a href="#analyse">Analyse</a></li><li><a href="#demarche-pas-a-pas">Démarche pas à pas</a><ul class="toc-list"><li><a href="#1-dechiffrer-le-cpassword-gpp">1. Déchiffrer le cpassword GPP</a></li><li><a href="#2-ouvrir-handoverzip">2. Ouvrir handover.zip</a></li></ul></li><li><a href="#flag">Flag</a></li><li><a href="#pourquoi-ca-marche">Pourquoi ça marche</a></li><li><a href="#lecons-et-pieges-de-debutant">Leçons et pièges de débutant</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#un-mot-de-passe-qui-nen-est-pas-vraiment-un">Un mot de passe qui n&rsquo;en est pas vraiment un</a></li><li><a href="#ouvrir-larchive-winzip-aes">Ouvrir l&rsquo;archive WinZip AES</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#le-flag">Le flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-a-password-that-isnt-really-a-secret">A password that isn&rsquo;t really a secret</a></li><li><a href="#en-opening-the-winzip-aes-archive">Opening the WinZip AES archive</a></li><li><a href="#en-the-full-script">The full script</a></li><li><a href="#en-the-flag">The flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#contexte-et-enonce">Contexte et énoncé</a></li><li><a href="#analyse">Analyse</a></li><li><a href="#demarche-pas-a-pas">Démarche pas à pas</a><ul class="toc-list"><li><a href="#1-dechiffrer-le-cpassword-gpp">1. Déchiffrer le cpassword GPP</a></li><li><a href="#2-ouvrir-handoverzip">2. Ouvrir handover.zip</a></li></ul></li><li><a href="#flag">Flag</a></li><li><a href="#pourquoi-ca-marche">Pourquoi ça marche</a></li><li><a href="#lecons-et-pieges-de-debutant">Leçons et pièges de débutant</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#un-mot-de-passe-qui-nen-est-pas-vraiment-un">Un mot de passe qui n&rsquo;en est pas vraiment un</a></li><li><a href="#ouvrir-larchive-winzip-aes">Ouvrir l&rsquo;archive WinZip AES</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#le-flag">Le flag</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-a-password-that-isnt-really-a-secret">A password that isn&rsquo;t really a secret</a></li><li><a href="#en-opening-the-winzip-aes-archive">Opening the WinZip AES archive</a></li><li><a href="#en-the-full-script">The full script</a></li><li><a href="#en-the-flag">The flag</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,32 +111,27 @@
     <button class="flag-copy" type="button" data-copy="shellmates{QU1CK_D0P4M1N3_B3F0R3_R34L1TY_H1T}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <h2 id="contexte-et-enonce">Contexte et énoncé</h2>
-<p>Le challenge fournit <code>Policies.zip</code>. L&rsquo;énoncé est minimal :</p>
+      <div class="article-body" data-lang-body="fr">
+<p>Le challenge tient dans une petite archive, <code>Policies.zip</code>, accompagnée d&rsquo;un énoncé minimal :</p>
 <blockquote>
 <p>Policies &hellip; , hmm</p>
 </blockquote>
-<p>L&rsquo;archive contient un snapshot de <code>SYSVOL</code> d&rsquo;un domaine Active Directory
-(<code>shellmates.local</code>) avec un fichier <code>Groups.xml</code> de préférences de groupe
-(Group Policy Preferences, GPP), ainsi qu&rsquo;une archive <code>handover.zip</code> chiffrée
-et un court <code>README.txt</code> :</p>
+<p>Une fois décompressée, l&rsquo;archive contient un snapshot de <code>SYSVOL</code> d&rsquo;un domaine Active Directory (<code>shellmates.local</code>) avec un fichier <code>Groups.xml</code> de préférences de groupe (Group Policy Preferences, GPP), une archive <code>handover.zip</code> chiffrée, et un court <code>README.txt</code> :</p>
 <blockquote>
 <p>An old workstation deployment bundle turned up during the archive migration.
 The handover note says the archive password matched the archive service
 account when this policy snapshot was taken. Recover the handover.</p>
 </blockquote>
-<p>Le fichier <code>README.txt</code> nous dit donc que le mot de passe de <code>handover.zip</code>
-est celui du compte de service <code>archive_svc</code>, présent dans <code>Groups.xml</code>.</p>
-<h2 id="analyse">Analyse</h2>
-<p>L&rsquo;arborescence extraite est :</p>
+<p>Le message est clair : le mot de passe de <code>handover.zip</code> est celui du compte de service <code>archive_svc</code>, dont les préférences sont justement décrites dans <code>Groups.xml</code>.</p>
+<p>L&rsquo;arborescence extraite se présente ainsi :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>Policies/
 ├── README.txt
 ├── handover.zip
 └── SYSVOL/shellmates.local/Policies/{B8F73A60-47EF-4DB4-B9F8-D37F3C542E81}/
     ├── GPT.INI
     └── Machine/Preferences/Groups/Groups.xml</code></pre></div>
-<p>Le fichier <code>Groups.xml</code> contient notamment :</p>
+<h2 id="un-mot-de-passe-qui-nen-est-pas-vraiment-un">Un mot de passe qui n&rsquo;en est pas vraiment un</h2>
+<p>Le fichier <code>Groups.xml</code> contient notamment un compte <code>archive_svc</code> dont le mot de passe est stocké dans l&rsquo;attribut <code>cpassword</code> :</p>
 <div class="code-block" data-lang="xml"><div class="code-head"><span class="code-lang">xml</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nt">&lt;User</span><span class="w"> </span><span class="err">...</span><span class="w"> </span><span class="na">name=</span><span class="s">&quot;archive_svc&quot;</span><span class="w"> </span><span class="err">...</span><span class="nt">&gt;</span>
 <span class="w">  </span><span class="nt">&lt;Properties</span><span class="w"> </span><span class="na">action=</span><span class="s">&quot;U&quot;</span><span class="w"> </span><span class="na">newName=</span><span class="s">&quot;&quot;</span><span class="w"> </span><span class="na">fullName=</span><span class="s">&quot;Archive Service&quot;</span>
 <span class="w">      </span><span class="na">description=</span><span class="s">&quot;Legacy archive handover account&quot;</span>
@@ -144,16 +139,11 @@ est celui du compte de service <code>archive_svc</code>, présent dans <code>Gro
 <span class="w">      </span><span class="na">changeLogon=</span><span class="s">&quot;0&quot;</span><span class="w"> </span><span class="na">noChange=</span><span class="s">&quot;1&quot;</span><span class="w"> </span><span class="na">neverExpires=</span><span class="s">&quot;1&quot;</span>
 <span class="w">      </span><span class="na">acctDisabled=</span><span class="s">&quot;0&quot;</span><span class="w"> </span><span class="na">userName=</span><span class="s">&quot;archive_svc&quot;</span><span class="nt">/&gt;</span>
 <span class="nt">&lt;/User&gt;</span></code></pre></div>
-<p>La chaîne <code>cpassword</code> est un mot de passe GPP : il est chiffré en AES-256-CBC
-avec une clé <strong>publiquement connue</strong> (publiée par Microsoft dans le cadre de
-l&rsquo;advisory GPP, car le mécanisme a été rétro-conçu). Ce n&rsquo;est donc pas un vrai
-secret cryptographique, juste de l&rsquo;obfuscation.</p>
-<h2 id="demarche-pas-a-pas">Démarche pas à pas</h2>
-<h3 id="1-dechiffrer-le-cpassword-gpp">1. Déchiffrer le <code>cpassword</code> GPP</h3>
-<p>Sur Kali, l&rsquo;outil <code>gpp-decrypt</code> fait le travail :</p>
+<p>Cette chaîne <code>cpassword</code> est un mot de passe GPP : il est chiffré en AES-256-CBC avec une clé <strong>publiquement connue</strong>, publiée par Microsoft dans le cadre de l&rsquo;advisory GPP après rétro-ingénierie du format. Ce n&rsquo;est donc pas un vrai secret cryptographique, juste de l&rsquo;obfuscation : si on peut lire <code>Groups.xml</code>, on peut retrouver le mot de passe.</p>
+<p>Sur Kali, <code>gpp-decrypt</code> fait le travail directement :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>gpp-decrypt<span class="w"> </span><span class="s1">&#39;p0W3Om4YaoyoZ6NlfNGsVZAxeYn2fu+XpZ9Y1TwA5PP4+WeWULt7Qg6GZqt7HLLRM/4TBjgPoM1y86jqB4pG5RlVDJveCw1+laMNXE3xaEk&#39;</span>
 <span class="c1"># 6VocjlW5DAldrgK8h6JyuD-jw_tlsOvK</span></code></pre></div>
-<p>On peut aussi le refaire en Python pour comprendre le format :</p>
+<p>On peut aussi refaire le calcul en Python pour comprendre ce qui se passe réellement sous le capot. La chaîne fait 107 caractères, ce qui n&rsquo;est pas un multiple de 4 : il faut d&rsquo;abord compléter le Base64 avec le bon nombre de <code>=</code>. On déchiffre ensuite en AES-256-CBC avec un IV nul de 16 octets et la clé publique GPP :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Cipher</span><span class="w"> </span><span class="kn">import</span> <span class="n">AES</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
 
@@ -168,43 +158,192 @@ secret cryptographique, juste de l&rsquo;obfuscation.</p>
 <span class="n">pt</span> <span class="o">=</span> <span class="n">pt</span><span class="p">[:</span><span class="o">-</span><span class="n">pt</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">pt</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">&quot;utf-16-le&quot;</span><span class="p">))</span>
 <span class="c1"># 6VocjlW5DAldrgK8h6JyuD-jw_tlsOvK</span></code></pre></div>
-<p>Le mot de passe du compte <code>archive_svc</code> est donc :</p>
+<p>Deux détails du format valent la peine d&rsquo;être soulignés : le clair AES est encodé en <strong>UTF-16LE</strong>, et il porte un padding PKCS#7, ici 16 octets de <code>0x10</code>. Sans retirer ce padding avant le décodage UTF-16, on récupère des caractères parasites à la fin. Le mot de passe du compte <code>archive_svc</code> est donc :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>6VocjlW5DAldrgK8h6JyuD-jw_tlsOvK</code></pre></div>
-<h3 id="2-ouvrir-handoverzip">2. Ouvrir <code>handover.zip</code></h3>
-<p><code>zipinfo -v handover.zip</code> indique que l&rsquo;unique entrée <code>flag.txt</code> est chiffrée
-avec la méthode <code>99</code> (WinZip AES, champ extra <code>0x9901</code>). <code>unzip</code> classique
-peut échouer selon la version ; <code>7z</code> gère le chiffrement AES :</p>
+<h2 id="ouvrir-larchive-winzip-aes">Ouvrir l&rsquo;archive WinZip AES</h2>
+<p>On a maintenant le mot de passe de <code>handover.zip</code>. Encore faut-il que l&rsquo;outil sache ouvrir cette archive. <code>zipinfo -v handover.zip</code> indique que l&rsquo;unique entrée <code>flag.txt</code> est chiffrée avec la méthode <code>99</code> (WinZip AES, avec le champ extra <code>0x9901</code>). <code>unzip</code> classique peut échouer selon la version ; <code>7z</code> gère le chiffrement AES sans souci :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>7z<span class="w"> </span>x<span class="w"> </span>-p<span class="s1">&#39;6VocjlW5DAldrgK8h6JyuD-jw_tlsOvK&#39;</span><span class="w"> </span>-oout<span class="w"> </span>handover.zip
 cat<span class="w"> </span>out/flag.txt</code></pre></div>
-<p>Le fichier contient deux lignes :</p>
+<p><code>flag.txt</code> contient deux lignes, un petit message et le flag :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>Congrats, this was just a quick warmup, now you will start the real challenges
 
 shellmates{QU1CK_D0P4M1N3_B3F0R3_R34L1TY_H1T}</code></pre></div>
-<h2 id="flag">Flag</h2>
+<p>Le message de félicitations précède le flag ; il faut donc extraire la ligne qui contient <code>shellmates{...}</code> plutôt que toute la sortie brute.</p>
+<h2 id="le-script-complet">Le script complet</h2>
+<p>Le script <code>challenges/forensics/policies/solve.py</code> refait exactement le parcours : il ouvre <code>Policies.zip</code>, lit <code>Groups.xml</code>, déchiffre le <code>cpassword</code> GPP, extrait <code>handover.zip</code> dans un dossier temporaire, l&rsquo;ouvre avec <code>7z</code> en passant le mot de passe en paramètre et récupère la ligne du flag.</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Solveur Policies : déchiffrement d&#39;un cpassword GPP puis archive ZIP AES.&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Cipher</span><span class="w"> </span><span class="kn">import</span> <span class="n">AES</span>
+
+<span class="n">HERE</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span>
+<span class="n">ZIP</span> <span class="o">=</span> <span class="n">HERE</span> <span class="o">/</span> <span class="s2">&quot;Policies.zip&quot;</span>
+
+<span class="c1"># Clé AES-256 publique utilisée par Microsoft pour chiffrer les cpassword GPP.</span>
+<span class="n">GPP_KEY</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span>
+    <span class="s2">&quot;4e9906e8fcb66cc9faf49310620ffee8f496e806cc057990209b09a433b66c1b&quot;</span>
+<span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">decrypt_gpp</span><span class="p">(</span><span class="n">cpassword</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">base64</span><span class="o">.</span><span class="n">b64decode</span><span class="p">(</span><span class="n">cpassword</span> <span class="o">+</span> <span class="s2">&quot;=&quot;</span> <span class="o">*</span> <span class="p">((</span><span class="mi">4</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">cpassword</span><span class="p">)</span> <span class="o">%</span> <span class="mi">4</span><span class="p">)</span> <span class="o">%</span> <span class="mi">4</span><span class="p">))</span>
+    <span class="n">pt</span> <span class="o">=</span> <span class="n">AES</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">GPP_KEY</span><span class="p">,</span> <span class="n">AES</span><span class="o">.</span><span class="n">MODE_CBC</span><span class="p">,</span> <span class="sa">b</span><span class="s2">&quot;</span><span class="se">\x00</span><span class="s2">&quot;</span> <span class="o">*</span> <span class="mi">16</span><span class="p">)</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="c1"># PKCS#7</span>
+    <span class="n">pad</span> <span class="o">=</span> <span class="n">pt</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="k">if</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">pad</span> <span class="o">&lt;=</span> <span class="mi">16</span> <span class="ow">and</span> <span class="n">pt</span><span class="p">[</span><span class="o">-</span><span class="n">pad</span><span class="p">:]</span> <span class="o">==</span> <span class="nb">bytes</span><span class="p">([</span><span class="n">pad</span><span class="p">])</span> <span class="o">*</span> <span class="n">pad</span><span class="p">:</span>
+        <span class="n">pt</span> <span class="o">=</span> <span class="n">pt</span><span class="p">[:</span><span class="o">-</span><span class="n">pad</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">pt</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">&quot;utf-16-le&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\x00</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">ZIP</span><span class="p">)</span> <span class="k">as</span> <span class="n">zf</span><span class="p">:</span>
+    <span class="n">names</span> <span class="o">=</span> <span class="n">zf</span><span class="o">.</span><span class="n">namelist</span><span class="p">()</span>
+    <span class="n">groups_name</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">names</span> <span class="k">if</span> <span class="n">n</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">&quot;Groups.xml&quot;</span><span class="p">))</span>
+    <span class="n">xml</span> <span class="o">=</span> <span class="n">zf</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">groups_name</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+    <span class="n">handover</span> <span class="o">=</span> <span class="n">zf</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">&quot;Policies/handover.zip&quot;</span><span class="p">)</span>
+
+<span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;cpassword=&quot;([^&quot;]+)&quot;&#39;</span><span class="p">,</span> <span class="n">xml</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">m</span><span class="p">,</span> <span class="s2">&quot;cpassword introuvable&quot;</span>
+<span class="n">cpassword</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Groups.xml:&quot;</span><span class="p">,</span> <span class="n">groups_name</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;cpassword:&quot;</span><span class="p">,</span> <span class="n">cpassword</span><span class="p">)</span>
+<span class="n">password</span> <span class="o">=</span> <span class="n">decrypt_gpp</span><span class="p">(</span><span class="n">cpassword</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;mot de passe GPP:&quot;</span><span class="p">,</span> <span class="n">password</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">td</span><span class="p">:</span>
+    <span class="n">zp</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">td</span><span class="p">)</span> <span class="o">/</span> <span class="s2">&quot;handover.zip&quot;</span>
+    <span class="n">zp</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">handover</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">td</span><span class="p">)</span> <span class="o">/</span> <span class="s2">&quot;out&quot;</span>
+    <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+        <span class="p">[</span><span class="s2">&quot;7z&quot;</span><span class="p">,</span> <span class="s2">&quot;x&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;-p</span><span class="si">{</span><span class="n">password</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;-o</span><span class="si">{</span><span class="n">out</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;-y&quot;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">zp</span><span class="p">)],</span>
+        <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">stdout</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">DEVNULL</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="s2">&quot;flag.txt&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span>
+    <span class="n">flag</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">text</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span> <span class="k">if</span> <span class="s2">&quot;shellmates{&quot;</span> <span class="ow">in</span> <span class="n">line</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;FLAG:&quot;</span><span class="p">,</span> <span class="n">flag</span><span class="p">)</span></code></pre></div>
+<h2 id="le-flag">Le flag</h2>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{QU1CK_D0P4M1N3_B3F0R3_R34L1TY_H1T}</code></pre></div>
-<h2 id="pourquoi-ca-marche">Pourquoi ça marche</h2>
-<ul>
-<li>Les préférences de groupe Windows stockent les mots de passe dans
-  <code>cpassword</code>. La clé AES-256 est fixe et connue publiquement ; n&rsquo;importe qui
-  ayant accès en lecture au SYSVOL peut donc retrouver le mot de passe.</li>
-<li>Le mot de passe du compte de service était réutilisé pour l&rsquo;archive de
-  transfert (<code>handover.zip</code>), ce qui permet de récupérer <code>flag.txt</code>.</li>
-<li>Côté défense : ne jamais mettre de mots de passe dans GPP (<code>cpassword</code>),
-  utiliser LAPS/gMSA et des secrets distincts par service ; supprimer les
-  anciens <code>Groups.xml</code> des SYSVOL.</li>
-</ul>
-<h2 id="lecons-et-pieges-de-debutant">Leçons et pièges de débutant</h2>
-<ul>
-<li>La chaîne <code>cpassword</code> fait 107 caractères (pas un multiple de 4) : il faut
-  ajouter le bon nombre de <code>=</code> avant <code>base64.b64decode</code>.</li>
-<li>Le clair AES est en <strong>UTF-16LE</strong> et possède un padding PKCS#7 (ici 16 octets
-  de <code>0x10</code>) : ne pas oublier de le retirer avant de décoder.</li>
-<li>Une archive ZIP « AES Encrypted » n&rsquo;est pas du ZIP classique : utiliser
-  <code>7z</code> ou un outil supportant WinZip AES.</li>
-<li><code>flag.txt</code> contient un message de félicitations avant le flag ; extraire la
-  ligne qui contient <code>shellmates{...}</code> plutôt que tout le fichier.</li>
-<li>Script de résolution sauvegardé : <code>challenges/forensics/policies/solve.py</code>.</li>
-</ul>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
+<p>The challenge comes down to one small archive, <code>Policies.zip</code>, with a very short prompt:</p>
+<blockquote>
+<p>Policies &hellip; , hmm</p>
+</blockquote>
+<p>Once extracted, the archive holds a <code>SYSVOL</code> snapshot from an Active Directory domain (<code>shellmates.local</code>) with a Group Policy Preferences (GPP) <code>Groups.xml</code> file, an encrypted <code>handover.zip</code> archive, and a short <code>README.txt</code>:</p>
+<blockquote>
+<p>An old workstation deployment bundle turned up during the archive migration.
+The handover note says the archive password matched the archive service
+account when this policy snapshot was taken. Recover the handover.</p>
+</blockquote>
+<p>The message is clear: the password for <code>handover.zip</code> is the one belonging to the service account <code>archive_svc</code>, whose preferences are described right there in <code>Groups.xml</code>.</p>
+<p>The extracted tree looks like this:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>Policies/
+├── README.txt
+├── handover.zip
+└── SYSVOL/shellmates.local/Policies/{B8F73A60-47EF-4DB4-B9F8-D37F3C542E81}/
+    ├── GPT.INI
+    └── Machine/Preferences/Groups/Groups.xml</code></pre></div>
+<h2 id="en-a-password-that-isnt-really-a-secret">A password that isn&rsquo;t really a secret</h2>
+<p>The <code>Groups.xml</code> file describes an <code>archive_svc</code> account whose password sits in the <code>cpassword</code> attribute:</p>
+<div class="code-block" data-lang="xml"><div class="code-head"><span class="code-lang">xml</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nt">&lt;User</span><span class="w"> </span><span class="err">...</span><span class="w"> </span><span class="na">name=</span><span class="s">&quot;archive_svc&quot;</span><span class="w"> </span><span class="err">...</span><span class="nt">&gt;</span>
+<span class="w">  </span><span class="nt">&lt;Properties</span><span class="w"> </span><span class="na">action=</span><span class="s">&quot;U&quot;</span><span class="w"> </span><span class="na">newName=</span><span class="s">&quot;&quot;</span><span class="w"> </span><span class="na">fullName=</span><span class="s">&quot;Archive Service&quot;</span>
+<span class="w">      </span><span class="na">description=</span><span class="s">&quot;Legacy archive handover account&quot;</span>
+<span class="w">      </span><span class="na">cpassword=</span><span class="s">&quot;p0W3Om4YaoyoZ6NlfNGsVZAxeYn2fu+XpZ9Y1TwA5PP4+WeWULt7Qg6GZqt7HLLRM/4TBjgPoM1y86jqB4pG5RlVDJveCw1+laMNXE3xaEk&quot;</span>
+<span class="w">      </span><span class="na">changeLogon=</span><span class="s">&quot;0&quot;</span><span class="w"> </span><span class="na">noChange=</span><span class="s">&quot;1&quot;</span><span class="w"> </span><span class="na">neverExpires=</span><span class="s">&quot;1&quot;</span>
+<span class="w">      </span><span class="na">acctDisabled=</span><span class="s">&quot;0&quot;</span><span class="w"> </span><span class="na">userName=</span><span class="s">&quot;archive_svc&quot;</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;/User&gt;</span></code></pre></div>
+<p>That <code>cpassword</code> string is a GPP password: it is encrypted with AES-256-CBC using a <strong>publicly known</strong> key, published by Microsoft in the GPP advisory after the format was reverse-engineered. It is not a real cryptographic secret, just obfuscation: anyone who can read <code>Groups.xml</code> can recover the password.</p>
+<p>On Kali, <code>gpp-decrypt</code> takes care of it directly:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>gpp-decrypt<span class="w"> </span><span class="s1">&#39;p0W3Om4YaoyoZ6NlfNGsVZAxeYn2fu+XpZ9Y1TwA5PP4+WeWULt7Qg6GZqt7HLLRM/4TBjgPoM1y86jqB4pG5RlVDJveCw1+laMNXE3xaEk&#39;</span>
+<span class="c1"># 6VocjlW5DAldrgK8h6JyuD-jw_tlsOvK</span></code></pre></div>
+<p>We can also redo the math in Python to see what is actually happening under the hood. The string is 107 characters long, which is not a multiple of 4: first we pad the Base64 with the right number of <code>=</code>. Then we decrypt with AES-256-CBC using a zero 16-byte IV and the public GPP key:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Cipher</span><span class="w"> </span><span class="kn">import</span> <span class="n">AES</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
+
+<span class="n">cp</span> <span class="o">=</span> <span class="s2">&quot;p0W3Om4YaoyoZ6NlfNGsVZAxeYn2fu+XpZ9Y1TwA5PP4+WeWULt7Qg6GZqt7HLLRM/4TBjgPoM1y86jqB4pG5RlVDJveCw1+laMNXE3xaEk&quot;</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">base64</span><span class="o">.</span><span class="n">b64decode</span><span class="p">(</span><span class="n">cp</span> <span class="o">+</span> <span class="s2">&quot;=&quot;</span> <span class="o">*</span> <span class="p">((</span><span class="mi">4</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">cp</span><span class="p">)</span> <span class="o">%</span> <span class="mi">4</span><span class="p">)</span> <span class="o">%</span> <span class="mi">4</span><span class="p">))</span>
+
+<span class="n">key</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span>
+    <span class="s2">&quot;4e9906e8fcb66cc9faf49310620ffee8f496e806cc057990209b09a433b66c1b&quot;</span>
+<span class="p">)</span>
+<span class="n">pt</span> <span class="o">=</span> <span class="n">AES</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">AES</span><span class="o">.</span><span class="n">MODE_CBC</span><span class="p">,</span> <span class="sa">b</span><span class="s2">&quot;</span><span class="se">\x00</span><span class="s2">&quot;</span> <span class="o">*</span> <span class="mi">16</span><span class="p">)</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="c1"># le clair est du UTF-16LE avec un padding PKCS#7 (16 octets de 0x10 ici)</span>
+<span class="n">pt</span> <span class="o">=</span> <span class="n">pt</span><span class="p">[:</span><span class="o">-</span><span class="n">pt</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pt</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">&quot;utf-16-le&quot;</span><span class="p">))</span>
+<span class="c1"># 6VocjlW5DAldrgK8h6JyuD-jw_tlsOvK</span></code></pre></div>
+<p>Two format details are worth pointing out: the AES plaintext is <strong>UTF-16LE</strong>, and it carries PKCS#7 padding, here 16 bytes of <code>0x10</code>. If you decode as UTF-16 without stripping that padding first, you get stray characters at the end. The <code>archive_svc</code> account password is therefore:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>6VocjlW5DAldrgK8h6JyuD-jw_tlsOvK</code></pre></div>
+<h2 id="en-opening-the-winzip-aes-archive">Opening the WinZip AES archive</h2>
+<p>Now we have the password for <code>handover.zip</code>, but the tool still has to handle the archive. <code>zipinfo -v handover.zip</code> shows that the single entry <code>flag.txt</code> is encrypted with method <code>99</code> (WinZip AES, with extra field <code>0x9901</code>). Classic <code>unzip</code> may fail depending on the version; <code>7z</code> handles AES encryption without trouble:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>7z<span class="w"> </span>x<span class="w"> </span>-p<span class="s1">&#39;6VocjlW5DAldrgK8h6JyuD-jw_tlsOvK&#39;</span><span class="w"> </span>-oout<span class="w"> </span>handover.zip
+cat<span class="w"> </span>out/flag.txt</code></pre></div>
+<p><code>flag.txt</code> contains two lines, a short message and the flag:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>Congrats, this was just a quick warmup, now you will start the real challenges
+
+shellmates{QU1CK_D0P4M1N3_B3F0R3_R34L1TY_H1T}</code></pre></div>
+<p>The congratulatory message comes before the flag, so we grab the line containing <code>shellmates{...}</code> rather than dumping the whole file.</p>
+<h2 id="en-the-full-script">The full script</h2>
+<p>The script <code>challenges/forensics/policies/solve.py</code> follows exactly the same path: it opens <code>Policies.zip</code>, reads <code>Groups.xml</code>, decrypts the GPP <code>cpassword</code>, extracts <code>handover.zip</code> to a temporary directory, opens it with <code>7z</code> passing the password, and pulls out the flag line.</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Solveur Policies : déchiffrement d&#39;un cpassword GPP puis archive ZIP AES.&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Cipher</span><span class="w"> </span><span class="kn">import</span> <span class="n">AES</span>
+
+<span class="n">HERE</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span>
+<span class="n">ZIP</span> <span class="o">=</span> <span class="n">HERE</span> <span class="o">/</span> <span class="s2">&quot;Policies.zip&quot;</span>
+
+<span class="c1"># Clé AES-256 publique utilisée par Microsoft pour chiffrer les cpassword GPP.</span>
+<span class="n">GPP_KEY</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span>
+    <span class="s2">&quot;4e9906e8fcb66cc9faf49310620ffee8f496e806cc057990209b09a433b66c1b&quot;</span>
+<span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">decrypt_gpp</span><span class="p">(</span><span class="n">cpassword</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">base64</span><span class="o">.</span><span class="n">b64decode</span><span class="p">(</span><span class="n">cpassword</span> <span class="o">+</span> <span class="s2">&quot;=&quot;</span> <span class="o">*</span> <span class="p">((</span><span class="mi">4</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">cpassword</span><span class="p">)</span> <span class="o">%</span> <span class="mi">4</span><span class="p">)</span> <span class="o">%</span> <span class="mi">4</span><span class="p">))</span>
+    <span class="n">pt</span> <span class="o">=</span> <span class="n">AES</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">GPP_KEY</span><span class="p">,</span> <span class="n">AES</span><span class="o">.</span><span class="n">MODE_CBC</span><span class="p">,</span> <span class="sa">b</span><span class="s2">&quot;</span><span class="se">\x00</span><span class="s2">&quot;</span> <span class="o">*</span> <span class="mi">16</span><span class="p">)</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="c1"># PKCS#7</span>
+    <span class="n">pad</span> <span class="o">=</span> <span class="n">pt</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="k">if</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">pad</span> <span class="o">&lt;=</span> <span class="mi">16</span> <span class="ow">and</span> <span class="n">pt</span><span class="p">[</span><span class="o">-</span><span class="n">pad</span><span class="p">:]</span> <span class="o">==</span> <span class="nb">bytes</span><span class="p">([</span><span class="n">pad</span><span class="p">])</span> <span class="o">*</span> <span class="n">pad</span><span class="p">:</span>
+        <span class="n">pt</span> <span class="o">=</span> <span class="n">pt</span><span class="p">[:</span><span class="o">-</span><span class="n">pad</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">pt</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">&quot;utf-16-le&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\x00</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">ZIP</span><span class="p">)</span> <span class="k">as</span> <span class="n">zf</span><span class="p">:</span>
+    <span class="n">names</span> <span class="o">=</span> <span class="n">zf</span><span class="o">.</span><span class="n">namelist</span><span class="p">()</span>
+    <span class="n">groups_name</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">names</span> <span class="k">if</span> <span class="n">n</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">&quot;Groups.xml&quot;</span><span class="p">))</span>
+    <span class="n">xml</span> <span class="o">=</span> <span class="n">zf</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">groups_name</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+    <span class="n">handover</span> <span class="o">=</span> <span class="n">zf</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">&quot;Policies/handover.zip&quot;</span><span class="p">)</span>
+
+<span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;cpassword=&quot;([^&quot;]+)&quot;&#39;</span><span class="p">,</span> <span class="n">xml</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">m</span><span class="p">,</span> <span class="s2">&quot;cpassword introuvable&quot;</span>
+<span class="n">cpassword</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Groups.xml:&quot;</span><span class="p">,</span> <span class="n">groups_name</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;cpassword:&quot;</span><span class="p">,</span> <span class="n">cpassword</span><span class="p">)</span>
+<span class="n">password</span> <span class="o">=</span> <span class="n">decrypt_gpp</span><span class="p">(</span><span class="n">cpassword</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;mot de passe GPP:&quot;</span><span class="p">,</span> <span class="n">password</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">td</span><span class="p">:</span>
+    <span class="n">zp</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">td</span><span class="p">)</span> <span class="o">/</span> <span class="s2">&quot;handover.zip&quot;</span>
+    <span class="n">zp</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">handover</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">td</span><span class="p">)</span> <span class="o">/</span> <span class="s2">&quot;out&quot;</span>
+    <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+        <span class="p">[</span><span class="s2">&quot;7z&quot;</span><span class="p">,</span> <span class="s2">&quot;x&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;-p</span><span class="si">{</span><span class="n">password</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;-o</span><span class="si">{</span><span class="n">out</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;-y&quot;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">zp</span><span class="p">)],</span>
+        <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">stdout</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">DEVNULL</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="s2">&quot;flag.txt&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span>
+    <span class="n">flag</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">text</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span> <span class="k">if</span> <span class="s2">&quot;shellmates{&quot;</span> <span class="ow">in</span> <span class="n">line</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;FLAG:&quot;</span><span class="p">,</span> <span class="n">flag</span><span class="p">)</span></code></pre></div>
+<h2 id="en-the-flag">The flag</h2>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{QU1CK_D0P4M1N3_B3F0R3_R34L1TY_H1T}</code></pre></div>
       </div>
 
       <div class="article-end">

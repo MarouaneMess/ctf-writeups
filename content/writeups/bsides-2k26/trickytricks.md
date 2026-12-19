@@ -1,24 +1,16 @@
-# TrickyTricks — Reverse (500 pts)
+# TrickyTricks — Reverse (id 65)
 
-- **ID** : 65
-- **Catégorie** : Reverse
-- **Auteur** : H4ds
-- **Fichiers fournis** : `TrickyTricks` (ELF x86-64 strippé), `flag.enc` (38 octets)
-- **Flag** : `shellmates{4n07h3r_7r1ck_up_my_sl33v3}`
-
----
-
-## 1. Contexte et énoncé
+- **Catégorie :** Reverse
+- **Auteur :** H4ds
+- **Fichiers fournis :** `TrickyTricks` (ELF x86-64 strippé), `flag.enc` (38 octets)
 
 > *This binary encrypts my gamingpad. Can you reveal what it really does?*
 
-On dispose d'un exécutable Linux 64 bits `TrickyTricks` et d'un fichier `flag.enc` de 38 octets. Le binaire, quand on le lance, demande un texte et écrit un fichier `flag.enc` : c'est donc un chiffreur. Le flag fourni a été chiffré par ce programme sur la machine de l'auteur. Il faut retrouver la méthode et déchiffrer `flag.enc`.
+On a un exécutable Linux 64 bits `TrickyTricks` et un fichier `flag.enc` de 38 octets. Lancé, le binaire demande un texte et écrit un fichier `flag.enc` : c'est un chiffreur. Le `flag.enc` fourni a donc été produit par ce programme sur la machine de l'auteur, et il faut retrouver la méthode pour le déchiffrer. Le mot « **gamingpad** » dans l'énoncé n'est probablement pas décoratif : il pourrait bien désigner une distribution Linux orientée jeu. On y reviendra.
 
-Petit détail de l'énoncé : « my **gamingpad** ». C'est probablement un indice sur la distribution Linux de l'auteur (une distribution orientée gaming). On y reviendra.
+## Un ELF qui n'aime pas être observé
 
----
-
-## 2. Premières observations
+Premier réflexe, on regarde le binaire :
 
 ```bash
 file TrickyTricks
@@ -26,40 +18,29 @@ readelf -S -W TrickyTricks
 strings -a TrickyTricks | head
 ```
 
-Le binaire est un ELF PIE strippé, avec pas mal d'imports inhabituels pour un simple chiffreur :
+C'est un ELF PIE strippé, avec des imports assez inhabituels pour un simple chiffreur :
 
-```
+```text
 ptrace, fork, socketpair, pthread_create, pthread_mutex_lock,
 pthread_join, prctl, getppid, raise, nanosleep, clock_gettime,
 mprotect, sysconf
 ```
 
-Et surtout une section étonnante dans la table des sections :
+Et surtout, la table des sections contient une entrée étonnante :
 
-```
+```text
 [17] tricky    PROGBITS    0x35c4    0x35c4    0xa9d    AX
 ```
 
-Une section exécutable nommée `tricky`, de `0xa9d` octets, à l'adresse `0x35c4`, avec une apparence de données aléatoires (entropie élevée). C'est clairement du code chiffré, déchiffré à l'exécution.
+Une section exécutable nommée `tricky`, de `0xa9d` octets, à l'adresse `0x35c4`, dont le contenu ressemble à des données à haute entropie. Tout indique du code chiffré, déchiffré seulement à l'exécution. Ce n'est pas une surprise de voir `mprotect` dans les imports.
 
-### Anti-debug
+Si on tente de lancer le binaire sous `strace` ou `gdb`, on tombe rapidement sur :
 
-Si on lance le binaire sous `strace` ou `gdb`, on tombe vite sur :
-
-```
+```text
 No tracing allowed!
 ```
 
-La fonction `main` (à `0x2620`) appelle une grosse fonction à `0x3110` qui :
-
-- crée une `socketpair`,
-- fait un `fork`,
-- utilise `ptrace(PTRACE_TRACEME)` dans l'enfant,
-- vérifie `getppid()`, `prctl(PR_SET_PDEATHSIG, SIGKILL)`, `raise(SIGSTOP)` etc.,
-- surveille `/proc/self/status` (on retrouve les chaînes chiffrées `TracerPid:`),
-- joue avec `clock_gettime`/`nanosleep` pour détecter un ralentissement dû à un debugger.
-
-En revanche, lancé normalement, le programme fonctionne :
+La fonction `main` (à `0x2620`) appelle une grosse routine à `0x3110` qui met en place tout un attirail anti-debug : création d'une `socketpair`, `fork`, `ptrace(PTRACE_TRACEME)` dans l'enfant, vérification de `getppid()`, `prctl(PR_SET_PDEATHSIG, SIGKILL)`, `raise(SIGSTOP)`, surveillance de `/proc/self/status` (on retrouve la chaîne chiffrée `TracerPid:`), et même des mesures de temps avec `clock_gettime`/`nanosleep` pour repérer un ralentissement dû à un débogueur. En revanche, exécuté normalement, le programme se comporte bien :
 
 ```bash
 cp TrickyTricks /tmp/.../TrickyTricks && chmod +x TrickyTricks
@@ -68,159 +49,185 @@ cd /tmp/... && printf 'AAAA' | ./TrickyTricks
 # hexdump flag.enc => 1e79aac6
 ```
 
-Pas besoin de combattre l'anti-debug : toute la partie utile est dans la section `.tricky` déchiffrée par le programme lui-même.
+On n'a pas besoin de livrer bataille à l'anti-debug : toute la logique utile est dans la section `.tricky`, que le programme déchiffre lui-même.
 
----
+## Déplier la section .tricky
 
-## 3. Déchiffrer la section `.tricky`
-
-Dans le code non chiffré (`.text`), la fonction à `0x3500` fait exactement ceci :
-
-1. vérifie un « magic » dans `.data` (`0xc0ffee00d15ea5ed`) pour ne s'exécuter qu'une fois ;
-2. `sysconf(_SC_PAGESIZE)` puis `mprotect` pour rendre la page de `.tricky` lisible/écrite/exécutable ;
-3. parcourt les `0x4061 - 0x35c4 = 0xa9d` octets à partir de `0x35c4` et applique :
+Dans le code non chiffré (`.text`), la fonction à `0x3500` fait exactement ce qu'on soupçonnait. Elle vérifie d'abord un « magic » dans `.data` (`0xc0ffee00d15ea5ed`) pour ne s'exécuter qu'une seule fois, puis appelle `sysconf(_SC_PAGESIZE)` et `mprotect` pour rendre la page de `.tricky` lisible, écrite et exécutable. Elle parcourt ensuite les `0x4061 - 0x35c4 = 0xa9d` octets à partir de `0x35c4` et applique :
 
 ```c
 for (i = 0; i < 0xa9d; i++)
     buf[i] ^= (key[i & 0x0f] + i) & 0xff;
 ```
 
-où `key` est la constante de 16 octets située en `.rodata` à `0x5200` :
+La `key` est une constante de 16 octets située dans `.rodata` à `0x5200` :
 
-```
+```text
 9e 37 79 b9 7f 15 2c 81 4a d0 6e 28 af 1c 63 b5
 ```
 
-4. remet la page en lecture/exécution et efface le magic.
+La fonction remet ensuite la page en lecture/exécution et efface le magic. On peut reproduire cette boucle hors ligne en Python, et on obtient un code x86-64 parfaitement lisible.
 
-On peut reproduire ça hors ligne en Python (c'est ce que fait `solve.py`) et obtenir un code x86-64 tout à fait lisible. La section déchiffrée contient notamment le désassemblage de la vraie logique du challenge.
+## SHA-256 de /etc/os-release, puis RC4
 
----
+Une fois `.tricky` déchiffrée, le vrai « main » apparaît à `0x3903` (c'est le pointeur passé à la routine `0x3110` au moment du `call r14`). Voici ce qu'il fait, dans l'ordre :
 
-## 4. Que fait réellement le binaire ?
+1. Il affiche `Enter text: ` — la chaîne est stockée XORée par `0x3d` à `0x5068`.
+2. Il lit une ligne avec `getline` sur `stdin`.
+3. Il vérifie que l'entrée est de l'UTF-8 valide et retire `\n`/`\r`.
+4. Il appelle une fonction à `0x3bda`.
+5. Il calcule le SHA-256 du résultat de `0x3bda` : la fonction `0x3c39` est une implémentation complète de SHA-256 (padding, schedule, 64 rondes, constantes XORées dans `.rodata`).
+6. Il chiffre le texte saisi avec **RC4** (fonction `0x3f6a`, KSA + PRGA classiques) en prenant comme clé les 32 octets du SHA-256.
+7. Il écrit le résultat dans `flag.enc` (nom de fichier XORé par `0x2e` à `0x5038`).
+8. Il affiche `Encrypted text written to flag.enc\n` (XORé par `0x71` à `0x5040`).
 
-Une fois `.tricky` déchiffrée, on voit que le « main » réel est à `0x3903` (c'est le pointeur passé à la fonction `0x3110` au moment de l'appel `call r14`). En résumé, il fait :
+Tout repose donc sur `0x3bda`. Cette fonction déchiffre une chaîne de 15 octets à `0x50c0` avec un XOR `0x6b` :
 
-1. Affiche `Enter text: ` — la chaîne est stockée XORée par `0x3d` à `0x5068` ;
-2. Lit une ligne avec `getline` sur `stdin` ;
-3. Valide que l'entrée est de l'UTF-8 correct et retire `\n`/`\r` ;
-4. Appelle une fonction à `0x3bda` ;
-5. Calcule le SHA-256 du résultat de `0x3bda` (la fonction `0x3c39` est une implémentation complète de SHA-256 : padding, schedule, 64 rondes, constantes XORées dans `.rodata`) ;
-6. Chiffre le texte saisi avec **RC4** (fonction `0x3f6a` : KSA + PRGA classiques) en utilisant comme clé les 32 octets du SHA-256 ;
-7. Écrit le résultat dans `flag.enc` (le nom de fichier `flag.enc` est lui aussi XORé par `0x2e` à `0x5038`) ;
-8. Affiche `Encrypted text written to flag.enc\n` (XORé par `0x71` à `0x5040`).
-
-Le point crucial est donc la fonction `0x3bda`.
-
-### 4.1 Ce que fait `0x3bda`
-
-Elle déchiffre une chaîne de 15 octets à `0x50c0` avec XOR `0x6b` :
-
-```
+```text
 5d 17 06 11 5d 1d 01 5f 00 17 1e 17 13 01 17  XOR 0x6b
 => "/etc/os-release"
 ```
 
-Puis elle appelle `0x3a5f("/etc/os-release")`, qui :
+Puis elle appelle `0x3a5f("/etc/os-release")`, qui ouvre le fichier en `"rb"`, lit tout son contenu, appelle `0x391d` pour trouver la ligne `NAME=...` (la clé `"NAME"` est stockée XORée par `0x91` à `0x50b8`), retire les guillemets et les espaces, et renvoie une copie allouée de la valeur de `NAME`.
 
-- ouvre le fichier en `"rb"` ;
-- lit tout son contenu ;
-- appelle `0x391d` pour chercher la ligne `NAME=...` (la clé `"NAME"` est stockée XORée par `0x91` à `0x50b8`) ;
-- retire les guillemets et les espaces ;
-- renvoie une copie allouée de la valeur de `NAME`.
+Sur la machine de l'auteur, le chiffrement est donc :
 
-Donc, sur la machine de l'auteur :
-
-```
-clé RC4 = SHA-256( valeur de NAME dans /etc/os-release )
+```text
+clé RC4  = SHA-256( valeur de NAME dans /etc/os-release )
+flag.enc = RC4( clé, plaintext = flag )
 ```
 
-Le chiffrement du fichier `flag.enc` est donc :
+Et comme RC4 est symétrique, il suffit de retrouver le `NAME` exact pour déchiffrer.
 
-```
-flag.enc = RC4( clé = SHA-256(NAME), plaintext = flag )
-```
+## L'indice du gamingpad mène à Bazzite
 
-Et comme RC4 est symétrique, pour déchiffrer il suffit de connaître le `NAME` utilisé.
-
----
-
-## 5. Retrouver le `NAME` de la distribution
-
-Sur notre machine (Kali), `NAME="Kali GNU/Linux"`. On peut vérifier que notre compréhension de l'algorithme est exacte : le binaire, lancé sur l'entrée `AAAA`, produit `1e79aac6`. Or :
+Sur notre machine (Kali), `/etc/os-release` donne `NAME="Kali GNU/Linux"`. On peut vérifier que le modèle est juste : le binaire, lancé sur l'entrée `AAAA`, produit `1e79aac6`. Or :
 
 ```python
 key = SHA256(b"Kali GNU/Linux")
 RC4(key, b"AAAA") == bytes.fromhex("1e79aac6")
 ```
 
-Ça matche parfaitement : le modèle est validé.
+Ça correspond parfaitement, le padding SHA-256 et le RC4 sont donc bien compris. Pour `flag.enc`, il faut retrouver le `NAME` de la machine de l'auteur. L'énoncé parle de « gamingpad » : on essaie les distributions connues, en particulier celles orientées jeu : `Bazzite`, `SteamOS`, `Nobara Linux`, `Garuda Linux`, `CachyOS`, `PikaOS`, `ChimeraOS`, etc., sans oublier les distributions plus classiques.
 
-Pour `flag.enc`, il faut trouver le `NAME` de la machine de l'auteur. L'énoncé parle de « gamingpad » : on teste donc les distributions Linux connues, en particulier celles orientées gaming :
+Pour chaque candidat, on calcule `SHA-256(candidat)`, on déchiffre `flag.enc` avec RC4 et on regarde si le résultat est du texte imprimable commençant par `shellmates{`. Le premier hit est :
 
-`Bazzite`, `SteamOS`, `Nobara Linux`, `Garuda Linux`, `CachyOS`, `PikaOS`, `ChimeraOS`, etc., ainsi que les distributions classiques.
-
-Un script teste chaque candidat : `SHA-256(candidat)` → clé RC4 → déchiffrement de `flag.enc` → on regarde si le résultat est un texte imprimable commençant par `shellmates{`.
-
-Premier hit :
-
-```
+```text
 NAME = "Bazzite"
 clé  = e56d9ba4f5551d07412cad70537c2cd696f3ac5949643828e2b70fae4633e0b2
 flag = shellmates{4n07h3r_7r1ck_up_my_sl33v3}
 ```
 
-Bazzite est bien une distribution Linux « gaming » (image Fedora Atomic optimisée pour le jeu, notamment sur Steam Deck / PC de salon), ce qui colle parfaitement à l'indice « gamingpad ».
+Bazzite est bien une distribution Linux orientée jeu (image Fedora Atomic optimisée pour le gaming, notamment sur Steam Deck et PC de salon), ce qui colle avec l'indice « gamingpad ».
 
----
+## Le script de résolution
 
-## 6. Résolution et vérification
+Le script `challenges/Reverse/trickytricks/solve.py` reproduit le déchiffrement de `.tricky` (et écrit `tricky.dec.bin` pour inspection éventuelle), essaie la liste de distributions, affiche le flag et vérifie par ré-encryption RC4 qu'on retombe bien sur `flag.enc` :
 
-Le script `solve.py` dans `challenges/Reverse/trickytricks/` :
+```python
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Solveur du challenge Reverse/trickytricks (id 65).
 
-1. reproduit le déchiffrement de `.tricky` et écrit `tricky.dec.bin` pour inspection ;
-2. essaie la liste de distributions ;
-3. affiche le flag et vérifie par ré-encryption RC4 que l'on retombe sur `flag.enc`.
+Le binaire chiffre le texte saisi (RC4) et l'écrit dans flag.enc.
+La clé RC4 est SHA-256 du champ NAME lu dans /etc/os-release sur la machine
+qui a chiffré le flag. L'indice « gamingpad » pointe vers la distribution
+Linux orientée jeu « Bazzite ».
 
-```bash
-cd challenges/Reverse/trickytricks
-python3 solve.py
+Ce script :
+  1) déchiffre la section .tricky du binaire (auto-déchiffrement XOR au
+     démarrage) pour tracer l'algorithme (facultatif, mais utile pour vérifier) ;
+  2) essaie une liste de distributions connues, calcule SHA-256(NAME) et
+     tente un RC4 sur flag.enc ;
+  3) affiche le flag dès qu'un texte lisible commençant par shellmates{ sort.
+"""
+import hashlib
+import pathlib
+
+HERE = pathlib.Path(__file__).resolve().parent
+BIN = HERE / "TrickyTricks"
+ENC = HERE / "flag.enc"
+
+CANDIDATE_OS_NAMES = [
+    # Distributions orientées gaming / desktop
+    "Bazzite", "SteamOS", "Nobara Linux", "Garuda Linux", "CachyOS",
+    "PikaOS Linux", "Athena OS", "ChimeraOS", "Drauger OS",
+    # Grandes distributions
+    "Ubuntu", "Debian GNU/Linux", "Kali GNU/Linux", "Arch Linux",
+    "Fedora Linux", "Linux Mint", "Pop!_OS", "Manjaro Linux",
+    "EndeavourOS", "Alpine Linux", "openSUSE Tumbleweed", "openSUSE Leap",
+    "Void", "NixOS", "Gentoo", "MX Linux", "Parrot GNU/Linux",
+    "Artix Linux", "Slackware", "Solus", "Kubuntu", "Xubuntu",
+    "Lubuntu", "elementary OS", "Zorin OS", "KDE neon",
+    "Rocky Linux", "AlmaLinux", "CentOS Stream", "Red Hat Enterprise Linux",
+]
+
+
+def rc4(key: bytes, data: bytes) -> bytes:
+    S = list(range(256))
+    j = 0
+    for i in range(256):
+        j = (j + S[i] + key[i % len(key)]) & 0xFF
+        S[i], S[j] = S[j], S[i]
+    i = j = 0
+    out = bytearray()
+    for b in data:
+        i = (i + 1) & 0xFF
+        j = (j + S[i]) & 0xFF
+        S[i], S[j] = S[j], S[i]
+        out.append(b ^ S[(S[i] + S[j]) & 0xFF])
+    return bytes(out)
+
+
+def decrypt_tricky_section() -> None:
+    """Reproduit le déchiffrement runtime de la section .tricky (offset 0x35c4)."""
+    d = bytearray(BIN.read_bytes())
+    start, end = 0x35C4, 0x4061
+    key = d[0x5200:0x5210]  # constante .rodata utilisée par la fonction 0x3500
+    for i in range(end - start):
+        d[start + i] ^= (key[i & 0xF] + i) & 0xFF
+    out = HERE / "tricky.dec.bin"
+    out.write_bytes(d[start:end])
+    print(f"[*] section .tricky déchiffrée -> {out.name} "
+          f"({len(d[start:end])} octets, 'Enter text:' visible dedans)")
+
+
+def main() -> None:
+    decrypt_tricky_section()
+    ct = ENC.read_bytes()
+    for name in CANDIDATE_OS_NAMES:
+        key = hashlib.sha256(name.encode()).digest()
+        pt = rc4(key, ct)
+        if pt.startswith(b"shellmates{") and pt.endswith(b"}") and all(
+            32 <= b < 127 for b in pt
+        ):
+            print(f"[*] NAME /etc/os-release trouvé : {name!r}")
+            print(f"[*] clé RC4 (SHA-256)           : {key.hex()}")
+            print(f"[+] FLAG                        : {pt.decode()}")
+            # Vérification par recoupement
+            assert rc4(key, pt) == ct
+            return
+    raise SystemExit("Aucune distribution candidate n'a fonctionné")
+
+
+if __name__ == "__main__":
+    main()
 ```
 
-Sortie :
+Son exécution donne :
 
-```
+```text
 [*] section .tricky déchiffrée -> tricky.dec.bin (2717 octets, 'Enter text:' visible dedans)
 [*] NAME /etc/os-release trouvé : 'Bazzite'
 [*] clé RC4 (SHA-256)           : e56d9ba4f5551d07412cad70537c2cd696f3ac5949643828e2b70fae4633e0b2
 [+] FLAG                        : shellmates{4n07h3r_7r1ck_up_my_sl33v3}
 ```
 
-Vérifications par recoupement :
+Trois recoupements confirment le résultat : le déchiffrement avec `SHA-256("Bazzite")` donne un texte lisible au format `shellmates{...}`, le ré-encryptage RC4 redonne exactement les 38 octets de `flag.enc`, et l'implémentation Python reproduit à l'octet près la sortie du vrai binaire sur notre machine (`Kali GNU/Linux` + `AAAA` → `1e79aac6`).
 
-- le déchiffrement avec `SHA-256("Bazzite")` donne un texte parfaitement lisible au format `shellmates{...}` ;
-- le ré-encryptage RC4 redonne exactement les 38 octets de `flag.enc` ;
-- l'implémentation Python (SHA-256 + RC4) reproduit à l'octet près la sortie du vrai binaire sur notre machine (`Kali GNU/Linux` + `AAAA` → `1e79aac6`).
+## Le flag
 
-Flag final :
-
-```
+```text
 shellmates{4n07h3r_7r1ck_up_my_sl33v3}
 ```
-
----
-
-## 7. Leçons / erreurs de débutant
-
-- **L'anti-debug n'est pas le chiffrement** : `ptrace`, `TracerPid`, timers… tout ça protège l'exécution, mais la section `.tricky` est déchiffrée par une simple boucle XOR qu'on peut reproduire statiquement en 5 lignes. Identifier une section exécutable « bizarre » et la fonction `mprotect` associée fait gagner beaucoup de temps.
-- **Ne pas lancer le binaire sous `strace`/`gdb` sans réfléchir** : ici ça déclenche `No tracing allowed!`. On peut tout de même exécuter le binaire normalement pour observer les entrées/sorties, et faire le reste en statique.
-- **Reconnaître les primitives crypto** : la présence de `0x428a2f98`/constantes de rondes et d'un schedule de message montre que `0x3c39` est SHA-256 ; le KSA/PRGA avec S-box de 256 octets montre que `0x3f6a` est RC4. Pas besoin de réinventer la roue.
-- **La clé dépend de l'environnement** : le piège principal est de croire que SHA-256 porte directement sur le texte. Ici, c'est SHA-256 du champ `NAME` de `/etc/os-release`. L'indice « gaming » de l'énoncé oriente vers Bazzite.
-- **Attention aux guillemets/retours ligne** de `/etc/os-release` : `NAME="Bazzite"` → la valeur utilisée est `Bazzite` sans guillemets (le parseur de `0x391d` les retire).
-- **Vérifier son modèle** : reproduire le chiffrement d'une entrée connue avec son propre OS (`Kali GNU/Linux` → `1e79aac6`) permet de s'assurer qu'on a bien compris le padding SHA-256 et RC4 avant de brute-forcer les noms de distributions.
-
-Fichiers produits dans `challenges/Reverse/trickytricks/` :
-
-- `solve.py` : déchiffrement de section + brute-force des distributions + vérification ;
-- `tricky.dec.bin` : section `.tricky` déchiffrée (analyse) ;
-- `terminal_capture.txt` : trace de l'exécution du solveur.

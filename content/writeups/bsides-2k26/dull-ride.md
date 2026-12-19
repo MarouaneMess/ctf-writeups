@@ -1,18 +1,14 @@
 # Dull Ride — Blockchain (id 124)
 
-## Énoncé
+Le challenge nous met face à deux contrats Solidity : `DullRide.sol`, qui définit un contrat `Guess`, et `Setup.sol`, un wrapper qui expose un simple `isSolved()`. Le portail fournit une instance Anvil par joueur, protégée par le PoW pwn.red habituel, et débloque `/flag` dès que `Setup` est marqué résolu. Derrière cette mécanique très classique se cache une devinette mathématique plutôt jolie.
 
-> If you don't solve this challenge, I won't author blockchain challenges anymore.
->
-> - [Play](https://blockchain-dull-ride.challenges.bsides.shellmates.club/)
->
-> **Author:** 0xkryvon
+> *If you don't solve this challenge, I won't author blockchain challenges anymore.*  
+> **Auteur :** 0xkryvon  
+> **URL :** https://blockchain-dull-ride.challenges.bsides.shellmates.club/
 
-Deux contrats sont fournis : `DullRide.sol` (qui définit le contrat `Guess`) et `Setup.sol`. Le portail lance une instance Anvil par joueur, protégée par le même Proof-of-Work pwn.red que les autres challenges blockchain, et expose `/flag` quand le contrat `Setup` est résolu.
+## Les deux contrats
 
-## 1. Analyse des contrats
-
-`DullRide.sol` :
+Le cœur du challenge tient dans `DullRide.sol` :
 
 ```solidity
 // SPDX-License-Identifier: MIT
@@ -35,7 +31,7 @@ contract Guess {
 }
 ```
 
-`Setup.sol` :
+Le reste est un simple habillage :
 
 ```solidity
 import {Guess} from "./DullRide.sol";
@@ -53,34 +49,26 @@ contract Setup {
 }
 ```
 
-Le fonctionnement est direct :
+Le contrat `Guess` ne stocke donc rien d'autre que l'empreinte `keccak256(abi.encode(n))` d'un entier secret. La fonction `guess(uint256 n)` recalcule ce hash à partir de l'argument fourni et, s'il correspond à la constante `ANSWER`, passe `solved` à `true`. Comme `Setup.isSolved()` ne fait que lire cet état, et qu'aucun contrôle d'accès n'encadre `guess`, n'importe quelle adresse peut valider le challenge : toute la difficulté consiste à retrouver le fameux `n`.
 
-1. le contrat `Guess` stocke uniquement le hash `keccak256(abi.encode(n))` d'un nombre secret `n` ;
-2. la fonction `guess(n)` vérifie que le hash correspond et, si oui, met `solved = true` ;
-3. `Setup.isSolved()` renvoie simplement `guessContract.solved()`.
+## 1729, le nombre qui tombe juste
 
-Il n'y a aucun contrôle d'accès : n'importe quelle adresse peut appeler `guess(n)`. Tout le challenge consiste donc à trouver le nombre `n`.
+Le commentaire du contrat ne laisse planer aucun doute :
 
-## 2. L'énigme : le nombre taxicab(2)
+> *I am the smallest number that can be written as the sum of two positive cubes in two different ways.*
 
-L'indice du contrat est explicite :
-
-> « I am the smallest number that can be written as the sum of two positive cubes in two different ways. »
-
-C'est la définition du **nombre taxicab(2)**, rendu célèbre par l'anecdote de Hardy et Ramanujan : **1729**.
-
-On vérifie :
+C'est la définition même du **nombre taxicab(2)**, rendu célèbre par l'anecdote de Hardy et Ramanujan : **1729**. On peut le vérifier à la main en deux lignes :
 
 ```text
-1^3  + 12^3 = 1    + 1728 = 1729
-9^3  + 10^3 = 729  + 1000 = 1729
+1^3  + 12^3 = 1   + 1728 = 1729
+9^3  + 10^3 = 729 + 1000 = 1729
 ```
 
-C'est bien le plus petit entier positif ayant deux représentations distinctes comme somme de deux cubes positifs.
+Il s'agit bien du plus petit entier positif possédant deux représentations distinctes comme somme de deux cubes positifs. Reste à confirmer que c'est bien ce nombre que le contrat attend, plutôt que de le supposer.
 
-## 3. Vérification du hash
+## Vérifier le hash avant d'envoyer quoi que ce soit
 
-`abi.encode(n)` pour un `uint256` est simplement l'entier codé sur 32 octets big-endian. Pour `1729 = 0x6c1` :
+Pour un `uint256`, `abi.encode(n)` n'est rien d'autre que l'entier codé en big-endian sur 32 octets. Avec Foundry, on peut retrouver l'empreinte exacte :
 
 ```bash
 $ cast abi-encode "f(uint256)" 1729
@@ -90,13 +78,13 @@ $ cast keccak $(cast abi-encode "f(uint256)" 1729)
 0x76771c02f9df833c35efe606b1301d192e9d94d2e76a17acdf31b47424f1a210
 ```
 
-On retrouve exactement la constante `ANSWER` du contrat :
+Le résultat correspond caractère pour caractère à la constante `ANSWER` :
 
 ```text
 0x76771c02f9df833c35efe606b1301d192e9d94d2e76a17acdf31b47424f1a210
 ```
 
-Équivalent en Python :
+On obtient le même résultat en Python, par exemple avec PyCryptodome :
 
 ```python
 from Crypto.Hash import keccak
@@ -106,25 +94,25 @@ print(h.hexdigest())
 # 76771c02f9df833c35efe606b1301d192e9d94d2e76a17acdf31b47424f1a210
 ```
 
-La réponse est donc bien `1729`.
+La réponse est donc bien `1729` : le hash nous sert de vérification définitive avant de dépenser la moindre transaction.
 
-## 4. Résolution sur l'instance distante
+## Le portail, le PoW et l'instance Anvil
 
-Le script `solve.py` du dossier challenge fait tout le parcours. Le portail fonctionne comme pour The BSides Secret / The Casbah Wraith :
+Le script `solve.py` du dossier challenge déroule tout le parcours. Le portail fonctionne de la même manière que sur les autres challenges blockchain de la plateforme :
 
-1. `GET /challenge` renvoie `s.<d_b64>.<x_b64>` avec `d = 10000` ;
-2. on calcule `d` fois `x = 1 XOR pow(x, 2^1277, 2^1279 - 1)` puis on renvoie `s.` + base64 de `x` sur 160 octets ;
-3. `POST /solution` débloque l'instance ;
-4. `POST /launch` renvoie le RPC Anvil, la clé privée du wallet, l'adresse de `Setup` et l'adresse du wallet.
+1. `GET /challenge` renvoie une chaîne `s.<d_b64>.<x_b64>` avec `d = 10000` ;
+2. il faut calculer `d` itérations de `x = 1 XOR pow(x, 2^1277, 2^1279 - 1)`, puis renvoyer `s.` suivi du base64 de `x` codé sur 160 octets ;
+3. `POST /solution` valide ce PoW et débloque l'instance ;
+4. `POST /launch` renvoie l'URL RPC Anvil, la clé privée du wallet joueur, l'adresse du contrat `Setup` et l'adresse du wallet.
 
-Exécution réelle :
+Ensuite, le script lit l'adresse du contrat `Guess` via `Setup.guessContract()`, vérifie que `solved()` vaut encore `false`, envoie `guess(1729)` depuis le wallet joueur, puis contrôle `isSolved()`. Une fois le contrat marqué résolu, un simple `GET /flag` avec le cookie de session du portail renvoie le flag.
+
+Voici la sortie réelle de l'exécution :
 
 ```bash
 cd /home/marouane/Downloads/bsidesCTF/challenges/blockchain/dull-ride
 python3 solve.py
 ```
-
-Sortie (extraits) :
 
 ```text
 [1] Récupération du challenge PoW
@@ -146,7 +134,7 @@ Sortie (extraits) :
 FLAG: shellmates{r4m4nuj4n_w0uld_b3_pr0ud}
 ```
 
-Les commandes `cast` équivalentes, si on veut refaire les étapes à la main :
+Si l'on préfère refaire les étapes à la main avec `cast`, le déroulé équivalent est le suivant :
 
 ```bash
 RPC='https://.../ed706521-...?token=...'
@@ -164,29 +152,149 @@ cast call --rpc-url "$RPC" 0x7153627Bf9f66e7481dC34a27940f176E9897001 'solved()(
 cast send --rpc-url "$RPC" --private-key "$PRIVKEY" \
   0x7153627Bf9f66e7481dC34a27940f176E9897001 'guess(uint256)' 1729
 
-# Vérifier
+# Vérifier le résultat
 cast call --rpc-url "$RPC" "$SETUP" 'isSolved()(bool)'
 # true
 cast storage --rpc-url "$RPC" 0x7153627Bf9f66e7481dC34a27940f176E9897001 0
 # 0x...0001  -> bool solved = true
 ```
 
-Puis `GET /flag` avec le cookie de session du portail renvoie le flag.
+## Le script complet
 
-## 5. Flag
+```python
+#!/usr/bin/env python3
+"""
+Dull Ride (blockchain, id 124) — solveur automatique.
+
+Énigme du contrat Guess :
+  « I am the smallest number that can be written as the sum of two positive
+    cubes in two different ways. »
+C'est le nombre taxicab(2) de Hardy-Ramanujan : 1729
+  = 1^3 + 12^3 = 9^3 + 10^3.
+Le contrat vérifie keccak256(abi.encode(1729)) == ANSWER, ce qui correspond
+bien au hash stocké (0x76771c...a210). Il suffit d'appeler guess(1729).
+
+Déroulé :
+  1. GET /challenge -> PoW pwn.red (d itérations de x = 1 ^ pow(x,2^1277,2^1279-1)).
+  2. POST /solution.
+  3. POST /launch -> RPC_URL, PRIVKEY, SETUP_CONTRACT_ADDR, WALLET_ADDR.
+  4. On lit guessContract() sur Setup.
+  5. cast send guess(1729) depuis le wallet joueur.
+  6. Vérifie isSolved() == true puis GET /flag.
+
+Prérequis : python3, requests, gmpy2 (optionnel), cast (Foundry).
+"""
+import base64
+import json
+import os
+import re
+import subprocess
+import time
+
+import requests
+
+try:
+    import gmpy2
+except ImportError:
+    gmpy2 = None
+
+BASE = "https://blockchain-dull-ride.challenges.bsides.shellmates.club"
+E_S = (1 << 1279) - 1
+E_E = 1 << 1277
+
+
+def solve_pow(challenge: str) -> str:
+    ver, d_b64, x_b64 = challenge.split(".")
+    assert ver == "s"
+    d = int.from_bytes(base64.b64decode(d_b64), "big")
+    x = int.from_bytes(base64.b64decode(x_b64), "big")
+    if gmpy2 is not None:
+        x = gmpy2.mpz(x)
+        e = gmpy2.mpz(E_E)
+        mod = gmpy2.mpz(E_S)
+        for _ in range(d):
+            x = gmpy2.mpz(1) ^ gmpy2.powmod(x, e, mod)
+        x = int(x)
+    else:
+        for _ in range(d):
+            x = 1 ^ pow(x, E_E, E_S)
+    out = x.to_bytes((1279 + 7) // 8, "big")
+    return "s." + base64.b64encode(out).decode()
+
+
+def cast(*args, timeout=120):
+    res = subprocess.run(["cast", *args], capture_output=True, text=True, timeout=timeout)
+    if res.returncode != 0:
+        raise RuntimeError(f"cast {' '.join(args[:4])} a échoué :\n{res.stderr}")
+    return res.stdout.strip()
+
+
+def main():
+    session = requests.Session()
+    session.headers["User-Agent"] = "Mozilla/5.0"
+
+    print("[1] Récupération du challenge PoW")
+    chal = session.get(BASE + "/challenge", timeout=20).json()["challenge"]
+    print("    challenge :", chal)
+    t0 = time.time()
+    sol = solve_pow(chal)
+    print(f"    PoW résolu en {time.time() - t0:.1f}s")
+
+    r = session.post(BASE + "/solution", json={"solution": sol}, timeout=30)
+    print("[2] /solution :", r.status_code, r.text)
+    r.raise_for_status()
+
+    r = session.post(BASE + "/launch", timeout=120)
+    print("[3] /launch :", r.status_code)
+    r.raise_for_status()
+    data = r.json()
+    print("    réponse launch :", json.dumps(data)[:500])
+
+    creds = {}
+    for v in data.values():
+        if isinstance(v, dict):
+            creds.update(v)
+    rpc_url = creds["RPC_URL"].replace("{ORIGIN}", BASE)
+    privkey = creds["PRIVKEY"]
+    setup = creds["SETUP_CONTRACT_ADDR"]
+    wallet = creds["WALLET_ADDR"]
+    print("    RPC    :", rpc_url)
+    print("    SETUP  :", setup)
+    print("    WALLET :", wallet)
+
+    guess_contract = cast("call", "--rpc-url", rpc_url, setup, "guessContract()(address)")
+    print("[4] guessContract =", guess_contract)
+    print("    solved avant =", cast("call", "--rpc-url", rpc_url, guess_contract, "solved()(bool)"))
+
+    # Nombre taxicab(2) : plus petit entier somme de deux cubes positifs de
+    # deux façons différentes.
+    answer = 1729
+    print(f"[5] Appel de guess({answer}) depuis le wallet joueur...")
+    out = cast("send", "--rpc-url", rpc_url, "--private-key", privkey,
+               guess_contract, "guess(uint256)", str(answer))
+    print("    tx :", out.splitlines()[0] if out else "ok")
+
+    solved = cast("call", "--rpc-url", rpc_url, setup, "isSolved()(bool)")
+    print("    isSolved =", solved)
+    if solved != "true":
+        raise SystemExit("Le contrat n'est pas marqué résolu.")
+
+    print("[6] GET /flag ...")
+    r = session.get(BASE + "/flag", timeout=30)
+    print("    /flag :", r.status_code, r.text)
+    m = re.search(r"shellmates\{[^}]+\}", r.text)
+    if m:
+        print("\nFLAG:", m.group(0))
+    else:
+        print("Pas de flag dans la réponse /flag")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+## Le flag
 
 ```text
 shellmates{r4m4nuj4n_w0uld_b3_pr0ud}
 ```
-
-## Pourquoi ça marche / leçons
-
-- **Un hash n'est pas un chiffrement.** Le contrat ne cache pas le nombre au sens cryptographique : il en stocke seulement l'empreinte. Si la valeur cherchée appartient à un petit espace ou est un nombre célèbre (ici 1729), il suffit de la retrouver par réflexion, par force brute, ou en vérifiant des candidats connus contre le hash.
-- **La réponse est dans l'énoncé.** « Plus petit nombre somme de deux cubes positifs de deux façons différentes » est une définition mathématique classique : le nombre taxicab(2) vaut 1729. Lire attentivement l'énoncé et le commentaire du contrat donne la piste.
-- **Vérifier avant d'envoyer une transaction.** Le hash `ANSWER` permet de confirmer que 1729 est bien la bonne réponse : `keccak256(abi.encode(1729)) == ANSWER`. Pas besoin de deviner ni de soumettre à l'aveugle.
-- **Aucun contrôle d'accès sur `guess`.** La fonction est publique ; une fois la bonne valeur trouvée, n'importe quel compte peut la fournir. Le wrapper `Setup` sert uniquement à exposer un `isSolved()` standard au portail.
-- **Comprendre `abi.encode`.** Pour un `uint256`, l'encodage ABI est le big-endian sur 32 octets, d'où `keccak256(0x00...06c1)`. C'est important pour recalculer le hash avec `cast keccak` ou Python.
-
-## Fichiers
-
-- `challenges/blockchain/dull-ride/solve.py` — solveur complet (PoW, lancement, lecture de `guessContract`, appel `guess(1729)`, vérification `isSolved`, récupération du flag).

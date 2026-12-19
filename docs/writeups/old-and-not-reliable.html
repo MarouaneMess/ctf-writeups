@@ -79,9 +79,10 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>Old and Not Reliable</h1>
-      <p class="article-deck">Un format d&#x27;image ARIM piégé : le chunk CMT déborde la pile, le chunk PIX est un loader qui déchiffre un ELF UPX via memfd.</p>
+      <p class="article-deck" data-lang-deck="fr">Un format d&#x27;image ARIM piégé : le chunk CMT déborde la pile, le chunk PIX est un loader qui déchiffre un ELF UPX via memfd.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>We&#x27;re given old-not-reliable.tar.xz (about 20 MB), containing the filesystem of a Linux container. The interesting pieces are:</p>
       <div class="article-meta">
-        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>12 min read</span>
         
         <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       </div>
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#contexte-enonce">Contexte / énoncé</a></li><li><a href="#1-examiner-lincident">1. Examiner l&rsquo;incident</a></li><li><a href="#2-format-arim-et-routine-de-decodage">2. Format ARIM et routine de décodage</a></li><li><a href="#3-le-bug-debordement-de-pile-dans-le-chunk-cmt">3. Le bug : débordement de pile dans le chunk CMT</a></li><li><a href="#4-le-chunk-pix-est-un-loader-arim-ldr">4. Le chunk PIX est un loader (« ARIM-LDR »)</a></li><li><a href="#5-analyse-de-letage-2-le-vault-libarray">5. Analyse de l&rsquo;étage 2 : le « vault » libarray</a></li><li><a href="#6-le-flag-dans-limage">6. Le flag dans l&rsquo;image</a></li><li><a href="#bilan-de-ce-que-faisait-reellement-limage">Bilan de ce que faisait réellement l&rsquo;image</a></li><li><a href="#lecons-pour-debutants">Leçons pour débutants</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#ce-que-raconte-le-crash">Ce que raconte le crash</a></li><li><a href="#le-format-arim-et-le-flux-xor">Le format ARIM et le flux XOR</a></li><li><a href="#le-debordement-du-chunk-cmt-et-la-rop-chain-qui-echoue">Le débordement du chunk CMT et la ROP chain qui échoue</a></li><li><a href="#le-chunk-pix-cache-un-loader-arim-ldr">Le chunk PIX cache un loader ARIM-LDR</a></li><li><a href="#letage-2-le-coffre-fort-libarray">L&rsquo;étage 2 : le coffre-fort libarray</a></li><li><a href="#le-meme-et-le-flag">Le mème et le flag</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#ce-qui-se-cachait-dans-limage">Ce qui se cachait dans l&rsquo;image</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-what-the-crash-tells-us">What the crash tells us</a></li><li><a href="#en-the-arim-format-and-its-xor-stream">The ARIM format and its XOR stream</a></li><li><a href="#en-the-cmt-overflow-and-the-rop-chain-that-fails">The CMT overflow and the ROP chain that fails</a></li><li><a href="#en-the-pix-chunk-hides-an-arim-ldr-loader">The PIX chunk hides an ARIM-LDR loader</a></li><li><a href="#en-stage-2-the-libarray-vault">Stage 2: the libarray vault</a></li><li><a href="#en-the-meme-and-the-flag">The meme and the flag</a></li><li><a href="#en-the-full-script">The full script</a></li><li><a href="#en-what-was-really-hidden-in-the-image">What was really hidden in the image</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#contexte-enonce">Contexte / énoncé</a></li><li><a href="#1-examiner-lincident">1. Examiner l&rsquo;incident</a></li><li><a href="#2-format-arim-et-routine-de-decodage">2. Format ARIM et routine de décodage</a></li><li><a href="#3-le-bug-debordement-de-pile-dans-le-chunk-cmt">3. Le bug : débordement de pile dans le chunk CMT</a></li><li><a href="#4-le-chunk-pix-est-un-loader-arim-ldr">4. Le chunk PIX est un loader (« ARIM-LDR »)</a></li><li><a href="#5-analyse-de-letage-2-le-vault-libarray">5. Analyse de l&rsquo;étage 2 : le « vault » libarray</a></li><li><a href="#6-le-flag-dans-limage">6. Le flag dans l&rsquo;image</a></li><li><a href="#bilan-de-ce-que-faisait-reellement-limage">Bilan de ce que faisait réellement l&rsquo;image</a></li><li><a href="#lecons-pour-debutants">Leçons pour débutants</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#ce-que-raconte-le-crash">Ce que raconte le crash</a></li><li><a href="#le-format-arim-et-le-flux-xor">Le format ARIM et le flux XOR</a></li><li><a href="#le-debordement-du-chunk-cmt-et-la-rop-chain-qui-echoue">Le débordement du chunk CMT et la ROP chain qui échoue</a></li><li><a href="#le-chunk-pix-cache-un-loader-arim-ldr">Le chunk PIX cache un loader ARIM-LDR</a></li><li><a href="#letage-2-le-coffre-fort-libarray">L&rsquo;étage 2 : le coffre-fort libarray</a></li><li><a href="#le-meme-et-le-flag">Le mème et le flag</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#ce-qui-se-cachait-dans-limage">Ce qui se cachait dans l&rsquo;image</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-what-the-crash-tells-us">What the crash tells us</a></li><li><a href="#en-the-arim-format-and-its-xor-stream">The ARIM format and its XOR stream</a></li><li><a href="#en-the-cmt-overflow-and-the-rop-chain-that-fails">The CMT overflow and the ROP chain that fails</a></li><li><a href="#en-the-pix-chunk-hides-an-arim-ldr-loader">The PIX chunk hides an ARIM-LDR loader</a></li><li><a href="#en-stage-2-the-libarray-vault">Stage 2: the libarray vault</a></li><li><a href="#en-the-meme-and-the-flag">The meme and the flag</a></li><li><a href="#en-the-full-script">The full script</a></li><li><a href="#en-what-was-really-hidden-in-the-image">What was really hidden in the image</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,8 +111,7 @@
     <button class="flag-copy" type="button" data-copy="shellmates{m3mfd_3x3c_th3_l4st_f4ult_n3v3r_r4n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <h2 id="contexte-enonce">Contexte / énoncé</h2>
+      <div class="article-body" data-lang-body="fr">
 <blockquote>
 <p>Our image-parsing service runs on ancient in-house code. Last night it
 crashed, and we don&rsquo;t think it was an accident &ndash; the legacy parser finally
@@ -121,29 +120,27 @@ isn&rsquo;t reliable any more. Trace the crash and figure out what that image wa
 really doing.</p>
 <p><strong>Author:</strong> BSides Algiers</p>
 </blockquote>
-<p>On récupère <code>old-not-reliable.tar.xz</code> (20 Mo), qui contient le système de
-fichiers d&rsquo;un conteneur Linux :</p>
+<p>On dispose de <code>old-not-reliable.tar.xz</code> (environ 20 Mo), qui contient le système de fichiers d&rsquo;un conteneur Linux. Les éléments qui sautent aux yeux sont :</p>
 <ul>
-<li><code>/opt/imgsvc/bin/thumbnail-worker</code> : le parseur d&rsquo;images legacy (ELF strippé);</li>
-<li><code>/opt/imgsvc/share/README.libarray</code> :
+<li><code>/opt/imgsvc/bin/thumbnail-worker</code> : un parseur d&rsquo;images legacy, ELF strippé ;</li>
+<li><code>/opt/imgsvc/share/README.libarray</code>, avec cette note :
   <code>libarray v2 -- in-house ARIM decoder.
   NOTE(2023): comment (CMT) chunks are assumed short; do not send &gt;64B notes.
   TODO: migrate off the legacy stack path, add canary + bounds check. (never done)</code></li>
-<li><code>/var/spool/thumbnail-worker/incoming/incident.arim</code> : l&rsquo;image qui a fait
-  planter le service ;</li>
-<li><code>/var/lib/thumbnail-worker/state.json</code> : <code>last_status: SIGSEGV</code>;</li>
+<li><code>/var/spool/thumbnail-worker/incoming/incident.arim</code> : l&rsquo;image qui a fait planter le service ;</li>
+<li><code>/var/lib/thumbnail-worker/state.json</code> : <code>last_status: SIGSEGV</code> ;</li>
 <li><code>/var/crash/thumbnail-worker.core</code> : le core dump du crash ;</li>
 <li><code>/var/log/thumbnail-worker.log</code> et quelques fichiers système.</li>
 </ul>
-<p>Le flag n&rsquo;est pas écrit en clair dans le filesystem : il faut comprendre le
-crash puis ce que faisait réellement l&rsquo;image malveillante.</p>
-<h2 id="1-examiner-lincident">1. Examiner l&rsquo;incident</h2>
+<p>Le flag n&rsquo;est écrit nulle part en clair dans le filesystem. Il faut d&rsquo;abord comprendre le crash, puis ce que l&rsquo;image malveillante cherchait réellement à exécuter.</p>
+<h2 id="ce-que-raconte-le-crash">Ce que raconte le crash</h2>
+<p>On extrait l&rsquo;archive et on regarde les logs, le README et les types de fichiers :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>tar<span class="w"> </span>-xJf<span class="w"> </span>old-not-reliable.tar.xz<span class="w"> </span>-C<span class="w"> </span>extracted/
 <span class="nb">cd</span><span class="w"> </span>extracted
 cat<span class="w"> </span>var/log/thumbnail-worker.log
 cat<span class="w"> </span>opt/imgsvc/share/README.libarray
 file<span class="w"> </span>opt/imgsvc/bin/thumbnail-worker<span class="w"> </span>var/crash/thumbnail-worker.core</code></pre></div>
-<p>Le log donne le film du crash :</p>
+<p>Le log retrace le traitement de l&rsquo;image :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[libarray] chunk 0 PAL  len=96
 [libarray] palette: 32 entries
 [libarray] chunk 1 PIX  len=24416
@@ -151,34 +148,32 @@ file<span class="w"> </span>opt/imgsvc/bin/thumbnail-worker<span class="w"> </sp
 [libarray] chunk 2 CMT  len=288
 [libarray] comment: legacy export note
 worker crashed (SIGSEGV), core dumped to /var/crash</code></pre></div>
-<p>Le commentaire <code>CMT</code> fait 288 octets alors que le README dit de ne pas dépasser
-64 octets. C&rsquo;est le point d&rsquo;entrée de l&rsquo;exploit.</p>
-<h2 id="2-format-arim-et-routine-de-decodage">2. Format ARIM et routine de décodage</h2>
+<p>Un commentaire <code>CMT</code> de 288 octets, alors que le README recommande explicitement de ne pas dépasser 64 octets. Le point d&rsquo;entrée de l&rsquo;exploit est là.</p>
+<h2 id="le-format-arim-et-le-flux-xor">Le format ARIM et le flux XOR</h2>
 <p><img loading="lazy" decoding="async" alt="Ghidra — routine de décodage des chunks ARIM" src="../assets/img/bsides/ghidra-old-not-reliable.png"></p>
 <p><em>Capture Ghidra : la fonction de décodage des chunks à <code>0x4012ed</code>, point de départ du débordement <code>CMT</code>.</em></p>
-<p>Le binaire <code>thumbnail-worker</code> n&rsquo;est pas très gros (14 Ko). On le désassemble :</p>
+<p>Le binaire <code>thumbnail-worker</code> est petit (14 Ko). On le désassemble pour étudier le parsing :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>objdump<span class="w"> </span>-d<span class="w"> </span>-M<span class="w"> </span>intel<span class="w"> </span>opt/imgsvc/bin/thumbnail-worker<span class="w"> </span>&gt;<span class="w"> </span>worker.dis</code></pre></div>
-<p>Le parsing se fait dans la fonction à <code>0x4012ed</code> :</p>
+<p>La routine de décodage se trouve à <code>0x4012ed</code>. L&rsquo;en-tête du fichier ARIM est le suivant :</p>
 <ul>
-<li>en-tête <code>ARIM</code> (4 octets), version <code>uint16 = 2</code>, largeur <code>uint16</code> (80),
-  hauteur <code>uint16</code> (64), nombre de chunks <code>uint8</code> (3), puis une graine <code>uint8</code>
-  (ici <code>0x7a</code> à l&rsquo;offset <code>0x0b</code>) ;</li>
-<li>chaque chunk commence à l&rsquo;offset <code>0x0c</code> par : type (4 octets ASCII),
-  longueur <code>uint32</code> little-endian, puis les données.</li>
+<li>magie <code>ARIM</code> sur 4 octets ;</li>
+<li>version <code>uint16 = 2</code> ;</li>
+<li>largeur <code>uint16</code> (80) et hauteur <code>uint16</code> (64) ;</li>
+<li>nombre de chunks <code>uint8</code> (3) ;</li>
+<li>une graine <code>uint8</code>, ici <code>0x7a</code> à l&rsquo;offset <code>0x0b</code>.</li>
 </ul>
-<p>Les données de chaque chunk sont XORées avec un flux qui dépend de l&rsquo;index du
-chunk <code>i</code> :</p>
+<p>Les chunks commencent à l&rsquo;offset <code>0x0c</code>. Chacun est constitué d&rsquo;un type ASCII sur 4 octets, d&rsquo;une longueur <code>uint32</code> little-endian, puis des données. Celles-ci sont XORées avec un flux qui dépend de l&rsquo;index <code>i</code> du chunk :</p>
 <div class="code-block" data-lang="c"><div class="code-head"><span class="code-lang">c</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kt">uint8_t</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="n">i</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">^</span><span class="w"> </span><span class="n">header</span><span class="p">[</span><span class="mh">0x0b</span><span class="p">];</span><span class="w">   </span><span class="c1">// soit 31*i ^ seed</span>
 <span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">len</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">data</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="w"> </span><span class="o">^=</span><span class="w"> </span><span class="n">k</span><span class="p">;</span>
 <span class="w">    </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">13</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mh">0x5b</span><span class="p">;</span><span class="w">                        </span><span class="c1">// modulo 256</span>
 <span class="p">}</span></code></pre></div>
-<p>En Python :</p>
+<p>En Python, cela s&rsquo;écrit :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">k</span> <span class="o">=</span> <span class="p">((</span><span class="mi">31</span> <span class="o">*</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xff</span><span class="p">)</span> <span class="o">^</span> <span class="n">seed</span>
 <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">payload</span><span class="p">)):</span>
     <span class="n">payload</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">^=</span> <span class="n">k</span>
     <span class="n">k</span> <span class="o">=</span> <span class="p">(</span><span class="n">k</span> <span class="o">*</span> <span class="mi">13</span> <span class="o">+</span> <span class="mh">0x5b</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xff</span></code></pre></div>
-<p>Après déchiffrement des chunks de <code>incident.arim</code> :</p>
+<p>Une fois <code>incident.arim</code> déchiffré, le contenu réel des trois chunks est éloquent :</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -205,19 +200,14 @@ chunk <code>i</code> :</p>
 </tr>
 </tbody>
 </table></div>
-<h2 id="3-le-bug-debordement-de-pile-dans-le-chunk-cmt">3. Le bug : débordement de pile dans le chunk CMT</h2>
-<p>Dans <code>decode()</code> (<code>0x4012ed</code>), quand le type vaut <code>CMT</code>, le binaire fait :</p>
+<h2 id="le-debordement-du-chunk-cmt-et-la-rop-chain-qui-echoue">Le débordement du chunk CMT et la ROP chain qui échoue</h2>
+<p>Dans <code>decode()</code> (<code>0x4012ed</code>), lorsque le type vaut <code>CMT</code>, le binaire effectue :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>lea    rbp, [rsp+0x20]        ; buffer local
 mov    rdx, rbx               ; rbx = longueur du chunk (288)
 mov    rsi, [rsp+0x10]        ; pointeur sur les données déchiffrées
 mov    rdi, rbp
 call   memcpy</code></pre></div>
-<p>Le buffer fait au maximum 72 octets avant d&rsquo;écraser les registres sauvegardés
-(<code>rbx</code>, <code>rbp</code>, <code>r12</code>, <code>r13</code>, <code>r14</code>, <code>r15</code>) puis l&rsquo;adresse de retour à l&rsquo;offset
-<code>0x78</code> (120) depuis le début du buffer. La longueur <code>288</code> permet d&rsquo;écraser
-l&rsquo;adresse de retour : il n&rsquo;y a ni canary ni vérification de taille.</p>
-<p>En regardant les 8 octets à partir de l&rsquo;offset <code>0x78</code> du payload CMT, on lit la
-ROP chain :</p>
+<p>Le buffer local fait au maximum 72 octets avant d&rsquo;écraser les registres sauvegardés (<code>rbx</code>, <code>rbp</code>, <code>r12</code>, <code>r13</code>, <code>r14</code>, <code>r15</code>), puis l&rsquo;adresse de retour se trouve à l&rsquo;offset <code>0x78</code> (120) depuis le début du buffer. Avec une longueur de 288 octets et ni canary ni vérification de taille, l&rsquo;adresse de retour est écrasable. En lisant les qwords à partir de l&rsquo;offset <code>0x78</code> du payload <code>CMT</code>, on tombe sur une ROP chain :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>0x78: 0x00000000004011b6  ; pop rdi ; ret
 0x80: 0x0000000013370000
 0x88: 0x00000000004011b8  ; pop rsi ; ret
@@ -239,21 +229,8 @@ ROP chain :</p>
 0x108:0x0000000000000400
 0x110:0x0000000000401080  ; memcpy@plt
 0x118:0x0000000013370000</code></pre></div>
-<p>Ce que fait cette chaîne :</p>
-<ol>
-<li><code>mmap(0x13370000, 0x2000, PROT_READ|PROT_WRITE|PROT_EXEC (7),
-   MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED (0x32), -1, 0)</code> : crée une zone
-   exécutable à une adresse fixe.</li>
-<li><code>memcpy(0x13370000, 0x434080, 0x400)</code> : copie 1024 octets depuis
-   <code>0x434080</code>.</li>
-<li><code>ret</code> vers <code>0x13370000</code>.</li>
-</ol>
-<p>Le problème : <code>0x434080</code> correspond au buffer global de lecture du fichier
-(<code>0x404080</code>) <strong>plus <code>0x30000</code></strong>. Or <code>incident.arim</code> ne fait que <code>0x6104</code>
-octets ; tout le reste du buffer est nul. La ROP chain copie donc 1024 octets
-de zéros et saute dedans. Le CPU exécute des <code>00 00</code> (<code>add [rax], al</code>) sur toute
-la page, puis dépasse la fin de la zone mappée (<code>0x13370000 + 0x2000</code>) et
-provoque un SIGSEGV.</p>
+<p>La chaîne demande d&rsquo;abord un <code>mmap(0x13370000, 0x2000, PROT_READ|PROT_WRITE|PROT_EXEC (7), MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED (0x32), -1, 0)</code> pour créer une zone exécutable à adresse fixe. Elle enchaîne avec <code>memcpy(0x13370000, 0x434080, 0x400)</code> pour copier 1024 octets depuis <code>0x434080</code>, puis saute vers <code>0x13370000</code>.</p>
+<p>Sauf que <code>0x434080</code> correspond au buffer global de lecture du fichier (<code>0x404080</code>) plus <code>0x30000</code>. Or <code>incident.arim</code> ne fait que <code>0x6104</code> octets ; le reste du buffer est nul. La ROP chain copie donc 1024 octets de zéros et saute dedans. Le CPU exécute des <code>00 00</code> (<code>add [rax], al</code>) sur toute la page, dépasse la fin de la zone mappée (<code>0x13370000 + 0x2000</code>) et déclenche un SIGSEGV.</p>
 <p>Le core dump le confirme :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>gdb<span class="w"> </span>-q<span class="w"> </span>-batch<span class="w"> </span>-ex<span class="w"> </span><span class="s1">&#39;info registers&#39;</span><span class="w"> </span>-ex<span class="w"> </span><span class="s1">&#39;bt&#39;</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>opt/imgsvc/bin/thumbnail-worker<span class="w"> </span>var/crash/thumbnail-worker.core</code></pre></div>
@@ -261,42 +238,30 @@ provoque un SIGSEGV.</p>
 #0  0x0000000013372000 in ?? ()
 rip = 0x0000000013372000
 rsp = 0x7ffedc180070</code></pre></div>
-<p>À <code>$rsp</code> on retrouve justement la fin de la ROP chain
-(<code>0x4011b6, 0x13370000, 0x4011b8, 0x434080, ...</code>). L&rsquo;exploit a échoué à cause
-du mauvais offset de copie, mais il révèle l&rsquo;intention de l&rsquo;attaquant :
-exécuter un payload caché.</p>
-<h2 id="4-le-chunk-pix-est-un-loader-arim-ldr">4. Le chunk PIX est un loader (« ARIM-LDR »)</h2>
-<p>Le chunk <code>PIX</code> déchiffré commence par un prologue de fonction classique
-(<code>55 48 89 e5 41 55 41 54 53 ...</code>) et contient les chaînes <code>ARIM-LDR</code> et des
-instructions AES-NI (<code>aeskeygenassist</code>, <code>aesenc</code>, <code>aesenclast</code>). Ce n&rsquo;est pas
-une image, c&rsquo;est un <strong>loader</strong> qui va déchiffrer et exécuter un second étage.</p>
-<p>Son fonctionnement (code à l&rsquo;offset 0 du chunk) :</p>
+<p>À <code>$rsp</code> on retrouve la suite de la ROP chain (<code>0x4011b6, 0x13370000, 0x4011b8, 0x434080, ...</code>). L&rsquo;exploit a donc échoué à cause d&rsquo;un mauvais offset de copie, mais il trahit l&rsquo;intention de l&rsquo;attaquant : exécuter un payload caché.</p>
+<h2 id="le-chunk-pix-cache-un-loader-arim-ldr">Le chunk PIX cache un loader ARIM-LDR</h2>
+<p>Le chunk <code>PIX</code> déchiffré commence par un prologue de fonction tout à fait classique (<code>55 48 89 e5 41 55 41 54 53 ...</code>) et contient les chaînes <code>ARIM-LDR</code> ainsi que des instructions AES-NI (<code>aeskeygenassist</code>, <code>aesenc</code>, <code>aesenclast</code>). Ce ne sont clairement pas des pixels : c&rsquo;est un <strong>loader</strong> chargé de déchiffrer et d&rsquo;exécuter un second étage.</p>
+<p>Son fonctionnement, code à l&rsquo;offset 0 du chunk, est le suivant :</p>
 <ol>
-<li>Il charge une clé AES-128 de 16 octets à l&rsquo;offset <code>0x3e0</code> :
-   <code>aa00bb11cc22dd33ee44ff5566778899</code>.</li>
-<li>Il lit une longueur 24 bits aux offsets <code>0x400</code>–<code>0x402</code> :
-   <code>0x5b5c</code> (23388 octets).</li>
-<li>Il construit un bloc compteur CTR de 16 octets :
-   <code>"ARIM-LDR"</code> (8 octets à <code>0x3f0</code>) + compteur 64 bits big-endian (0, 1, 2&hellip;).</li>
-<li>Il chiffre ce bloc avec AES-128-ECB pour générer le keystream, puis XOR le
-   résultat sur les données à partir de l&rsquo;offset <code>0x404</code> (longueur <code>0x5b5c</code>).</li>
-<li>Il écrit le résultat déchiffré dans un <code>memfd_create("arim", 0)</code>, puis
-   appelle :
+<li>il charge une clé AES-128 de 16 octets à l&rsquo;offset <code>0x3e0</code> : <code>aa00bb11cc22dd33ee44ff5566778899</code> ;</li>
+<li>il lit une longueur sur 24 bits aux offsets <code>0x400</code>–<code>0x402</code> : <code>0x5b5c</code>, soit 23388 octets ;</li>
+<li>il construit un bloc compteur de 16 octets : <code>"ARIM-LDR"</code> (8 octets à l&rsquo;offset <code>0x3f0</code>) suivi d&rsquo;un compteur 64 bits big-endian (0, 1, 2…) ;</li>
+<li>il chiffre ce bloc avec AES-128-ECB pour produire le keystream, puis XOR avec les données situées à partir de l&rsquo;offset <code>0x404</code> sur la longueur <code>0x5b5c</code> ;</li>
+<li>il écrit le résultat déchiffré dans un <code>memfd_create("arim", 0)</code>, puis appelle :
    <code>execveat(fd, "", ["arim", NULL], [NULL], AT_EMPTY_PATH)</code>
-   C&rsquo;est-à-dire qu&rsquo;il exécute directement en mémoire le second étage, sans
-   jamais l&rsquo;écrire sur disque.</li>
+   Autrement dit, il exécute directement le second étage en mémoire, sans jamais l&rsquo;écrire sur disque.</li>
 </ol>
-<p>On peut reproduire ce déchiffrement en Python :</p>
+<p>On reproduit ce déchiffrement en Python :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">key</span> <span class="o">=</span> <span class="n">pix</span><span class="p">[</span><span class="mh">0x3e0</span><span class="p">:</span><span class="mh">0x3f0</span><span class="p">]</span>
 <span class="n">length</span> <span class="o">=</span> <span class="n">pix</span><span class="p">[</span><span class="mh">0x400</span><span class="p">]</span> <span class="o">|</span> <span class="p">(</span><span class="n">pix</span><span class="p">[</span><span class="mh">0x401</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="mi">8</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">pix</span><span class="p">[</span><span class="mh">0x402</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="mi">16</span><span class="p">)</span>
 <span class="n">enc</span> <span class="o">=</span> <span class="n">pix</span><span class="p">[</span><span class="mh">0x404</span><span class="p">:</span><span class="mh">0x404</span><span class="o">+</span><span class="n">length</span><span class="p">]</span>
 <span class="c1"># AES-CTR avec blocs &quot;ARIM-LDR&quot; + compteur big-endian</span></code></pre></div>
-<p>On obtient un ELF : <code>stage2_packed</code> (23388 octets). Il est packé avec <strong>UPX</strong> :</p>
+<p>On obtient un ELF de 23388 octets, <code>stage2_packed</code>. Il est packé avec <strong>UPX</strong> :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>upx<span class="w"> </span>-d<span class="w"> </span>-q<span class="w"> </span>-f<span class="w"> </span>stage2_packed
 file<span class="w"> </span>stage2_packed
 <span class="c1"># ELF 64-bit LSB pie executable, x86-64, dynamically linked, stripped</span></code></pre></div>
-<h2 id="5-analyse-de-letage-2-le-vault-libarray">5. Analyse de l&rsquo;étage 2 : le « vault » libarray</h2>
-<p>Après déballage UPX, le binaire contient les chaînes :</p>
+<h2 id="letage-2-le-coffre-fort-libarray">L&rsquo;étage 2 : le coffre-fort libarray</h2>
+<p>Après déballage UPX, le binaire contient les chaînes suivantes :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>libarray vault // password:
 wrong password
 access granted // artifact written to %s
@@ -304,70 +269,461 @@ unp4ck_th3_c0r3
 ARV1-IV!
 /tmp/.arv_
 .jpg</code></pre></div>
-<p>La fonction <code>main</code> (<code>0x1260</code>) :</p>
+<p>Sa fonction <code>main</code> (<code>0x1260</code>) fonctionne ainsi :</p>
 <ol>
-<li>demande un mot de passe (max 128 octets), retire les <code>\n</code>/<code>\r</code>, exige une
-   longueur de 15 et le compare avec <code>unp4ck_th3_c0r3</code> ;</li>
-<li>copie ce même mot de passe (15 caractères + le NUL final) dans une clé
-   AES-128 de 16 octets ;</li>
-<li>alloue <code>0x3ca4</code> octets (15524) et copie un blob chiffré situé dans
-   <code>.rodata</code> à l&rsquo;offset <code>0x20c0</code> ;</li>
-<li>le déchiffre avec un AES-128-CTR maison :
-   - clé = <code>b"unp4ck_th3_c0r3\x00"</code> ;
-   - bloc compteur = <code>"ARV1-IV!"</code> + compteur 64 bits big-endian à partir de 0 ;</li>
-<li>génère 8 octets aléatoires (<code>getrandom</code>), les convertit en 16 caractères
-   hexadécimaux, construit un chemin <code>/tmp/.arv_&lt;16 hex&gt;.jpg</code>, crée le fichier
-   et y écrit les 15524 octets déchiffrés.</li>
+<li>elle demande un mot de passe (128 octets maximum), retire les <code>\n</code>/<code>\r</code>, exige une longueur de 15 et le compare à <code>unp4ck_th3_c0r3</code> ;</li>
+<li>elle copie ce mot de passe (15 caractères plus le NUL final) dans une clé AES-128 de 16 octets ;</li>
+<li>elle alloue <code>0x3ca4</code> octets (15524) et y copie un blob chiffré présent dans <code>.rodata</code> à l&rsquo;offset <code>0x20c0</code> ;</li>
+<li>elle le déchiffre avec un AES-128-CTR maison : clé <code>b"unp4ck_th3_c0r3\x00"</code>, bloc compteur <code>"ARV1-IV!"</code> suivi d&rsquo;un compteur 64 bits big-endian partant de 0 ;</li>
+<li>elle génère 8 octets aléatoires via <code>getrandom</code>, les convertit en 16 caractères hexadécimaux, construit le chemin <code>/tmp/.arv_&lt;16 hex&gt;.jpg</code>, crée le fichier et y écrit les 15524 octets déchiffrés.</li>
 </ol>
-<p>En déchiffrant le blob avec ces paramètres, on obtient bien un <strong>JPEG</strong> de
-480×371 pixels. Le script <code>solve.py</code> automatise toute la chaîne (extraction de
-l&rsquo;archive, décodage ARIM, déchiffrement du loader, unpack UPX, déchiffrement du
-JPEG).</p>
-<h2 id="6-le-flag-dans-limage">6. Le flag dans l&rsquo;image</h2>
+<p>En appliquant ces paramètres au blob, on obtient un <strong>JPEG</strong> de 480×371 pixels. Le script <code>solve.py</code> automatise toute la chaîne : extraction de l&rsquo;archive, décodage ARIM, déchiffrement du loader, unpack UPX et déchiffrement du JPEG.</p>
+<h2 id="le-meme-et-le-flag">Le mème et le flag</h2>
 <p>L&rsquo;image déchiffrée est un mème noir et blanc avec une légende rouge en haut :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>SHELLMATES{M3MFD_3X3C_TH3_L4ST_F4ULT_N3V3R_R4N}</code></pre></div>
-<p>et en bas « YOU COOKED ». Le texte fait référence à <code>memfd</code> + <code>exec</code> (le loader
-utilise <code>memfd_create</code> + <code>execveat</code>) et au crash (« the last fault never ran »).</p>
-<p>Le format standard des flags du CTF est <code>shellmates{...}</code> en minuscules (comme
-pour les autres challenges) ; le rendu tout en majuscules vient du style du
-mème. Le flag est donc :</p>
+<p>et en bas la mention « YOU COOKED ». Le texte fait un clin d&rsquo;œil à <code>memfd</code> + <code>exec</code> (le loader utilise <code>memfd_create</code> et <code>execveat</code>) ainsi qu&rsquo;au crash (« the last fault never ran »).</p>
+<p>Le format standard des flags du CTF est <code>shellmates{...}</code> en minuscules, comme sur les autres challenges ; le rendu tout en majuscules vient du style du mème. Le flag exact est donc :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{m3mfd_3x3c_th3_l4st_f4ult_n3v3r_r4n}</code></pre></div>
-<h2 id="bilan-de-ce-que-faisait-reellement-limage">Bilan de ce que faisait réellement l&rsquo;image</h2>
+<h2 id="le-script-complet">Le script complet</h2>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Solve Old and Not Reliable (BSides Algiers 2k26, Reverse, id 107).</span>
+
+<span class="sd">Chaîne complète :</span>
+<span class="sd"> 1. incident.arim est un conteneur ARIM v2 avec 3 chunks chiffrés (flux</span>
+<span class="sd">    k = k*13 + 0x5b, k initial = 31*i ^ header[0x0b]).</span>
+<span class="sd"> 2. Le chunk PIX (24416 octets) n&#39;est pas une image : c&#39;est du code x86-64</span>
+<span class="sd">    (&quot;ARIM-LDR&quot;) qui déchiffre en AES-128-CTR un ELF embarqué puis l&#39;exécute</span>
+<span class="sd">    via memfd_create + execveat (AT_EMPTY_PATH).</span>
+<span class="sd"> 3. Le chunk CMT (288 octets) explose le buffer de pile de 72 octets dans</span>
+<span class="sd">    decode() et installe une ROP chain : mmap RWX 0x13370000 + memcpy de</span>
+<span class="sd">    0x434080 (zone .bss vide) + saut -&gt; SIGSEGV à 0x13372000. C&#39;est le crash</span>
+<span class="sd">    observé dans le core dump.</span>
+<span class="sd"> 4. L&#39;ELF de l&#39;étage 2 est packé UPX. Après unpack : il demande un mot de</span>
+<span class="sd">    passe (&quot;libarray vault // password:&quot;), dérive une clé AES-CTR avec les</span>
+<span class="sd">    16 octets &quot;unp4ck_th3_c0r3\\0&quot;, déchiffre un blob de 0x3ca4 octets et</span>
+<span class="sd">    l&#39;écrit dans /tmp/.arv_&lt;random&gt;.jpg.</span>
+<span class="sd"> 5. Le JPEG obtenu est un mème contenant le flag.</span>
+
+<span class="sd">Usage: python3 solve.py</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tarfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Cipher</span><span class="w"> </span><span class="kn">import</span> <span class="n">AES</span>
+
+<span class="n">BASE</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+<span class="n">ARCHIVE</span> <span class="o">=</span> <span class="n">BASE</span> <span class="o">/</span> <span class="s2">&quot;old-not-reliable.tar.xz&quot;</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">parse_arim</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">):</span>
+    <span class="k">assert</span> <span class="n">data</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">&quot;ARIM&quot;</span>
+    <span class="n">ver</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">h</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;HHH&quot;</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+    <span class="n">n</span><span class="p">,</span> <span class="n">seed</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="mi">10</span><span class="p">],</span> <span class="n">data</span><span class="p">[</span><span class="mi">11</span><span class="p">]</span>
+    <span class="n">off</span> <span class="o">=</span> <span class="mi">12</span>
+    <span class="n">chunks</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+        <span class="n">typ</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">off</span><span class="p">:</span><span class="n">off</span> <span class="o">+</span> <span class="mi">4</span><span class="p">]</span>
+        <span class="n">ln</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;I&quot;</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">off</span> <span class="o">+</span> <span class="mi">4</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">payload</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">off</span> <span class="o">+</span> <span class="mi">8</span><span class="p">:</span><span class="n">off</span> <span class="o">+</span> <span class="mi">8</span> <span class="o">+</span> <span class="n">ln</span><span class="p">])</span>
+        <span class="n">k</span> <span class="o">=</span> <span class="p">((</span><span class="mi">31</span> <span class="o">*</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFF</span><span class="p">)</span> <span class="o">^</span> <span class="n">seed</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">payload</span><span class="p">)):</span>
+            <span class="n">payload</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">^=</span> <span class="n">k</span>
+            <span class="n">k</span> <span class="o">=</span> <span class="p">(</span><span class="n">k</span> <span class="o">*</span> <span class="mi">13</span> <span class="o">+</span> <span class="mh">0x5B</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>
+        <span class="n">chunks</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">typ</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">payload</span><span class="p">)))</span>
+        <span class="n">off</span> <span class="o">+=</span> <span class="mi">8</span> <span class="o">+</span> <span class="n">ln</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">ver</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">h</span><span class="p">),</span> <span class="n">chunks</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">aes_ctr_custom</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;AES-128-CTR maison : bloc = prefix(8) || compteur big-endian(8).&quot;&quot;&quot;</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+    <span class="n">ctr</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">)</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+        <span class="n">ks</span> <span class="o">=</span> <span class="n">AES</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">AES</span><span class="o">.</span><span class="n">MODE_ECB</span><span class="p">)</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="n">prefix</span> <span class="o">+</span> <span class="n">ctr</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="s2">&quot;big&quot;</span><span class="p">))</span>
+        <span class="n">block</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">):</span><span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">)</span> <span class="o">+</span> <span class="mi">16</span><span class="p">]</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="nb">bytes</span><span class="p">(</span><span class="n">a</span> <span class="o">^</span> <span class="n">b</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="n">ks</span><span class="p">)))</span>
+        <span class="n">ctr</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">out</span><span class="p">[:</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">work</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">&quot;oldnotrel_&quot;</span><span class="p">))</span>
+    <span class="c1"># Extraction ciblée depuis l&#39;archive fournie</span>
+    <span class="k">with</span> <span class="n">tarfile</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">ARCHIVE</span><span class="p">,</span> <span class="s2">&quot;r:xz&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">tf</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">member</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;opt/imgsvc/bin/thumbnail-worker&quot;</span><span class="p">,</span>
+                       <span class="s2">&quot;var/spool/thumbnail-worker/incoming/incident.arim&quot;</span><span class="p">,</span>
+                       <span class="s2">&quot;opt/imgsvc/share/README.libarray&quot;</span><span class="p">):</span>
+            <span class="n">tf</span><span class="o">.</span><span class="n">extract</span><span class="p">(</span><span class="n">member</span><span class="p">,</span> <span class="n">work</span><span class="p">)</span>
+    <span class="n">incident</span> <span class="o">=</span> <span class="p">(</span><span class="n">work</span> <span class="o">/</span> <span class="s2">&quot;var/spool/thumbnail-worker/incoming/incident.arim&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+
+    <span class="p">(</span><span class="n">ver</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">h</span><span class="p">),</span> <span class="n">chunks</span> <span class="o">=</span> <span class="n">parse_arim</span><span class="p">(</span><span class="n">incident</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">ver</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">w</span> <span class="o">==</span> <span class="mi">80</span> <span class="ow">and</span> <span class="n">h</span> <span class="o">==</span> <span class="mi">64</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">chunks</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] ARIM v</span><span class="si">{</span><span class="n">ver</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">w</span><span class="si">}</span><span class="s2">x</span><span class="si">{</span><span class="n">h</span><span class="si">}</span><span class="s2">, chunks:&quot;</span><span class="p">,</span>
+          <span class="p">[(</span><span class="n">t</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">errors</span><span class="o">=</span><span class="s1">&#39;replace&#39;</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">))</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">chunks</span><span class="p">])</span>
+
+    <span class="n">pal</span> <span class="o">=</span> <span class="n">chunks</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">pix</span> <span class="o">=</span> <span class="n">chunks</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">cmt</span> <span class="o">=</span> <span class="n">chunks</span><span class="p">[</span><span class="mi">2</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+
+    <span class="c1"># --- 1. Analyse du chunk CMT : ROP chain -------------------------------</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[*] commentaire CMT :&quot;</span><span class="p">,</span> <span class="n">cmt</span><span class="p">[:</span><span class="mi">19</span><span class="p">])</span>
+    <span class="n">qwords</span> <span class="o">=</span> <span class="p">[</span><span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;Q&quot;</span><span class="p">,</span> <span class="n">cmt</span><span class="p">,</span> <span class="n">i</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mh">0x78</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">cmt</span><span class="p">)</span> <span class="o">-</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">8</span><span class="p">)]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[*] ROP chain (gadgets) :&quot;</span><span class="p">,</span> <span class="s2">&quot; &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">hex</span><span class="p">(</span><span class="n">q</span><span class="p">)</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">qwords</span><span class="p">[:</span><span class="mi">14</span><span class="p">]))</span>
+    <span class="c1"># pop rdi;0x13370000 pop rsi;0x2000 pop rdx;7 pop rcx;0x32 pop r8;-1</span>
+    <span class="c1"># pop r9;0 mmap@plt -&gt; mmap(0x13370000,0x2000,RWX,MAP_FIXED|ANON|PRIV,...)</span>
+    <span class="c1"># pop rdi;0x13370000 pop rsi;0x434080 pop rdx;0x400 memcpy@plt -&gt; 0x13370000</span>
+    <span class="k">assert</span> <span class="n">qwords</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mh">0x4011B6</span> <span class="ow">and</span> <span class="n">qwords</span><span class="p">[</span><span class="mi">16</span><span class="p">]</span> <span class="o">==</span> <span class="mh">0x434080</span>
+
+    <span class="c1"># --- 2. Chunk PIX = loader ARIM-LDR ------------------------------------</span>
+    <span class="k">assert</span> <span class="sa">b</span><span class="s2">&quot;ARIM-LDR&quot;</span> <span class="ow">in</span> <span class="n">pix</span>
+    <span class="n">key1</span> <span class="o">=</span> <span class="n">pix</span><span class="p">[</span><span class="mh">0x3E0</span><span class="p">:</span><span class="mh">0x3F0</span><span class="p">]</span>
+    <span class="n">length1</span> <span class="o">=</span> <span class="n">pix</span><span class="p">[</span><span class="mh">0x400</span><span class="p">]</span> <span class="o">|</span> <span class="p">(</span><span class="n">pix</span><span class="p">[</span><span class="mh">0x401</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="mi">8</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">pix</span><span class="p">[</span><span class="mh">0x402</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="mi">16</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] loader PIX : clé AES=</span><span class="si">{</span><span class="n">key1</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2"> longueur=</span><span class="si">{</span><span class="n">length1</span><span class="si">:</span><span class="s2">#x</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">stage2_enc</span> <span class="o">=</span> <span class="n">pix</span><span class="p">[</span><span class="mh">0x404</span><span class="p">:</span><span class="mh">0x404</span> <span class="o">+</span> <span class="n">length1</span><span class="p">]</span>
+    <span class="n">stage2</span> <span class="o">=</span> <span class="n">aes_ctr_custom</span><span class="p">(</span><span class="n">key1</span><span class="p">,</span> <span class="sa">b</span><span class="s2">&quot;ARIM-LDR&quot;</span><span class="p">,</span> <span class="n">stage2_enc</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">stage2</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">&quot;</span><span class="se">\x7f</span><span class="s2">ELF&quot;</span>
+    <span class="n">stage2_path</span> <span class="o">=</span> <span class="n">work</span> <span class="o">/</span> <span class="s2">&quot;stage2_packed&quot;</span>
+    <span class="n">stage2_path</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">stage2</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] ELF étage 2 déchiffré : </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">stage2</span><span class="p">)</span><span class="si">}</span><span class="s2"> octets (UPX)&quot;</span><span class="p">)</span>
+
+    <span class="c1"># --- 3. Déballage UPX ---------------------------------------------------</span>
+    <span class="n">stage2_unpacked</span> <span class="o">=</span> <span class="n">work</span> <span class="o">/</span> <span class="s2">&quot;stage2_unpacked&quot;</span>
+    <span class="n">shutil</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">stage2_path</span><span class="p">,</span> <span class="n">stage2_unpacked</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="s2">&quot;upx&quot;</span><span class="p">):</span>
+        <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">&quot;upx&quot;</span><span class="p">,</span> <span class="s2">&quot;-d&quot;</span><span class="p">,</span> <span class="s2">&quot;-q&quot;</span><span class="p">,</span> <span class="s2">&quot;-f&quot;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">stage2_unpacked</span><span class="p">)],</span>
+                       <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">stdout</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">DEVNULL</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[+] UPX déballé&quot;</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;upx requis pour déballer l&#39;étage 2&quot;</span><span class="p">)</span>
+
+    <span class="c1"># --- 4. Extraction / déchiffrement du blob embarqué --------------------</span>
+    <span class="c1"># Le mot de passe attendu par l&#39;ELF est stocké en clair : unp4ck_th3_c0r3</span>
+    <span class="n">blob</span> <span class="o">=</span> <span class="n">stage2_unpacked</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()[</span><span class="mh">0x20C0</span><span class="p">:</span><span class="mh">0x20C0</span> <span class="o">+</span> <span class="mh">0x3CA4</span><span class="p">]</span>
+    <span class="n">key2</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;unp4ck_th3_c0r3</span><span class="se">\x00</span><span class="s2">&quot;</span>          <span class="c1"># 15 caractères + NUL = clé AES-128</span>
+    <span class="n">jpeg</span> <span class="o">=</span> <span class="n">aes_ctr_custom</span><span class="p">(</span><span class="n">key2</span><span class="p">,</span> <span class="sa">b</span><span class="s2">&quot;ARV1-IV!&quot;</span><span class="p">,</span> <span class="n">blob</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">jpeg</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">&quot;</span><span class="se">\xff\xd8</span><span class="s2">&quot;</span> <span class="ow">and</span> <span class="n">jpeg</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">:]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">&quot;</span><span class="se">\xff\xd9</span><span class="s2">&quot;</span>
+    <span class="n">out_jpg</span> <span class="o">=</span> <span class="n">work</span> <span class="o">/</span> <span class="s2">&quot;artifact.jpg&quot;</span>
+    <span class="n">out_jpg</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">jpeg</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] JPEG déchiffré (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">jpeg</span><span class="p">)</span><span class="si">}</span><span class="s2"> octets) : </span><span class="si">{</span><span class="n">out_jpg</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    Le texte du mème (lu visuellement) est :&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    SHELLMATES</span><span class="si">{M3MFD_3X3C_TH3_L4ST_F4ULT_N3V3R_R4N}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    Flag (format standard en minuscules) :&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    shellmates</span><span class="si">{m3mfd_3x3c_th3_l4st_f4ult_n3v3r_r4n}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    (gardé dans :&quot;</span><span class="p">,</span> <span class="n">out_jpg</span><span class="p">,</span> <span class="s2">&quot;)&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<h2 id="ce-qui-se-cachait-dans-limage">Ce qui se cachait dans l&rsquo;image</h2>
+<p>L&rsquo;image <code>incident.arim</code> n&rsquo;était pas une image : c&rsquo;était un fichier d&rsquo;exploit pour le parseur <code>libarray</code>. Le chunk <code>CMT</code> de 288 octets exploitait un débordement de pile pour installer une ROP chain (<code>mmap</code> d&rsquo;une page RWX à <code>0x13370000</code>, copie d&rsquo;un second étage puis saut), et le chunk <code>PIX</code> contenait un loader chiffré <code>ARIM-LDR</code> qui, une fois exécuté, déchiffrait en AES-CTR un ELF et le lançait via <code>memfd_create</code> + <code>execveat</code>. Cet ELF se présentait comme un coffre-fort demandant le mot de passe <code>unp4ck_th3_c0r3</code>, puis écrivait un JPEG contenant le flag dans <code>/tmp/.arv_&lt;random&gt;.jpg</code>. L&rsquo;exploit a crashé avant d&rsquo;atteindre le loader à cause du mauvais offset de copie, mais le core dump et le chunk <code>PIX</code> suffisaient à reconstituer toute la chaîne et à retrouver le flag.</p>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
+<blockquote>
+<p>Our image-parsing service runs on ancient in-house code. Last night it
+crashed, and we don&rsquo;t think it was an accident &ndash; the legacy parser finally
+caught up with us, and someone seems to be abusing it. Our old reliable code
+isn&rsquo;t reliable any more. Trace the crash and figure out what that image was
+really doing.</p>
+<p><strong>Author:</strong> BSides Algiers</p>
+</blockquote>
+<p>We&rsquo;re given <code>old-not-reliable.tar.xz</code> (about 20 MB), containing the filesystem of a Linux container. The interesting pieces are:</p>
 <ul>
-<li><code>incident.arim</code> n&rsquo;était pas une vraie image : c&rsquo;était un fichier d&rsquo;exploit
-  pour le parseur <code>libarray</code>.</li>
-<li>Le chunk <code>CMT</code> de 288 octets exploitait un débordement de tampon sur la pile
-  pour installer une ROP chain : <code>mmap</code> d&rsquo;une page RWX à <code>0x13370000</code>, copie
-  d&rsquo;un second étage et saut.</li>
-<li>Le chunk <code>PIX</code> contenait un loader chiffré (<code>ARIM-LDR</code>) qui, une fois
-  exécuté, déchiffrait en AES-CTR un binaire ELF et l&rsquo;exécutait via
-  <code>memfd_create</code> + <code>execveat</code>.</li>
-<li>Ce binaire ELF se présentait comme un « vault » demandant le mot de passe
-  <code>unp4ck_th3_c0r3</code>, puis déchiffrait et écrivait un JPEG contenant le flag dans
-  <code>/tmp/.arv_&lt;random&gt;.jpg</code>.</li>
-<li>L&rsquo;exploit a crashé avant d&rsquo;exécuter le loader (mauvaise source mémoire dans
-  le <code>memcpy</code>), mais le core dump et le chunk <code>PIX</code> permettaient de reconstituer
-  toute la chaîne.</li>
+<li><code>/opt/imgsvc/bin/thumbnail-worker</code>: a legacy image parser, stripped ELF;</li>
+<li><code>/opt/imgsvc/share/README.libarray</code>, with the following note:
+  <code>libarray v2 -- in-house ARIM decoder.
+  NOTE(2023): comment (CMT) chunks are assumed short; do not send &gt;64B notes.
+  TODO: migrate off the legacy stack path, add canary + bounds check. (never done)</code></li>
+<li><code>/var/spool/thumbnail-worker/incoming/incident.arim</code>: the image that crashed the service;</li>
+<li><code>/var/lib/thumbnail-worker/state.json</code>: <code>last_status: SIGSEGV</code>;</li>
+<li><code>/var/crash/thumbnail-worker.core</code>: the crash core dump;</li>
+<li><code>/var/log/thumbnail-worker.log</code> and a few system files.</li>
 </ul>
-<h2 id="lecons-pour-debutants">Leçons pour débutants</h2>
+<p>The flag isn&rsquo;t written anywhere in clear text on the filesystem. We first need to understand the crash, then what the malicious image was actually trying to run.</p>
+<h2 id="en-what-the-crash-tells-us">What the crash tells us</h2>
+<p>We extract the archive and look at the log, the README and the file types:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>tar<span class="w"> </span>-xJf<span class="w"> </span>old-not-reliable.tar.xz<span class="w"> </span>-C<span class="w"> </span>extracted/
+<span class="nb">cd</span><span class="w"> </span>extracted
+cat<span class="w"> </span>var/log/thumbnail-worker.log
+cat<span class="w"> </span>opt/imgsvc/share/README.libarray
+file<span class="w"> </span>opt/imgsvc/bin/thumbnail-worker<span class="w"> </span>var/crash/thumbnail-worker.core</code></pre></div>
+<p>The log retraces the processing of the image:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[libarray] chunk 0 PAL  len=96
+[libarray] palette: 32 entries
+[libarray] chunk 1 PIX  len=24416
+[libarray] pixels: 80x64, 24416 bytes, digest 6af3033c
+[libarray] chunk 2 CMT  len=288
+[libarray] comment: legacy export note
+worker crashed (SIGSEGV), core dumped to /var/crash</code></pre></div>
+<p>A <code>CMT</code> comment of 288 bytes, while the README explicitly warns not to exceed 64 bytes. That&rsquo;s the entry point of the exploit.</p>
+<h2 id="en-the-arim-format-and-its-xor-stream">The ARIM format and its XOR stream</h2>
+<p><img loading="lazy" decoding="async" alt="Ghidra — ARIM chunk decoding routine" src="../assets/img/bsides/ghidra-old-not-reliable.png"></p>
+<p><em>Ghidra capture: the chunk decoding function at <code>0x4012ed</code>, where the <code>CMT</code> overflow begins.</em></p>
+<p>The <code>thumbnail-worker</code> binary is small (14 KB). We disassemble it to study the parsing logic:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>objdump<span class="w"> </span>-d<span class="w"> </span>-M<span class="w"> </span>intel<span class="w"> </span>opt/imgsvc/bin/thumbnail-worker<span class="w"> </span>&gt;<span class="w"> </span>worker.dis</code></pre></div>
+<p>The decoding routine sits at <code>0x4012ed</code>. The ARIM header is laid out as follows:</p>
+<ul>
+<li>magic <code>ARIM</code> on 4 bytes;</li>
+<li>version <code>uint16 = 2</code>;</li>
+<li>width <code>uint16</code> (80) and height <code>uint16</code> (64);</li>
+<li>chunk count <code>uint8</code> (3);</li>
+<li>a seed <code>uint8</code>, here <code>0x7a</code> at offset <code>0x0b</code>.</li>
+</ul>
+<p>Chunks start at offset <code>0x0c</code>. Each one consists of a 4-byte ASCII type, a little-endian <code>uint32</code> length, then the data. The data is XORed with a stream that depends on the chunk index <code>i</code>:</p>
+<div class="code-block" data-lang="c"><div class="code-head"><span class="code-lang">c</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kt">uint8_t</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="n">i</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">^</span><span class="w"> </span><span class="n">header</span><span class="p">[</span><span class="mh">0x0b</span><span class="p">];</span><span class="w">   </span><span class="c1">// i.e. 31*i ^ seed</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">len</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">data</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="w"> </span><span class="o">^=</span><span class="w"> </span><span class="n">k</span><span class="p">;</span>
+<span class="w">    </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">13</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mh">0x5b</span><span class="p">;</span><span class="w">                        </span><span class="c1">// modulo 256</span>
+<span class="p">}</span></code></pre></div>
+<p>In Python this becomes:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">k</span> <span class="o">=</span> <span class="p">((</span><span class="mi">31</span> <span class="o">*</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xff</span><span class="p">)</span> <span class="o">^</span> <span class="n">seed</span>
+<span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">payload</span><span class="p">)):</span>
+    <span class="n">payload</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">^=</span> <span class="n">k</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="p">(</span><span class="n">k</span> <span class="o">*</span> <span class="mi">13</span> <span class="o">+</span> <span class="mh">0x5b</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xff</span></code></pre></div>
+<p>Once <code>incident.arim</code> is decrypted, the actual content of the three chunks is quite telling:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Chunk</th>
+<th>Size</th>
+<th>Actual content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 <code>PAL</code></td>
+<td>96</td>
+<td>palette of 32 entries <code>00 01 02 ... 1f</code> (harmless)</td>
+</tr>
+<tr>
+<td>1 <code>PIX</code></td>
+<td>24416</td>
+<td><strong>x86-64 code</strong>, not pixels!</td>
+</tr>
+<tr>
+<td>2 <code>CMT</code></td>
+<td>288</td>
+<td><code>legacy export note\0</code> + padding + <strong>ROP chain</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="en-the-cmt-overflow-and-the-rop-chain-that-fails">The CMT overflow and the ROP chain that fails</h2>
+<p>In <code>decode()</code> (<code>0x4012ed</code>), when the type is <code>CMT</code>, the binary does:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>lea    rbp, [rsp+0x20]        ; local buffer
+mov    rdx, rbx               ; rbx = chunk length (288)
+mov    rsi, [rsp+0x10]        ; pointer to decrypted data
+mov    rdi, rbp
+call   memcpy</code></pre></div>
+<p>The local buffer is at most 72 bytes before overwriting the saved registers (<code>rbx</code>, <code>rbp</code>, <code>r12</code>, <code>r13</code>, <code>r14</code>, <code>r15</code>), and the return address sits at offset <code>0x78</code> (120) from the start of the buffer. With a length of 288 bytes and no canary or bounds check, the return address can be overwritten. Reading the qwords starting at offset <code>0x78</code> of the <code>CMT</code> payload reveals a ROP chain:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>0x78: 0x00000000004011b6  ; pop rdi ; ret
+0x80: 0x0000000013370000
+0x88: 0x00000000004011b8  ; pop rsi ; ret
+0x90: 0x0000000000002000
+0x98: 0x00000000004011ba  ; pop rdx ; ret
+0xa0: 0x0000000000000007
+0xa8: 0x00000000004011bc  ; pop rcx ; ret
+0xb0: 0x0000000000000032
+0xb8: 0x00000000004011be  ; pop r8 ; ret
+0xc0: 0xffffffffffffffff
+0xc8: 0x00000000004011c1  ; pop r9 ; ret
+0xd0: 0x0000000000000000
+0xd8: 0x0000000000401050  ; mmap@plt
+0xe0: 0x00000000004011b6  ; pop rdi ; ret
+0xe8: 0x0000000013370000
+0xf0: 0x00000000004011b8  ; pop rsi ; ret
+0xf8: 0x0000000000434080
+0x100:0x00000000004011ba  ; pop rdx ; ret
+0x108:0x0000000000000400
+0x110:0x0000000000401080  ; memcpy@plt
+0x118:0x0000000013370000</code></pre></div>
+<p>The chain first requests <code>mmap(0x13370000, 0x2000, PROT_READ|PROT_WRITE|PROT_EXEC (7), MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED (0x32), -1, 0)</code> to create an executable region at a fixed address. It then calls <code>memcpy(0x13370000, 0x434080, 0x400)</code> to copy 1024 bytes from <code>0x434080</code>, and jumps to <code>0x13370000</code>.</p>
+<p>Except <code>0x434080</code> is the global file read buffer (<code>0x404080</code>) plus <code>0x30000</code>. But <code>incident.arim</code> is only <code>0x6104</code> bytes; the rest of the buffer is zero. The ROP chain therefore copies 1024 zero bytes and jumps into them. The CPU executes <code>00 00</code> (<code>add [rax], al</code>) across the page, runs past the end of the mapped region (<code>0x13370000 + 0x2000</code>) and triggers SIGSEGV.</p>
+<p>The core dump confirms it:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>gdb<span class="w"> </span>-q<span class="w"> </span>-batch<span class="w"> </span>-ex<span class="w"> </span><span class="s1">&#39;info registers&#39;</span><span class="w"> </span>-ex<span class="w"> </span><span class="s1">&#39;bt&#39;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>opt/imgsvc/bin/thumbnail-worker<span class="w"> </span>var/crash/thumbnail-worker.core</code></pre></div>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>Program terminated with signal SIGSEGV
+#0  0x0000000013372000 in ?? ()
+rip = 0x0000000013372000
+rsp = 0x7ffedc180070</code></pre></div>
+<p>At <code>$rsp</code> we find the rest of the ROP chain (<code>0x4011b6, 0x13370000, 0x4011b8, 0x434080, ...</code>). The exploit failed because of the wrong copy offset, but it reveals the attacker&rsquo;s intent: run a hidden payload.</p>
+<h2 id="en-the-pix-chunk-hides-an-arim-ldr-loader">The PIX chunk hides an ARIM-LDR loader</h2>
+<p>The decrypted <code>PIX</code> chunk begins with a perfectly normal function prologue (<code>55 48 89 e5 41 55 41 54 53 ...</code>) and contains the strings <code>ARIM-LDR</code> as well as AES-NI instructions (<code>aeskeygenassist</code>, <code>aesenc</code>, <code>aesenclast</code>). This is clearly not pixel data: it&rsquo;s a <strong>loader</strong> meant to decrypt and execute a second stage.</p>
+<p>Its logic, with code at offset 0 of the chunk, is as follows:</p>
 <ol>
-<li><strong>Lire les logs et le README</strong> : le commentaire <code>CMT</code> de 288 octets et la
-   note « do not send &gt;64B notes » orientent immédiatement vers un stack
-   overflow.</li>
-<li><strong>Le core dump est une mine d&rsquo;or</strong> : <code>info registers</code>, <code>bt</code>, <code>x/40gx $rsp</code>
-   permettent de voir RIP, RSP et la ROP chain sans avoir à reproduire le crash.</li>
-<li><strong>Reconnaître les motifs</strong> : une suite de <code>pop rdi; ret</code>, <code>pop rsi; ret</code>, etc.
-   dans un chunk « commentaire » = ROP chain. Un prologue de fonction dans un
-   chunk « pixels » = code caché.</li>
-<li><strong>Rejouer les déchiffrements à la main</strong> : le loader AES-CTR et le blob du
-   « vault » sont courts et se reproduisent facilement en Python avec
-   <code>pycryptodome</code>.</li>
-<li><strong>UPX</strong> : <code>file</code> ne le dit pas toujours, mais les chaînes <code>UPX!</code> et un
-   <code>upx -d</code> règlent rapidement le problème.</li>
-<li><strong>Ne pas s&rsquo;arrêter au crash</strong> : le crash n&rsquo;était que la conséquence de
-   l&rsquo;exploit ; le flag se trouvait dans le payload que l&rsquo;attaquant cherchait à
-   exécuter.</li>
+<li>it loads a 16-byte AES-128 key at offset <code>0x3e0</code>: <code>aa00bb11cc22dd33ee44ff5566778899</code>;</li>
+<li>it reads a 24-bit length at offsets <code>0x400</code>–<code>0x402</code>: <code>0x5b5c</code>, i.e. 23388 bytes;</li>
+<li>it builds a 16-byte counter block: <code>"ARIM-LDR"</code> (8 bytes at offset <code>0x3f0</code>) followed by a big-endian 64-bit counter (0, 1, 2…);</li>
+<li>it encrypts this block with AES-128-ECB to produce the keystream, then XORs it with the data starting at offset <code>0x404</code> for <code>0x5b5c</code> bytes;</li>
+<li>it writes the decrypted result into a <code>memfd_create("arim", 0)</code>, then calls:
+   <code>execveat(fd, "", ["arim", NULL], [NULL], AT_EMPTY_PATH)</code>
+   In other words, it runs the second stage directly from memory without ever writing it to disk.</li>
 </ol>
+<p>We can reproduce this decryption in Python:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">key</span> <span class="o">=</span> <span class="n">pix</span><span class="p">[</span><span class="mh">0x3e0</span><span class="p">:</span><span class="mh">0x3f0</span><span class="p">]</span>
+<span class="n">length</span> <span class="o">=</span> <span class="n">pix</span><span class="p">[</span><span class="mh">0x400</span><span class="p">]</span> <span class="o">|</span> <span class="p">(</span><span class="n">pix</span><span class="p">[</span><span class="mh">0x401</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="mi">8</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">pix</span><span class="p">[</span><span class="mh">0x402</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="mi">16</span><span class="p">)</span>
+<span class="n">enc</span> <span class="o">=</span> <span class="n">pix</span><span class="p">[</span><span class="mh">0x404</span><span class="p">:</span><span class="mh">0x404</span><span class="o">+</span><span class="n">length</span><span class="p">]</span>
+<span class="c1"># AES-CTR with &quot;ARIM-LDR&quot; + big-endian counter blocks</span></code></pre></div>
+<p>This yields a 23388-byte ELF, <code>stage2_packed</code>. It is packed with <strong>UPX</strong>:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>upx<span class="w"> </span>-d<span class="w"> </span>-q<span class="w"> </span>-f<span class="w"> </span>stage2_packed
+file<span class="w"> </span>stage2_packed
+<span class="c1"># ELF 64-bit LSB pie executable, x86-64, dynamically linked, stripped</span></code></pre></div>
+<h2 id="en-stage-2-the-libarray-vault">Stage 2: the libarray vault</h2>
+<p>After unpacking UPX, the binary contains the following strings:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>libarray vault // password:
+wrong password
+access granted // artifact written to %s
+unp4ck_th3_c0r3
+ARV1-IV!
+/tmp/.arv_
+.jpg</code></pre></div>
+<p>Its <code>main</code> function (<code>0x1260</code>) works like this:</p>
+<ol>
+<li>it prompts for a password (up to 128 bytes), strips <code>\n</code>/<code>\r</code>, requires a length of 15 and compares it to <code>unp4ck_th3_c0r3</code>;</li>
+<li>it copies that password (15 characters plus the trailing NUL) into a 16-byte AES-128 key;</li>
+<li>it allocates <code>0x3ca4</code> bytes (15524) and copies an encrypted blob from <code>.rodata</code> at offset <code>0x20c0</code>;</li>
+<li>it decrypts it with a homemade AES-128-CTR: key <code>b"unp4ck_th3_c0r3\x00"</code>, counter block <code>"ARV1-IV!"</code> followed by a big-endian 64-bit counter starting at 0;</li>
+<li>it generates 8 random bytes via <code>getrandom</code>, converts them to 16 hex characters, builds the path <code>/tmp/.arv_&lt;16 hex&gt;.jpg</code>, creates the file and writes the 15524 decrypted bytes.</li>
+</ol>
+<p>Applying these parameters to the blob yields a <strong>JPEG</strong> of 480×371 pixels. The <code>solve.py</code> script automates the entire chain: archive extraction, ARIM decoding, loader decryption, UPX unpacking, and JPEG decryption.</p>
+<h2 id="en-the-meme-and-the-flag">The meme and the flag</h2>
+<p>The decrypted image is a black-and-white meme with a red caption at the top:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>SHELLMATES{M3MFD_3X3C_TH3_L4ST_F4ULT_N3V3R_R4N}</code></pre></div>
+<p>and at the bottom the words &ldquo;YOU COOKED&rdquo;. The text is a nod to <code>memfd</code> + <code>exec</code> (the loader uses <code>memfd_create</code> and <code>execveat</code>) and to the crash (&ldquo;the last fault never ran&rdquo;).</p>
+<p>The CTF&rsquo;s standard flag format is lowercase <code>shellmates{...}</code>, as in the other challenges; the all-caps rendering comes from the meme style. The exact flag is therefore:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{m3mfd_3x3c_th3_l4st_f4ult_n3v3r_r4n}</code></pre></div>
+<h2 id="en-the-full-script">The full script</h2>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Solve Old and Not Reliable (BSides Algiers 2k26, Reverse, id 107).</span>
+
+<span class="sd">Chaîne complète :</span>
+<span class="sd"> 1. incident.arim est un conteneur ARIM v2 avec 3 chunks chiffrés (flux</span>
+<span class="sd">    k = k*13 + 0x5b, k initial = 31*i ^ header[0x0b]).</span>
+<span class="sd"> 2. Le chunk PIX (24416 octets) n&#39;est pas une image : c&#39;est du code x86-64</span>
+<span class="sd">    (&quot;ARIM-LDR&quot;) qui déchiffre en AES-128-CTR un ELF embarqué puis l&#39;exécute</span>
+<span class="sd">    via memfd_create + execveat (AT_EMPTY_PATH).</span>
+<span class="sd"> 3. Le chunk CMT (288 octets) explose le buffer de pile de 72 octets dans</span>
+<span class="sd">    decode() et installe une ROP chain : mmap RWX 0x13370000 + memcpy de</span>
+<span class="sd">    0x434080 (zone .bss vide) + saut -&gt; SIGSEGV à 0x13372000. C&#39;est le crash</span>
+<span class="sd">    observé dans le core dump.</span>
+<span class="sd"> 4. L&#39;ELF de l&#39;étage 2 est packé UPX. Après unpack : il demande un mot de</span>
+<span class="sd">    passe (&quot;libarray vault // password:&quot;), dérive une clé AES-CTR avec les</span>
+<span class="sd">    16 octets &quot;unp4ck_th3_c0r3\\0&quot;, déchiffre un blob de 0x3ca4 octets et</span>
+<span class="sd">    l&#39;écrit dans /tmp/.arv_&lt;random&gt;.jpg.</span>
+<span class="sd"> 5. Le JPEG obtenu est un mème contenant le flag.</span>
+
+<span class="sd">Usage: python3 solve.py</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tarfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Cipher</span><span class="w"> </span><span class="kn">import</span> <span class="n">AES</span>
+
+<span class="n">BASE</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+<span class="n">ARCHIVE</span> <span class="o">=</span> <span class="n">BASE</span> <span class="o">/</span> <span class="s2">&quot;old-not-reliable.tar.xz&quot;</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">parse_arim</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">):</span>
+    <span class="k">assert</span> <span class="n">data</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">&quot;ARIM&quot;</span>
+    <span class="n">ver</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">h</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;HHH&quot;</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+    <span class="n">n</span><span class="p">,</span> <span class="n">seed</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="mi">10</span><span class="p">],</span> <span class="n">data</span><span class="p">[</span><span class="mi">11</span><span class="p">]</span>
+    <span class="n">off</span> <span class="o">=</span> <span class="mi">12</span>
+    <span class="n">chunks</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+        <span class="n">typ</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">off</span><span class="p">:</span><span class="n">off</span> <span class="o">+</span> <span class="mi">4</span><span class="p">]</span>
+        <span class="n">ln</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;I&quot;</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">off</span> <span class="o">+</span> <span class="mi">4</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">payload</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">off</span> <span class="o">+</span> <span class="mi">8</span><span class="p">:</span><span class="n">off</span> <span class="o">+</span> <span class="mi">8</span> <span class="o">+</span> <span class="n">ln</span><span class="p">])</span>
+        <span class="n">k</span> <span class="o">=</span> <span class="p">((</span><span class="mi">31</span> <span class="o">*</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFF</span><span class="p">)</span> <span class="o">^</span> <span class="n">seed</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">payload</span><span class="p">)):</span>
+            <span class="n">payload</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">^=</span> <span class="n">k</span>
+            <span class="n">k</span> <span class="o">=</span> <span class="p">(</span><span class="n">k</span> <span class="o">*</span> <span class="mi">13</span> <span class="o">+</span> <span class="mh">0x5B</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>
+        <span class="n">chunks</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">typ</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">payload</span><span class="p">)))</span>
+        <span class="n">off</span> <span class="o">+=</span> <span class="mi">8</span> <span class="o">+</span> <span class="n">ln</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">ver</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">h</span><span class="p">),</span> <span class="n">chunks</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">aes_ctr_custom</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;AES-128-CTR maison : bloc = prefix(8) || compteur big-endian(8).&quot;&quot;&quot;</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+    <span class="n">ctr</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">)</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+        <span class="n">ks</span> <span class="o">=</span> <span class="n">AES</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">AES</span><span class="o">.</span><span class="n">MODE_ECB</span><span class="p">)</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="n">prefix</span> <span class="o">+</span> <span class="n">ctr</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="s2">&quot;big&quot;</span><span class="p">))</span>
+        <span class="n">block</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">):</span><span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">)</span> <span class="o">+</span> <span class="mi">16</span><span class="p">]</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="nb">bytes</span><span class="p">(</span><span class="n">a</span> <span class="o">^</span> <span class="n">b</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="n">ks</span><span class="p">)))</span>
+        <span class="n">ctr</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">out</span><span class="p">[:</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">work</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">&quot;oldnotrel_&quot;</span><span class="p">))</span>
+    <span class="c1"># Extraction ciblée depuis l&#39;archive fournie</span>
+    <span class="k">with</span> <span class="n">tarfile</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">ARCHIVE</span><span class="p">,</span> <span class="s2">&quot;r:xz&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">tf</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">member</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;opt/imgsvc/bin/thumbnail-worker&quot;</span><span class="p">,</span>
+                       <span class="s2">&quot;var/spool/thumbnail-worker/incoming/incident.arim&quot;</span><span class="p">,</span>
+                       <span class="s2">&quot;opt/imgsvc/share/README.libarray&quot;</span><span class="p">):</span>
+            <span class="n">tf</span><span class="o">.</span><span class="n">extract</span><span class="p">(</span><span class="n">member</span><span class="p">,</span> <span class="n">work</span><span class="p">)</span>
+    <span class="n">incident</span> <span class="o">=</span> <span class="p">(</span><span class="n">work</span> <span class="o">/</span> <span class="s2">&quot;var/spool/thumbnail-worker/incoming/incident.arim&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+
+    <span class="p">(</span><span class="n">ver</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">h</span><span class="p">),</span> <span class="n">chunks</span> <span class="o">=</span> <span class="n">parse_arim</span><span class="p">(</span><span class="n">incident</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">ver</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">w</span> <span class="o">==</span> <span class="mi">80</span> <span class="ow">and</span> <span class="n">h</span> <span class="o">==</span> <span class="mi">64</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">chunks</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] ARIM v</span><span class="si">{</span><span class="n">ver</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">w</span><span class="si">}</span><span class="s2">x</span><span class="si">{</span><span class="n">h</span><span class="si">}</span><span class="s2">, chunks:&quot;</span><span class="p">,</span>
+          <span class="p">[(</span><span class="n">t</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">errors</span><span class="o">=</span><span class="s1">&#39;replace&#39;</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">))</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">chunks</span><span class="p">])</span>
+
+    <span class="n">pal</span> <span class="o">=</span> <span class="n">chunks</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">pix</span> <span class="o">=</span> <span class="n">chunks</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">cmt</span> <span class="o">=</span> <span class="n">chunks</span><span class="p">[</span><span class="mi">2</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+
+    <span class="c1"># --- 1. Analyse du chunk CMT : ROP chain -------------------------------</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[*] commentaire CMT :&quot;</span><span class="p">,</span> <span class="n">cmt</span><span class="p">[:</span><span class="mi">19</span><span class="p">])</span>
+    <span class="n">qwords</span> <span class="o">=</span> <span class="p">[</span><span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;Q&quot;</span><span class="p">,</span> <span class="n">cmt</span><span class="p">,</span> <span class="n">i</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mh">0x78</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">cmt</span><span class="p">)</span> <span class="o">-</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">8</span><span class="p">)]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[*] ROP chain (gadgets) :&quot;</span><span class="p">,</span> <span class="s2">&quot; &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">hex</span><span class="p">(</span><span class="n">q</span><span class="p">)</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">qwords</span><span class="p">[:</span><span class="mi">14</span><span class="p">]))</span>
+    <span class="c1"># pop rdi;0x13370000 pop rsi;0x2000 pop rdx;7 pop rcx;0x32 pop r8;-1</span>
+    <span class="c1"># pop r9;0 mmap@plt -&gt; mmap(0x13370000,0x2000,RWX,MAP_FIXED|ANON|PRIV,...)</span>
+    <span class="c1"># pop rdi;0x13370000 pop rsi;0x434080 pop rdx;0x400 memcpy@plt -&gt; 0x13370000</span>
+    <span class="k">assert</span> <span class="n">qwords</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mh">0x4011B6</span> <span class="ow">and</span> <span class="n">qwords</span><span class="p">[</span><span class="mi">16</span><span class="p">]</span> <span class="o">==</span> <span class="mh">0x434080</span>
+
+    <span class="c1"># --- 2. Chunk PIX = loader ARIM-LDR ------------------------------------</span>
+    <span class="k">assert</span> <span class="sa">b</span><span class="s2">&quot;ARIM-LDR&quot;</span> <span class="ow">in</span> <span class="n">pix</span>
+    <span class="n">key1</span> <span class="o">=</span> <span class="n">pix</span><span class="p">[</span><span class="mh">0x3E0</span><span class="p">:</span><span class="mh">0x3F0</span><span class="p">]</span>
+    <span class="n">length1</span> <span class="o">=</span> <span class="n">pix</span><span class="p">[</span><span class="mh">0x400</span><span class="p">]</span> <span class="o">|</span> <span class="p">(</span><span class="n">pix</span><span class="p">[</span><span class="mh">0x401</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="mi">8</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">pix</span><span class="p">[</span><span class="mh">0x402</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="mi">16</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] loader PIX : clé AES=</span><span class="si">{</span><span class="n">key1</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2"> longueur=</span><span class="si">{</span><span class="n">length1</span><span class="si">:</span><span class="s2">#x</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">stage2_enc</span> <span class="o">=</span> <span class="n">pix</span><span class="p">[</span><span class="mh">0x404</span><span class="p">:</span><span class="mh">0x404</span> <span class="o">+</span> <span class="n">length1</span><span class="p">]</span>
+    <span class="n">stage2</span> <span class="o">=</span> <span class="n">aes_ctr_custom</span><span class="p">(</span><span class="n">key1</span><span class="p">,</span> <span class="sa">b</span><span class="s2">&quot;ARIM-LDR&quot;</span><span class="p">,</span> <span class="n">stage2_enc</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">stage2</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">&quot;</span><span class="se">\x7f</span><span class="s2">ELF&quot;</span>
+    <span class="n">stage2_path</span> <span class="o">=</span> <span class="n">work</span> <span class="o">/</span> <span class="s2">&quot;stage2_packed&quot;</span>
+    <span class="n">stage2_path</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">stage2</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] ELF étage 2 déchiffré : </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">stage2</span><span class="p">)</span><span class="si">}</span><span class="s2"> octets (UPX)&quot;</span><span class="p">)</span>
+
+    <span class="c1"># --- 3. Déballage UPX ---------------------------------------------------</span>
+    <span class="n">stage2_unpacked</span> <span class="o">=</span> <span class="n">work</span> <span class="o">/</span> <span class="s2">&quot;stage2_unpacked&quot;</span>
+    <span class="n">shutil</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">stage2_path</span><span class="p">,</span> <span class="n">stage2_unpacked</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="s2">&quot;upx&quot;</span><span class="p">):</span>
+        <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">&quot;upx&quot;</span><span class="p">,</span> <span class="s2">&quot;-d&quot;</span><span class="p">,</span> <span class="s2">&quot;-q&quot;</span><span class="p">,</span> <span class="s2">&quot;-f&quot;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">stage2_unpacked</span><span class="p">)],</span>
+                       <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">stdout</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">DEVNULL</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[+] UPX déballé&quot;</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;upx requis pour déballer l&#39;étage 2&quot;</span><span class="p">)</span>
+
+    <span class="c1"># --- 4. Extraction / déchiffrement du blob embarqué --------------------</span>
+    <span class="c1"># Le mot de passe attendu par l&#39;ELF est stocké en clair : unp4ck_th3_c0r3</span>
+    <span class="n">blob</span> <span class="o">=</span> <span class="n">stage2_unpacked</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()[</span><span class="mh">0x20C0</span><span class="p">:</span><span class="mh">0x20C0</span> <span class="o">+</span> <span class="mh">0x3CA4</span><span class="p">]</span>
+    <span class="n">key2</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;unp4ck_th3_c0r3</span><span class="se">\x00</span><span class="s2">&quot;</span>          <span class="c1"># 15 caractères + NUL = clé AES-128</span>
+    <span class="n">jpeg</span> <span class="o">=</span> <span class="n">aes_ctr_custom</span><span class="p">(</span><span class="n">key2</span><span class="p">,</span> <span class="sa">b</span><span class="s2">&quot;ARV1-IV!&quot;</span><span class="p">,</span> <span class="n">blob</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">jpeg</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">&quot;</span><span class="se">\xff\xd8</span><span class="s2">&quot;</span> <span class="ow">and</span> <span class="n">jpeg</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">:]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">&quot;</span><span class="se">\xff\xd9</span><span class="s2">&quot;</span>
+    <span class="n">out_jpg</span> <span class="o">=</span> <span class="n">work</span> <span class="o">/</span> <span class="s2">&quot;artifact.jpg&quot;</span>
+    <span class="n">out_jpg</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">jpeg</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] JPEG déchiffré (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">jpeg</span><span class="p">)</span><span class="si">}</span><span class="s2"> octets) : </span><span class="si">{</span><span class="n">out_jpg</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    Le texte du mème (lu visuellement) est :&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    SHELLMATES</span><span class="si">{M3MFD_3X3C_TH3_L4ST_F4ULT_N3V3R_R4N}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    Flag (format standard en minuscules) :&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    shellmates</span><span class="si">{m3mfd_3x3c_th3_l4st_f4ult_n3v3r_r4n}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;    (gardé dans :&quot;</span><span class="p">,</span> <span class="n">out_jpg</span><span class="p">,</span> <span class="s2">&quot;)&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<h2 id="en-what-was-really-hidden-in-the-image">What was really hidden in the image</h2>
+<p><code>incident.arim</code> was not an image at all: it was an exploit file for the <code>libarray</code> parser. The 288-byte <code>CMT</code> chunk exploited a stack overflow to install a ROP chain (<code>mmap</code> of an RWX page at <code>0x13370000</code>, copy of a second stage, then jump), and the <code>PIX</code> chunk contained an encrypted <code>ARIM-LDR</code> loader that, once executed, decrypted an ELF in AES-CTR and ran it via <code>memfd_create</code> + <code>execveat</code>. That ELF posed as a vault asking for the password <code>unp4ck_th3_c0r3</code>, then wrote a JPEG containing the flag to <code>/tmp/.arv_&lt;random&gt;.jpg</code>. The exploit crashed before reaching the loader because of the wrong copy offset, but the core dump and the <code>PIX</code> chunk were enough to reconstruct the whole chain and recover the flag.</p>
       </div>
 
       <div class="article-end">

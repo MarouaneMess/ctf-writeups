@@ -79,9 +79,10 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>Dead Air</h1>
-      <p class="article-deck">64 connexions HTTP/2 lentes : 56 leurres d’attaque, mais 8 connexions covert encodent des symboles quaternaires dans les délais entre trames CONTINUATION.</p>
+      <p class="article-deck" data-lang-deck="fr">64 connexions HTTP/2 lentes : 56 leurres d’attaque, mais 8 connexions covert encodent des symboles quaternaires dans les délais entre trames CONTINUATION.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>The brief includes a useful note about the capture:</p>
       <div class="article-meta">
-        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>13 min read</span>
         <span class="meta-item">challenge by <strong>L&#x27;coach</strong></span>
         <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       </div>
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#enonce">Énoncé</a></li><li><a href="#1-separer-les-deux-populations-de-trafic">1. Séparer les deux populations de trafic</a></li><li><a href="#2-compare-them-anyway-le-seul-en-tete-qui-differe">2. « Compare them anyway » : le seul en-tête qui diffère</a></li><li><a href="#3-reperer-les-8-connexions-qui-ne-sont-pas-lattaque">3. Repérer les 8 connexions qui ne sont pas l&rsquo;attaque</a></li><li><a href="#4-decoder-le-canal-quaternaire">4. Décoder le canal quaternaire</a></li><li><a href="#5-solveur-et-sortie">5. Solveur et sortie</a></li><li><a href="#6-flag">6. Flag</a></li><li><a href="#pourquoi-ca-marche-lecons">Pourquoi ça marche / leçons</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#un-faux-air-dattaque-slow-header">Un faux air d&rsquo;attaque slow-header</a></li><li><a href="#ce-que-revele-le-decoupage-hpack">Ce que révèle le découpage HPACK</a></li><li><a href="#separer-les-huit-porteuses-du-bruit">Séparer les huit porteuses du bruit</a></li><li><a href="#quatre-symboles-par-intervalle-deux-bits-par-symbole">Quatre symboles par intervalle, deux bits par symbole</a></li><li><a href="#reconstituer-les-64-octets">Reconstituer les 64 octets</a></li><li><a href="#le-script-de-resolution">Le script de résolution</a></li><li><a href="#le-flag">Le flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-the-look-of-a-slow-header-attack">The look of a slow-header attack</a></li><li><a href="#en-what-the-hpack-split-reveals">What the HPACK split reveals</a></li><li><a href="#en-separating-the-eight-carriers-from-the-noise">Separating the eight carriers from the noise</a></li><li><a href="#en-four-symbols-per-interval-two-bits-per-symbol">Four symbols per interval, two bits per symbol</a></li><li><a href="#en-rebuilding-the-64-bytes">Rebuilding the 64 bytes</a></li><li><a href="#en-the-solver-script">The solver script</a></li><li><a href="#en-the-flag">The flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#enonce">Énoncé</a></li><li><a href="#1-separer-les-deux-populations-de-trafic">1. Séparer les deux populations de trafic</a></li><li><a href="#2-compare-them-anyway-le-seul-en-tete-qui-differe">2. « Compare them anyway » : le seul en-tête qui diffère</a></li><li><a href="#3-reperer-les-8-connexions-qui-ne-sont-pas-lattaque">3. Repérer les 8 connexions qui ne sont pas l&rsquo;attaque</a></li><li><a href="#4-decoder-le-canal-quaternaire">4. Décoder le canal quaternaire</a></li><li><a href="#5-solveur-et-sortie">5. Solveur et sortie</a></li><li><a href="#6-flag">6. Flag</a></li><li><a href="#pourquoi-ca-marche-lecons">Pourquoi ça marche / leçons</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#un-faux-air-dattaque-slow-header">Un faux air d&rsquo;attaque slow-header</a></li><li><a href="#ce-que-revele-le-decoupage-hpack">Ce que révèle le découpage HPACK</a></li><li><a href="#separer-les-huit-porteuses-du-bruit">Séparer les huit porteuses du bruit</a></li><li><a href="#quatre-symboles-par-intervalle-deux-bits-par-symbole">Quatre symboles par intervalle, deux bits par symbole</a></li><li><a href="#reconstituer-les-64-octets">Reconstituer les 64 octets</a></li><li><a href="#le-script-de-resolution">Le script de résolution</a></li><li><a href="#le-flag">Le flag</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-the-look-of-a-slow-header-attack">The look of a slow-header attack</a></li><li><a href="#en-what-the-hpack-split-reveals">What the HPACK split reveals</a></li><li><a href="#en-separating-the-eight-carriers-from-the-noise">Separating the eight carriers from the noise</a></li><li><a href="#en-four-symbols-per-interval-two-bits-per-symbol">Four symbols per interval, two bits per symbol</a></li><li><a href="#en-rebuilding-the-64-bytes">Rebuilding the 64 bytes</a></li><li><a href="#en-the-solver-script">The solver script</a></li><li><a href="#en-the-flag">The flag</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,39 +111,26 @@
     <button class="flag-copy" type="button" data-copy="shellmates{th3_g4ps_sp34k_l0ud3r_th4n_th3_b1ts}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <h2 id="enonce">Énoncé</h2>
+      <div class="article-body" data-lang-body="fr">
 <blockquote>
 <p>A city signal gateway received 64 slow HTTP connections in about a minute. Nothing went down, so the incident was closed as a failed slow-header attack.</p>
 <p>Some of those connections were never part of an attack. Recover the phrase they carried.</p>
 <p><strong>Author:</strong> L&rsquo;coach</p>
 </blockquote>
-<p>Le brief précise :</p>
+<p>Le brief accompagne la capture d&rsquo;une précision utile :</p>
 <blockquote>
 <p><code>capture.pcap</code> was taken on the gateway, 192.0.2.80, port 80.</p>
 <p>The slow clients all run the same software and ask for the same thing. Compare them anyway.</p>
 </blockquote>
-<p>Les références données sont :</p>
-<ul>
-<li>RFC 9113 sections 4.3 (compression d&rsquo;en-tête HPACK) et 6.10 (frames <code>CONTINUATION</code>) ;</li>
-<li>l&rsquo;article sur les attaques <em>Slow DoS</em> et « Delays have Dangerous Ends » (slow HTTP/2) ;</li>
-<li>un survey sur les canaux couverts « pattern-based » ;</li>
-<li>Cabuk &amp; al., <em>IP Covert Timing Channels: Design and Detection</em>.</li>
-</ul>
-<p>Autrement dit : il y a un faux air d&rsquo;attaque slow-header HTTP/2, mais certaines connexions servent en réalité de canal covert temporel.</p>
-<hr>
-<h2 id="1-separer-les-deux-populations-de-trafic">1. Séparer les deux populations de trafic</h2>
-<p>Un premier tour dans <code>tshark</code> montre deux types de clients :</p>
-<ul>
-<li>40 connexions HTTP/1.1 « normales » depuis <code>198.51.100.27/.41/.58/.73/.96</code>, avec l&rsquo;User-Agent <code>ops-dashboard/4.0</code>, qui interrogent <code>/v1/status</code>, <code>/v1/incidents</code>, <code>/v1/intersections</code> et <code>/v1/intersections/17</code> à un rythme très régulier (~2 s). Leurs réponses JSON sont fixes : <code>{"online":48,"degraded":0}</code>, etc. C&rsquo;est du trafic légitime de couverture, pas le canal caché.</li>
-<li>64 connexions HTTP/2 « lentes » depuis <code>203.0.113.20</code> à <code>203.0.113.35</code>, avec l&rsquo;User-Agent <code>signal-sync/2.1</code>, qui demandent toutes la même chose : <code>GET /v1/intersections</code>.</li>
-</ul>
-<p>Ces 64 connexions lentes sont celles qui nous intéressent. Chacune envoie <strong>4 requêtes</strong> successives (streams HTTP/2 1, 3, 5, 7), et chaque requête est découpée en :</p>
+<p>Les références fournies orientent vers RFC 9113 sections 4.3 (compression d&rsquo;en-tête HPACK) et 6.10 (frames <code>CONTINUATION</code>), les articles sur les attaques <em>Slow DoS</em> / « Delays have Dangerous Ends » (slow HTTP/2), un survey sur les canaux couverts « pattern-based », et Cabuk &amp; al., <em>IP Covert Timing Channels: Design and Detection</em>. Tout suggère un faux air d&rsquo;attaque slow-header HTTP/2, avec certaines connexions qui servent en réalité de canal covert temporel.</p>
+<h2 id="un-faux-air-dattaque-slow-header">Un faux air d&rsquo;attaque slow-header</h2>
+<p>Un premier passage dans <code>tshark</code> sépare rapidement deux populations. D&rsquo;un côté, 40 connexions HTTP/1.1 « normales » depuis <code>198.51.100.27/.41/.58/.73/.96</code>, avec l&rsquo;User-Agent <code>ops-dashboard/4.0</code>, qui interrogent <code>/v1/status</code>, <code>/v1/incidents</code>, <code>/v1/intersections</code> et <code>/v1/intersections/17</code> à un rythme très régulier (~2 s). Leurs réponses JSON sont fixes (<code>{"online":48,"degraded":0}</code>, etc.) : c&rsquo;est du trafic légitime de couverture, pas le canal caché.</p>
+<p>De l&rsquo;autre côté, 64 connexions HTTP/2 « lentes » depuis <code>203.0.113.20</code> à <code>203.0.113.35</code>, avec l&rsquo;User-Agent <code>signal-sync/2.1</code>, qui demandent toutes la même chose : <code>GET /v1/intersections</code>. Ce sont elles qui nous intéressent. Chacune envoie <strong>4 requêtes</strong> successives (streams HTTP/2 1, 3, 5, 7), et chaque requête est découpée en :</p>
 <ul>
 <li>une frame <code>HEADERS</code> (petit fragment HPACK de 5 octets) ;</li>
 <li><strong>9 frames <code>CONTINUATION</code></strong> de 6 octets chacune, la dernière portant le flag <code>END_HEADERS</code>.</li>
 </ul>
-<p>Le bloc d&rsquo;en-têtes HPACK complet fait 59 octets. Envoyer le bloc d&rsquo;en-tête en tout petits morceaux, avec des pauses entre les frames <code>CONTINUATION</code>, est exactement le mécanisme d&rsquo;une attaque slow-header HTTP/2 : le serveur garde la requête en mémoire tant que <code>END_HEADERS</code> n&rsquo;est pas reçu.</p>
+<p>Le bloc d&rsquo;en-têtes HPACK complet fait 59 octets. Envoyer le bloc en tout petits morceaux, avec des pauses entre les frames <code>CONTINUATION</code>, est exactement le mécanisme d&rsquo;une attaque slow-header HTTP/2 : le serveur garde la requête en mémoire tant que <code>END_HEADERS</code> n&rsquo;est pas reçu.</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>tshark<span class="w"> </span>-r<span class="w"> </span>capture.pcap<span class="w"> </span>-Y<span class="w"> </span><span class="s1">&#39;http2 &amp;&amp; ip.src==203.0.113.0/24 &amp;&amp; tcp.len&gt;0&#39;</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-T<span class="w"> </span>fields<span class="w"> </span>-E<span class="w"> </span><span class="nv">separator</span><span class="o">=</span><span class="s1">&#39;|&#39;</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-e<span class="w"> </span>frame.number<span class="w"> </span>-e<span class="w"> </span>frame.time_epoch<span class="w"> </span>-e<span class="w"> </span>tcp.stream<span class="w"> </span><span class="se">\</span>
@@ -155,9 +142,8 @@
 79     9     0x00   1       CONTINUATION
 ...
 100    9     0x04   1       CONTINUATION + END_HEADERS</code></pre></div>
-<hr>
-<h2 id="2-compare-them-anyway-le-seul-en-tete-qui-differe">2. « Compare them anyway » : le seul en-tête qui diffère</h2>
-<p>Toutes les requêtes ont l&rsquo;air identiques. Pourtant, si on laisse <code>tshark</code> décoder HPACK et qu&rsquo;on regarde tous les noms d&rsquo;en-têtes, on voit apparaître un en-tête custom :</p>
+<h2 id="ce-que-revele-le-decoupage-hpack">Ce que révèle le découpage HPACK</h2>
+<p>Toutes les requêtes ont l&rsquo;air identiques. Pourtant, si on laisse <code>tshark</code> décoder HPACK et qu&rsquo;on regarde tous les noms d&rsquo;en-têtes, un en-tête custom apparaît :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>tshark<span class="w"> </span>-r<span class="w"> </span>capture.pcap<span class="w"> </span>-Y<span class="w"> </span><span class="s1">&#39;http2 &amp;&amp; ip.src==203.0.113.0/24&#39;</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-T<span class="w"> </span>fields<span class="w"> </span>-E<span class="w"> </span><span class="nv">separator</span><span class="o">=</span><span class="s1">&#39;|&#39;</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-e<span class="w"> </span>tcp.stream<span class="w"> </span>-e<span class="w"> </span>http2.header.name<span class="w"> </span>-e<span class="w"> </span>http2.header.value<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>x-row-index</code></pre></div>
@@ -165,24 +151,11 @@
 5|...|x-row-index|03
 ...
 7|...|x-row-index|02</code></pre></div>
-<p>Les blocs HPACK sont identiques octet pour octet <strong>sauf le dernier</strong>, qui contient <code>x-row-index</code>. Ses valeurs sont <code>00</code> à <code>07</code>, et chaque valeur apparaît exactement 8 fois parmi les 64 connexions. C&rsquo;est le premier indice fort : on a 8 « lignes » (rows), chacune contenant 8 connexions.</p>
-<p>Pour chaque connexion, on peut extraire :</p>
-<ol>
-<li>son <code>x-row-index</code> (0..7) ;</li>
-<li>ses 4 requêtes ;</li>
-<li>pour chaque requête, les délais entre les frames <code>CONTINUATION</code>.</li>
-</ol>
-<p>Petit détail de découpage : entre <code>HEADERS</code> et la première <code>CONTINUATION</code>, il y a un délai fixe d&rsquo;environ 50 ms (avec du bruit). Les délais utiles sont les <strong>8 délais entre les 9 frames <code>CONTINUATION</code></strong> : dans notre solveur, on prend <code>gaps[1:]</code> sur les 10 frames <code>HEADERS + 9 CONT</code>.</p>
-<p>On obtient donc 4 × 8 = <strong>32 délais par connexion</strong>, soit 64 × 32 = 2048 délais au total.</p>
-<hr>
-<h2 id="3-reperer-les-8-connexions-qui-ne-sont-pas-lattaque">3. Repérer les 8 connexions qui ne sont pas l&rsquo;attaque</h2>
-<p>Si on regarde les 32 délais d&rsquo;une connexion « slow-header » banale, ils suivent une loi uniforme sur <code>[15, 65]</code> ms (avec un peu de gigue de mesure). Une attaque slow-header classique choisit en effet des pauses aléatoires pour ne pas paraître trop régulière.</p>
-<p>Mais en traçant l&rsquo;histogramme des délais agrégés par connexion, on remarque que 8 connexions — <strong>exactement une par valeur de <code>x-row-index</code></strong> — ont un comportement très différent :</p>
-<ul>
-<li>leurs délais ne se répartissent pas continûment sur <code>[15, 65]</code> ;</li>
-<li>ils tombent dans <strong>quatre bandes disjointes</strong> séparées par des zones presque vides autour de 25 ms, 40 ms et 56 ms.</li>
-</ul>
-<p>En regroupant les valeurs des connexions concernées, les trous sont flagrants :</p>
+<p>Les blocs HPACK sont identiques octet pour octet <strong>sauf le dernier</strong>, qui contient <code>x-row-index</code>. Ses valeurs sont <code>00</code> à <code>07</code>, et chaque valeur apparaît exactement 8 fois parmi les 64 connexions. On tient le premier indice fort : il y a 8 « lignes » (rows), chacune contenant 8 connexions.</p>
+<p>Pour chaque connexion, on peut donc extraire son <code>x-row-index</code> (0..7), ses 4 requêtes, et pour chaque requête les délais entre les frames <code>CONTINUATION</code>. Petit détail de découpage : entre <code>HEADERS</code> et la première <code>CONTINUATION</code>, il y a un délai fixe d&rsquo;environ 50 ms (avec du bruit). Les délais utiles sont les <strong>8 délais entre les 9 frames <code>CONTINUATION</code></strong> ; dans le solveur, on prend <code>gaps[1:]</code> sur les 10 frames <code>HEADERS + 9 CONT</code>. On obtient ainsi 4 × 8 = <strong>32 délais par connexion</strong>, soit 64 × 32 = 2048 délais au total.</p>
+<h2 id="separer-les-huit-porteuses-du-bruit">Séparer les huit porteuses du bruit</h2>
+<p>Les 32 délais d&rsquo;une connexion « slow-header » banale suivent une loi uniforme sur <code>[15, 65]</code> ms, à un peu de gigue de mesure près : une attaque slow-header classique choisit des pauses aléatoires pour ne pas paraître trop régulière.</p>
+<p>En traçant l&rsquo;histogramme des délais agrégés par connexion, on remarque cependant que 8 connexions — <strong>exactement une par valeur de <code>x-row-index</code></strong> — se comportent très différemment. Leurs délais ne se répartissent pas continûment sur <code>[15, 65]</code> ; ils tombent dans <strong>quatre bandes disjointes</strong> séparées par des zones presque vides autour de 25 ms, 40 ms et 56 ms. En regroupant les valeurs des connexions concernées, les trous sont flagrants :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>bande 0 : ~12 à 24 ms   -&gt; symbole 0  (00 en binaire)
 bande 1 : ~27 à 38 ms   -&gt; symbole 1  (01)
 bande 2 : ~42 à 53 ms   -&gt; symbole 2  (10)
@@ -191,8 +164,7 @@ bande 3 : ~58 à 68 ms   -&gt; symbole 3  (11)
 bandes interdites : ~23-27 ms, ~38-42 ms, ~53-58 ms</code></pre></div>
 <p>Une connexion de couverture <code>Uniform(15, 65)</code> place en moyenne</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>32 * (4 + 4 + 5) / 50 ≈ 8,3</code></pre></div>
-<p>valeurs dans ces trois bandes interdites. Les connexions du canal covert, elles, n&rsquo;en placent presque aucune (0 à 2, uniquement à cause de la gigue aux bords des bandes).</p>
-<p>On choisit donc, pour chaque <code>x-row-index</code> de 0 à 7, la connexion qui minimise le nombre de délais dans les bandes interdites. On trouve :</p>
+<p>valeurs dans ces trois bandes interdites. Les connexions du canal covert, elles, n&rsquo;en placent presque aucune (0 à 2, uniquement à cause de la gigue aux bords des bandes). On choisit donc, pour chaque <code>x-row-index</code> de 0 à 7, la connexion qui minimise le nombre de délais dans les bandes interdites :</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -253,26 +225,15 @@ bandes interdites : ~23-27 ms, ~38-42 ms, ~53-58 ms</code></pre></div>
 </tr>
 </tbody>
 </table></div>
-<p>Ce sont nos 8 porteuses du canal. Les 56 autres connexions sont le bruit de l&rsquo;attaque slow-header.</p>
-<blockquote>
-<p>Remarque : on peut aussi repérer ces connexions par un test KS contre <code>Uniform(15, 65)</code> ou simplement en observant que leur moyenne/leur écart-type s&rsquo;écarte des autres. Mais le critère « évite les 3 bandes interdites » est beaucoup plus net, et il explique aussi <strong>comment le message est encodé</strong>.</p>
-</blockquote>
-<hr>
-<h2 id="4-decoder-le-canal-quaternaire">4. Décoder le canal quaternaire</h2>
-<p>Chaque délai covert ne code donc pas 1 bit (deux niveaux) mais <strong>2 bits</strong> (quatre niveaux) : c&rsquo;est un canal temporel à quantification quaternaire, typique des canaux « pattern-based » où l&rsquo;on choisit un intervalle parmi plusieurs pour représenter un symbole.</p>
-<p>On quantifie chaque délai en symbole <code>0..3</code> avec les seuils :</p>
+<p>Ce sont nos 8 porteuses du canal ; les 56 autres connexions sont le bruit de l&rsquo;attaque slow-header. On pourrait aussi repérer ces connexions par un test KS contre <code>Uniform(15, 65)</code> ou en observant que leur moyenne et leur écart-type s&rsquo;écartent des autres, mais le critère « évite les trois bandes interdites » est beaucoup plus net — et il explique aussi comment le message est encodé.</p>
+<h2 id="quatre-symboles-par-intervalle-deux-bits-par-symbole">Quatre symboles par intervalle, deux bits par symbole</h2>
+<p>Chaque délai covert ne code pas 1 bit (deux niveaux) mais <strong>2 bits</strong> (quatre niveaux) : c&rsquo;est un canal temporel à quantification quaternaire, typique des canaux « pattern-based » où l&rsquo;on choisit un intervalle parmi plusieurs pour représenter un symbole. On quantifie chaque délai en symbole <code>0..3</code> avec les seuils :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">edges</span> <span class="o">=</span> <span class="p">(</span><span class="mf">25.0</span><span class="p">,</span> <span class="mf">40.0</span><span class="p">,</span> <span class="mf">55.5</span><span class="p">)</span>   <span class="c1"># en ms</span>
 <span class="n">symbole</span> <span class="o">=</span> <span class="mi">0</span> <span class="n">si</span> <span class="n">d</span> <span class="o">&lt;</span> <span class="mi">25</span>
           <span class="mi">1</span> <span class="n">si</span> <span class="mi">25</span> <span class="o">&lt;=</span> <span class="n">d</span> <span class="o">&lt;</span> <span class="mi">40</span>
           <span class="mi">2</span> <span class="n">si</span> <span class="mi">40</span> <span class="o">&lt;=</span> <span class="n">d</span> <span class="o">&lt;</span> <span class="mf">55.5</span>
           <span class="mi">3</span> <span class="n">si</span> <span class="n">d</span> <span class="o">&gt;=</span> <span class="mf">55.5</span></code></pre></div>
-<p>Il reste à comprendre l&rsquo;ordre de lecture. Les 8 connexions sont étiquetées par <code>x-row-index = 0..7</code> : elles jouent le rôle de <strong>8 lignes parallèles</strong>. Pour une requête <code>r</code> (0..3) et une position de délai <code>p</code> (0..7) :</p>
-<ul>
-<li>on prend le symbole émis par la ligne 0, puis la ligne 1, &hellip;, puis la ligne 7 ;</li>
-<li>chaque symbole fournit 2 bits (MSB puis LSB), donc 8 symboles = 16 bits = <strong>2 octets</strong> ;</li>
-<li>on répète pour les 8 positions <code>p</code>, puis pour les 4 requêtes <code>r</code>.</li>
-</ul>
-<p>Cela donne :</p>
+<p>Il reste à comprendre l&rsquo;ordre de lecture. Les 8 connexions sont étiquetées par <code>x-row-index = 0..7</code> : elles jouent le rôle de <strong>8 lignes parallèles</strong>. Pour une requête <code>r</code> (0..3) et une position de délai <code>p</code> (0..7), on prend le symbole émis par la ligne 0, puis la ligne 1, &hellip;, puis la ligne 7 ; chaque symbole fournit 2 bits (MSB puis LSB), donc 8 symboles = 16 bits = <strong>2 octets</strong>. On répète pour les 8 positions <code>p</code>, puis pour les 4 requêtes <code>r</code> :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>4 requêtes × 8 positions × 16 bits = 512 bits = 64 octets</code></pre></div>
 <p>En Python, la lecture est donc :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">for</span> <span class="n">req</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
@@ -280,21 +241,218 @@ bandes interdites : ~23-27 ms, ~38-42 ms, ~53-58 ms</code></pre></div>
         <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">):</span>
             <span class="n">s</span> <span class="o">=</span> <span class="n">symboles</span><span class="p">[</span><span class="n">row</span><span class="p">][</span><span class="n">req</span><span class="p">][</span><span class="n">pos</span><span class="p">]</span>
             <span class="n">bits</span> <span class="o">+=</span> <span class="p">[(</span><span class="n">s</span> <span class="o">&gt;&gt;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">,</span> <span class="n">s</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">]</span>   <span class="c1"># MSB puis LSB</span></code></pre></div>
+<h2 id="reconstituer-les-64-octets">Reconstituer les 64 octets</h2>
 <p>En regroupant les bits par paquets de 8 (MSB d&rsquo;abord), on obtient 64 octets :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>.Z.#th3_g4ps_sp34k_l0ud3r_th4n_th3_b1ts.....TV....$&lt;......y.Y.s.</code></pre></div>
 <p>Les octets 0 à 3 et 39 à 63 sont du remplissage aléatoire (le buffer fait 64 octets), mais <strong>les octets 4 à 38 contiennent la phrase en clair</strong> :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>th3_g4ps_sp34k_l0ud3r_th4n_th3_b1ts</code></pre></div>
 <p>En leet speak : <em>the gaps speak louder than the bits</em> — « les intervalles parlent plus fort que les bits ». Le clin d&rsquo;œil est parfait : le message n&rsquo;était pas dans les bits des en-têtes HPACK, mais dans les délais entre les frames <code>CONTINUATION</code>.</p>
-<hr>
-<h2 id="5-solveur-et-sortie">5. Solveur et sortie</h2>
-<p>Le solveur complet est disponible dans <a href="../../challenges/misc/dead-air/solve.py"><code>solve.py</code></a>. Il :</p>
-<ol>
-<li>extrait les frames HTTP/2 clientes avec <code>tshark</code> ;</li>
-<li>reconstruit les 4 requêtes (HEADERS + 9 CONTINUATION) par connexion ;</li>
-<li>calcule les 32 délais inter-CONTINUATION ;</li>
-<li>repère, pour chaque <code>x-row-index</code>, la connexion qui évite les 3 bandes interdites ;</li>
-<li>quantifie les délais en symboles 0..3 et reconstruit les 64 octets.</li>
-</ol>
+<h2 id="le-script-de-resolution">Le script de résolution</h2>
+<p>Le solveur complet est <code>challenges/misc/dead-air/solve.py</code>. Il extrait les frames HTTP/2 clientes avec <code>tshark</code>, reconstruit les 4 requêtes (HEADERS + 9 CONTINUATION) par connexion, calcule les 32 délais inter-CONTINUATION, repère pour chaque <code>x-row-index</code> la connexion qui évite les trois bandes interdites, quantifie les délais en symboles 0..3 et reconstruit les 64 octets.</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Solveur du challenge misc/dead-air (BSides Algiers 2k26).</span>
+
+<span class="sd">Principe :</span>
+<span class="sd">- 64 connexions HTTP/2 lentes (clients 203.0.113.20..35) envoient chacune</span>
+<span class="sd">  4 requetes GET /v1/intersections, decoupees en 1 HEADERS + 9 CONTINUATION.</span>
+<span class="sd">- 56 connexions sont l&#39;attaque slow-header de couverture : leurs 8 delais</span>
+<span class="sd">  inter-CONTINUATION par requete suivent Uniform(15, 65) ms.</span>
+<span class="sd">- 8 connexions (une par valeur de l&#39;en-tete HPACK `x-row-index`, 00..07)</span>
+<span class="sd">  portent le canal covert : leurs delais sont tires dans QUATRE bandes</span>
+<span class="sd">  disjointes (symboles quaternaires 0..3), ce qui laisse trois bandes</span>
+<span class="sd">  interdites autour de 25, 40 et 55 ms.</span>
+<span class="sd">- On identifie ces 8 connexions, on quantifie leurs 256 delais en symboles</span>
+<span class="sd">  base 4, puis on lit les symboles dans l&#39;ordre :</span>
+<span class="sd">      requete (0..3) -&gt; position du delai (0..7) -&gt; x-row-index (0..7)</span>
+<span class="sd">  Chaque symbole donne 2 bits (MSB puis LSB), soit 64 octets. La phrase</span>
+<span class="sd">  se trouve aux octets 4..38.</span>
+
+<span class="sd">Usage : python3 solve.py [capture.pcap]</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">PCAP</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="s2">&quot;capture.pcap&quot;</span><span class="p">)</span>
+
+<span class="c1"># Bornes des 4 bandes du canal covert (en ms), estimees sur les 8 connexions.</span>
+<span class="c1"># Bande 0 : ~12-24 ms  -&gt; 00</span>
+<span class="c1"># Bande 1 : ~27-38 ms  -&gt; 01</span>
+<span class="c1"># Bande 2 : ~42-53 ms  -&gt; 10</span>
+<span class="c1"># Bande 3 : ~58-68 ms  -&gt; 11</span>
+<span class="n">BAND_EDGES</span> <span class="o">=</span> <span class="p">(</span><span class="mf">25.0</span><span class="p">,</span> <span class="mf">40.0</span><span class="p">,</span> <span class="mf">55.5</span><span class="p">)</span>
+<span class="c1"># Bandes interdites (gaps entre les 4 bandes) utilisees pour reperer</span>
+<span class="c1"># les connexions covert parmi les 64 connexions lentes.</span>
+<span class="n">GUARD_BANDS</span> <span class="o">=</span> <span class="p">((</span><span class="mf">23.0</span><span class="p">,</span> <span class="mf">27.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">38.0</span><span class="p">,</span> <span class="mf">42.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">53.0</span><span class="p">,</span> <span class="mf">58.0</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">run_tshark</span><span class="p">(</span><span class="n">args</span><span class="p">):</span>
+    <span class="n">cmd</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;tshark&quot;</span><span class="p">,</span> <span class="s2">&quot;-r&quot;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">PCAP</span><span class="p">)]</span> <span class="o">+</span> <span class="n">args</span>
+    <span class="k">return</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">check_output</span><span class="p">(</span><span class="n">cmd</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">get_client_frames</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Retourne {tcp.stream: [(t, type, flags, streamid, payload), ...]} pour les clients lents.&quot;&quot;&quot;</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">run_tshark</span><span class="p">([</span>
+        <span class="s2">&quot;-Y&quot;</span><span class="p">,</span> <span class="s2">&quot;http2 &amp;&amp; ip.src==203.0.113.0/24 &amp;&amp; tcp.len&gt;0&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;-T&quot;</span><span class="p">,</span> <span class="s2">&quot;fields&quot;</span><span class="p">,</span> <span class="s2">&quot;-E&quot;</span><span class="p">,</span> <span class="s2">&quot;separator=|&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;-e&quot;</span><span class="p">,</span> <span class="s2">&quot;frame.number&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;-e&quot;</span><span class="p">,</span> <span class="s2">&quot;frame.time_epoch&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;-e&quot;</span><span class="p">,</span> <span class="s2">&quot;tcp.stream&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;-e&quot;</span><span class="p">,</span> <span class="s2">&quot;http2.type&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;-e&quot;</span><span class="p">,</span> <span class="s2">&quot;http2.flags&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;-e&quot;</span><span class="p">,</span> <span class="s2">&quot;http2.streamid&quot;</span><span class="p">,</span>
+    <span class="p">])</span>
+    <span class="n">conns</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">out</span><span class="o">.</span><span class="n">splitlines</span><span class="p">():</span>
+        <span class="n">f</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;|&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">6</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">st</span><span class="p">,</span> <span class="n">typ</span><span class="p">,</span> <span class="n">flags</span><span class="p">,</span> <span class="n">sid</span> <span class="o">=</span> <span class="n">f</span><span class="p">[:</span><span class="mi">6</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">typ</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">conns</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">st</span><span class="p">)]</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+            <span class="s2">&quot;frame&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
+            <span class="s2">&quot;t&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">t</span><span class="p">),</span>
+            <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">typ</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;,&quot;</span><span class="p">)[</span><span class="mi">0</span><span class="p">]),</span>
+            <span class="s2">&quot;flags&quot;</span><span class="p">:</span> <span class="n">flags</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;,&quot;</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span>
+            <span class="s2">&quot;sid&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">sid</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;,&quot;</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span> <span class="k">if</span> <span class="n">sid</span> <span class="k">else</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="p">})</span>
+    <span class="k">return</span> <span class="n">conns</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">get_row_indexes</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Extrait x-row-index par tcp.stream depuis le decodage HPACK de tshark.&quot;&quot;&quot;</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">run_tshark</span><span class="p">([</span>
+        <span class="s2">&quot;-Y&quot;</span><span class="p">,</span> <span class="s2">&quot;http2 &amp;&amp; ip.src==203.0.113.0/24&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;-T&quot;</span><span class="p">,</span> <span class="s2">&quot;fields&quot;</span><span class="p">,</span> <span class="s2">&quot;-E&quot;</span><span class="p">,</span> <span class="s2">&quot;separator=|&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;-e&quot;</span><span class="p">,</span> <span class="s2">&quot;tcp.stream&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;-e&quot;</span><span class="p">,</span> <span class="s2">&quot;http2.header.name&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;-e&quot;</span><span class="p">,</span> <span class="s2">&quot;http2.header.value&quot;</span><span class="p">,</span>
+    <span class="p">])</span>
+    <span class="n">xri</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">out</span><span class="o">.</span><span class="n">splitlines</span><span class="p">():</span>
+        <span class="n">f</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;|&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">st</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">vals</span> <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">f</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;,&quot;</span><span class="p">),</span> <span class="n">f</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;,&quot;</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">val</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">vals</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">&quot;x-row-index&quot;</span><span class="p">:</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">xri</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">st</span><span class="p">)]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">val</span><span class="p">)</span>
+                <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+                    <span class="k">pass</span>
+    <span class="k">return</span> <span class="n">xri</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">extract_requests</span><span class="p">(</span><span class="n">frames</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Pour chaque requete (HEADERS suivi de 9 CONTINUATION), calcule les 8 delais</span>
+<span class="sd">    entre frames CONTINUATION consecutives (on ignore le HEADERS-&gt;CONT1 ~50 ms).&quot;&quot;&quot;</span>
+    <span class="n">frames</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="s2">&quot;t&quot;</span><span class="p">])</span>
+    <span class="n">requests</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">cur</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">fr</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">fr</span><span class="p">[</span><span class="s2">&quot;type&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>  <span class="c1"># HEADERS</span>
+            <span class="k">if</span> <span class="n">cur</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">requests</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cur</span><span class="p">)</span>
+            <span class="n">cur</span> <span class="o">=</span> <span class="p">[</span><span class="n">fr</span><span class="p">]</span>
+        <span class="k">elif</span> <span class="n">fr</span><span class="p">[</span><span class="s2">&quot;type&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="mi">9</span> <span class="ow">and</span> <span class="n">cur</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># CONTINUATION</span>
+            <span class="n">cur</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fr</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">cur</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">requests</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cur</span><span class="p">)</span>
+    <span class="c1"># On ne garde que les requetes completes (HEADERS + 9 CONT)</span>
+    <span class="n">gaps</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">req</span> <span class="ow">in</span> <span class="n">requests</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">10</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">times</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span><span class="p">[</span><span class="s2">&quot;t&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">req</span><span class="p">]</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="p">[(</span><span class="n">times</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">times</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">*</span> <span class="mf">1000.0</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">times</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)]</span>
+        <span class="n">gaps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span>  <span class="c1"># 8 delais inter-CONTINUATION</span>
+    <span class="k">return</span> <span class="n">gaps</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">frames</span> <span class="o">=</span> <span class="n">get_client_frames</span><span class="p">()</span>
+    <span class="n">xri</span> <span class="o">=</span> <span class="n">get_row_indexes</span><span class="p">()</span>
+
+    <span class="c1"># Pour chaque connexion lente, recuperer ses 4 requetes et ses 32 delais.</span>
+    <span class="n">conns</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">st</span><span class="p">,</span> <span class="n">frs</span> <span class="ow">in</span> <span class="n">frames</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">st</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">xri</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">reqs</span> <span class="o">=</span> <span class="n">extract_requests</span><span class="p">(</span><span class="n">frs</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">reqs</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">4</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">flat</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span> <span class="k">for</span> <span class="n">req</span> <span class="ow">in</span> <span class="n">reqs</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">req</span><span class="p">]</span>
+        <span class="n">guard_hits</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span>
+            <span class="mi">1</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">flat</span>
+            <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">lo</span> <span class="o">&lt;=</span> <span class="n">x</span> <span class="o">&lt;=</span> <span class="n">hi</span> <span class="k">for</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="ow">in</span> <span class="n">GUARD_BANDS</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="n">conns</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+            <span class="s2">&quot;stream&quot;</span><span class="p">:</span> <span class="n">st</span><span class="p">,</span>
+            <span class="s2">&quot;xri&quot;</span><span class="p">:</span> <span class="n">xri</span><span class="p">[</span><span class="n">st</span><span class="p">],</span>
+            <span class="s2">&quot;reqs&quot;</span><span class="p">:</span> <span class="n">reqs</span><span class="p">,</span>
+            <span class="s2">&quot;guard_hits&quot;</span><span class="p">:</span> <span class="n">guard_hits</span><span class="p">,</span>
+            <span class="s2">&quot;mean&quot;</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">flat</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">flat</span><span class="p">),</span>
+        <span class="p">})</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">conns</span><span class="p">)</span><span class="si">}</span><span class="s2"> connexions lentes analysees&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Une connexion covert par x-row-index : celle qui evite le mieux les</span>
+    <span class="c1"># trois bandes interdites (0 ou presque, contre ~9 pour une connexion cover).</span>
+    <span class="n">by_row</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">conns</span><span class="p">:</span>
+        <span class="n">by_row</span><span class="p">[</span><span class="n">c</span><span class="p">[</span><span class="s2">&quot;xri&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+    <span class="n">selected</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">):</span>
+        <span class="n">cand</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">by_row</span><span class="p">[</span><span class="n">row</span><span class="p">],</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="s2">&quot;guard_hits&quot;</span><span class="p">],</span> <span class="n">c</span><span class="p">[</span><span class="s2">&quot;mean&quot;</span><span class="p">]))[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">selected</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cand</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;    x-row-index=</span><span class="si">{</span><span class="n">row</span><span class="si">}</span><span class="s2">: stream=</span><span class="si">{</span><span class="n">cand</span><span class="p">[</span><span class="s1">&#39;stream&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">3d</span><span class="si">}</span><span class="s2"> &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;mean=</span><span class="si">{</span><span class="n">cand</span><span class="p">[</span><span class="s1">&#39;mean&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">5.2f</span><span class="si">}</span><span class="s2"> ms  valeurs dans les bandes interdites=</span><span class="si">{</span><span class="n">cand</span><span class="p">[</span><span class="s1">&#39;guard_hits&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Quantification en symboles quaternaires 0..3</span>
+    <span class="c1"># A[r][req][pos] pour r = x-row-index</span>
+    <span class="n">symbols</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">selected</span><span class="p">:</span>
+        <span class="n">conn_syms</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">req</span> <span class="ow">in</span> <span class="n">c</span><span class="p">[</span><span class="s2">&quot;reqs&quot;</span><span class="p">]:</span>
+            <span class="n">row</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">req</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">x</span> <span class="o">&lt;</span> <span class="n">BAND_EDGES</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+                    <span class="n">row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+                <span class="k">elif</span> <span class="n">x</span> <span class="o">&lt;</span> <span class="n">BAND_EDGES</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+                    <span class="n">row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+                <span class="k">elif</span> <span class="n">x</span> <span class="o">&lt;</span> <span class="n">BAND_EDGES</span><span class="p">[</span><span class="mi">2</span><span class="p">]:</span>
+                    <span class="n">row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+            <span class="n">conn_syms</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+        <span class="n">symbols</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">conn_syms</span><span class="p">)</span>
+
+    <span class="c1"># Lecture : requete -&gt; position du delai -&gt; x-row-index -&gt; 2 bits par symbole</span>
+    <span class="n">bits</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">req_i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">pos_i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">row_i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">):</span>
+                <span class="n">s</span> <span class="o">=</span> <span class="n">symbols</span><span class="p">[</span><span class="n">row_i</span><span class="p">][</span><span class="n">req_i</span><span class="p">][</span><span class="n">pos_i</span><span class="p">]</span>
+                <span class="n">bits</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">s</span> <span class="o">&gt;&gt;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># MSB</span>
+                <span class="n">bits</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">s</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span>         <span class="c1"># LSB</span>
+
+    <span class="n">out</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">bits</span><span class="p">),</span> <span class="mi">8</span><span class="p">):</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">bits</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="mi">8</span><span class="p">]:</span>
+            <span class="n">v</span> <span class="o">=</span> <span class="p">(</span><span class="n">v</span> <span class="o">&lt;&lt;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">|</span> <span class="n">b</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+
+    <span class="n">printable</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">chr</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">if</span> <span class="mi">32</span> <span class="o">&lt;=</span> <span class="n">v</span> <span class="o">&lt;</span> <span class="mi">127</span> <span class="k">else</span> <span class="s2">&quot;.&quot;</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">out</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="si">}</span><span class="s2"> octets extraits :&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;    </span><span class="si">{</span><span class="n">printable</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">phrase</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="mi">39</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">&quot;ascii&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] phrase (octets 4..38) : </span><span class="si">{</span><span class="n">phrase</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] flag probable : shellmates</span><span class="se">{{</span><span class="si">{</span><span class="n">phrase</span><span class="si">}</span><span class="se">}}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<p>La sortie du solveur :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>$ python3 solve.py
 [+] 64 connexions lentes analysees
     x-row-index=0: stream= 79 mean=30.45 ms  valeurs dans les bandes interdites=0
@@ -309,19 +467,369 @@ bandes interdites : ~23-27 ms, ~38-42 ms, ~53-58 ms</code></pre></div>
     .Z.#th3_g4ps_sp34k_l0ud3r_th4n_th3_b1ts.....TV....$&lt;......y.Y.s.
 [+] phrase (octets 4..38) : th3_g4ps_sp34k_l0ud3r_th4n_th3_b1ts
 [+] flag probable : shellmates{th3_g4ps_sp34k_l0ud3r_th4n_th3_b1ts}</code></pre></div>
-<h2 id="6-flag">6. Flag</h2>
+<h2 id="le-flag">Le flag</h2>
+<p>Phrase récupérée aux octets 4 à 38 : <code>th3_g4ps_sp34k_l0ud3r_th4n_th3_b1ts</code>, d&rsquo;où le flag :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{th3_g4ps_sp34k_l0ud3r_th4n_th3_b1ts}</code></pre></div>
-<hr>
-<h2 id="pourquoi-ca-marche-lecons">Pourquoi ça marche / leçons</h2>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
+<blockquote>
+<p>A city signal gateway received 64 slow HTTP connections in about a minute. Nothing went down, so the incident was closed as a failed slow-header attack.</p>
+<p>Some of those connections were never part of an attack. Recover the phrase they carried.</p>
+<p><strong>Author:</strong> L&rsquo;coach</p>
+</blockquote>
+<p>The brief includes a useful note about the capture:</p>
+<blockquote>
+<p><code>capture.pcap</code> was taken on the gateway, 192.0.2.80, port 80.</p>
+<p>The slow clients all run the same software and ask for the same thing. Compare them anyway.</p>
+</blockquote>
+<p>The references point to RFC 9113 sections 4.3 (HPACK header compression) and 6.10 (<code>CONTINUATION</code> frames), articles on <em>Slow DoS</em> attacks / &ldquo;Delays have Dangerous Ends&rdquo; (slow HTTP/2), a survey on pattern-based covert channels, and Cabuk &amp; al., <em>IP Covert Timing Channels: Design and Detection</em>. Everything suggests a fake slow-header HTTP/2 attack, with some of the connections actually carrying a covert timing channel.</p>
+<h2 id="en-the-look-of-a-slow-header-attack">The look of a slow-header attack</h2>
+<p>A first pass through <code>tshark</code> quickly separates two populations. On one side, 40 &ldquo;normal&rdquo; HTTP/1.1 connections from <code>198.51.100.27/.41/.58/.73/.96</code>, using the <code>ops-dashboard/4.0</code> User-Agent, querying <code>/v1/status</code>, <code>/v1/incidents</code>, <code>/v1/intersections</code> and <code>/v1/intersections/17</code> at a very regular pace (~2 s). Their JSON responses are fixed (<code>{"online":48,"degraded":0}</code>, etc.): this is legitimate cover traffic, not the hidden channel.</p>
+<p>On the other side, 64 &ldquo;slow&rdquo; HTTP/2 connections from <code>203.0.113.20</code> through <code>203.0.113.35</code>, using the <code>signal-sync/2.1</code> User-Agent, all requesting the same thing: <code>GET /v1/intersections</code>. These are the ones that matter. Each sends <strong>4 successive requests</strong> (HTTP/2 streams 1, 3, 5, 7), and every request is split into:</p>
 <ul>
-<li><strong>Un en-tête HPACK peut cacher une métadonnée structurante.</strong> Toutes les requêtes se ressemblent, mais <code>x-row-index</code> donne l&rsquo;ordre des 8 lignes du canal. Sans décoder HPACK (RFC 9113 §4.3), on passe à côté.</li>
-<li><strong>Les frames <code>CONTINUATION</code> (RFC 9113 §6.10) sont un support idéal de canal temporel</strong> : elles sont nombreuses, petites, et l&rsquo;attaquant slow-header contrôle déjà leur rythme.</li>
-<li><strong>Un canal covert n&rsquo;est pas forcément binaire.</strong> Ici, chaque intervalle encode un symbole base 4 (4 bandes de ~12 ms séparées par des gardes de ~4 ms). Chercher naïvement un seuil binaire à 40 ms ne donne que du bruit.</li>
-<li><strong>Comparer les connexions entre elles est indispensable.</strong> Les 56 connexions d&rsquo;attaque suivent <code>Uniform(15, 65)</code> ; les 8 connexions covert ont une distribution en 4 bandes. C&rsquo;est le « trou » dans l&rsquo;histogramme agrégé qui trahit le canal.</li>
-<li><strong>Les lignes parallèles faut lire dans le bon ordre.</strong> Les 8 clients <code>x-row-index = 0..7</code> fournissent chacun 2 bits par position ; il faut lire <code>requête -&gt; position -&gt; ligne</code> pour reconstituer les octets.</li>
-<li><strong>Ne pas se laisser distraire par le trafic HTTP/1.1 légitime</strong> (<code>ops-dashboard/4.0</code>) ni par les réponses JSON fixes : le message est dans la couche timing des connexions lentes HTTP/2.</li>
-<li>Le nom du challenge « Dead Air » et la phrase finale (<em>the gaps speak louder than the bits</em>) rappellent le principe du canal temporel de Cabuk : l&rsquo;information est portée par les silences/délais entre paquets, pas par le contenu des paquets.</li>
+<li>one <code>HEADERS</code> frame (a small 5-byte HPACK fragment);</li>
+<li><strong>9 <code>CONTINUATION</code> frames</strong> of 6 bytes each, the last one carrying the <code>END_HEADERS</code> flag.</li>
 </ul>
+<p>The complete HPACK header block is 59 bytes. Sending the header block in tiny pieces, with pauses between the <code>CONTINUATION</code> frames, is exactly how a slow-header HTTP/2 attack works: the server keeps the request in memory until <code>END_HEADERS</code> arrives.</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>tshark<span class="w"> </span>-r<span class="w"> </span>capture.pcap<span class="w"> </span>-Y<span class="w"> </span><span class="s1">&#39;http2 &amp;&amp; ip.src==203.0.113.0/24 &amp;&amp; tcp.len&gt;0&#39;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-T<span class="w"> </span>fields<span class="w"> </span>-E<span class="w"> </span><span class="nv">separator</span><span class="o">=</span><span class="s1">&#39;|&#39;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span>frame.number<span class="w"> </span>-e<span class="w"> </span>frame.time_epoch<span class="w"> </span>-e<span class="w"> </span>tcp.stream<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span>http2.type<span class="w"> </span>-e<span class="w"> </span>http2.flags<span class="w"> </span>-e<span class="w"> </span>http2.streamid</code></pre></div>
+<p>For one request we see something like:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>frame  type  flags  stream  taille
+75     1     0x00   1       HEADERS (payload HPACK = 5 octets)
+77     9     0x00   1       CONTINUATION (6 octets)
+79     9     0x00   1       CONTINUATION
+...
+100    9     0x04   1       CONTINUATION + END_HEADERS</code></pre></div>
+<h2 id="en-what-the-hpack-split-reveals">What the HPACK split reveals</h2>
+<p>Every request looks the same. Yet if we let <code>tshark</code> decode HPACK and inspect all header names, a custom header shows up:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>tshark<span class="w"> </span>-r<span class="w"> </span>capture.pcap<span class="w"> </span>-Y<span class="w"> </span><span class="s1">&#39;http2 &amp;&amp; ip.src==203.0.113.0/24&#39;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-T<span class="w"> </span>fields<span class="w"> </span>-E<span class="w"> </span><span class="nv">separator</span><span class="o">=</span><span class="s1">&#39;|&#39;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span>tcp.stream<span class="w"> </span>-e<span class="w"> </span>http2.header.name<span class="w"> </span>-e<span class="w"> </span>http2.header.value<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>x-row-index</code></pre></div>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>5|...|x-row-index|03
+5|...|x-row-index|03
+...
+7|...|x-row-index|02</code></pre></div>
+<p>The HPACK blocks are byte-for-byte identical <strong>except for the last one</strong>, which contains <code>x-row-index</code>. Its values run from <code>00</code> to <code>07</code>, and each value appears exactly 8 times among the 64 connections. That is the first strong clue: there are 8 &ldquo;rows&rdquo;, each containing 8 connections.</p>
+<p>For each connection we can therefore extract its <code>x-row-index</code> (0..7), its 4 requests, and for each request the delays between the <code>CONTINUATION</code> frames. One small parsing detail: between <code>HEADERS</code> and the first <code>CONTINUATION</code> there is a fixed delay of about 50 ms (with some noise). The useful delays are the <strong>8 delays between the 9 <code>CONTINUATION</code> frames</strong>; in the solver we take <code>gaps[1:]</code> from the 10 frames <code>HEADERS + 9 CONT</code>. That gives 4 × 8 = <strong>32 delays per connection</strong>, or 64 × 32 = 2048 delays in total.</p>
+<h2 id="en-separating-the-eight-carriers-from-the-noise">Separating the eight carriers from the noise</h2>
+<p>The 32 delays of an ordinary &ldquo;slow-header&rdquo; connection follow a uniform distribution over <code>[15, 65]</code> ms, up to a little measurement jitter: a classic slow-header attack picks random pauses so it does not look too regular.</p>
+<p>Plotting the histogram of delays aggregated per connection, however, shows that 8 connections — <strong>exactly one per <code>x-row-index</code> value</strong> — behave very differently. Their delays are not spread continuously over <code>[15, 65]</code>; they fall into <strong>four disjoint bands</strong> separated by almost empty gaps around 25 ms, 40 ms and 56 ms. Grouping the values from these connections makes the holes obvious:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>band 0 : ~12 to 24 ms   -&gt; symbol 0  (00 in binary)
+band 1 : ~27 to 38 ms   -&gt; symbol 1  (01)
+band 2 : ~42 to 53 ms   -&gt; symbol 2  (10)
+band 3 : ~58 to 68 ms   -&gt; symbol 3  (11)
+
+forbidden bands : ~23-27 ms, ~38-42 ms, ~53-58 ms</code></pre></div>
+<p>A cover connection following <code>Uniform(15, 65)</code> puts on average</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>32 * (4 + 4 + 5) / 50 ≈ 8.3</code></pre></div>
+<p>values into these three forbidden bands. The covert channel connections put almost none there (0 to 2, only because of jitter at the band edges). So for each <code>x-row-index</code> from 0 to 7 we pick the connection that minimizes the number of delays inside the forbidden bands:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;">x-row-index</th>
+<th style="text-align: right;">tcp.stream</th>
+<th style="text-align: right;">mean of the 32 delays</th>
+<th style="text-align: right;">values in forbidden bands</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">30.45 ms</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">47.62 ms</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">32.77 ms</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">37.76 ms</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">32.89 ms</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">45.73 ms</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">39.01 ms</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">58</td>
+<td style="text-align: right;">46.24 ms</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are our 8 channel carriers; the other 56 connections are the noise of the slow-header attack. We could also spot these connections with a KS test against <code>Uniform(15, 65)</code>, or simply by noticing that their mean and standard deviation stand out from the rest, but the &ldquo;avoids the three forbidden bands&rdquo; criterion is much cleaner — and it also explains how the message is encoded.</p>
+<h2 id="en-four-symbols-per-interval-two-bits-per-symbol">Four symbols per interval, two bits per symbol</h2>
+<p>Each covert delay does not encode 1 bit (two levels) but <strong>2 bits</strong> (four levels): this is a quaternary timing channel, typical of pattern-based channels where one of several intervals is chosen to represent a symbol. We quantize each delay into a symbol <code>0..3</code> using the thresholds:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">edges</span> <span class="o">=</span> <span class="p">(</span><span class="mf">25.0</span><span class="p">,</span> <span class="mf">40.0</span><span class="p">,</span> <span class="mf">55.5</span><span class="p">)</span>   <span class="c1"># in ms</span>
+<span class="n">symbol</span> <span class="o">=</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">d</span> <span class="o">&lt;</span> <span class="mi">25</span>
+         <span class="mi">1</span> <span class="k">if</span> <span class="mi">25</span> <span class="o">&lt;=</span> <span class="n">d</span> <span class="o">&lt;</span> <span class="mi">40</span>
+         <span class="mi">2</span> <span class="k">if</span> <span class="mi">40</span> <span class="o">&lt;=</span> <span class="n">d</span> <span class="o">&lt;</span> <span class="mf">55.5</span>
+         <span class="mi">3</span> <span class="k">if</span> <span class="n">d</span> <span class="o">&gt;=</span> <span class="mf">55.5</span></code></pre></div>
+<p>The remaining question is the reading order. The 8 connections are labelled by <code>x-row-index = 0..7</code>: they act as <strong>8 parallel rows</strong>. For a request <code>r</code> (0..3) and a delay position <code>p</code> (0..7), we take the symbol emitted by row 0, then row 1, &hellip;, then row 7; each symbol yields 2 bits (MSB then LSB), so 8 symbols = 16 bits = <strong>2 bytes</strong>. We repeat for the 8 positions <code>p</code>, then for the 4 requests <code>r</code>:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>4 requests × 8 positions × 16 bits = 512 bits = 64 bytes</code></pre></div>
+<p>In Python the loop is:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">for</span> <span class="n">req</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">pos</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">):</span>
+            <span class="n">s</span> <span class="o">=</span> <span class="n">symboles</span><span class="p">[</span><span class="n">row</span><span class="p">][</span><span class="n">req</span><span class="p">][</span><span class="n">pos</span><span class="p">]</span>
+            <span class="n">bits</span> <span class="o">+=</span> <span class="p">[(</span><span class="n">s</span> <span class="o">&gt;&gt;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">,</span> <span class="n">s</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">]</span>   <span class="c1"># MSB then LSB</span></code></pre></div>
+<h2 id="en-rebuilding-the-64-bytes">Rebuilding the 64 bytes</h2>
+<p>Grouping the bits into bytes (MSB first) yields 64 bytes:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>.Z.#th3_g4ps_sp34k_l0ud3r_th4n_th3_b1ts.....TV....$&lt;......y.Y.s.</code></pre></div>
+<p>Bytes 0 to 3 and 39 to 63 are random padding (the buffer is 64 bytes), but <strong>bytes 4 through 38 contain the plaintext phrase</strong>:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>th3_g4ps_sp34k_l0ud3r_th4n_th3_b1ts</code></pre></div>
+<p>In leetspeak: <em>the gaps speak louder than the bits</em>. A fitting wink: the message was not in the bits of the HPACK headers, but in the delays between the <code>CONTINUATION</code> frames.</p>
+<h2 id="en-the-solver-script">The solver script</h2>
+<p>The complete solver is <code>challenges/misc/dead-air/solve.py</code>. It extracts the client HTTP/2 frames with <code>tshark</code>, reconstructs the 4 requests (HEADERS + 9 CONTINUATION) per connection, computes the 32 inter-CONTINUATION delays, finds for each <code>x-row-index</code> the connection that avoids the three forbidden bands, quantizes the delays into symbols 0..3 and rebuilds the 64 bytes.</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Solveur du challenge misc/dead-air (BSides Algiers 2k26).</span>
+
+<span class="sd">Principe :</span>
+<span class="sd">- 64 connexions HTTP/2 lentes (clients 203.0.113.20..35) envoient chacune</span>
+<span class="sd">  4 requetes GET /v1/intersections, decoupees en 1 HEADERS + 9 CONTINUATION.</span>
+<span class="sd">- 56 connexions sont l&#39;attaque slow-header de couverture : leurs 8 delais</span>
+<span class="sd">  inter-CONTINUATION par requete suivent Uniform(15, 65) ms.</span>
+<span class="sd">- 8 connexions (une par valeur de l&#39;en-tete HPACK `x-row-index`, 00..07)</span>
+<span class="sd">  portent le canal covert : leurs delais sont tires dans QUATRE bandes</span>
+<span class="sd">  disjointes (symboles quaternaires 0..3), ce qui laisse trois bandes</span>
+<span class="sd">  interdites autour de 25, 40 et 55 ms.</span>
+<span class="sd">- On identifie ces 8 connexions, on quantifie leurs 256 delais en symboles</span>
+<span class="sd">  base 4, puis on lit les symboles dans l&#39;ordre :</span>
+<span class="sd">      requete (0..3) -&gt; position du delai (0..7) -&gt; x-row-index (0..7)</span>
+<span class="sd">  Chaque symbole donne 2 bits (MSB puis LSB), soit 64 octets. La phrase</span>
+<span class="sd">  se trouve aux octets 4..38.</span>
+
+<span class="sd">Usage : python3 solve.py [capture.pcap]</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">PCAP</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="s2">&quot;capture.pcap&quot;</span><span class="p">)</span>
+
+<span class="c1"># Bornes des 4 bandes du canal covert (en ms), estimees sur les 8 connexions.</span>
+<span class="c1"># Bande 0 : ~12-24 ms  -&gt; 00</span>
+<span class="c1"># Bande 1 : ~27-38 ms  -&gt; 01</span>
+<span class="c1"># Bande 2 : ~42-53 ms  -&gt; 10</span>
+<span class="c1"># Bande 3 : ~58-68 ms  -&gt; 11</span>
+<span class="n">BAND_EDGES</span> <span class="o">=</span> <span class="p">(</span><span class="mf">25.0</span><span class="p">,</span> <span class="mf">40.0</span><span class="p">,</span> <span class="mf">55.5</span><span class="p">)</span>
+<span class="c1"># Bandes interdites (gaps entre les 4 bandes) utilisees pour reperer</span>
+<span class="c1"># les connexions covert parmi les 64 connexions lentes.</span>
+<span class="n">GUARD_BANDS</span> <span class="o">=</span> <span class="p">((</span><span class="mf">23.0</span><span class="p">,</span> <span class="mf">27.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">38.0</span><span class="p">,</span> <span class="mf">42.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">53.0</span><span class="p">,</span> <span class="mf">58.0</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">run_tshark</span><span class="p">(</span><span class="n">args</span><span class="p">):</span>
+    <span class="n">cmd</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;tshark&quot;</span><span class="p">,</span> <span class="s2">&quot;-r&quot;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">PCAP</span><span class="p">)]</span> <span class="o">+</span> <span class="n">args</span>
+    <span class="k">return</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">check_output</span><span class="p">(</span><span class="n">cmd</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">get_client_frames</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Retourne {tcp.stream: [(t, type, flags, streamid, payload), ...]} pour les clients lents.&quot;&quot;&quot;</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">run_tshark</span><span class="p">([</span>
+        <span class="s2">&quot;-Y&quot;</span><span class="p">,</span> <span class="s2">&quot;http2 &amp;&amp; ip.src==203.0.113.0/24 &amp;&amp; tcp.len&gt;0&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;-T&quot;</span><span class="p">,</span> <span class="s2">&quot;fields&quot;</span><span class="p">,</span> <span class="s2">&quot;-E&quot;</span><span class="p">,</span> <span class="s2">&quot;separator=|&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;-e&quot;</span><span class="p">,</span> <span class="s2">&quot;frame.number&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;-e&quot;</span><span class="p">,</span> <span class="s2">&quot;frame.time_epoch&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;-e&quot;</span><span class="p">,</span> <span class="s2">&quot;tcp.stream&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;-e&quot;</span><span class="p">,</span> <span class="s2">&quot;http2.type&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;-e&quot;</span><span class="p">,</span> <span class="s2">&quot;http2.flags&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;-e&quot;</span><span class="p">,</span> <span class="s2">&quot;http2.streamid&quot;</span><span class="p">,</span>
+    <span class="p">])</span>
+    <span class="n">conns</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">out</span><span class="o">.</span><span class="n">splitlines</span><span class="p">():</span>
+        <span class="n">f</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;|&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">6</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">st</span><span class="p">,</span> <span class="n">typ</span><span class="p">,</span> <span class="n">flags</span><span class="p">,</span> <span class="n">sid</span> <span class="o">=</span> <span class="n">f</span><span class="p">[:</span><span class="mi">6</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">typ</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">conns</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">st</span><span class="p">)]</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+            <span class="s2">&quot;frame&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
+            <span class="s2">&quot;t&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">t</span><span class="p">),</span>
+            <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">typ</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;,&quot;</span><span class="p">)[</span><span class="mi">0</span><span class="p">]),</span>
+            <span class="s2">&quot;flags&quot;</span><span class="p">:</span> <span class="n">flags</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;,&quot;</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span>
+            <span class="s2">&quot;sid&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">sid</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;,&quot;</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span> <span class="k">if</span> <span class="n">sid</span> <span class="k">else</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="p">})</span>
+    <span class="k">return</span> <span class="n">conns</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">get_row_indexes</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Extrait x-row-index par tcp.stream depuis le decodage HPACK de tshark.&quot;&quot;&quot;</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">run_tshark</span><span class="p">([</span>
+        <span class="s2">&quot;-Y&quot;</span><span class="p">,</span> <span class="s2">&quot;http2 &amp;&amp; ip.src==203.0.113.0/24&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;-T&quot;</span><span class="p">,</span> <span class="s2">&quot;fields&quot;</span><span class="p">,</span> <span class="s2">&quot;-E&quot;</span><span class="p">,</span> <span class="s2">&quot;separator=|&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;-e&quot;</span><span class="p">,</span> <span class="s2">&quot;tcp.stream&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;-e&quot;</span><span class="p">,</span> <span class="s2">&quot;http2.header.name&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;-e&quot;</span><span class="p">,</span> <span class="s2">&quot;http2.header.value&quot;</span><span class="p">,</span>
+    <span class="p">])</span>
+    <span class="n">xri</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">out</span><span class="o">.</span><span class="n">splitlines</span><span class="p">():</span>
+        <span class="n">f</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;|&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">st</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">vals</span> <span class="o">=</span> <span class="n">f</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">f</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;,&quot;</span><span class="p">),</span> <span class="n">f</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;,&quot;</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">val</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">vals</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">&quot;x-row-index&quot;</span><span class="p">:</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">xri</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">st</span><span class="p">)]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">val</span><span class="p">)</span>
+                <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+                    <span class="k">pass</span>
+    <span class="k">return</span> <span class="n">xri</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">extract_requests</span><span class="p">(</span><span class="n">frames</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Pour chaque requete (HEADERS suivi de 9 CONTINUATION), calcule les 8 delais</span>
+<span class="sd">    entre frames CONTINUATION consecutives (on ignore le HEADERS-&gt;CONT1 ~50 ms).&quot;&quot;&quot;</span>
+    <span class="n">frames</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="s2">&quot;t&quot;</span><span class="p">])</span>
+    <span class="n">requests</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">cur</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">fr</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">fr</span><span class="p">[</span><span class="s2">&quot;type&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>  <span class="c1"># HEADERS</span>
+            <span class="k">if</span> <span class="n">cur</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">requests</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cur</span><span class="p">)</span>
+            <span class="n">cur</span> <span class="o">=</span> <span class="p">[</span><span class="n">fr</span><span class="p">]</span>
+        <span class="k">elif</span> <span class="n">fr</span><span class="p">[</span><span class="s2">&quot;type&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="mi">9</span> <span class="ow">and</span> <span class="n">cur</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># CONTINUATION</span>
+            <span class="n">cur</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fr</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">cur</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">requests</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cur</span><span class="p">)</span>
+    <span class="c1"># On ne garde que les requetes completes (HEADERS + 9 CONT)</span>
+    <span class="n">gaps</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">req</span> <span class="ow">in</span> <span class="n">requests</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">10</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">times</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span><span class="p">[</span><span class="s2">&quot;t&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">req</span><span class="p">]</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="p">[(</span><span class="n">times</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">times</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">*</span> <span class="mf">1000.0</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">times</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)]</span>
+        <span class="n">gaps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span>  <span class="c1"># 8 delais inter-CONTINUATION</span>
+    <span class="k">return</span> <span class="n">gaps</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">frames</span> <span class="o">=</span> <span class="n">get_client_frames</span><span class="p">()</span>
+    <span class="n">xri</span> <span class="o">=</span> <span class="n">get_row_indexes</span><span class="p">()</span>
+
+    <span class="c1"># Pour chaque connexion lente, recuperer ses 4 requetes et ses 32 delais.</span>
+    <span class="n">conns</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">st</span><span class="p">,</span> <span class="n">frs</span> <span class="ow">in</span> <span class="n">frames</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">st</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">xri</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">reqs</span> <span class="o">=</span> <span class="n">extract_requests</span><span class="p">(</span><span class="n">frs</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">reqs</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">4</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">flat</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span> <span class="k">for</span> <span class="n">req</span> <span class="ow">in</span> <span class="n">reqs</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">req</span><span class="p">]</span>
+        <span class="n">guard_hits</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span>
+            <span class="mi">1</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">flat</span>
+            <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">lo</span> <span class="o">&lt;=</span> <span class="n">x</span> <span class="o">&lt;=</span> <span class="n">hi</span> <span class="k">for</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="ow">in</span> <span class="n">GUARD_BANDS</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="n">conns</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+            <span class="s2">&quot;stream&quot;</span><span class="p">:</span> <span class="n">st</span><span class="p">,</span>
+            <span class="s2">&quot;xri&quot;</span><span class="p">:</span> <span class="n">xri</span><span class="p">[</span><span class="n">st</span><span class="p">],</span>
+            <span class="s2">&quot;reqs&quot;</span><span class="p">:</span> <span class="n">reqs</span><span class="p">,</span>
+            <span class="s2">&quot;guard_hits&quot;</span><span class="p">:</span> <span class="n">guard_hits</span><span class="p">,</span>
+            <span class="s2">&quot;mean&quot;</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">flat</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">flat</span><span class="p">),</span>
+        <span class="p">})</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">conns</span><span class="p">)</span><span class="si">}</span><span class="s2"> connexions lentes analysees&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Une connexion covert par x-row-index : celle qui evite le mieux les</span>
+    <span class="c1"># trois bandes interdites (0 ou presque, contre ~9 pour une connexion cover).</span>
+    <span class="n">by_row</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">conns</span><span class="p">:</span>
+        <span class="n">by_row</span><span class="p">[</span><span class="n">c</span><span class="p">[</span><span class="s2">&quot;xri&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+    <span class="n">selected</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">):</span>
+        <span class="n">cand</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">by_row</span><span class="p">[</span><span class="n">row</span><span class="p">],</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="s2">&quot;guard_hits&quot;</span><span class="p">],</span> <span class="n">c</span><span class="p">[</span><span class="s2">&quot;mean&quot;</span><span class="p">]))[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">selected</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cand</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;    x-row-index=</span><span class="si">{</span><span class="n">row</span><span class="si">}</span><span class="s2">: stream=</span><span class="si">{</span><span class="n">cand</span><span class="p">[</span><span class="s1">&#39;stream&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">3d</span><span class="si">}</span><span class="s2"> &quot;</span>
+              <span class="sa">f</span><span class="s2">&quot;mean=</span><span class="si">{</span><span class="n">cand</span><span class="p">[</span><span class="s1">&#39;mean&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">5.2f</span><span class="si">}</span><span class="s2"> ms  valeurs dans les bandes interdites=</span><span class="si">{</span><span class="n">cand</span><span class="p">[</span><span class="s1">&#39;guard_hits&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Quantification en symboles quaternaires 0..3</span>
+    <span class="c1"># A[r][req][pos] pour r = x-row-index</span>
+    <span class="n">symbols</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">selected</span><span class="p">:</span>
+        <span class="n">conn_syms</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">req</span> <span class="ow">in</span> <span class="n">c</span><span class="p">[</span><span class="s2">&quot;reqs&quot;</span><span class="p">]:</span>
+            <span class="n">row</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">req</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">x</span> <span class="o">&lt;</span> <span class="n">BAND_EDGES</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+                    <span class="n">row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+                <span class="k">elif</span> <span class="n">x</span> <span class="o">&lt;</span> <span class="n">BAND_EDGES</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+                    <span class="n">row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+                <span class="k">elif</span> <span class="n">x</span> <span class="o">&lt;</span> <span class="n">BAND_EDGES</span><span class="p">[</span><span class="mi">2</span><span class="p">]:</span>
+                    <span class="n">row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+            <span class="n">conn_syms</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+        <span class="n">symbols</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">conn_syms</span><span class="p">)</span>
+
+    <span class="c1"># Lecture : requete -&gt; position du delai -&gt; x-row-index -&gt; 2 bits par symbole</span>
+    <span class="n">bits</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">req_i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">pos_i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">row_i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">):</span>
+                <span class="n">s</span> <span class="o">=</span> <span class="n">symbols</span><span class="p">[</span><span class="n">row_i</span><span class="p">][</span><span class="n">req_i</span><span class="p">][</span><span class="n">pos_i</span><span class="p">]</span>
+                <span class="n">bits</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">s</span> <span class="o">&gt;&gt;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># MSB</span>
+                <span class="n">bits</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">s</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span>         <span class="c1"># LSB</span>
+
+    <span class="n">out</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">bits</span><span class="p">),</span> <span class="mi">8</span><span class="p">):</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">bits</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="mi">8</span><span class="p">]:</span>
+            <span class="n">v</span> <span class="o">=</span> <span class="p">(</span><span class="n">v</span> <span class="o">&lt;&lt;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">|</span> <span class="n">b</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+
+    <span class="n">printable</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">chr</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">if</span> <span class="mi">32</span> <span class="o">&lt;=</span> <span class="n">v</span> <span class="o">&lt;</span> <span class="mi">127</span> <span class="k">else</span> <span class="s2">&quot;.&quot;</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">out</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="si">}</span><span class="s2"> octets extraits :&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;    </span><span class="si">{</span><span class="n">printable</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">phrase</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="mi">39</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">&quot;ascii&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] phrase (octets 4..38) : </span><span class="si">{</span><span class="n">phrase</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] flag probable : shellmates</span><span class="se">{{</span><span class="si">{</span><span class="n">phrase</span><span class="si">}</span><span class="se">}}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<p>The solver output:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>$ python3 solve.py
+[+] 64 connexions lentes analysees
+    x-row-index=0: stream= 79 mean=30.45 ms  valeurs dans les bandes interdites=0
+    x-row-index=1: stream= 23 mean=47.62 ms  valeurs dans les bandes interdites=0
+    x-row-index=2: stream= 26 mean=32.77 ms  valeurs dans les bandes interdites=0
+    x-row-index=3: stream= 82 mean=37.76 ms  valeurs dans les bandes interdites=1
+    x-row-index=4: stream= 42 mean=32.89 ms  valeurs dans les bandes interdites=0
+    x-row-index=5: stream= 35 mean=45.73 ms  valeurs dans les bandes interdites=2
+    x-row-index=6: stream= 83 mean=39.01 ms  valeurs dans les bandes interdites=0
+    x-row-index=7: stream= 58 mean=46.24 ms  valeurs dans les bandes interdites=1
+[+] 64 octets extraits :
+    .Z.#th3_g4ps_sp34k_l0ud3r_th4n_th3_b1ts.....TV....$&lt;......y.Y.s.
+[+] phrase (octets 4..38) : th3_g4ps_sp34k_l0ud3r_th4n_th3_b1ts
+[+] flag probable : shellmates{th3_g4ps_sp34k_l0ud3r_th4n_th3_b1ts}</code></pre></div>
+<h2 id="en-the-flag">The flag</h2>
+<p>The phrase recovered from bytes 4 through 38 is <code>th3_g4ps_sp34k_l0ud3r_th4n_th3_b1ts</code>, hence the flag:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{th3_g4ps_sp34k_l0ud3r_th4n_th3_b1ts}</code></pre></div>
       </div>
 
       <div class="article-end">

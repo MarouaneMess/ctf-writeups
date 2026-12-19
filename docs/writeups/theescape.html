@@ -79,9 +79,10 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>TheEscape</h1>
-      <p class="article-deck">Quatre bornes radio et un jeu d&#x27;évasion : on reproduit receive(), on dérive la clé AES-GCM et on déchiffre le flag.</p>
+      <p class="article-deck" data-lang-deck="fr">Quatre bornes radio et un jeu d&#x27;évasion : on reproduit receive(), on dérive la clé AES-GCM et on déchiffre le flag.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>The prompt sets the scene:</p>
       <div class="article-meta">
-        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
         
         <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       </div>
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#1-contexte-et-enonce">1. Contexte et énoncé</a></li><li><a href="#2-analyse-du-code-source">2. Analyse du code source</a></li><li><a href="#3-reconstruction-de-la-cle-radio">3. Reconstruction de la clé radio</a></li><li><a href="#4-dechiffrement-aes-gcm">4. Déchiffrement AES-GCM</a></li><li><a href="#5-pourquoi-ca-marche-et-ce-quil-faut-retenir">5. Pourquoi ça marche (et ce qu&rsquo;il faut retenir)</a><ul class="toc-list"><li><a href="#erreurs-de-debutant-frequentes">Erreurs de débutant fréquentes</a></li></ul></li><li><a href="#6-flag">6. Flag</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#la-radio-du-chauffeur">La radio du chauffeur</a></li><li><a href="#rejouer-les-quatre-bornes">Rejouer les quatre bornes</a></li><li><a href="#verifier-le-message-aes-gcm">Vérifier le message AES-GCM</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#le-flag">Le flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-the-drivers-radio">The driver&rsquo;s radio</a></li><li><a href="#en-replaying-the-four-mileposts">Replaying the four mileposts</a></li><li><a href="#en-verifying-the-aes-gcm-message">Verifying the AES-GCM message</a></li><li><a href="#en-the-full-script">The full script</a></li><li><a href="#en-the-flag">The flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#1-contexte-et-enonce">1. Contexte et énoncé</a></li><li><a href="#2-analyse-du-code-source">2. Analyse du code source</a></li><li><a href="#3-reconstruction-de-la-cle-radio">3. Reconstruction de la clé radio</a></li><li><a href="#4-dechiffrement-aes-gcm">4. Déchiffrement AES-GCM</a></li><li><a href="#5-pourquoi-ca-marche-et-ce-quil-faut-retenir">5. Pourquoi ça marche (et ce qu&rsquo;il faut retenir)</a><ul class="toc-list"><li><a href="#erreurs-de-debutant-frequentes">Erreurs de débutant fréquentes</a></li></ul></li><li><a href="#6-flag">6. Flag</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#la-radio-du-chauffeur">La radio du chauffeur</a></li><li><a href="#rejouer-les-quatre-bornes">Rejouer les quatre bornes</a></li><li><a href="#verifier-le-message-aes-gcm">Vérifier le message AES-GCM</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#le-flag">Le flag</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-the-drivers-radio">The driver&rsquo;s radio</a></li><li><a href="#en-replaying-the-four-mileposts">Replaying the four mileposts</a></li><li><a href="#en-verifying-the-aes-gcm-message">Verifying the AES-GCM message</a></li><li><a href="#en-the-full-script">The full script</a></li><li><a href="#en-the-flag">The flag</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,14 +111,14 @@
     <button class="flag-copy" type="button" data-copy="shellmates{n0_r04dbl0ck_st0ps_th3_cr3w}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <h2 id="1-contexte-et-enonce">1. Contexte et énoncé</h2>
+      <div class="article-body" data-lang-body="fr">
+<p>L&rsquo;énoncé plante le décor :</p>
 <blockquote>
 <p>Hey, Rockey, I hope you know how to drive. The cops are on our tail.
 Get us to the dock before they catch us.
 Download the source and follow README.md to play.</p>
 </blockquote>
-<p>Le ZIP contient un véritable petit jeu de course en Pygame :</p>
+<p>Le ZIP contient un véritable petit jeu de course en Pygame, avec tout ce qu&rsquo;il faut pour le lancer :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>TheEscape/
 ├── README.md
 ├── requirements.txt
@@ -130,9 +130,9 @@ Download the source and follow README.md to play.</p>
 │   └── LICENSE.txt
 └── sounds/
     └── *.wav</code></pre></div>
-<p>Le <code>README.md</code> explique les commandes (conduire avec A/D ou les flèches, accélérer avec W/Haut, boost avec Espace, éviter la police et les voitures, atteindre la sortie du dock) et précise : <em>« Reach the dock exit to read the crew&rsquo;s radio message. The source is yours if the road gives you trouble. »</em> Autrement dit, tout est dans le code source : pas besoin de finir le jeu à la main.</p>
-<h2 id="2-analyse-du-code-source">2. Analyse du code source</h2>
-<p>Le fichier <code>game.py</code> est lisible directement. On y trouve notamment les constantes de parcours et de chiffrement :</p>
+<p>Le <code>README.md</code> explique les commandes (conduire avec A/D ou les flèches, accélérer avec W/Haut, boost avec Espace, éviter la police et les voitures, atteindre la sortie du dock) et ajoute une remarque qui oriente la résolution : <em>« Reach the dock exit to read the crew&rsquo;s radio message. The source is yours if the road gives you trouble. »</em> Autrement dit, le code source est fourni et la mécanique de récompense y est forcément lisible. Pas besoin de gagner la course à la main.</p>
+<h2 id="la-radio-du-chauffeur">La radio du chauffeur</h2>
+<p><code>game.py</code> se lit directement. On y trouve les constantes du parcours et du chiffrement :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">CAMERAS</span> <span class="o">=</span> <span class="p">(</span>
     <span class="p">(</span><span class="mi">440</span><span class="p">,</span> <span class="s2">&quot;DINER&quot;</span><span class="p">,</span> <span class="s2">&quot;f3a9734c&quot;</span><span class="p">),</span>
     <span class="p">(</span><span class="mi">1180</span><span class="p">,</span> <span class="s2">&quot;ARCADE&quot;</span><span class="p">,</span> <span class="s2">&quot;4f539024&quot;</span><span class="p">),</span>
@@ -142,7 +142,7 @@ Download the source and follow README.md to play.</p>
 <span class="n">NONCE</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="s2">&quot;09d18e85ac819bb7d61b59ea&quot;</span><span class="p">)</span>
 <span class="n">MESSAGE</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="s2">&quot;22597ff779f847e7e3124e86de59f41242a5569b09ccebb970ead9a6885b2dc4a2a171cbb3edbb&quot;</span><span class="p">)</span>
 <span class="n">MAC</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="s2">&quot;ff41814158f595d082bb91be17d81616&quot;</span><span class="p">)</span></code></pre></div>
-<p>Et la fonction qui traite les messages radio :</p>
+<p>Quatre bornes-kilomètres (<code>DINER</code>, <code>ARCADE</code>, <code>MOTEL</code>, <code>DOCKS</code>), chacune associée à un petit paquet hexadécimal de 4 octets. Le traitement des messages radio tient dans une fonction très courte :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">receive</span><span class="p">(</span><span class="n">packet</span><span class="p">,</span> <span class="n">milepost</span><span class="p">,</span> <span class="n">channel</span><span class="p">):</span>
     <span class="n">fragment</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
     <span class="k">for</span> <span class="n">byte</span> <span class="ow">in</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">packet</span><span class="p">):</span>
@@ -150,28 +150,21 @@ Download the source and follow README.md to play.</p>
         <span class="n">fragment</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
         <span class="n">channel</span> <span class="o">=</span> <span class="p">(</span><span class="n">value</span> <span class="o">+</span> <span class="n">milepost</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">255</span>
     <span class="k">return</span> <span class="n">fragment</span><span class="p">,</span> <span class="n">channel</span></code></pre></div>
-<p>Dans <code>Chase.update</code>, à chaque borne kilométrique <code>mile</code> (caméra) franchie, le jeu fait :</p>
+<p>Et dans <code>Chase.update</code>, à chaque fois que la voiture franchit la distance d&rsquo;une caméra, le jeu enchaîne les paquets dans l&rsquo;ordre :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">while</span> <span class="bp">self</span><span class="o">.</span><span class="n">camera</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">CAMERAS</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">distance</span> <span class="o">&gt;=</span> <span class="n">CAMERAS</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">camera</span><span class="p">][</span><span class="mi">0</span><span class="p">]:</span>
     <span class="n">mile</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">packet</span> <span class="o">=</span> <span class="n">CAMERAS</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">camera</span><span class="p">]</span>
     <span class="n">fragment</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">channel</span> <span class="o">=</span> <span class="n">receive</span><span class="p">(</span><span class="n">packet</span><span class="p">,</span> <span class="n">mile</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">channel</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">radio_key</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">fragment</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">camera</span> <span class="o">+=</span> <span class="mi">1</span></code></pre></div>
-<p>Le canal initial est défini dans <code>Chase.__init__</code> :</p>
+<p>Le canal initial est fixé dans <code>Chase.__init__</code> :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="bp">self</span><span class="o">.</span><span class="n">channel</span> <span class="o">=</span> <span class="mh">0x6d</span></code></pre></div>
-<p>Enfin, à la sortie du dock :</p>
+<p>Enfin, une fois la sortie du dock atteinte, le jeu utilise la clé reconstituée pour déchiffrer le message final :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">distance</span> <span class="o">&gt;=</span> <span class="n">EXIT_AT</span><span class="p">:</span>
     <span class="n">cipher</span> <span class="o">=</span> <span class="n">AES</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="nb">bytes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">radio_key</span><span class="p">),</span> <span class="n">AES</span><span class="o">.</span><span class="n">MODE_GCM</span><span class="p">,</span> <span class="n">nonce</span><span class="o">=</span><span class="n">NONCE</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">flag</span> <span class="o">=</span> <span class="n">cipher</span><span class="o">.</span><span class="n">decrypt_and_verify</span><span class="p">(</span><span class="n">MESSAGE</span><span class="p">,</span> <span class="n">MAC</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span></code></pre></div>
-<p>Le fonctionnement est donc limpide :</p>
-<ol>
-<li>Chaque panneau (<code>DINER</code>, <code>ARCADE</code>, <code>MOTEL</code>, <code>DOCKS</code>) transmet 4 octets chiffrés par un XOR avec le canal courant.</li>
-<li>Après chaque octet, le canal est mis à jour : <code>channel = (value + milepost) &amp; 255</code>.</li>
-<li>Les 4 fragments (4 × 4 = 16 octets) forment la clé AES <code>radio_key</code>.</li>
-<li><code>MESSAGE</code> est déchiffré en AES-GCM avec <code>NONCE</code> et authentifié avec <code>MAC</code>. Le clair est le flag.</li>
-</ol>
-<p>Pas besoin de piloter la voiture ni de franchir les obstacles : on peut reproduire <code>receive</code> directement en Python.</p>
-<h2 id="3-reconstruction-de-la-cle-radio">3. Reconstruction de la clé radio</h2>
-<p>On part avec <code>channel = 0x6d</code> et on enchaîne les quatre paquets dans l&rsquo;ordre des bornes :</p>
+<p>Tout le mécanisme est donc limpide. Chaque panneau transmet 4 octets chiffrés par un XOR avec le canal courant. Après chaque octet, le canal est mis à jour par <code>channel = (value + milepost) &amp; 255</code>. Les quatre fragments, soit 4 × 4 = 16 octets, forment la clé AES <code>radio_key</code>. <code>MESSAGE</code> est ensuite déchiffré en AES-GCM avec <code>NONCE</code> et authentifié par le tag <code>MAC</code> ; le clair est le flag.</p>
+<h2 id="rejouer-les-quatre-bornes">Rejouer les quatre bornes</h2>
+<p>Comme on a la formule exacte, il suffit de reproduire <code>receive</code> en Python, en partant de <code>channel = 0x6d</code> et en enchaînant les quatre paquets dans l&rsquo;ordre des bornes. Le résultat intermédiaire est facile à vérifier :</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -213,17 +206,17 @@ Download the source and follow README.md to play.</p>
 </tr>
 </tbody>
 </table></div>
-<p>Détail du premier fragment pour vérifier :</p>
+<p>Détail du premier fragment pour s&rsquo;assurer qu&rsquo;on a bien compris la formule :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>channel = 0x6d
 octet 0xf3 : valeur = 0xf3 ^ 0x6d = 0x9e
              nouveau canal = (0x9e + 440) &amp; 0xff = (158 + 440) &amp; 255 = 0xe8
 octet 0xa9 : valeur = 0xa9 ^ 0xe8 = 0x41
 ...</code></pre></div>
-<p>La clé radio complète est donc :</p>
+<p>Le <code>&amp; 255</code> est essentiel : on travaille sur un canal d&rsquo;un octet, et la borne 440 dépasse largement 255, donc seul le reste modulo 256 compte. En respectant l&rsquo;ordre des caméras (440, 1180, 1970, 2770), on obtient la clé radio complète :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>radio_key = 9effc430 a7103cfc b5bb20a2 b3cd98fa
           = 9effc430a7103cfcb5bb20a2b3cd98fa</code></pre></div>
-<h2 id="4-dechiffrement-aes-gcm">4. Déchiffrement AES-GCM</h2>
-<p>On utilise <code>NONCE</code>, <code>MESSAGE</code> (le ciphertext) et <code>MAC</code> (le tag) récupérés dans <code>game.py</code> :</p>
+<h2 id="verifier-le-message-aes-gcm">Vérifier le message AES-GCM</h2>
+<p>On reprend <code>NONCE</code>, <code>MESSAGE</code> (le ciphertext) et <code>MAC</code> (le tag d&rsquo;authentification) tels quels depuis <code>game.py</code>, et on appelle <code>decrypt_and_verify</code> :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Cipher</span><span class="w"> </span><span class="kn">import</span> <span class="n">AES</span>
 
 <span class="n">key</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="s2">&quot;9effc430a7103cfcb5bb20a2b3cd98fa&quot;</span><span class="p">)</span>
@@ -234,8 +227,9 @@ octet 0xa9 : valeur = 0xa9 ^ 0xe8 = 0x41
 <span class="n">cipher</span> <span class="o">=</span> <span class="n">AES</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">AES</span><span class="o">.</span><span class="n">MODE_GCM</span><span class="p">,</span> <span class="n">nonce</span><span class="o">=</span><span class="n">nonce</span><span class="p">)</span>
 <span class="n">flag</span> <span class="o">=</span> <span class="n">cipher</span><span class="o">.</span><span class="n">decrypt_and_verify</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="n">mac</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">flag</span><span class="p">)</span></code></pre></div>
-<p>Le script complet, qui parse directement <code>game.py</code> depuis <code>TheEscape.zip</code>, est disponible dans <a href="../../challenges/warmup/theescape/solve.py"><code>solve.py</code></a>.</p>
-<p>Sortie :</p>
+<p>La vérification du tag GCM est précieuse ici : si un seul octet de la clé reconstruite était faux, <code>decrypt_and_verify</code> lèverait une exception. Le fait que le déchiffrement aboutisse et donne une chaîne lisible au format <code>shellmates{...}</code> confirme donc à la fois la clé radio et le flag.</p>
+<h2 id="le-script-complet">Le script complet</h2>
+<p>Le script <code>challenges/warmup/theescape/solve.py</code> fait tout le travail depuis <code>TheEscape.zip</code> : il lit <code>TheEscape/game.py</code> directement dans l&rsquo;archive, en extrait <code>CAMERAS</code>, <code>NONCE</code>, <code>MESSAGE</code> et <code>MAC</code> par expressions régulières, rejoue l&rsquo;algorithme de <code>receive</code> et déchiffre le message AES-GCM. Voici sa sortie et son code complet :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>$ python3 solve.py
 [+]  440 DINER  -&gt; fragment 9effc430 (canal suivant 0xe8)
 [+] 1180 ARCADE -&gt; fragment a7103cfc (canal suivant 0x98)
@@ -243,21 +237,225 @@ octet 0xa9 : valeur = 0xa9 ^ 0xe8 = 0x41
 [+] 2770 DOCKS  -&gt; fragment b3cd98fa (canal suivant 0xcc)
 [+] Cle radio (16 octets) : 9effc430a7103cfcb5bb20a2b3cd98fa
 [+] FLAG = shellmates{n0_r04dbl0ck_st0ps_th3_cr3w}</code></pre></div>
-<p>La vérification du tag GCM (<code>decrypt_and_verify</code>) garantit que la clé reconstruite est exacte : si un seul octet de la clé était faux, l&rsquo;authentification échouerait. Le clair obtenu est lisible et a exactement le format <code>shellmates{...}</code>, ce qui confirme le flag.</p>
-<h2 id="5-pourquoi-ca-marche-et-ce-quil-faut-retenir">5. Pourquoi ça marche (et ce qu&rsquo;il faut retenir)</h2>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;TheEscape (id 83) — reconstruction de la cle radio puis dechiffrement AES-GCM.&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Cipher</span><span class="w"> </span><span class="kn">import</span> <span class="n">AES</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+    <span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">base</span> <span class="o">/</span> <span class="s2">&quot;TheEscape.zip&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">zf</span><span class="p">:</span>
+        <span class="n">src</span> <span class="o">=</span> <span class="n">zf</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">&quot;TheEscape/game.py&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+
+    <span class="n">block</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;CAMERAS = \((.*?)\n\)&quot;</span><span class="p">,</span> <span class="n">src</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">S</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">cameras</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">mile</span><span class="p">),</span> <span class="n">name</span><span class="p">,</span> <span class="n">pkt</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">mile</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">pkt</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span>
+            <span class="sa">r</span><span class="s1">&#39;\((\d+),\s*&quot;([^&quot;]+)&quot;,\s*&quot;([0-9a-fA-F]+)&quot;\)&#39;</span><span class="p">,</span> <span class="n">block</span>
+        <span class="p">)</span>
+    <span class="p">]</span>
+    <span class="n">nonce</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;NONCE = bytes\.fromhex\(&quot;([0-9a-f]+)&quot;\)&#39;</span><span class="p">,</span> <span class="n">src</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">message</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;MESSAGE = bytes\.fromhex\(&quot;([0-9a-f]+)&quot;\)&#39;</span><span class="p">,</span> <span class="n">src</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">mac</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;MAC = bytes\.fromhex\(&quot;([0-9a-f]+)&quot;\)&#39;</span><span class="p">,</span> <span class="n">src</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+
+    <span class="c1"># Même algorithme que receive(packet, milepost, channel) dans game.py.</span>
+    <span class="n">channel</span> <span class="o">=</span> <span class="mh">0x6D</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">milepost</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">packet</span> <span class="ow">in</span> <span class="n">cameras</span><span class="p">:</span>
+        <span class="n">fragment</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">byte</span> <span class="ow">in</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">packet</span><span class="p">):</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">byte</span> <span class="o">^</span> <span class="n">channel</span>
+            <span class="n">fragment</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+            <span class="n">channel</span> <span class="o">=</span> <span class="p">(</span><span class="n">value</span> <span class="o">+</span> <span class="n">milepost</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] </span><span class="si">{</span><span class="n">milepost</span><span class="si">:</span><span class="s2">4d</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">6s</span><span class="si">}</span><span class="s2"> -&gt; fragment </span><span class="si">{</span><span class="n">fragment</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2"> (canal suivant 0x</span><span class="si">{</span><span class="n">channel</span><span class="si">:</span><span class="s2">02x</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+        <span class="n">key</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">fragment</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] Cle radio (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="si">}</span><span class="s2"> octets) : </span><span class="si">{</span><span class="nb">bytes</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">cipher</span> <span class="o">=</span> <span class="n">AES</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="nb">bytes</span><span class="p">(</span><span class="n">key</span><span class="p">),</span> <span class="n">AES</span><span class="o">.</span><span class="n">MODE_GCM</span><span class="p">,</span> <span class="n">nonce</span><span class="o">=</span><span class="n">nonce</span><span class="p">)</span>
+    <span class="n">flag</span> <span class="o">=</span> <span class="n">cipher</span><span class="o">.</span><span class="n">decrypt_and_verify</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="n">mac</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] FLAG = </span><span class="si">{</span><span class="n">flag</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<h2 id="le-flag">Le flag</h2>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{n0_r04dbl0ck_st0ps_th3_cr3w}</code></pre></div>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
 <ul>
-<li>Le jeu cache le flag derrière une logique de « radio » : chaque borne transmet un morceau de clé, mélangé par XOR avec un canal qui évolue selon la borne et la valeur précédente. C&rsquo;est un chiffrement de flux léger, entièrement décrit dans le source.</li>
-<li>Comme le code est fourni et que l&rsquo;on peut appeler <code>receive</code> soi-même, il suffit de rejouer les quatre paquets dans le bon ordre pour reconstituer la clé AES.</li>
-<li>Le message final est protégé par AES-GCM : le tag <code>MAC</code> authentifie à la fois la clé et le ciphertext, ce qui rend la vérification immédiate.</li>
+<li><strong>Provided file:</strong> <code>TheEscape.zip</code> (Pygame game source + README + assets)</li>
 </ul>
-<h3 id="erreurs-de-debutant-frequentes">Erreurs de débutant fréquentes</h3>
-<ul>
-<li>Lancer le jeu et essayer de gagner à la main pendant des heures : c&rsquo;est possible, mais inutile quand la source montre exactement le chiffrement.</li>
-<li>Se tromper dans l&rsquo;ordre des bornes ou dans la mise à jour du canal : le canal dépend du <code>milepost</code> et de la valeur déchiffrée, donc il faut respecter l&rsquo;ordre des caméras (440, 1180, 1970, 2770) et la formule <code>(value + milepost) &amp; 255</code>.</li>
-<li>Oublier le <code>mod 256</code> (<code>&amp; 255</code>) dans la mise à jour du canal.</li>
-<li>Confondre <code>MESSAGE</code> (le ciphertext) et le flag en clair : il faut bien appeler AES-GCM avec <code>NONCE</code> et vérifier <code>MAC</code>.</li>
-</ul>
-<h2 id="6-flag">6. Flag</h2>
+<p>The prompt sets the scene:</p>
+<blockquote>
+<p>Hey, Rockey, I hope you know how to drive. The cops are on our tail.
+Get us to the dock before they catch us.
+Download the source and follow README.md to play.</p>
+</blockquote>
+<p>The ZIP holds a small, real Pygame racing game, complete with everything needed to run it:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>TheEscape/
+├── README.md
+├── requirements.txt
+├── game.py
+├── dock.map
+├── fonts/
+│   ├── LiberationSans-Regular.ttf
+│   ├── LiberationSans-Bold.ttf
+│   └── LICENSE.txt
+└── sounds/
+    └── *.wav</code></pre></div>
+<p>The <code>README.md</code> explains the controls (drive with A/D or the arrows, accelerate with W/Up, boost with Space, avoid the police and cars, reach the dock exit) and adds a remark that points toward the solution: <em>&ldquo;Reach the dock exit to read the crew&rsquo;s radio message. The source is yours if the road gives you trouble.&rdquo;</em> In other words, the source is provided and the reward mechanism must be readable in it. There is no need to win the race by hand.</p>
+<h2 id="en-the-drivers-radio">The driver&rsquo;s radio</h2>
+<p><code>game.py</code> can be read directly. It contains the track and crypto constants:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">CAMERAS</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="p">(</span><span class="mi">440</span><span class="p">,</span> <span class="s2">&quot;DINER&quot;</span><span class="p">,</span> <span class="s2">&quot;f3a9734c&quot;</span><span class="p">),</span>
+    <span class="p">(</span><span class="mi">1180</span><span class="p">,</span> <span class="s2">&quot;ARCADE&quot;</span><span class="p">,</span> <span class="s2">&quot;4f539024&quot;</span><span class="p">),</span>
+    <span class="p">(</span><span class="mi">1970</span><span class="p">,</span> <span class="s2">&quot;MOTEL&quot;</span><span class="p">,</span> <span class="s2">&quot;2ddc4d70&quot;</span><span class="p">),</span>
+    <span class="p">(</span><span class="mi">2770</span><span class="p">,</span> <span class="s2">&quot;DOCKS&quot;</span><span class="p">,</span> <span class="s2">&quot;e7480790&quot;</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="n">NONCE</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="s2">&quot;09d18e85ac819bb7d61b59ea&quot;</span><span class="p">)</span>
+<span class="n">MESSAGE</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="s2">&quot;22597ff779f847e7e3124e86de59f41242a5569b09ccebb970ead9a6885b2dc4a2a171cbb3edbb&quot;</span><span class="p">)</span>
+<span class="n">MAC</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="s2">&quot;ff41814158f595d082bb91be17d81616&quot;</span><span class="p">)</span></code></pre></div>
+<p>Four mileposts (<code>DINER</code>, <code>ARCADE</code>, <code>MOTEL</code>, <code>DOCKS</code>), each tied to a small 4-byte hex packet. Radio message processing lives in a very short function:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">receive</span><span class="p">(</span><span class="n">packet</span><span class="p">,</span> <span class="n">milepost</span><span class="p">,</span> <span class="n">channel</span><span class="p">):</span>
+    <span class="n">fragment</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">byte</span> <span class="ow">in</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">packet</span><span class="p">):</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">byte</span> <span class="o">^</span> <span class="n">channel</span>
+        <span class="n">fragment</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="n">channel</span> <span class="o">=</span> <span class="p">(</span><span class="n">value</span> <span class="o">+</span> <span class="n">milepost</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mi">255</span>
+    <span class="k">return</span> <span class="n">fragment</span><span class="p">,</span> <span class="n">channel</span></code></pre></div>
+<p>And in <code>Chase.update</code>, whenever the car crosses a camera distance, the game processes the packets in order:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">while</span> <span class="bp">self</span><span class="o">.</span><span class="n">camera</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">CAMERAS</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">distance</span> <span class="o">&gt;=</span> <span class="n">CAMERAS</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">camera</span><span class="p">][</span><span class="mi">0</span><span class="p">]:</span>
+    <span class="n">mile</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">packet</span> <span class="o">=</span> <span class="n">CAMERAS</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">camera</span><span class="p">]</span>
+    <span class="n">fragment</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">channel</span> <span class="o">=</span> <span class="n">receive</span><span class="p">(</span><span class="n">packet</span><span class="p">,</span> <span class="n">mile</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">channel</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">radio_key</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">fragment</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">camera</span> <span class="o">+=</span> <span class="mi">1</span></code></pre></div>
+<p>The initial channel is set in <code>Chase.__init__</code>:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="bp">self</span><span class="o">.</span><span class="n">channel</span> <span class="o">=</span> <span class="mh">0x6d</span></code></pre></div>
+<p>Finally, once the dock exit is reached, the game uses the reconstructed key to decrypt the final message:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">distance</span> <span class="o">&gt;=</span> <span class="n">EXIT_AT</span><span class="p">:</span>
+    <span class="n">cipher</span> <span class="o">=</span> <span class="n">AES</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="nb">bytes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">radio_key</span><span class="p">),</span> <span class="n">AES</span><span class="o">.</span><span class="n">MODE_GCM</span><span class="p">,</span> <span class="n">nonce</span><span class="o">=</span><span class="n">NONCE</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">flag</span> <span class="o">=</span> <span class="n">cipher</span><span class="o">.</span><span class="n">decrypt_and_verify</span><span class="p">(</span><span class="n">MESSAGE</span><span class="p">,</span> <span class="n">MAC</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span></code></pre></div>
+<p>So the mechanism is straightforward. Each sign sends 4 bytes encrypted by XOR with the current channel. After each byte, the channel is updated with <code>channel = (value + milepost) &amp; 255</code>. The four fragments, 4 × 4 = 16 bytes, form the AES key <code>radio_key</code>. <code>MESSAGE</code> is then decrypted in AES-GCM with <code>NONCE</code> and authenticated by tag <code>MAC</code>; the plaintext is the flag.</p>
+<h2 id="en-replaying-the-four-mileposts">Replaying the four mileposts</h2>
+<p>Since we have the exact formula, all we need to do is reproduce <code>receive</code> in Python, starting from <code>channel = 0x6d</code> and chaining the four packets in milepost order. The intermediate result is easy to check:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Milepost</th>
+<th>Place</th>
+<th style="text-align: center;">Encrypted packet</th>
+<th style="text-align: center;">Decrypted fragment</th>
+<th style="text-align: right;">Next channel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">440</td>
+<td>DINER</td>
+<td style="text-align: center;"><code>f3a9734c</code></td>
+<td style="text-align: center;"><code>9effc430</code></td>
+<td style="text-align: right;"><code>0xe8</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">1180</td>
+<td>ARCADE</td>
+<td style="text-align: center;"><code>4f539024</code></td>
+<td style="text-align: center;"><code>a7103cfc</code></td>
+<td style="text-align: right;"><code>0x98</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">1970</td>
+<td>MOTEL</td>
+<td style="text-align: center;"><code>2ddc4d70</code></td>
+<td style="text-align: center;"><code>b5bb20a2</code></td>
+<td style="text-align: right;"><code>0x54</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">2770</td>
+<td>DOCKS</td>
+<td style="text-align: center;"><code>e7480790</code></td>
+<td style="text-align: center;"><code>b3cd98fa</code></td>
+<td style="text-align: right;"><code>0xcc</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>First fragment in detail, to make sure we understand the formula:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>channel = 0x6d
+byte 0xf3 : value = 0xf3 ^ 0x6d = 0x9e
+            new channel = (0x9e + 440) &amp; 0xff = (158 + 440) &amp; 255 = 0xe8
+byte 0xa9 : value = 0xa9 ^ 0xe8 = 0x41
+...</code></pre></div>
+<p>The <code>&amp; 255</code> matters: the channel is a single byte, and milepost 440 is well above 255, so only the remainder modulo 256 counts. Keeping the cameras in order (440, 1180, 1970, 2770) gives the full radio key:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>radio_key = 9effc430 a7103cfc b5bb20a2 b3cd98fa
+          = 9effc430a7103cfcb5bb20a2b3cd98fa</code></pre></div>
+<h2 id="en-verifying-the-aes-gcm-message">Verifying the AES-GCM message</h2>
+<p>We take <code>NONCE</code>, <code>MESSAGE</code> (the ciphertext) and <code>MAC</code> (the authentication tag) straight from <code>game.py</code>, and call <code>decrypt_and_verify</code>:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Cipher</span><span class="w"> </span><span class="kn">import</span> <span class="n">AES</span>
+
+<span class="n">key</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="s2">&quot;9effc430a7103cfcb5bb20a2b3cd98fa&quot;</span><span class="p">)</span>
+<span class="n">nonce</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="s2">&quot;09d18e85ac819bb7d61b59ea&quot;</span><span class="p">)</span>
+<span class="n">message</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="s2">&quot;22597ff779f847e7e3124e86de59f41242a5569b09ccebb970ead9a6885b2dc4a2a171cbb3edbb&quot;</span><span class="p">)</span>
+<span class="n">mac</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="s2">&quot;ff41814158f595d082bb91be17d81616&quot;</span><span class="p">)</span>
+
+<span class="n">cipher</span> <span class="o">=</span> <span class="n">AES</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">AES</span><span class="o">.</span><span class="n">MODE_GCM</span><span class="p">,</span> <span class="n">nonce</span><span class="o">=</span><span class="n">nonce</span><span class="p">)</span>
+<span class="n">flag</span> <span class="o">=</span> <span class="n">cipher</span><span class="o">.</span><span class="n">decrypt_and_verify</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="n">mac</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">flag</span><span class="p">)</span></code></pre></div>
+<p>The GCM tag check is valuable here: if even one byte of the reconstructed key were wrong, <code>decrypt_and_verify</code> would raise an exception. The fact that decryption succeeds and yields a readable <code>shellmates{...}</code> string confirms both the radio key and the flag.</p>
+<h2 id="en-the-full-script">The full script</h2>
+<p>The script <code>challenges/warmup/theescape/solve.py</code> does the whole job from <code>TheEscape.zip</code>: it reads <code>TheEscape/game.py</code> directly from the archive, extracts <code>CAMERAS</code>, <code>NONCE</code>, <code>MESSAGE</code> and <code>MAC</code> with regular expressions, replays the <code>receive</code> algorithm and decrypts the AES-GCM message. Here is its output and its complete code:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>$ python3 solve.py
+[+]  440 DINER  -&gt; fragment 9effc430 (canal suivant 0xe8)
+[+] 1180 ARCADE -&gt; fragment a7103cfc (canal suivant 0x98)
+[+] 1970 MOTEL  -&gt; fragment b5bb20a2 (canal suivant 0x54)
+[+] 2770 DOCKS  -&gt; fragment b3cd98fa (canal suivant 0xcc)
+[+] Cle radio (16 octets) : 9effc430a7103cfcb5bb20a2b3cd98fa
+[+] FLAG = shellmates{n0_r04dbl0ck_st0ps_th3_cr3w}</code></pre></div>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;TheEscape (id 83) — reconstruction de la cle radio puis dechiffrement AES-GCM.&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Cipher</span><span class="w"> </span><span class="kn">import</span> <span class="n">AES</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+    <span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">base</span> <span class="o">/</span> <span class="s2">&quot;TheEscape.zip&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">zf</span><span class="p">:</span>
+        <span class="n">src</span> <span class="o">=</span> <span class="n">zf</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">&quot;TheEscape/game.py&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+
+    <span class="n">block</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;CAMERAS = \((.*?)\n\)&quot;</span><span class="p">,</span> <span class="n">src</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">S</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">cameras</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">mile</span><span class="p">),</span> <span class="n">name</span><span class="p">,</span> <span class="n">pkt</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">mile</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">pkt</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span>
+            <span class="sa">r</span><span class="s1">&#39;\((\d+),\s*&quot;([^&quot;]+)&quot;,\s*&quot;([0-9a-fA-F]+)&quot;\)&#39;</span><span class="p">,</span> <span class="n">block</span>
+        <span class="p">)</span>
+    <span class="p">]</span>
+    <span class="n">nonce</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;NONCE = bytes\.fromhex\(&quot;([0-9a-f]+)&quot;\)&#39;</span><span class="p">,</span> <span class="n">src</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">message</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;MESSAGE = bytes\.fromhex\(&quot;([0-9a-f]+)&quot;\)&#39;</span><span class="p">,</span> <span class="n">src</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">mac</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;MAC = bytes\.fromhex\(&quot;([0-9a-f]+)&quot;\)&#39;</span><span class="p">,</span> <span class="n">src</span><span class="p">)</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+
+    <span class="c1"># Même algorithme que receive(packet, milepost, channel) dans game.py.</span>
+    <span class="n">channel</span> <span class="o">=</span> <span class="mh">0x6D</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">milepost</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">packet</span> <span class="ow">in</span> <span class="n">cameras</span><span class="p">:</span>
+        <span class="n">fragment</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">byte</span> <span class="ow">in</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">packet</span><span class="p">):</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">byte</span> <span class="o">^</span> <span class="n">channel</span>
+            <span class="n">fragment</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+            <span class="n">channel</span> <span class="o">=</span> <span class="p">(</span><span class="n">value</span> <span class="o">+</span> <span class="n">milepost</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] </span><span class="si">{</span><span class="n">milepost</span><span class="si">:</span><span class="s2">4d</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">6s</span><span class="si">}</span><span class="s2"> -&gt; fragment </span><span class="si">{</span><span class="n">fragment</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2"> (canal suivant 0x</span><span class="si">{</span><span class="n">channel</span><span class="si">:</span><span class="s2">02x</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+        <span class="n">key</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">fragment</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] Cle radio (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="si">}</span><span class="s2"> octets) : </span><span class="si">{</span><span class="nb">bytes</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">cipher</span> <span class="o">=</span> <span class="n">AES</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="nb">bytes</span><span class="p">(</span><span class="n">key</span><span class="p">),</span> <span class="n">AES</span><span class="o">.</span><span class="n">MODE_GCM</span><span class="p">,</span> <span class="n">nonce</span><span class="o">=</span><span class="n">nonce</span><span class="p">)</span>
+    <span class="n">flag</span> <span class="o">=</span> <span class="n">cipher</span><span class="o">.</span><span class="n">decrypt_and_verify</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="n">mac</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] FLAG = </span><span class="si">{</span><span class="n">flag</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<h2 id="en-the-flag">The flag</h2>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{n0_r04dbl0ck_st0ps_th3_cr3w}</code></pre></div>
       </div>
 

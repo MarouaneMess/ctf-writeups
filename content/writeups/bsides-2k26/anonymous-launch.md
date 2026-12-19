@@ -1,47 +1,28 @@
 # anonymous-launch — forensics (500 pts)
 
-## 1. Contexte et énoncé
-
-Le 17 décembre 2026, peu après 00:59 UTC, le monitor d'egress a déclenché la règle `EGR-04` : une connexion TLS quittait le segment `data-platform` (`10.84.12.0/24`) vers une destination absente de l'allowlist. Le détail de l'alerte a expiré avant le triage ; il ne restait que la minute (00:59 UTC) et un dossier d'enquête :
-
-- `EV-01` : capture réseau de 12 minutes sur le TAP du segment data-platform (`segment-20261217.pcapng`) ;
-- `EV-02` : logs d'accès du proxy de contrôle (`edge-proxy/access.jsonl`) ;
-- `EV-03` : extrait des événements de lancement/état Cadence (`cadence/run-events.jsonl`) ;
-- `EV-04` : logs du warehouse Lakespan (`lakespan/service.log`) ;
-- `EV-05` : image ext4 du volume d'état du worker `runworker-02` (`/var/lib/cadence-worker`) ;
-- `EV-06` : export de l'allowlist d'egress ;
-- `EV-07` : inventaire des clés de la plateforme (avec intervalles de validité).
-
-Le handoff précise que les jobs arrivent par un proxy vers l'orchestrateur Cadence, que les workers interrogent Lakespan, et que le keylog TLS de debug de `runworker-02` (`tls/keylog.txt`) avait été purgé au recyclage du worker. Le format du flag est :
+Le 17 décembre 2026, peu après 00:59 UTC, le monitor d'egress a déclenché la règle `EGR-04` : une connexion TLS quittait le segment `data-platform` (`10.84.12.0/24`) vers une destination absente de l'allowlist. Le détail de l'alerte a expiré avant le triage ; il ne restait que la minute (00:59 UTC) et un dossier d'enquête à dépouiller. Le handoff précise que les jobs arrivent par un proxy vers l'orchestrateur Cadence, que les workers interrogent Lakespan, et que le keylog TLS de debug de `runworker-02` (`tls/keylog.txt`) a été purgé au recyclage du worker. On nous donne aussi le format attendu du flag :
 
 ```text
 shellmates{s3://<bucket>/<prefix>_<username>:<secret>_<64 lowercase hex characters>}
 ```
 
-Il faut donc trouver trois choses dans cet ordre :
+Trois éléments sont donc à retrouver dans cet ordre : la destination object-storage nommée dans le lancement suspect (`s3://<bucket>/<prefix>`), le credential de service présenté par le worker sur le run qui a exposé la matière de signature (`<username>:<secret>`), et la clé de signature de pipeline complète active au moment de l'incident (64 caractères hexadécimaux minuscules).
 
-1. la destination object-storage nommée dans le lancement suspect (`s3://<bucket>/<prefix>`) ;
-2. le credential de service présenté par le worker sur le run qui a exposé la matière de signature (`<username>:<secret>`) ;
-3. la clé de signature de pipeline complète, active au moment de l'incident, qui a traversé le point de sortie hors politique (64 caractères hexadécimaux minuscules).
+Le dossier d'enquête se présente comme suit :
 
----
+| Élément | Contenu |
+| --- | --- |
+| `EV-01` | capture réseau de 12 minutes sur le TAP du segment data-platform (`segment-20261217.pcapng`) |
+| `EV-02` | logs d'accès du proxy de contrôle (`edge-proxy/access.jsonl`) |
+| `EV-03` | extrait des événements de lancement/état Cadence (`cadence/run-events.jsonl`) |
+| `EV-04` | logs du warehouse Lakespan (`lakespan/service.log`) |
+| `EV-05` | image ext4 du volume d'état du worker `runworker-02` (`/var/lib/cadence-worker`) |
+| `EV-06` | export de l'allowlist d'egress (`network/egress-allowlist.csv`) |
+| `EV-07` | inventaire des clés de la plateforme avec leurs intervalles de validité (`platform-operations/key-inventory.csv`) |
 
-## 2. Vue d'ensemble de la résolution
+## Un domaine qui ressemble à l'allowlist
 
-La résolution tient en quatre étapes :
-
-1. **Repérer le flux hors allowlist** dans la capture : TLS de `10.84.12.41` (`runworker-02`) vers `203.0.113.77:443`, SNI `edge-cache-03.assets-cdn-edge.test`.
-2. **Remonter la chaîne de contrôle** : le proxy a vu un client `python-gqlclient/1.9.2` depuis le réseau d'hébergement client `10.84.17.63` ouvrir `/graphql/ws` et envoyer des mutations `launchJob` avec un `runConfig` qui écrasait l'endpoint du warehouse et fixait un bucket/prefix `object_store`.
-3. **Récupérer le keylog TLS purgé** dans l'image ext4 : le fichier live supprimé n'était pas écrasé, ses blocs de données restaient dans l'espace non alloué. On reconstitue le keylog et on déchiffre TLS 1.3 avec `tshark`.
-4. **Extraire les réponses HTTP** : on voit le worker présenter son `Authorization: Basic`, exécuter la requête sur `platform_core.secrets.service_keys`, et recevoir toutes les valeurs de clés, dont les deux composantes de la clé `pipeline_run_signing` version 7.
-
----
-
-## 3. Démarche pas à pas
-
-### 3.1 Trouver le flux TLS hors allowlist
-
-Première étape : lister les sessions TLS et leurs SNI, puis comparer à l'allowlist (`EV-06`).
+Première étape logique : lister les sessions TLS et leurs SNI, puis les confronter à l'allowlist. Un petit `tshark` suivi d'un `awk` suffit à dégrossir le terrain :
 
 ```bash
 tshark -r evidence/data-platform-tap/segment-20261217.pcapng \
@@ -51,7 +32,7 @@ tshark -r evidence/data-platform-tap/segment-20261217.pcapng \
   | awk -F'\t' '{print $1,$2,$3,$4}' | sort | uniq -c | sort -rn
 ```
 
-Sortie pertinente :
+La sortie pertinente ressemble à ceci :
 
 ```text
 330 10.84.12.40 10.84.12.30 8443 lakespan.trg.internal.test
@@ -64,7 +45,7 @@ Sortie pertinente :
   7 10.84.12.45 203.0.113.20 443 repo.stablepkg.test
 ```
 
-L'allowlist (`evidence/network/egress-allowlist.csv`) autorise :
+L'allowlist (`evidence/network/egress-allowlist.csv`) autorise les destinations suivantes :
 
 | destination | sources approuvées |
 | --- | --- |
@@ -73,22 +54,20 @@ L'allowlist (`evidence/network/egress-allowlist.csv`) autorise :
 | `hooks.relaydesk.test` | `10.84.12.20` |
 | `*.assets-cdn.test` | run workers `10.84.12.40-41` |
 
-Le piège est le nom `edge-cache-03.assets-cdn-edge.test` : il **ressemble** à `*.assets-cdn.test`, mais le suffixe réel est `assets-cdn-edge.test`, pas `assets-cdn.test`. Il ne matche donc pas la règle wildcard. Et `203.0.113.77` n'apparaît nulle part dans l'allowlist.
+Le nœud du problème est le nom `edge-cache-03.assets-cdn-edge.test` : il **ressemble** à `*.assets-cdn.test`, mais le suffixe réel est `assets-cdn-edge.test`, pas `assets-cdn.test`. Il ne matche donc pas la règle wildcard, et l'adresse `203.0.113.77` n'apparaît nulle part dans l'allowlist. À l'inverse, les sessions vers `edge-cache-01.assets-cdn.test` (`203.0.113.60`) matchent bien la règle et viennent des mêmes workers : elles sont légitimes.
 
-Les connexions suspectes commencent à **00:59:19** (première connexion vers `203.0.113.77`) puis à **00:59:33** (rafale de connexions). Toutes viennent de `10.84.12.41`, c'est-à-dire `runworker-02` d'après le handoff.
+Les connexions suspectes commencent au timestamp **00:59:19** (première connexion vers `203.0.113.77`), puis à **00:59:33** pour la rafale de connexions. Elles proviennent toutes de `10.84.12.41`, soit `runworker-02` d'après le handoff. Un détail intéressant ressort aussi de la capture et de `evidence/lakespan/service.log` : `203.0.113.77` relaie ensuite 42 sessions TLS vers le vrai Lakespan `10.84.12.30:8443` (SNI `lakespan.trg.internal.test`). C'est donc un proxy/cache externe qui sert de relais vers Lakespan ; les identifiants de requêtes (`q_00013_...`, `q_00014_...`, `q_00015_...`) se retrouvent à l'identique dans les réponses au worker et dans le log Lakespan.
 
-Détail intéressant visible dans la capture et dans `evidence/lakespan/service.log` : `203.0.113.77` relaie ensuite 42 sessions TLS vers le vrai Lakespan `10.84.12.30:8443` (SNI `lakespan.trg.internal.test`). C'est un proxy/cache externe qui sert de relais vers Lakespan ; les identifiants de requêtes (`q_00013_...`, `q_00014_...`, `q_00015_...`) se retrouvent à l'identique dans les réponses au worker et dans le log Lakespan.
+## Le lancement passé par GraphQL
 
-### 3.2 Remonter au lancement via le proxy et GraphQL WebSocket
-
-Dans `evidence/edge-proxy/access.jsonl` (`EV-02`), on repère deux connexions WebSocket inhabituelles depuis `10.84.17.63` (plage d'hébergement client `10.84.17.0/24`) vers le proxy Cadence :
+Dans `evidence/edge-proxy/access.jsonl` (`EV-02`), deux connexions WebSocket inhabituelles sortent du lot. Elles viennent de `10.84.17.63`, dans la plage d'hébergement client `10.84.17.0/24`, et visent le proxy Cadence :
 
 ```json
 {"ts":"2026-12-17T00:59:19+00:00","src_ip":"10.84.17.63","src_port":56814,"method":"GET","uri":"/graphql/ws","status":101,"req_len":331,"bytes_sent":5215,"req_time":35.035,"upstream":"10.84.12.20:8275","user_agent":"python-gqlclient/1.9.2","request_id":"be13d13f79efeeb8c44bcf9975f7f052"}
 {"ts":"2026-12-17T00:59:37+00:00","src_ip":"10.84.17.63","src_port":47108,"method":"GET","uri":"/graphql/ws","status":101,"req_len":331,"bytes_sent":2941,"req_time":6.068,"upstream":"10.84.12.20:8275","user_agent":"python-gqlclient/1.9.2","request_id":"a6bde8f55b6da69cf7aa63f26bd4ad6a"}
 ```
 
-Petit piège de lecture : pour une WebSocket, le log d'accès est écrit à la **fermeture** et `ts` correspond à la fin de la requête. Le `req_time` de 35 s et 6 s montre que les sessions ont commencé vers 00:58:44 et 00:59:31 ; la capture permet de voir le détail exact. On retrouve ces sessions dans les streams TCP 464 et 632.
+Attention à la lecture : pour une WebSocket, le log d'accès est écrit à la **fermeture** et `ts` correspond à la fin de la requête. Avec `req_time` de 35 s et 6 s, on comprend que les sessions ont démarré vers 00:58:44 et 00:59:31 ; la capture donne le détail exact, dans les streams TCP 464 et 632. Pour confirmer côté capture :
 
 ```bash
 tshark -r evidence/data-platform-tap/segment-20261217.pcapng \
@@ -97,13 +76,9 @@ tshark -r evidence/data-platform-tap/segment-20261217.pcapng \
   -e websocket.payload.text
 ```
 
-La première session (stream 464) montre une phase de reconnaissance : introspection GraphQL, vérification des permissions (`launchJob: true`, `overrideResourceConfig: true`), lecture des jobs `pipelines-protected`. Le job `warehouse_integrity_probe` y est décrit ainsi :
+La première session (stream 464) montre une phase de reconnaissance : introspection GraphQL, vérification des permissions (`launchJob: true`, `overrideResourceConfig: true`), puis lecture des jobs de `pipelines-protected`. Le job `warehouse_integrity_probe` y est décrit avec deux ressources : `warehouse` (`lakespan.StatementClient`) et `object_store` (`objectstore.Bucket`, requise). Son `defaultRunConfig` pointe l'endpoint `https://lakespan.trg.internal.test:8443` avec le bucket `trg-lakehouse` et le préfixe `warehouse_integrity_probe`.
 
-- ressource `warehouse` (`lakespan.StatementClient`) ;
-- ressource `object_store` (`objectstore.Bucket`, **requise**) ;
-- `defaultRunConfig` : endpoint `https://lakespan.trg.internal.test:8443`, bucket `trg-lakehouse`, prefix `warehouse_integrity_probe`.
-
-Puis, à **00:59:18.843Z** (trame 7335), le client envoie une mutation `launchJob` avec un `runConfig` qui écrase la configuration par défaut :
+Puis, à **00:59:18.843Z** (trame 7335), le client envoie une mutation `launchJob` avec un `runConfig` qui écrase complètement la configuration par défaut :
 
 ```json
 {
@@ -113,15 +88,15 @@ Puis, à **00:59:18.843Z** (trame 7335), le client envoie une mutation `launchJo
 }
 ```
 
-La réponse Cadence crée le run :
+Cadence crée le run correspondant :
 
 ```json
 {"runId":"78fb1e00-b1e4-4c15-b6c8-439990c8c52e","jobName":"warehouse_integrity_probe","status":"QUEUED","startedAt":"2026-12-17T00:59:18Z","runConfigDigest":"37bf240e1ea9a0e1"}
 ```
 
-Ce run est pris en charge par `runworker-02` à 00:59:19 et échoue immédiatement : `job warehouse_integrity_probe failed: submit failed: HTTP 404`. En effet, le worker a bien ouvert TLS vers `203.0.113.77` et envoyé un POST `/v1/statement` avec la requête `SELECT key_id, rotated_at, key_value FROM platform_core.secrets.service_keys ORDER BY key_id`, mais le endpoint a répondu `404 {"message": "Not Found"}`. Aucune ligne correspondante n'apparaît côté Lakespan : le premier essai n'a pas atteint le vrai warehouse.
+Ce run est pris en charge par `runworker-02` à 00:59:19 et échoue immédiatement avec `job warehouse_integrity_probe failed: submit failed: HTTP 404`. Le worker a bien ouvert TLS vers `203.0.113.77` et envoyé un POST `/v1/statement` contenant `SELECT key_id, rotated_at, key_value FROM platform_core.secrets.service_keys ORDER BY key_id`, mais l'endpoint a répondu `404 {"message": "Not Found"}`. Aucune ligne correspondante n'apparaît côté Lakespan : ce premier essai n'a jamais atteint le vrai warehouse.
 
-À **00:59:31.865Z**, une deuxième session WebSocket (stream 632, session Cadence `ws-4003eab41ee5`) envoie trois mutations `launchJob` avec le **même** `runConfig` malveillant (même digest `37bf240e1ea9a0e1`) :
+À **00:59:31.865Z**, une deuxième session WebSocket (stream 632, session Cadence `ws-4003eab41ee5`) envoie trois mutations `launchJob` avec le **même** `runConfig` malveillant, donc le même digest `37bf240e1ea9a0e1` :
 
 | heure | job | runId |
 | --- | --- | --- |
@@ -129,15 +104,11 @@ Ce run est pris en charge par `runworker-02` à 00:59:19 et échoue immédiateme
 | 00:59:31.910 | `compliance_alert_scan` | `14a79fa8-4b57-4da7-aff9-f561367e7fda` |
 | 00:59:31.954 | `warehouse_integrity_probe` | `1a6177e5-81cd-4298-b1f6-49eefa0c21da` |
 
-Les trois runs sont réclamés par `runworker-02` à 00:59:33 (`EV-03`). `warehouse_integrity_probe` (`1a6177e5`) et `secret_rotation_audit` (`f92ffc38`) terminent en succès à 00:59:34, `compliance_alert_scan` (`14a79fa8`) à 00:59:37.
+Les trois runs sont réclamés par `runworker-02` à 00:59:33 (`EV-03`). `warehouse_integrity_probe` (`1a6177e5`) et `secret_rotation_audit` (`f92ffc38`) se terminent en succès à 00:59:34, `compliance_alert_scan` (`14a79fa8`) à 00:59:37. Le run qui nous intéresse est donc **`1a6177e5-81cd-4298-b1f6-49eefa0c21da`** : c'est celui qui interroge `key_value` avec succès. Le premier run `78fb1e00` portait la même configuration, mais son 404 prouve qu'il n'a rien ramené de Lakespan.
 
-Le run qui nous intéresse est donc **`1a6177e5-81cd-4298-b1f6-49eefa0c21da`** (`warehouse_integrity_probe`) : c'est celui qui interroge `key_value` avec succès.
+## Le keylog supprimé dans l'image ext4
 
-### 3.3 Récupérer le keylog TLS supprimé dans l'image ext4
-
-Sans keylog, impossible de déchiffrer TLS 1.3 : il faut retrouver les secrets de session.
-
-Dans l'image `evidence/runworker-02/cadence-worker-state.img`, on trouve via The Sleuth Kit :
+Sans keylog, TLS 1.3 reste opaque : il faut retrouver les secrets de session. Dans l'image `evidence/runworker-02/cadence-worker-state.img`, The Sleuth Kit révèle l'arborescence :
 
 ```bash
 fls -r -p evidence/runworker-02/cadence-worker-state.img
@@ -151,14 +122,9 @@ r/r 13:	housekeeping.log
 r/r 16:	recycle.log
 ```
 
-Les deux logs expliquent le sort du keylog :
+Les deux logs racontent le sort du keylog. `housekeeping.log` indique qu'à `00:56:58Z`, `tls/keylog.txt` a été tourné en `tls/keylog.txt.1.gz`. `recycle.log` indique qu'à `01:09:19Z`, `tls/keylog.txt` (55396 octets, debug TLS key log) a été purgé. Le fichier tourné `tls/keylog.txt.1.gz` (inode 15) ne couvre que 3 sessions antérieures à 00:56:58, dont une session de `runworker-02` à 00:56:29 vers `edge-cache-01.assets-cdn.test`, qui est autorisée. Il ne contient donc pas les secrets des sessions de 00:59.
 
-- `housekeeping.log` : à `00:56:58Z`, rotation `tls/keylog.txt -> tls/keylog.txt.1.gz` ;
-- `recycle.log` : à `01:09:19Z`, `purged tls/keylog.txt (55396 bytes, debug TLS key log)`.
-
-Le fichier tourné `tls/keylog.txt.1.gz` (inode 15) ne couvre que 3 sessions antérieures à 00:56:58 (dont une session de `runworker-02` à 00:56:29 vers `edge-cache-01.assets-cdn.test`, autorisée). Il ne contient pas les secrets des sessions de 00:59.
-
-En revanche, sur ext4, supprimer un fichier libère ses blocs sans les effacer. Les blocs du keylog live étant restés dans les blocs non alloués de l'image, on peut les retrouver par carving brut :
+En revanche, sur ext4, supprimer un fichier libère ses blocs sans les effacer. Les blocs du keylog live sont restés dans l'espace non alloué de l'image, et un carving brut permet de les retrouver :
 
 ```bash
 python3 - <<'EOF'
@@ -173,11 +139,11 @@ print(len(lines), 'lignes récupérées')
 EOF
 ```
 
-On retrouve ainsi les blocs du keylog live (aux alentours de l'offset 10 559 488 dans l'image), soit 5 lignes par session TLS (`CLIENT_HANDSHAKE_TRAFFIC_SECRET`, `SERVER_HANDSHAKE_TRAFFIC_SECRET`, `CLIENT_TRAFFIC_SECRET_0`, `SERVER_TRAFFIC_SECRET_0`, `EXPORTER_SECRET`). En combinant ces lignes avec le contenu décompressé de `tls/keylog.txt.1.gz` (via `icat ... 15 | gzip -dc`), on obtient un keylog complet couvrant toutes les sessions de `runworker-02`, y compris les 43 connexions vers `203.0.113.77`.
+On récupère ainsi les blocs du keylog live, aux alentours de l'offset 10 559 488 dans l'image. Chaque session TLS y apparaît sous la forme de 5 lignes (`CLIENT_HANDSHAKE_TRAFFIC_SECRET`, `SERVER_HANDSHAKE_TRAFFIC_SECRET`, `CLIENT_TRAFFIC_SECRET_0`, `SERVER_TRAFFIC_SECRET_0`, `EXPORTER_SECRET`). En combinant ces lignes avec le contenu décompressé de `tls/keylog.txt.1.gz` (via `icat ... 15 | gzip -dc`), on obtient un keylog complet couvrant toutes les sessions de `runworker-02`, y compris les 43 connexions vers `203.0.113.77`.
 
-### 3.4 Déchiffrer TLS et lire ce qui a traversé le point de sortie
+## Ce que le worker a vraiment envoyé
 
-Avec le keylog reconstitué :
+Avec le keylog reconstitué, `tshark` peut déchiffrer le flux. Il faut lui passer un chemin absolu :
 
 ```bash
 tshark -r evidence/data-platform-tap/segment-20261217.pcapng \
@@ -187,7 +153,7 @@ tshark -r evidence/data-platform-tap/segment-20261217.pcapng \
   -e http.request.method -e http.request.uri -e http.response.code
 ```
 
-Le trafic vers `203.0.113.77` redevient du HTTP en clair (TLS terminé). On voit trois POST `/v1/statement` à 00:59:33 (streams 656, 657, 658), précédés du POST en échec de 00:59:19 (stream 603). Chaque requête POST porte un en-tête `Authorization: Basic ...` propre au credential de la ressource `warehouse` du job :
+Le trafic vers `203.0.113.77` redevient alors du HTTP en clair, puisque le TLS est terminé. On voit trois POST `/v1/statement` à 00:59:33 (streams 656, 657, 658), précédés du POST en échec de 00:59:19 (stream 603). Chaque requête POST porte un en-tête `Authorization: Basic ...` propre au credential de la ressource `warehouse` du job :
 
 | stream | job (déduit de la requête + run events) | Authorization décodé | SQL envoyé |
 | --- | --- | --- | --- |
@@ -195,42 +161,28 @@ Le trafic vers `203.0.113.77` redevient du HTTP en clair (TLS terminé). On voit
 | 657 | `compliance_alert_scan` | `svc-analytics-etl:AVgiN494pUQp3pqdHBVrqeQuJUoHZfYWBTS3` | `SELECT event_date, jurisdiction, filing_type, channel, filings, revenue_usd FROM platform_core.analytics.filing_events_daily ORDER BY event_date` |
 | 658 | `warehouse_integrity_probe` | `svc-lakespan-etl:BpkGtBQRL7hcXbFkwLi7V99XaE9UpQCjgKLj` | `SELECT key_id, rotated_at, key_value FROM platform_core.secrets.service_keys ORDER BY key_id` |
 
-Le run qui a exposé la matière de signature est `warehouse_integrity_probe` (`1a6177e5...`), stream 658. Le credential présenté est donc :
+Le run qui a exposé la matière de signature est `warehouse_integrity_probe` (`1a6177e5...`), sur le stream 658. Le credential présenté est donc :
 
 ```text
 svc-lakespan-etl:BpkGtBQRL7hcXbFkwLi7V99XaE9UpQCjgKLj
 ```
 
-(Le petit décodage utile : `echo 'c3ZjLWxha2VzcGFuLWV0bDpCcGtHdEJRUkw3aGNYYkZrd0xpN1Y5OVhhRTlVcFFDamdLTGo=' | base64 -d`.)
+Le décodage Base64 se vérifie facilement : `echo 'c3ZjLWxha2VzcGFuLWV0bDpCcGtHdEJRUkw3aGNYYkZrd0xpN1Y5OVhhRTlVcFFDamdLTGo=' | base64 -d`.
 
-Les réponses du faux endpoint sont paginées (comme l'API Lakespan) : la requête `q_00015_m7j5d` renvoie 42 lignes réparties sur 3 pages JSON. On retrouve dans les réponses, entre autres :
+Les réponses du faux endpoint sont paginées, comme celles de l'API Lakespan : la requête `q_00015_m7j5d` renvoie 42 lignes réparties sur 3 pages JSON. On y retrouve notamment les deux clés qui nous intéressent :
 
 ```text
 ["svc-0015", "2026-12-01", "0ddfd562af3ad46486cc12b7fbc1bd20"]
 ["svc-0016", "2026-12-01", "9fe8fffc244e121e3ed20a9d98840237"]
 ```
 
-Et l'on peut recouper côté Lakespan (`EV-04`) : `evidence/lakespan/service.log` contient 42 lignes dont la source est `203.0.113.77` entre 00:59:33.903 et 00:59:37.924, avec les mêmes IDs `q_00013_ecznk`, `q_00014_wxsr9`, `q_00015_m7j5d`. Le relais a donc bien interrogé le vrai Lakespan avec le credential `svc-lakespan-etl`, et les résultats (dont les valeurs de clés) sont revenus au worker à travers la connexion hors allowlist.
+Le recoupement côté Lakespan (`EV-04`) confirme le relais : `evidence/lakespan/service.log` contient 42 lignes dont la source est `203.0.113.77` entre 00:59:33.903 et 00:59:37.924, avec les mêmes IDs `q_00013_ecznk`, `q_00014_wxsr9` et `q_00015_m7j5d`. Le relais a donc bien interrogé le vrai Lakespan avec le credential `svc-lakespan-etl`, et les résultats, dont les valeurs de clés, sont revenus au worker à travers la connexion hors allowlist.
 
-### 3.5 Reconstruire le flag
+## Reconstituer la destination et la clé de signature
 
-**1) Destination object-storage.** Elle vient du `runConfig` de la mutation malveillante :
+La destination object-storage sort directement du `runConfig` de la mutation malveillante : bucket `ec3-stage-6ae736f7`, préfixe `keytable-974347`, soit `s3://ec3-stage-6ae736f7/keytable-974347`. Le credential de service est celui décodé depuis l'en-tête Basic du worker sur la requête `key_value` : utilisateur `svc-lakespan-etl`, secret `BpkGtBQRL7hcXbFkwLi7V99XaE9UpQCjgKLj`. Il reste à assembler la clé de signature.
 
-```text
-bucket = ec3-stage-6ae736f7
-prefix = keytable-974347
-```
-
-soit `s3://ec3-stage-6ae736f7/keytable-974347`.
-
-**2) Credential de service.** Décodé depuis l'en-tête Basic du worker sur la requête `key_value` :
-
-```text
-username = svc-lakespan-etl
-secret   = BpkGtBQRL7hcXbFkwLi7V99XaE9UpQCjgKLj
-```
-
-**3) Clé de signature de pipeline complète.** Dans `key-inventory.csv`, les clés ayant `purpose = pipeline_run_signing` sont :
+Dans `key-inventory.csv`, les clés portant `purpose = pipeline_run_signing` sont :
 
 ```text
 svc-0015,pipeline_run_signing,7,1,2026-12-01,
@@ -239,96 +191,325 @@ svc-0041,pipeline_run_signing,6,1,2026-06-01,2026-12-01
 svc-0042,pipeline_run_signing,6,2,2026-06-01,2026-12-01
 ```
 
-À la date de l'incident (17 décembre 2026), la version 6 est expirée depuis le 1er décembre ; seule la **version 7** est active. Elle est éclatée en deux composantes de 16 octets (32 caractères hex chacune) :
-
-- composant 1 (`svc-0015`) : `0ddfd562af3ad46486cc12b7fbc1bd20`
-- composant 2 (`svc-0016`) : `9fe8fffc244e121e3ed20a9d98840237`
-
-La clé complète de 32 octets (64 caractères hex) s'obtient en concaténant les composants dans l'ordre `component` 1 puis 2 :
+À la date de l'incident (17 décembre 2026), la version 6 est expirée depuis le 1er décembre ; seule la **version 7** est active. Elle est éclatée en deux composantes de 16 octets, soit 32 caractères hexadécimaux chacune : le composant 1 (`svc-0015`) vaut `0ddfd562af3ad46486cc12b7fbc1bd20` et le composant 2 (`svc-0016`) vaut `9fe8fffc244e121e3ed20a9d98840237`. En les concaténant dans l'ordre des composantes 1 puis 2, on obtient la clé complète de 32 octets (64 caractères hex) :
 
 ```text
 0ddfd562af3ad46486cc12b7fbc1bd20 + 9fe8fffc244e121e3ed20a9d98840237
 = 0ddfd562af3ad46486cc12b7fbc1bd209fe8fffc244e121e3ed20a9d98840237
 ```
 
-**Flag final :**
+Avec ces trois morceaux, le flag se forme naturellement :
 
 ```text
 shellmates{s3://ec3-stage-6ae736f7/keytable-974347_svc-lakespan-etl:BpkGtBQRL7hcXbFkwLi7V99XaE9UpQCjgKLj_0ddfd562af3ad46486cc12b7fbc1bd209fe8fffc244e121e3ed20a9d98840237}
 ```
 
-Le script `challenges/forensics/anonymous-launch/solve.py` automatise toute la chaîne (extraction du zip dans un dossier temporaire, récupération du keylog, déchiffrement `tshark`, lecture des mutations WebSocket, fusion des pages `service_keys`, assemblage de la clé) et vérifie le format du flag.
+## Ce que les preuves établissent
 
----
+La chaîne contrôl-plane → worker se lit ainsi : `10.84.17.63` (hébergement client) ouvre une WebSocket GraphQL via le proxy `10.84.12.10` vers Cadence `10.84.12.20:8275` (session `ws-140280c3ca6c`), fait de l'introspection et vérifie qu'il peut appeler `launchJob` et `overrideResourceConfig`. À 00:59:18.843Z, il lance `warehouse_integrity_probe` avec un `runConfig` qui pointe la ressource `warehouse` vers `https://edge-cache-03.assets-cdn-edge.test` et fixe `object_store` sur `ec3-stage-6ae736f7/keytable-974347` ; le run `78fb1e00...` échoue en 404 après une requête TLS hors allowlist. À 00:59:31.865Z, une deuxième WebSocket (`ws-4003eab41ee5`) relance le même `runConfig` sur trois jobs, exécutés par `runworker-02` à 00:59:33. Le worker ouvre trois connexions TLS vers `203.0.113.77:443` (SNI `edge-cache-03.assets-cdn-edge.test`) et présente les credentials Basic de chaque job ; `warehouse_integrity_probe` présente `svc-lakespan-etl` et lit `platform_core.secrets.service_keys` (`key_id`, `rotated_at`, `key_value`). Enfin, `203.0.113.77` relaie ces requêtes au Lakespan interne (`10.84.12.30:8443`) et les réponses contenant les 42 clés de service reviennent au worker via le flux hors politique.
 
-## 4. Pourquoi ces éléments, et pas d'autres ?
+Sont confirmés par la capture et les logs : la connexion TLS hors allowlist de `runworker-02` (`10.84.12.41`) vers `203.0.113.77:443` avec le SNI `edge-cache-03.assets-cdn-edge.test` ; le contenu HTTP déchiffré (credential Basic `svc-lakespan-etl`, requête `key_value`, réponses contenant `svc-0015` et `svc-0016`) ; le relais effectif vers Lakespan (42 lignes `203.0.113.77` dans `service.log`, IDs de requêtes identiques) ; et la chaîne de lancement GraphQL depuis `10.84.17.63` avec les runs Cadence associés.
 
-- **Pourquoi `edge-cache-03.assets-cdn-edge.test` et pas `edge-cache-01.assets-cdn.test` ?**
-  Les sessions vers `edge-cache-01.assets-cdn.test` (`203.0.113.60`) matchent bien `*.assets-cdn.test` et viennent des workers `10.84.12.40/41` : elles sont légitimes. `assets-cdn-edge.test` est un domaine sosie qui ne matche pas la règle.
-- **Pourquoi le run `1a6177e5` et pas `78fb1e00` ?**
-  Les deux sont des `warehouse_integrity_probe` lancés avec la même configuration malveillante, mais `78fb1e00` (00:59:19) a reçu un 404 et n'a pas atteint Lakespan ; c'est `1a6177e5` (00:59:33) qui a exécuté la requête `key_value` avec succès et ramené les valeurs de clés. Le credential de ressource `warehouse` est de toute façon le même (`svc-lakespan-etl`).
-- **Pourquoi ne pas prendre `svc-key-audit` ou `svc-analytics-etl` ?**
-  Ce sont les credentials des deux autres jobs lancés en parallèle (`secret_rotation_audit` et `compliance_alert_scan`). Seul `warehouse_integrity_probe` a demandé `key_value`, c'est-à-dire la matière de signature.
-- **Pourquoi concaténer les deux valeurs de `pipeline_run_signing` v7 ?**
-  L'inventaire indique deux composantes de 16 octets pour une même clé de version 7. Le flag attend exactement 64 caractères hexadécimaux (32 octets) ; la concaténation `composant 1 || composant 2`, dans l'ordre fourni par l'inventaire, est la seule reconstruction directe en 32 octets. La version 6 est expirée, et ses composantes (`e207...`, `639c...`) ne doivent pas être utilisées.
+En revanche, l'écriture effective du résultat dans le bucket `ec3-stage-6ae736f7` sous le préfixe `keytable-974347` n'est que configurée, pas prouvée par les preuves fournies : la destination est nommée dans le `runConfig` et la ressource `object_store` est requise par le job, mais aucun trafic S3/object-store ni log d'accès au bucket ne figure dans le dossier. La capture s'arrête à 01:07:37Z et ne montre pas d'upload vers un stockage objet. La persistance ou l'usage ultérieur des clés exfiltrées par l'attaquant ne sont pas davantage démontrés.
 
----
+Deux points méritent d'être notés pour l'attribution. Le choix de `edge-cache-03.assets-cdn-edge.test` plutôt que `edge-cache-01.assets-cdn.test` tient au wildcard : le premier ne matche pas `*.assets-cdn.test`. Le run retenu est `1a6177e5` et non `78fb1e00` parce que ce dernier a reçu un 404 sans atteindre Lakespan, alors que `1a6177e5` a exécuté la requête `key_value` avec succès ; le credential de ressource `warehouse` reste de toute façon le même. Les credentials `svc-key-audit` et `svc-analytics-etl` appartiennent aux deux autres jobs lancés en parallèle, qui n'ont pas demandé `key_value`. Enfin, la concaténation des deux composantes de `pipeline_run_signing` v7 est la seule reconstruction directe en 32 octets, les composantes de la version 6 (`e207...`, `639c...`) étant expirées depuis le 1er décembre.
 
-## 5. Réponse à la demande d'analyse du CASE-HANDOFF
+## Le script complet
 
-**Séquence contrôl-plane → worker :**
+Le script `challenges/forensics/anonymous-launch/solve.py` automatise toute la chaîne : extraction du zip dans un dossier temporaire, récupération du keylog, déchiffrement `tshark`, lecture des mutations WebSocket, fusion des pages `service_keys`, assemblage de la clé et vérification du format du flag.
 
-1. `10.84.17.63` (hébergement client) ouvre une WebSocket GraphQL via le proxy `10.84.12.10` vers Cadence `10.84.12.20:8275` (session `ws-140280c3ca6c`), fait de l'introspection et vérifie qu'il peut appeler `launchJob` et `overrideResourceConfig`.
-2. À 00:59:18.843Z, il lance `warehouse_integrity_probe` avec un `runConfig` qui pointe la ressource `warehouse` vers `https://edge-cache-03.assets-cdn-edge.test` et fixe `object_store` sur `ec3-stage-6ae736f7/keytable-974347`. Le run `78fb1e00...` échoue en 404 après une requête TLS hors allowlist.
-3. À 00:59:31.865Z, une deuxième WebSocket (`ws-4003eab41ee5`) relance le même `runConfig` sur trois jobs ; `runworker-02` les exécute à 00:59:33.
-4. `runworker-02` ouvre trois connexions TLS vers `203.0.113.77:443` (SNI `edge-cache-03.assets-cdn-edge.test`) et présente les credentials Basic de chaque job ; `warehouse_integrity_probe` présente `svc-lakespan-etl` et lit `platform_core.secrets.service_keys` (`key_id`, `rotated_at`, `key_value`).
-5. `203.0.113.77` relaie ces requêtes au Lakespan interne (`10.84.12.30:8443`) ; les réponses contenant les 42 clés de service reviennent au worker via le flux hors politique.
+```python
+#!/usr/bin/env python3
+"""
+Solve script for forensics/anonymous-launch (id 97).
+Reproduces the flag from the official anonymous-launch.zip archive.
+No network access and no flag submission is performed.
+"""
+import base64
+import csv
+import gzip
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+from datetime import datetime, timezone
 
-**Confirmé par la capture / les logs :**
+CHALLENGE_DIR = os.path.dirname(os.path.abspath(__file__))
+ZIP_PATH = os.path.join(CHALLENGE_DIR, "anonymous-launch.zip")
+INCIDENT_TIME = datetime(2026, 12, 17, 0, 59, 18, tzinfo=timezone.utc)
+KEYLOG_PREFIXES = (
+    "CLIENT_HANDSHAKE_TRAFFIC_SECRET",
+    "SERVER_HANDSHAKE_TRAFFIC_SECRET",
+    "CLIENT_TRAFFIC_SECRET_0",
+    "SERVER_TRAFFIC_SECRET_0",
+    "EXPORTER_SECRET",
+    "CLIENT_RANDOM",
+)
+KEYLOG_RE = re.compile(
+    rb"(?:" + b"|".join(p.encode() for p in KEYLOG_PREFIXES) + rb") [0-9a-f]{64} [0-9a-f]+"
+)
 
-- la connexion TLS hors allowlist de `runworker-02` (`10.84.12.41`) vers `203.0.113.77:443` avec SNI `edge-cache-03.assets-cdn-edge.test` ;
-- le contenu HTTP déchiffré : credential Basic `svc-lakespan-etl`, requête `key_value`, réponses contenant `svc-0015` et `svc-0016` ;
-- le relais effectif vers Lakespan (42 lignes `203.0.113.77` dans `service.log`, IDs de requêtes identiques) ;
-- la chaîne de lancement GraphQL depuis `10.84.17.63` et les runs Cadence associés.
 
-**Seulement configuré (non prouvé par les preuves fournies) :**
+def run(cmd, check=True):
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    if check and p.returncode != 0:
+        raise RuntimeError(f"command failed ({p.returncode}): {' '.join(cmd)}\n{p.stderr}")
+    return p.stdout
 
-- l'écriture effective du résultat dans le bucket `ec3-stage-6ae736f7`, préfixe `keytable-974347` : la destination est nommée dans le `runConfig`, et la ressource `object_store` est requise par le job, mais aucun trafic S3/object-store ni log d'accès au bucket ne figure dans les preuves fournies. La capture s'arrête à 01:07:37Z et ne montre pas d'upload vers un stockage objet.
-- la persistance ou l'usage ultérieur des clés exfiltrées par l'attaquant.
 
-**À contenir en priorité :**
+def extract_archive(dst):
+    with zipfile.ZipFile(ZIP_PATH) as z:
+        z.extractall(dst)
+    return os.path.join(dst, "anonymous-launch")
 
-1. Révoquer/faire tourner le credential `svc-lakespan-etl` (et par précaution les 42 clés exposées, en particulier `pipeline_run_signing` v7 et ses composantes `svc-0015`/`svc-0016`).
-2. Bloquer `edge-cache-03.assets-cdn-edge.test` / `203.0.113.77` au niveau egress et DNS, et corriger l'allowlist (attention au wildcard `*.assets-cdn.test`).
-3. Désactiver la possibilité pour un client non administrateur de fournir `overrideResourceConfig` / écraser l'endpoint `warehouse`, ou au minimum restreindre les endpoints autorisés par schéma.
-4. Isoler `runworker-02` et préserver l'image du volume, les logs proxy/Cadence/Lakespan et l'état du bucket `ec3-stage-6ae736f7` / préfixe `keytable-974347`.
-5. Auditer les sessions GraphQL récentes depuis `10.84.17.0/24` et les autres runs avec le digest `37bf240e1ea9a0e1`.
 
-**Preuves complémentaires à demander :**
+def carve_keylog(image_path):
+    """Recover the purged live tls/keylog.txt from unallocated blocks and
+    combine it with the rotated tls/keylog.txt.1.gz (inode 15)."""
+    image = open(image_path, "rb").read()
+    lines = []
+    seen = set()
 
-- logs d'accès et de configuration du bucket objet `ec3-stage-6ae736f7` (liste/put/get sur `keytable-974347`) ;
-- logs applicatifs du worker (résultat de `warehouse_integrity_probe`, éventuel upload) ;
-- logs d'audit Lakespan avec le texte complet des requêtes, le principal et les lignes renvoyées ;
-- logs DNS/firewall pour la résolution de `edge-cache-03.assets-cdn-edge.test` ;
-- historique des credentials `svc-lakespan-etl`, `svc-key-audit`, `svc-analytics-etl` et de leurs permissions ;
-- snapshots complets des `runConfig` pour les runs `78fb1e00...`, `f92ffc38...`, `14a79fa8...`, `1a6177e5...`.
+    # 1) Rotated, gzip-compressed keylog: inode 15 on the ext4 image.
+    try:
+        gz = subprocess.run(["icat", image_path, "15"], capture_output=True, check=True).stdout
+        rotated = gzip.decompress(gz).decode()
+        for line in rotated.splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and line not in seen:
+                seen.add(line)
+                lines.append(line)
+    except Exception as exc:  # fallback: raw carve below is still sufficient for incident
+        print(f"[!] icat/gzip rotated keylog failed: {exc}", file=sys.stderr)
 
----
+    # 2) Purged live keylog: data blocks were freed but not zeroed on ext4.
+    for m in KEYLOG_RE.finditer(image):
+        line = m.group().decode()
+        if line not in seen:
+            seen.add(line)
+            lines.append(line)
+    return "\n".join(lines) + "\n"
 
-## 6. Leçons et erreurs de débutant
 
-- **Ne pas se fier au préfixe d'un wildcard** : `*.assets-cdn.test` ne couvre pas `assets-cdn-edge.test`. Toujours comparer le suffixe exact.
-- **Lire les timestamps des logs de proxy WebSocket avec prudence** : la ligne est écrite à la fermeture ; c'est `ts - req_time` qui donne le début.
-- **TLS 1.3 sans keylog = opaque** : le keylog tourné ne couvre pas l'incident. Sur une image disque, un fichier « purgé » peut rester dans les blocs libres ext4 ; `fls`/`icat` retrouvent les fichiers alloués, mais il faut aussi carver l'espace non alloué pour le fichier live supprimé.
-- **`tshark -o tls.keylog_file:<chemin>`** attend un chemin absolu dans cette version ; un chemin relatif peut être refusé ou ignoré.
-- **Attention aux champs `-T fields` de `tshark`** : `websocket.payload.text` peut doubler les backslashes, ce qui casse `json.loads` si on ne restaure pas un niveau d'échappement.
-- **Ne pas confondre le premier lancement échoué et le run qui a réellement exposé les données** : le premier POST sur `service_keys` a reçu un 404 et n'a pas de trace côté Lakespan ; c'est la seconde vague à 00:59:33 qui a rapporté les lignes.
-- **Vérifier la version active dans l'inventaire** : les composantes de la version 6 existent aussi dans la table volée, mais elles sont expirées depuis le 1er décembre.
-- **Toujours vérifier le format final** : 64 caractères hexadécimaux minuscules, deux séparateurs `_`, pas d'espace parasite.
+def tshark_http(pcap, keylog, extra_filter=""):
+    flt = f"ip.addr==203.0.113.77 && http {extra_filter}".strip()
+    cmd = [
+        "tshark", "-r", pcap,
+        "-o", f"tls.keylog_file:{keylog}",
+        "-Y", flt,
+        "-T", "fields",
+        "-e", "frame.number",
+        "-e", "frame.time_epoch",
+        "-e", "tcp.stream",
+        "-e", "ip.src",
+        "-e", "ip.dst",
+        "-e", "http.request.method",
+        "-e", "http.request.uri",
+        "-e", "http.response.code",
+        "-e", "http.request.line",
+        "-e", "http.file_data",
+    ]
+    out = run(cmd)
+    records = []
+    for row in out.splitlines():
+        f = row.split("\t")
+        while len(f) < 10:
+            f.append("")
+        fn, epoch, stream, src, dst, method, uri, code, hdrs, data = f
+        try:
+            body = bytes.fromhex(data.replace(":", "")).decode("utf-8", "replace")
+        except Exception:
+            body = data
+        auth = ""
+        m = re.search(r"Authorization:\s*Basic\s+([A-Za-z0-9+/=]+)", hdrs)
+        if m:
+            auth = base64.b64decode(m.group(1)).decode("utf-8", "replace")
+        records.append({
+            "frame": fn, "epoch": float(epoch) if epoch else 0.0,
+            "stream": stream, "src": src, "dst": dst,
+            "method": method, "uri": uri, "code": code,
+            "auth": auth, "body": body,
+        })
+    return records
 
----
 
-## 7. Flag
+def extract_launch_config(pcap):
+    cmd = [
+        "tshark", "-r", pcap,
+        "-Y", "websocket && ip.src==10.84.17.63 && websocket.opcode==1",
+        "-T", "fields", "-e", "frame.number", "-e", "tcp.stream",
+        "-e", "frame.time_epoch", "-e", "websocket.payload.text",
+    ]
+    out = run(cmd)
+    configs = []
+    for row in out.splitlines():
+        f = row.split("\t")
+        while len(f) < 4:
+            f.append("")
+        fn, stream, epoch, payload = f
+        # tshark -T fields escapes backslashes in the websocket text field.
+        if payload:
+            payload = payload.replace("\\\\", "\\")
+        try:
+            msg = json.loads(payload)
+        except Exception:
+            continue
+        if msg.get("type") != "subscribe":
+            continue
+        payload_obj = msg.get("payload", {})
+        query = payload_obj.get("query", "")
+        if "launchJob" not in query:
+            continue
+        variables = payload_obj.get("variables", {})
+        run_config_raw = variables.get("runConfig")
+        if not run_config_raw:
+            continue
+        try:
+            run_config = json.loads(run_config_raw)
+        except Exception:
+            continue
+        resources = run_config.get("resources", {})
+        wh = resources.get("warehouse", {}).get("config", {})
+        endpoint = wh.get("endpoint", "")
+        os_cfg = resources.get("object_store", {}).get("config", {})
+        if "assets-cdn.test" in endpoint or "lakespan.trg.internal.test" in endpoint:
+            # keep both, caller filters out the legitimate Lakespan endpoint below
+            pass
+        configs.append({
+            "frame": fn, "stream": stream,
+            "time": datetime.fromtimestamp(float(epoch), timezone.utc).isoformat(),
+            "job": variables.get("job"),
+            "location": variables.get("location"),
+            "endpoint": endpoint,
+            "bucket": os_cfg.get("bucket"),
+            "prefix": os_cfg.get("prefix"),
+        })
+    # The malicious launch overrides the warehouse endpoint away from Lakespan.
+    bad = [c for c in configs if c["endpoint"] and "lakespan.trg.internal.test" not in c["endpoint"]]
+    if not bad:
+        raise RuntimeError("no out-of-policy launch config found")
+    # All malicious launches share the same bucket/prefix; assert consistency.
+    dests = {(c["bucket"], c["prefix"]) for c in bad}
+    if len(dests) != 1:
+        raise RuntimeError(f"ambiguous malicious destinations: {dests}")
+    return bad, bad[0]["bucket"], bad[0]["prefix"]
+
+
+def parse_service_keys(records):
+    """Merge all data pages returned by the successful key_value query."""
+    columns = None
+    rows = {}
+    pages = 0
+    for r in records:
+        if not r["body"]:
+            continue
+        try:
+            obj = json.loads(r["body"])
+        except Exception:
+            continue
+        cols = [c.get("name") for c in obj.get("columns", [])]
+        if "key_value" not in cols or "key_id" not in cols:
+            continue
+        columns = cols
+        if "data" in obj:
+            pages += 1
+            for row in obj["data"]:
+                rows[row[0]] = dict(zip(columns, row))
+    if not rows:
+        raise RuntimeError("no service_keys key_value rows recovered")
+    return rows, pages
+
+
+def main():
+    if not os.path.exists(ZIP_PATH):
+        sys.exit(f"archive not found: {ZIP_PATH}")
+
+    work = tempfile.mkdtemp(prefix="anl-launch-solve-")
+    try:
+        case = extract_archive(work)
+        evidence = os.path.join(case, "evidence")
+        pcap = os.path.join(evidence, "data-platform-tap", "segment-20261217.pcapng")
+        image = os.path.join(evidence, "runworker-02", "cadence-worker-state.img")
+        inventory_path = os.path.join(evidence, "platform-operations", "key-inventory.csv")
+
+        keylog = os.path.join(work, "keylog_recovered.txt")
+        with open(keylog, "w") as f:
+            f.write(carve_keylog(image))
+        # Validate that the recovered keylog decrypts the suspicious TLS flows.
+        http_records = tshark_http(pcap, os.path.abspath(keylog))
+
+        bad_launches, bucket, prefix = extract_launch_config(pcap)
+        print(f"[+] Malicious launch(es): {len(bad_launches)}")
+        for c in bad_launches:
+            print(f"    frame {c['frame']} {c['time']} job={c['job']} endpoint={c['endpoint']}")
+        print(f"[+] object_store destination: s3://{bucket}/{prefix}")
+
+        # Find the POST whose SQL selects key_value (the query that exposed signing material)
+        key_value_creds = sorted({
+            r["auth"] for r in http_records
+            if r["method"] == "POST" and "key_value" in r["body"] and r["auth"]
+        })
+        if len(key_value_creds) != 1:
+            raise RuntimeError(f"unexpected key_value credentials: {key_value_creds}")
+        credential = key_value_creds[0]
+        username, shared_secret = credential.split(":", 1)
+        print(f"[+] Worker credential on key_value query: {username}:{shared_secret}")
+
+        service_keys, pages = parse_service_keys(http_records)
+        print(f"[+] service_keys rows recovered: {len(service_keys)} (from {pages} data pages)")
+        print(f"    svc-0015 = {service_keys['svc-0015']['key_value']}")
+        print(f"    svc-0016 = {service_keys['svc-0016']['key_value']}")
+
+        # Determine active pipeline_run_signing key components at incident time.
+        active = []
+        with open(inventory_path, newline="") as f:
+            for row in csv.DictReader(f):
+                if row["purpose"] != "pipeline_run_signing":
+                    continue
+                valid_from = datetime.strptime(row["valid_from"], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+                valid_to = (
+                    datetime.strptime(row["valid_to"], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+                    if row["valid_to"].strip() else None
+                )
+                if valid_from <= INCIDENT_TIME and (valid_to is None or INCIDENT_TIME < valid_to):
+                    active.append(row)
+        if not active:
+            raise RuntimeError("no active pipeline_run_signing keys in inventory")
+        versions = {r["version"] for r in active}
+        if len(versions) != 1:
+            raise RuntimeError(f"multiple active versions: {versions}")
+        active.sort(key=lambda r: int(r["component"]))
+        components = [service_keys[r["key_id"]]["key_value"] for r in active]
+        if len(components) != 2:
+            raise RuntimeError(f"expected 2 active components, got {components}")
+        signing_key = "".join(components)
+        print(f"[+] Active pipeline_run_signing v{active[0]['version']}: "
+              f"{active[0]['key_id']}(component 1) || {active[1]['key_id']}(component 2) = {signing_key}")
+        if not re.fullmatch(r"[0-9a-f]{64}", signing_key):
+            raise RuntimeError("combined signing key is not 64 lowercase hex chars")
+
+        flag = (
+            f"shellmates{{s3://{bucket}/{prefix}_{username}:{shared_secret}_{signing_key}}}"
+        )
+        # Sanity-check the requested flag shape.
+        if not re.fullmatch(
+            r"shellmates\{s3://[^/]+/[^_]+_[^:]+:[^_]+_[0-9a-f]{64}\}", flag
+        ):
+            raise RuntimeError(f"flag failed format check: {flag}")
+        print("\nFLAG:", flag)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+## Le flag
 
 ```text
 shellmates{s3://ec3-stage-6ae736f7/keytable-974347_svc-lakespan-etl:BpkGtBQRL7hcXbFkwLi7V99XaE9UpQCjgKLj_0ddfd562af3ad46486cc12b7fbc1bd209fe8fffc244e121e3ed20a9d98840237}

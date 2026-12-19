@@ -79,9 +79,10 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>Edge_echo</h1>
-      <p class="article-deck">Un module qui parle via Microsoft Edge : shellcode XORé, blob xorshift32 et clé RC4 déchiffrent le flag statiquement.</p>
+      <p class="article-deck" data-lang-deck="fr">Un module qui parle via Microsoft Edge : shellcode XORé, blob xorshift32 et clé RC4 déchiffrent le flag statiquement.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>We are handed a 64-bit Windows executable, edgeecho.exe, with no symbols, along with this line: &quot;A strange module has started speaking through Microsoft Edge. Find out what it says.&quot; A binary that mentions Edge is often either…</p>
       <div class="article-meta">
-        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>8 min read</span>
         <span class="meta-item">challenge by <strong>H4ds</strong></span>
         <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       </div>
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#1-contexte-et-enonce">1. Contexte et énoncé</a></li><li><a href="#2-premiere-analyse-statique">2. Première analyse statique</a></li><li><a href="#3-comprendre-linjecteur-main">3. Comprendre l&rsquo;injecteur (main)</a><ul class="toc-list"><li><a href="#31-dechiffrement-xor-du-module">3.1 Déchiffrement XOR du « module »</a></li><li><a href="#32-injection-dans-msedgeexe">3.2 Injection dans msedge.exe</a></li></ul></li><li><a href="#4-analyse-du-shellcode">4. Analyse du shellcode</a><ul class="toc-list"><li><a href="#41-resolution-dynamique-dapi">4.1 Résolution dynamique d&rsquo;API</a></li><li><a href="#42-ce-que-fait-le-module-dans-edge">4.2 Ce que fait le module dans Edge</a></li><li><a href="#43-le-blob-de-46-octets-cache-dans-le-shellcode">4.3 Le blob de 46 octets caché dans le shellcode</a></li></ul></li><li><a href="#5-resolution">5. Résolution</a></li><li><a href="#6-pourquoi-ca-marche-lecons">6. Pourquoi ça marche / leçons</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#un-pe-qui-parle-dedge">Un PE qui parle d&rsquo;Edge</a></li><li><a href="#dechiffrer-le-module-embarque">Déchiffrer le module embarqué</a></li><li><a href="#linjection-dans-msedgeexe-et-loffset-0x254">L&rsquo;injection dans msedge.exe et l&rsquo;offset 0x254</a></li><li><a href="#dans-le-shellcode-api-resolues-par-crc32c">Dans le shellcode : API résolues par CRC32C</a></li><li><a href="#les-hooks-reseau-et-les-deux-messages-post">Les hooks réseau et les deux messages POST</a></li><li><a href="#le-blob-xorshift32-de-46-octets">Le blob xorshift32 de 46 octets</a></li><li><a href="#dechiffrement-rc4-et-script-complet">Déchiffrement RC4 et script complet</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-a-pe-that-talks-about-edge">A PE that talks about Edge</a></li><li><a href="#en-decrypting-the-embedded-module">Decrypting the embedded module</a></li><li><a href="#en-injecting-into-msedgeexe-at-offset-0x254">Injecting into msedge.exe at offset 0x254</a></li><li><a href="#en-inside-the-shellcode-crc32c-resolved-apis">Inside the shellcode: CRC32C-resolved APIs</a></li><li><a href="#en-network-hooks-and-the-two-post-messages">Network hooks and the two POST messages</a></li><li><a href="#en-the-46-byte-xorshift32-blob">The 46-byte xorshift32 blob</a></li><li><a href="#en-rc4-decryption-and-the-complete-script">RC4 decryption and the complete script</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#1-contexte-et-enonce">1. Contexte et énoncé</a></li><li><a href="#2-premiere-analyse-statique">2. Première analyse statique</a></li><li><a href="#3-comprendre-linjecteur-main">3. Comprendre l&rsquo;injecteur (main)</a><ul class="toc-list"><li><a href="#31-dechiffrement-xor-du-module">3.1 Déchiffrement XOR du « module »</a></li><li><a href="#32-injection-dans-msedgeexe">3.2 Injection dans msedge.exe</a></li></ul></li><li><a href="#4-analyse-du-shellcode">4. Analyse du shellcode</a><ul class="toc-list"><li><a href="#41-resolution-dynamique-dapi">4.1 Résolution dynamique d&rsquo;API</a></li><li><a href="#42-ce-que-fait-le-module-dans-edge">4.2 Ce que fait le module dans Edge</a></li><li><a href="#43-le-blob-de-46-octets-cache-dans-le-shellcode">4.3 Le blob de 46 octets caché dans le shellcode</a></li></ul></li><li><a href="#5-resolution">5. Résolution</a></li><li><a href="#6-pourquoi-ca-marche-lecons">6. Pourquoi ça marche / leçons</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#un-pe-qui-parle-dedge">Un PE qui parle d&rsquo;Edge</a></li><li><a href="#dechiffrer-le-module-embarque">Déchiffrer le module embarqué</a></li><li><a href="#linjection-dans-msedgeexe-et-loffset-0x254">L&rsquo;injection dans msedge.exe et l&rsquo;offset 0x254</a></li><li><a href="#dans-le-shellcode-api-resolues-par-crc32c">Dans le shellcode : API résolues par CRC32C</a></li><li><a href="#les-hooks-reseau-et-les-deux-messages-post">Les hooks réseau et les deux messages POST</a></li><li><a href="#le-blob-xorshift32-de-46-octets">Le blob xorshift32 de 46 octets</a></li><li><a href="#dechiffrement-rc4-et-script-complet">Déchiffrement RC4 et script complet</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-a-pe-that-talks-about-edge">A PE that talks about Edge</a></li><li><a href="#en-decrypting-the-embedded-module">Decrypting the embedded module</a></li><li><a href="#en-injecting-into-msedgeexe-at-offset-0x254">Injecting into msedge.exe at offset 0x254</a></li><li><a href="#en-inside-the-shellcode-crc32c-resolved-apis">Inside the shellcode: CRC32C-resolved APIs</a></li><li><a href="#en-network-hooks-and-the-two-post-messages">Network hooks and the two POST messages</a></li><li><a href="#en-the-46-byte-xorshift32-blob">The 46-byte xorshift32 blob</a></li><li><a href="#en-rc4-decryption-and-the-complete-script">RC4 decryption and the complete script</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,32 +111,21 @@
     <button class="flag-copy" type="button" data-copy="shellmates{3dg3_3ch03s_p0st_1337}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <ul>
+      <div class="article-body" data-lang-body="fr">
+<ul>
 <li><strong>ID</strong> : 63</li>
 <li><strong>Catégorie</strong> : Reverse</li>
 <li><strong>Auteur</strong> : H4ds</li>
 <li><strong>Fichier fourni</strong> : <code>edge_echo.exe</code> (PE32+ Windows x86-64)</li>
 <li><strong>Flag</strong> : <code>shellmates{3dg3_3ch03s_p0st_1337}</code></li>
 </ul>
-<hr>
-<h2 id="1-contexte-et-enonce">1. Contexte et énoncé</h2>
-<blockquote>
-<p><em>A strange module has started speaking through Microsoft Edge. Find out what it says.</em></p>
-</blockquote>
-<p>On nous donne un exécutable Windows 64 bits nommé <code>edge_echo.exe</code>, sans symboles. Le texte parle d&rsquo;un « module étrange » qui « parle à travers Microsoft Edge ». L&rsquo;objectif est de retrouver ce qu&rsquo;il dit, c&rsquo;est-à-dire le flag caché dans son fonctionnement.</p>
-<p>Réflexe de base : un binaire Windows qui mentionne Edge est souvent soit un injecteur, soit un module qui interagit avec le réseau/les processus. On va d&rsquo;abord regarder sa surface (sections, imports, chaînes), puis désosser sa logique.</p>
-<hr>
-<h2 id="2-premiere-analyse-statique">2. Première analyse statique</h2>
+<p>Le challenge nous tend un exécutable Windows 64 bits, <code>edge_echo.exe</code>, sans symboles, accompagné de cette phrase : « A strange module has started speaking through Microsoft Edge. Find out what it says. » Un binaire qui mentionne Edge est souvent soit un injecteur, soit un module qui discute avec le réseau ou d&rsquo;autres processus. On commence donc par regarder sa surface — sections, imports, chaînes — avant de plonger dans sa logique.</p>
+<h2 id="un-pe-qui-parle-dedge">Un PE qui parle d&rsquo;Edge</h2>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>file<span class="w"> </span>edge_echo.exe
 objdump<span class="w"> </span>-h<span class="w"> </span>edge_echo.exe
 objdump<span class="w"> </span>-p<span class="w"> </span>edge_echo.exe<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A40<span class="w"> </span><span class="s1">&#39;DLL Name&#39;</span>
 strings<span class="w"> </span>-a<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w"> </span>edge_echo.exe<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s1">&#39;edge|flag|shell|http|pipe|dll|str&#39;</span></code></pre></div>
-<p>On obtient :</p>
-<ul>
-<li>un <strong>PE32+</strong> (x86-64) avec seulement <code>KERNEL32.dll</code> en import ;</li>
-<li>des imports très révélateurs :</li>
-</ul>
+<p>Le résultat est un PE32+ x86-64 qui n&rsquo;importe que <code>KERNEL32.dll</code>, mais avec des fonctions très parlantes :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>OpenProcess
 VirtualAllocEx
 VirtualProtectEx
@@ -147,15 +136,11 @@ Process32First
 Process32Next
 WaitForSingleObject
 CloseHandle</code></pre></div>
-<p>C&rsquo;est la recette classique d&rsquo;une <strong>injection de code dans un processus distant</strong> (ici <code>msedge.exe</code>, on trouve la chaîne <code>msedge.exe</code> dans <code>.rdata</code>).</p>
-<p>La section <code>.rdata</code> est assez grosse (<code>0x5230</code> octets) et contient énormément de données qui, passées à <code>strings</code>, ressemblent à du code ou à des chaînes bruitées. Signe qu&rsquo;il y a une couche d&rsquo;obfuscation/déchiffrement.</p>
-<hr>
-<h2 id="3-comprendre-linjecteur-main">3. Comprendre l&rsquo;injecteur (<code>main</code>)</h2>
-<p>Le point d&rsquo;entrée logique est autour de <code>0x140001020</code> (l&rsquo;image a pour base <code>0x140000000</code>). En désassemblant :</p>
+<p>C&rsquo;est la recette classique d&rsquo;une injection de code dans un processus distant ; la chaîne <code>msedge.exe</code> se trouve d&rsquo;ailleurs dans <code>.rdata</code>. Cette même section est étonnamment volumineuse (<code>0x5230</code> octets) et contient beaucoup de données qui, passées à <code>strings</code>, ressemblent à du code ou à des chaînes bruitées. Il y a manifestement une couche d&rsquo;obfuscation ou de déchiffrement à dépasser.</p>
+<h2 id="dechiffrer-le-module-embarque">Déchiffrer le module embarqué</h2>
+<p>Le point d&rsquo;entrée logique se situe autour de <code>0x140001020</code> (l&rsquo;image a pour base <code>0x140000000</code>). En désassemblant cette zone :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>objdump<span class="w"> </span>-d<span class="w"> </span>-M<span class="w"> </span>intel<span class="w"> </span>edge_echo.exe<span class="w"> </span>--start-address<span class="o">=</span>0x140001020<span class="w"> </span>--stop-address<span class="o">=</span>0x1400012a0</code></pre></div>
-<p>On voit immédiatement deux choses intéressantes.</p>
-<h3 id="31-dechiffrement-xor-du-module">3.1 Déchiffrement XOR du « module »</h3>
-<p>Au début de la fonction :</p>
+<p>On tombe sur une boucle de déchiffrement XOR :</p>
 <div class="code-block" data-lang="asm"><div class="code-head"><span class="code-lang">asm</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nf">movdqu</span><span class="w"> </span><span class="no">xmm1</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="mi">0x140002000</span><span class="p">]</span><span class="w">     </span><span class="c1">; 16 octets de clé</span>
 <span class="nf">lea</span><span class="w">    </span><span class="no">rdx</span><span class="p">,</span><span class="w">  </span><span class="p">[</span><span class="mi">0x140002030</span><span class="p">]</span><span class="w">     </span><span class="c1">; données chiffrées</span>
 <span class="na">...</span>
@@ -164,13 +149,8 @@ CloseHandle</code></pre></div>
 <span class="nf">movups</span><span class="w"> </span><span class="p">[</span><span class="no">rbx</span><span class="w"> </span><span class="err">+</span><span class="w"> </span><span class="no">rax</span><span class="p">],</span><span class="w"> </span><span class="no">xmm0</span><span class="w">       </span><span class="c1">; buffer clair alloué</span>
 <span class="nf">add</span><span class="w">    </span><span class="no">rax</span><span class="p">,</span><span class="w"> </span><span class="mi">0x10</span>
 <span class="nf">cmp</span><span class="w">    </span><span class="no">rax</span><span class="p">,</span><span class="w"> </span><span class="mi">0x51e0</span></code></pre></div>
-<p>Le binaire alloue <code>0x51e0</code> octets et déchiffre <code>0x51e0</code> octets situés à <code>0x140002030</code> en les XORant avec les 16 octets à <code>0x140002000</code>, répétés en boucle.</p>
-<p>Avec l&rsquo;analyse PE, on retrouve :</p>
-<ul>
-<li>clé XOR : <code>72 72 72 72 72 72 72 72 72 72 72 72 72 72 72 72</code> (<code>"rrrrrrrrrrrrrrrr"</code>) ;</li>
-<li>données chiffrées : <code>0x51e0</code> octets à partir de <code>.rdata + 0x30</code>.</li>
-</ul>
-<p>On peut extraire et déchiffrer ce shellcode en Python (voir <code>solve.py</code>). Une fois déchiffré, on voit du code x86-64 valide et plein de chaînes utiles :</p>
+<p>Le binaire alloue <code>0x51e0</code> octets et déchiffre autant d&rsquo;octets à partir de <code>0x140002030</code> en les XORant avec les 16 octets répétés à <code>0x140002000</code>. L&rsquo;analyse PE donne la clé XOR <code>72 72 72 72 72 72 72 72 72 72 72 72 72 72 72 72</code>, soit la chaîne <code>"rrrrrrrrrrrrrrrr"</code>, et les données chiffrées commencent à <code>.rdata + 0x30</code>.</p>
+<p>Une fois extrait et déchiffré en Python, le blob est du code x86-64 valide parsemé de chaînes très utiles :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>VirtualAlloc
 VirtualProtect
 FlushInstructionCache
@@ -193,38 +173,24 @@ WSASend
 0123456789abcdef
 POST rc4_flag:
 POST rc4_key:</code></pre></div>
-<h3 id="32-injection-dans-msedgeexe">3.2 Injection dans <code>msedge.exe</code></h3>
-<p>Le reste de la fonction parcourt la liste des processus avec <code>CreateToolhelp32Snapshot</code> / <code>Process32First</code> / <code>Process32Next</code>, cherche <code>msedge.exe</code>, ouvre le processus, alloue de la mémoire avec <code>VirtualAllocEx</code>, copie le shellcode avec <code>WriteProcessMemory</code>, passe la page en exécutable avec <code>VirtualProtectEx</code>, puis appelle :</p>
-<div class="code-block" data-lang="asm"><div class="code-head"><span class="code-lang">asm</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="c1">; CreateRemoteThread(hProcess, NULL, 0, startAddress, NULL, 0, NULL)</span></code></pre></div>
-<p>Dans le code, l&rsquo;adresse de départ n&rsquo;est <strong>pas</strong> la base du buffer alloué, mais <code>base + 0x254</code> :</p>
+<h2 id="linjection-dans-msedgeexe-et-loffset-0x254">L&rsquo;injection dans msedge.exe et l&rsquo;offset 0x254</h2>
+<p>Le reste de la fonction parcourt les processus avec <code>CreateToolhelp32Snapshot</code>, <code>Process32First</code> et <code>Process32Next</code>, cherche <code>msedge.exe</code>, ouvre le processus, alloue de la mémoire avec <code>VirtualAllocEx</code>, y copie le shellcode via <code>WriteProcessMemory</code>, passe la page en exécutable avec <code>VirtualProtectEx</code>, puis appelle <code>CreateRemoteThread(hProcess, NULL, 0, startAddress, NULL, 0, NULL)</code>.</p>
+<p>Le détail qui change tout est l&rsquo;adresse de départ passée à ce thread distant : ce n&rsquo;est pas la base du buffer alloué, mais <code>base + 0x254</code>.</p>
 <div class="code-block" data-lang="asm"><div class="code-head"><span class="code-lang">asm</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nf">lea</span><span class="w"> </span><span class="no">r9</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">rdx</span><span class="err">+</span><span class="mi">0x254</span><span class="p">]</span><span class="w">      </span><span class="c1">; rdx = base allouée, r9 = adresse de départ</span>
 <span class="na">...</span>
 <span class="nf">call</span><span class="w"> </span><span class="no">CreateRemoteThread</span></code></pre></div>
-<p>C&rsquo;est une information capitale : le shellcode réel commence à l&rsquo;offset <code>0x254</code> du blob déchiffré. Le début du blob contient des helpers (résolution d&rsquo;API, fonctions de copie, etc.).</p>
-<hr>
-<h2 id="4-analyse-du-shellcode">4. Analyse du shellcode</h2>
-<h3 id="41-resolution-dynamique-dapi">4.1 Résolution dynamique d&rsquo;API</h3>
-<p>Le shellcode est position-independent et ne dépend pas d&rsquo;une table d&rsquo;imports. Il résout ses fonctions à la main :</p>
-<ul>
-<li>une routine parcourt la liste des modules chargés via le PEB (<code>gs:[0x30]</code> → TEB → PEB → <code>Ldr</code> → <code>InMemoryOrderModuleList</code>) ;</li>
-<li>elle calcule un <strong>CRC32C</strong> (polynôme réfléchi <code>0x82f63b78</code>) sur les noms de modules/exports et compare à des hashes codés en dur ;</li>
-<li>un des hashes d&rsquo;export utilisés est <code>0xbc553b82</code>, qui correspond exactement à la chaîne <code>GetProcAddress</code> (CRC32C sans XOR final), ce qui confirme la méthode.</li>
-</ul>
-<p>Ensuite, il récupère <code>GetProcAddress</code>, charge <code>ws2_32.dll</code> via <code>LoadLibraryA</code>, puis résout les API réseau (<code>WSAStartup</code>, <code>socket</code>, <code>connect</code>, <code>sendto</code>, <code>send</code>, <code>WSASend</code>) et les API de manipulation de threads/mémoire (<code>VirtualAlloc</code>, <code>VirtualProtect</code>, <code>FlushInstructionCache</code>, <code>CreateToolhelp32Snapshot</code>, <code>OpenThread</code>, <code>SuspendThread</code>, <code>GetThreadContext</code>, <code>SetThreadContext</code>, etc.).</p>
-<h3 id="42-ce-que-fait-le-module-dans-edge">4.2 Ce que fait le module dans Edge</h3>
-<p>Le shellcode installe des <em>hooks</em> sur les fonctions d&rsquo;envoi réseau d&rsquo;Edge (<code>send</code> et <code>WSASend</code>). Les callbacks de hook vérifient si le buffer commence par <code>POST</code> ; si oui, ils transforment le buffer et en envoient une copie via UDP vers <code>127.0.0.1:1337</code>, puis rendent la main à la fonction originale.</p>
-<p>Mais surtout, le module prépare et envoie deux messages particuliers vers <code>127.0.0.1:31337</code> (UDP, <code>socket(AF_INET, SOCK_DGRAM, 0)</code> sous Windows où <code>SOCK_DGRAM = 2</code>) :</p>
+<p>Le vrai shellcode commence donc à l&rsquo;offset <code>0x254</code> du blob déchiffré ; le début contient des helpers, comme la résolution d&rsquo;API et des fonctions de copie.</p>
+<h2 id="dans-le-shellcode-api-resolues-par-crc32c">Dans le shellcode : API résolues par CRC32C</h2>
+<p>Le shellcode est position-independent et n&rsquo;utilise aucune table d&rsquo;imports. Il résout ses fonctions à la main : une routine parcourt la liste des modules chargés via le PEB (<code>gs:[0x30]</code> → TEB → PEB → <code>Ldr</code> → <code>InMemoryOrderModuleList</code>), calcule un CRC32C (polynôme réfléchi <code>0x82f63b78</code>) sur les noms de modules et d&rsquo;exports, puis compare le résultat à des hashes codés en dur. L&rsquo;un des hashes d&rsquo;export utilisés vaut <code>0xbc553b82</code> et correspond exactement à la chaîne <code>GetProcAddress</code> (CRC32C sans XOR final), ce qui confirme la méthode.</p>
+<p>Le shellcode récupère ensuite <code>GetProcAddress</code>, charge <code>ws2_32.dll</code> via <code>LoadLibraryA</code>, puis résout les API réseau (<code>WSAStartup</code>, <code>socket</code>, <code>connect</code>, <code>sendto</code>, <code>send</code>, <code>WSASend</code>) et les fonctions de manipulation de threads et de mémoire (<code>VirtualAlloc</code>, <code>VirtualProtect</code>, <code>FlushInstructionCache</code>, <code>CreateToolhelp32Snapshot</code>, <code>OpenThread</code>, <code>SuspendThread</code>, <code>GetThreadContext</code>, <code>SetThreadContext</code>, etc.).</p>
+<h2 id="les-hooks-reseau-et-les-deux-messages-post">Les hooks réseau et les deux messages POST</h2>
+<p>Dans Edge, le module installe des hooks sur les fonctions d&rsquo;envoi réseau (<code>send</code> et <code>WSASend</code>). Les callbacks vérifient si le buffer commence par <code>POST</code> ; le cas échéant, ils transforment le buffer et en envoient une copie en UDP vers <code>127.0.0.1:1337</code>, puis rendent la main à la fonction d&rsquo;origine.</p>
+<p>Mais surtout, le module prépare et envoie deux messages particuliers vers <code>127.0.0.1:31337</code>, en UDP, avec <code>socket(AF_INET, SOCK_DGRAM, 0)</code> (sous Windows, <code>SOCK_DGRAM = 2</code>) :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>POST rc4_key:3dg3_3ch0_k3y\n
 POST rc4_flag:&lt;66 caractères hexadécimaux&gt;\n</code></pre></div>
-<p>On retrouve ces deux préfixes en clair aux adresses <code>0x5118</code> (<code>POST rc4_key:</code>) et <code>0x5108</code> (<code>POST rc4_flag:</code>) du shellcode déchiffré.</p>
-<h3 id="43-le-blob-de-46-octets-cache-dans-le-shellcode">4.3 Le blob de 46 octets caché dans le shellcode</h3>
-<p>Avant de construire ces messages, le shellcode déchiffre un petit blob interne de <code>0x2e</code> (46) octets :</p>
-<ul>
-<li>graine xorshift32 : dword à l&rsquo;offset <code>0x51a8</code> du shellcode ;</li>
-<li>données chiffrées : <code>0x2e</code> octets à l&rsquo;offset <code>0x51ac</code> ;</li>
-<li>le déchiffrement combine un xorshift32 et une petite transformation de chaque octet (rotation à droite de 3 bits, soustraction de l&rsquo;index, XOR avec l&rsquo;octet bas de l&rsquo;état).</li>
-</ul>
-<p>Le pseudo-code exact, reconstitué depuis le désassemblage, est :</p>
+<p>Ces deux préfixes se retrouvent en clair aux adresses <code>0x5118</code> (<code>POST rc4_key:</code>) et <code>0x5108</code> (<code>POST rc4_flag:</code>) du shellcode déchiffré. Les 66 caractères hexadécimaux correspondent à 33 octets, soit le flag chiffré.</p>
+<h2 id="le-blob-xorshift32-de-46-octets">Le blob xorshift32 de 46 octets</h2>
+<p>Avant de construire ces messages, le shellcode déchiffre un petit blob interne de <code>0x2e</code> (46) octets. La graine xorshift32 est le dword situé à l&rsquo;offset <code>0x51a8</code> du shellcode, et les données chiffrées occupent <code>0x2e</code> octets à partir de <code>0x51ac</code>. Le déchiffrement combine un xorshift32 classique et une transformation par octet : rotation à droite de 3 bits, soustraction de l&rsquo;index, puis XOR avec l&rsquo;octet bas de l&rsquo;état. Le pseudo-code exact reconstitué depuis le désassemblage est le suivant :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">s</span> <span class="o">=</span> <span class="n">seed</span>
 <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">ct</span><span class="p">):</span>
     <span class="n">s</span> <span class="o">^=</span> <span class="p">(</span><span class="n">s</span> <span class="o">&lt;&lt;</span> <span class="mi">13</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xffffffff</span>
@@ -232,39 +198,323 @@ POST rc4_flag:&lt;66 caractères hexadécimaux&gt;\n</code></pre></div>
     <span class="n">s</span> <span class="o">^=</span> <span class="p">(</span><span class="n">s</span> <span class="o">&lt;&lt;</span> <span class="mi">5</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xffffffff</span>
     <span class="n">ror3</span> <span class="o">=</span> <span class="p">((</span><span class="n">c</span> <span class="o">&gt;&gt;</span> <span class="mi">3</span><span class="p">)</span> <span class="o">|</span> <span class="p">((</span><span class="n">c</span> <span class="o">&amp;</span> <span class="mi">7</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="mi">5</span><span class="p">))</span> <span class="o">&amp;</span> <span class="mh">0xff</span>
     <span class="n">out</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="p">((</span><span class="n">ror3</span> <span class="o">-</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xff</span><span class="p">)</span> <span class="o">^</span> <span class="p">(</span><span class="n">s</span> <span class="o">&amp;</span> <span class="mh">0xff</span><span class="p">)</span></code></pre></div>
-<p>Résultat :</p>
+<p>On obtient 46 octets clairs dont les 13 premiers forment la clé RC4 <code>3dg3_3ch0_k3y</code> et les 33 suivants sont le flag chiffré en RC4, que le shellcode convertit en hexadécimal pour le message <code>POST rc4_flag:</code> :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>3dg3_3ch0_k3y  +  72 2f d6 68 97 5d e4 cd 80 b0 4f bf f2 b4 e3 dd
                   b3 de 0b 4c 35 60 af 93 6f e0 ff 0f 20 8b fa e0 75</code></pre></div>
-<p>Les 13 premiers octets sont la clé RC4 <code>3dg3_3ch0_k3y</code> ; les 33 octets suivants sont le <strong>flag chiffré en RC4</strong> (le shellcode les convertit en hexadécimal et les envoie dans le message <code>POST rc4_flag:</code>).</p>
-<hr>
-<h2 id="5-resolution">5. Résolution</h2>
-<p>Il suffit de faire l&rsquo;inverse : RC4 étant symétrique, on déchiffre les 33 octets avec la clé <code>3dg3_3ch0_k3y</code>.</p>
-<p>Le script <code>solve.py</code> (sauvegardé dans le dossier du challenge) fait toute la chaîne en partant du PE :</p>
+<h2 id="dechiffrement-rc4-et-script-complet">Déchiffrement RC4 et script complet</h2>
+<p>Il ne reste qu&rsquo;à inverser le RC4 : il est symétrique, donc déchiffrer les 33 octets avec la clé <code>3dg3_3ch0_k3y</code> redonne le flag. Le script <code>solve.py</code> fait toute la chaîne en statique depuis le PE — conversion RVA vers offset dans les sections, dé-XOR, déchiffrement du blob interne, puis RC4 — et vérifie le résultat par recoupement en ré-chiffrant le flag.</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Solveur du challenge Reverse/edge-echo (id 63).</span>
+
+<span class="sd">Le PE est un injecteur : il XOR-décrypte un shellcode (0x51e0 octets) avec</span>
+<span class="sd">une clé de 16 octets répétée, puis l&#39;injecte dans msedge.exe à l&#39;offset +0x254.</span>
+<span class="sd">Le shellcode contient lui-même un blob de 0x2e octets décrypté par un</span>
+<span class="sd">xorshift32 ; ce blob est composé de :</span>
+<span class="sd">  - 13 octets : la clé RC4 (&quot;3dg3_3ch0_k3y&quot;)</span>
+<span class="sd">  - 33 octets : le flag chiffré en RC4</span>
+
+<span class="sd">Ce script fait toute la chaîne en statique, sans lancer Windows/Edge.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+
+<span class="n">HERE</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+<span class="n">EXE</span> <span class="o">=</span> <span class="n">HERE</span> <span class="o">/</span> <span class="s2">&quot;edge_echo.exe&quot;</span>
+
+<span class="n">SHELLCODE_SIZE</span> <span class="o">=</span> <span class="mh">0x51E0</span>
+<span class="c1"># RVA dans .rdata (voir .rdata : VirtualAddress=0x2000, RawOffset=0x800)</span>
+<span class="n">RDATA_RVA</span> <span class="o">=</span> <span class="mh">0x2000</span>
+<span class="n">KEY_RVA</span> <span class="o">=</span> <span class="n">RDATA_RVA</span> <span class="o">+</span> <span class="mh">0x00</span>          <span class="c1"># 16 octets : 0x72 * 16</span>
+<span class="n">SHELLCODE_RVA</span> <span class="o">=</span> <span class="n">RDATA_RVA</span> <span class="o">+</span> <span class="mh">0x30</span>    <span class="c1"># données XORées</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">rva_to_offset</span><span class="p">(</span><span class="n">pe</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">rva</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convertit une RVA en offset fichier en parcourant les sections PE.&quot;&quot;&quot;</span>
+    <span class="n">e_lfanew</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;I&quot;</span><span class="p">,</span> <span class="n">pe</span><span class="p">,</span> <span class="mh">0x3C</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">nsec</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;H&quot;</span><span class="p">,</span> <span class="n">pe</span><span class="p">,</span> <span class="n">e_lfanew</span> <span class="o">+</span> <span class="mi">6</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">opt_size</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;H&quot;</span><span class="p">,</span> <span class="n">pe</span><span class="p">,</span> <span class="n">e_lfanew</span> <span class="o">+</span> <span class="mi">20</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">sec_off</span> <span class="o">=</span> <span class="n">e_lfanew</span> <span class="o">+</span> <span class="mi">24</span> <span class="o">+</span> <span class="n">opt_size</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nsec</span><span class="p">):</span>
+        <span class="n">off</span> <span class="o">=</span> <span class="n">sec_off</span> <span class="o">+</span> <span class="n">i</span> <span class="o">*</span> <span class="mi">40</span>
+        <span class="n">vsize</span><span class="p">,</span> <span class="n">vaddr</span><span class="p">,</span> <span class="n">rsize</span><span class="p">,</span> <span class="n">rptr</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;IIII&quot;</span><span class="p">,</span> <span class="n">pe</span><span class="p">,</span> <span class="n">off</span> <span class="o">+</span> <span class="mi">8</span><span class="p">)</span>
+        <span class="n">span</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">vsize</span><span class="p">,</span> <span class="n">rsize</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">vaddr</span> <span class="o">&lt;=</span> <span class="n">rva</span> <span class="o">&lt;</span> <span class="n">vaddr</span> <span class="o">+</span> <span class="n">span</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">rptr</span> <span class="o">+</span> <span class="p">(</span><span class="n">rva</span> <span class="o">-</span> <span class="n">vaddr</span><span class="p">)</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;RVA </span><span class="si">{</span><span class="n">rva</span><span class="si">:</span><span class="s2">#x</span><span class="si">}</span><span class="s2"> introuvable&quot;</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">rc4</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+    <span class="n">S</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">256</span><span class="p">))</span>
+    <span class="n">j</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">256</span><span class="p">):</span>
+        <span class="n">j</span> <span class="o">=</span> <span class="p">(</span><span class="n">j</span> <span class="o">+</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">key</span><span class="p">[</span><span class="n">i</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">key</span><span class="p">)])</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>
+        <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">S</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">S</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+        <span class="n">i</span> <span class="o">=</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>
+        <span class="n">j</span> <span class="o">=</span> <span class="p">(</span><span class="n">j</span> <span class="o">+</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>
+        <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">S</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">S</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">b</span> <span class="o">^</span> <span class="n">S</span><span class="p">[(</span><span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">S</span><span class="p">[</span><span class="n">j</span><span class="p">])</span> <span class="o">&amp;</span> <span class="mh">0xFF</span><span class="p">])</span>
+    <span class="k">return</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">decrypt_blob</span><span class="p">(</span><span class="n">shellcode</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Décrypte les 0x2e octets à l&#39;offset 0x51ac (xorshift32 + opérations).&quot;&quot;&quot;</span>
+    <span class="n">seed</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;I&quot;</span><span class="p">,</span> <span class="n">shellcode</span><span class="p">,</span> <span class="mh">0x51A8</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">ct</span> <span class="o">=</span> <span class="n">shellcode</span><span class="p">[</span><span class="mh">0x51AC</span><span class="p">:</span><span class="mh">0x51AC</span> <span class="o">+</span> <span class="mh">0x2E</span><span class="p">]</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">seed</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">ct</span><span class="p">):</span>
+        <span class="n">s</span> <span class="o">^=</span> <span class="p">(</span><span class="n">s</span> <span class="o">&lt;&lt;</span> <span class="mi">13</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFFFFFFFF</span>
+        <span class="n">s</span> <span class="o">&amp;=</span> <span class="mh">0xFFFFFFFF</span>
+        <span class="n">s</span> <span class="o">^=</span> <span class="n">s</span> <span class="o">&gt;&gt;</span> <span class="mi">17</span>
+        <span class="n">s</span> <span class="o">^=</span> <span class="p">(</span><span class="n">s</span> <span class="o">&lt;&lt;</span> <span class="mi">5</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFFFFFFFF</span>
+        <span class="n">s</span> <span class="o">&amp;=</span> <span class="mh">0xFFFFFFFF</span>
+        <span class="n">ror3</span> <span class="o">=</span> <span class="p">((</span><span class="n">c</span> <span class="o">&gt;&gt;</span> <span class="mi">3</span><span class="p">)</span> <span class="o">|</span> <span class="p">((</span><span class="n">c</span> <span class="o">&amp;</span> <span class="mi">7</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="mi">5</span><span class="p">))</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">((((</span><span class="n">ror3</span> <span class="o">-</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFF</span><span class="p">)</span> <span class="o">^</span> <span class="p">(</span><span class="n">s</span> <span class="o">&amp;</span> <span class="mh">0xFF</span><span class="p">))</span> <span class="o">&amp;</span> <span class="mh">0xFF</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">pe</span> <span class="o">=</span> <span class="n">EXE</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+    <span class="n">rdata_off</span> <span class="o">=</span> <span class="n">rva_to_offset</span><span class="p">(</span><span class="n">pe</span><span class="p">,</span> <span class="n">RDATA_RVA</span><span class="p">)</span>
+
+    <span class="c1"># 1) Dé-XOR du shellcode par la clé de 16 octets répétée.</span>
+    <span class="n">key16</span> <span class="o">=</span> <span class="n">pe</span><span class="p">[</span><span class="n">rdata_off</span><span class="p">:</span><span class="n">rdata_off</span> <span class="o">+</span> <span class="mh">0x10</span><span class="p">]</span>
+    <span class="n">encrypted</span> <span class="o">=</span> <span class="n">pe</span><span class="p">[</span><span class="n">rdata_off</span> <span class="o">+</span> <span class="mh">0x30</span><span class="p">:</span><span class="n">rdata_off</span> <span class="o">+</span> <span class="mh">0x30</span> <span class="o">+</span> <span class="n">SHELLCODE_SIZE</span><span class="p">]</span>
+    <span class="n">shellcode</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">encrypted</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">^</span> <span class="n">key16</span><span class="p">[</span><span class="n">i</span> <span class="o">%</span> <span class="mi">16</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">encrypted</span><span class="p">)))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] clé XOR externe      : </span><span class="si">{</span><span class="n">key16</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] shellcode dé-XORé    : </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">shellcode</span><span class="p">)</span><span class="si">}</span><span class="s2"> octets&quot;</span><span class="p">)</span>
+
+    <span class="c1"># 2) Décryptage du blob interne (xorshift32).</span>
+    <span class="n">blob</span> <span class="o">=</span> <span class="n">decrypt_blob</span><span class="p">(</span><span class="n">shellcode</span><span class="p">)</span>
+    <span class="n">rc4_key</span> <span class="o">=</span> <span class="n">blob</span><span class="p">[:</span><span class="mi">13</span><span class="p">]</span>
+    <span class="n">flag_ct</span> <span class="o">=</span> <span class="n">blob</span><span class="p">[</span><span class="mi">13</span><span class="p">:]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] clé RC4 (13 octets)  : </span><span class="si">{</span><span class="n">rc4_key</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] flag chiffré (hex)   : </span><span class="si">{</span><span class="n">flag_ct</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># 3) Déchiffrement RC4.</span>
+    <span class="n">flag</span> <span class="o">=</span> <span class="n">rc4</span><span class="p">(</span><span class="n">rc4_key</span><span class="p">,</span> <span class="n">flag_ct</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] FLAG                 : </span><span class="si">{</span><span class="n">flag</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Vérification par recoupement : ré-encryption == chiffré d&#39;origine.</span>
+    <span class="k">assert</span> <span class="n">rc4</span><span class="p">(</span><span class="n">rc4_key</span><span class="p">,</span> <span class="n">flag</span><span class="p">)</span> <span class="o">==</span> <span class="n">flag_ct</span>
+    <span class="k">assert</span> <span class="n">flag</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;shellmates{&quot;</span><span class="p">)</span> <span class="ow">and</span> <span class="n">flag</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;}&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<p>On l&rsquo;exécute depuis le dossier du challenge :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nb">cd</span><span class="w"> </span>challenges/Reverse/edge-echo
 python3<span class="w"> </span>solve.py</code></pre></div>
-<p>Sortie :</p>
+<p>La sortie confirme chaque étape de la chaîne :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[*] clé XOR externe      : 72727272727272727272727272727272
 [*] shellcode dé-XORé    : 20960 octets
 [*] clé RC4 (13 octets)  : b&#39;3dg3_3ch0_k3y&#39;
 [*] flag chiffré (hex)   : 722fd668975de4cd80b04fbff2b4e3ddb3de0b4c3560af936fe0ff0f208bfae075
 [+] FLAG                 : shellmates{3dg3_3ch03s_p0st_1337}</code></pre></div>
+<p>Le script ré-chiffre le flag avec la même clé RC4 et retrouve exactement les 33 octets d&rsquo;origine. Le texte obtenu est un flag bien formé de 33 caractères, clin d&rsquo;œil aux requêtes <code>POST</code> et au port <code>1337</code>.</p>
 <p>Le flag est donc :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{3dg3_3ch03s_p0st_1337}</code></pre></div>
-<p>Vérification par recoupement : le script ré-chiffre le flag avec la même clé RC4 et retrouve exactement les 33 octets d&rsquo;origine ; le texte obtenu est un flag bien formé, de longueur 33, qui fait un clin d&rsquo;œil aux messages <code>POST</code> et au port <code>1337</code>.</p>
-<hr>
-<h2 id="6-pourquoi-ca-marche-lecons">6. Pourquoi ça marche / leçons</h2>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
 <ul>
-<li><strong>Chaîne d&rsquo;obfuscation en deux couches</strong> : le PE cache un shellcode par XOR 16 octets ; le shellcode cache à son tour un petit blob par xorshift32 ; ce blob contient une clé RC4 et le flag chiffré. Chaque couche se voit quand on regarde les bonnes constantes/offsets.</li>
-<li><strong>Ne pas se fier au point d&rsquo;entrée du buffer injecté</strong> : ici <code>CreateRemoteThread</code> démarre à <code>base + 0x254</code>, pas à <code>base</code>. Toujours vérifier les arguments réels de l&rsquo;appel.</li>
-<li><strong>Reconnaître les API Windows</strong> : <code>VirtualAllocEx</code> + <code>WriteProcessMemory</code> + <code>CreateRemoteThread</code> = injection ; <code>ws2_32.dll</code> + <code>send</code>/<code>WSASend</code> = hooks réseau.</li>
-<li><strong>Erreur de débutant classique</strong> : lancer <code>strings</code> sur le PE et s&rsquo;arrêter là. Le flag n&rsquo;est jamais en clair : il faut suivre le flux de déchiffrement (XOR → shellcode → blob xorshift → RC4).</li>
-<li><strong>Astuce d&rsquo;analyse</strong> : le CRC32C avec polynôme <code>0x82f63b78</code> et XOR final est très courant dans le résolution d&rsquo;API par hash ; on peut identifier <code>GetProcAddress</code> en calculant les hashes de noms connus.</li>
+<li><strong>ID:</strong> 63</li>
+<li><strong>Provided file:</strong> <code>edge_echo.exe</code> (PE32+ Windows x86-64)</li>
 </ul>
-<p>Fichiers produits dans <code>challenges/Reverse/edge-echo/</code> :</p>
-<ul>
-<li><code>solve.py</code> : solveur complet et vérification ;</li>
-<li><code>terminal_capture.txt</code> : trace de l&rsquo;exécution du solveur.</li>
-</ul>
+<p>We are handed a 64-bit Windows executable, <code>edge_echo.exe</code>, with no symbols, along with this line: &ldquo;A strange module has started speaking through Microsoft Edge. Find out what it says.&rdquo; A binary that mentions Edge is often either an injector or a module that talks to the network or to other processes. So we start by looking at its surface — sections, imports, strings — before diving into its logic.</p>
+<h2 id="en-a-pe-that-talks-about-edge">A PE that talks about Edge</h2>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>file<span class="w"> </span>edge_echo.exe
+objdump<span class="w"> </span>-h<span class="w"> </span>edge_echo.exe
+objdump<span class="w"> </span>-p<span class="w"> </span>edge_echo.exe<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A40<span class="w"> </span><span class="s1">&#39;DLL Name&#39;</span>
+strings<span class="w"> </span>-a<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w"> </span>edge_echo.exe<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s1">&#39;edge|flag|shell|http|pipe|dll|str&#39;</span></code></pre></div>
+<p>The result is a PE32+ x86-64 binary importing only <code>KERNEL32.dll</code>, but with very telling functions:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>OpenProcess
+VirtualAllocEx
+VirtualProtectEx
+WriteProcessMemory
+CreateRemoteThread
+CreateToolhelp32Snapshot
+Process32First
+Process32Next
+WaitForSingleObject
+CloseHandle</code></pre></div>
+<p>That is the classic recipe for remote code injection, and the string <code>msedge.exe</code> indeed sits in <code>.rdata</code>. That section is surprisingly large (<code>0x5230</code> bytes) and holds a lot of data that looks like noisy code or strings when fed to <code>strings</code>. There is clearly a layer of obfuscation or decryption to get through.</p>
+<h2 id="en-decrypting-the-embedded-module">Decrypting the embedded module</h2>
+<p>The logical entry point is around <code>0x140001020</code> (the image base is <code>0x140000000</code>). Disassembling that area:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>objdump<span class="w"> </span>-d<span class="w"> </span>-M<span class="w"> </span>intel<span class="w"> </span>edge_echo.exe<span class="w"> </span>--start-address<span class="o">=</span>0x140001020<span class="w"> </span>--stop-address<span class="o">=</span>0x1400012a0</code></pre></div>
+<p>We immediately hit an XOR decryption loop:</p>
+<div class="code-block" data-lang="asm"><div class="code-head"><span class="code-lang">asm</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nf">movdqu</span><span class="w"> </span><span class="no">xmm1</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="mi">0x140002000</span><span class="p">]</span><span class="w">     </span><span class="c1">; 16 octets de clé</span>
+<span class="nf">lea</span><span class="w">    </span><span class="no">rdx</span><span class="p">,</span><span class="w">  </span><span class="p">[</span><span class="mi">0x140002030</span><span class="p">]</span><span class="w">     </span><span class="c1">; données chiffrées</span>
+<span class="na">...</span>
+<span class="nf">movdqu</span><span class="w"> </span><span class="no">xmm0</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">rdx</span><span class="w"> </span><span class="err">+</span><span class="w"> </span><span class="no">rax</span><span class="p">]</span>
+<span class="nf">pxor</span><span class="w">   </span><span class="no">xmm0</span><span class="p">,</span><span class="w"> </span><span class="no">xmm1</span>
+<span class="nf">movups</span><span class="w"> </span><span class="p">[</span><span class="no">rbx</span><span class="w"> </span><span class="err">+</span><span class="w"> </span><span class="no">rax</span><span class="p">],</span><span class="w"> </span><span class="no">xmm0</span><span class="w">       </span><span class="c1">; buffer clair alloué</span>
+<span class="nf">add</span><span class="w">    </span><span class="no">rax</span><span class="p">,</span><span class="w"> </span><span class="mi">0x10</span>
+<span class="nf">cmp</span><span class="w">    </span><span class="no">rax</span><span class="p">,</span><span class="w"> </span><span class="mi">0x51e0</span></code></pre></div>
+<p>The binary allocates <code>0x51e0</code> bytes and decrypts the same amount starting at <code>0x140002030</code> by XORing it with the 16 bytes repeated at <code>0x140002000</code>. The PE headers give us the XOR key <code>72 72 72 72 72 72 72 72 72 72 72 72 72 72 72 72</code>, i.e. the string <code>"rrrrrrrrrrrrrrrr"</code>, and the encrypted data starts at <code>.rdata + 0x30</code>.</p>
+<p>Once extracted and decrypted in Python, the blob is valid x86-64 code dotted with very useful strings:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>VirtualAlloc
+VirtualProtect
+FlushInstructionCache
+CreateToolhelp32Snapshot
+Thread32First
+Thread32Next
+OpenThread
+SuspendThread
+ResumeThread
+GetThreadContext
+SetThreadContext
+...
+ws2_32.dll
+WSAStartup
+socket
+connect
+sendto
+send
+WSASend
+0123456789abcdef
+POST rc4_flag:
+POST rc4_key:</code></pre></div>
+<h2 id="en-injecting-into-msedgeexe-at-offset-0x254">Injecting into msedge.exe at offset 0x254</h2>
+<p>The rest of the function walks the process list with <code>CreateToolhelp32Snapshot</code>, <code>Process32First</code> and <code>Process32Next</code>, looks for <code>msedge.exe</code>, opens the process, allocates memory with <code>VirtualAllocEx</code>, copies the shellcode in with <code>WriteProcessMemory</code>, flips the page to executable with <code>VirtualProtectEx</code>, then calls <code>CreateRemoteThread(hProcess, NULL, 0, startAddress, NULL, 0, NULL)</code>.</p>
+<p>The detail that changes everything is the start address passed to that remote thread: it is not the base of the allocated buffer, but <code>base + 0x254</code>.</p>
+<div class="code-block" data-lang="asm"><div class="code-head"><span class="code-lang">asm</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nf">lea</span><span class="w"> </span><span class="no">r9</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">rdx</span><span class="err">+</span><span class="mi">0x254</span><span class="p">]</span><span class="w">      </span><span class="c1">; rdx = base allouée, r9 = adresse de départ</span>
+<span class="na">...</span>
+<span class="nf">call</span><span class="w"> </span><span class="no">CreateRemoteThread</span></code></pre></div>
+<p>The real shellcode therefore starts at offset <code>0x254</code> of the decrypted blob; the beginning holds helpers such as API resolution and copy routines.</p>
+<h2 id="en-inside-the-shellcode-crc32c-resolved-apis">Inside the shellcode: CRC32C-resolved APIs</h2>
+<p>The shellcode is position-independent and uses no import table. It resolves its functions by hand: one routine walks the loaded module list through the PEB (<code>gs:[0x30]</code> → TEB → PEB → <code>Ldr</code> → <code>InMemoryOrderModuleList</code>), computes a CRC32C (reflected polynomial <code>0x82f63b78</code>) over module and export names, and compares the result against hardcoded hashes. One of the export hashes used is <code>0xbc553b82</code>, which matches the string <code>GetProcAddress</code> exactly (CRC32C without the final XOR), confirming the scheme.</p>
+<p>The shellcode then fetches <code>GetProcAddress</code>, loads <code>ws2_32.dll</code> via <code>LoadLibraryA</code>, and resolves the network APIs (<code>WSAStartup</code>, <code>socket</code>, <code>connect</code>, <code>sendto</code>, <code>send</code>, <code>WSASend</code>) as well as the thread and memory helpers (<code>VirtualAlloc</code>, <code>VirtualProtect</code>, <code>FlushInstructionCache</code>, <code>CreateToolhelp32Snapshot</code>, <code>OpenThread</code>, <code>SuspendThread</code>, <code>GetThreadContext</code>, <code>SetThreadContext</code>, etc.).</p>
+<h2 id="en-network-hooks-and-the-two-post-messages">Network hooks and the two POST messages</h2>
+<p>Inside Edge, the module hooks the network send functions (<code>send</code> and <code>WSASend</code>). The hook callbacks check whether the buffer starts with <code>POST</code>; if so, they transform the buffer, send a copy over UDP to <code>127.0.0.1:1337</code>, and hand control back to the original function.</p>
+<p>More importantly, the module prepares and sends two special messages to <code>127.0.0.1:31337</code> over UDP, using <code>socket(AF_INET, SOCK_DGRAM, 0)</code> (on Windows, <code>SOCK_DGRAM = 2</code>):</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>POST rc4_key:3dg3_3ch0_k3y\n
+POST rc4_flag:&lt;66 caractères hexadécimaux&gt;\n</code></pre></div>
+<p>Both prefixes appear in clear at addresses <code>0x5118</code> (<code>POST rc4_key:</code>) and <code>0x5108</code> (<code>POST rc4_flag:</code>) in the decrypted shellcode. The 66 hex characters encode 33 bytes, which is the encrypted flag.</p>
+<h2 id="en-the-46-byte-xorshift32-blob">The 46-byte xorshift32 blob</h2>
+<p>Before building those messages, the shellcode decrypts a small internal blob of <code>0x2e</code> (46) bytes. The xorshift32 seed is the dword at offset <code>0x51a8</code> of the shellcode, and the encrypted data occupies <code>0x2e</code> bytes starting at <code>0x51ac</code>. The decryption combines a standard xorshift32 step with a per-byte transformation: rotate right by 3 bits, subtract the index, then XOR with the low byte of the state. The exact pseudocode reconstructed from the disassembly is:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">s</span> <span class="o">=</span> <span class="n">seed</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">ct</span><span class="p">):</span>
+    <span class="n">s</span> <span class="o">^=</span> <span class="p">(</span><span class="n">s</span> <span class="o">&lt;&lt;</span> <span class="mi">13</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xffffffff</span>
+    <span class="n">s</span> <span class="o">^=</span> <span class="n">s</span> <span class="o">&gt;&gt;</span> <span class="mi">17</span>
+    <span class="n">s</span> <span class="o">^=</span> <span class="p">(</span><span class="n">s</span> <span class="o">&lt;&lt;</span> <span class="mi">5</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xffffffff</span>
+    <span class="n">ror3</span> <span class="o">=</span> <span class="p">((</span><span class="n">c</span> <span class="o">&gt;&gt;</span> <span class="mi">3</span><span class="p">)</span> <span class="o">|</span> <span class="p">((</span><span class="n">c</span> <span class="o">&amp;</span> <span class="mi">7</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="mi">5</span><span class="p">))</span> <span class="o">&amp;</span> <span class="mh">0xff</span>
+    <span class="n">out</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="p">((</span><span class="n">ror3</span> <span class="o">-</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xff</span><span class="p">)</span> <span class="o">^</span> <span class="p">(</span><span class="n">s</span> <span class="o">&amp;</span> <span class="mh">0xff</span><span class="p">)</span></code></pre></div>
+<p>This yields 46 plaintext bytes: the first 13 form the RC4 key <code>3dg3_3ch0_k3y</code>, and the following 33 are the RC4-encrypted flag that the shellcode hex-encodes into the <code>POST rc4_flag:</code> message:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>3dg3_3ch0_k3y  +  72 2f d6 68 97 5d e4 cd 80 b0 4f bf f2 b4 e3 dd
+                  b3 de 0b 4c 35 60 af 93 6f e0 ff 0f 20 8b fa e0 75</code></pre></div>
+<h2 id="en-rc4-decryption-and-the-complete-script">RC4 decryption and the complete script</h2>
+<p>All that is left is to invert RC4: it is symmetric, so decrypting the 33 bytes with the key <code>3dg3_3ch0_k3y</code> gives back the flag. The script <code>solve.py</code> runs the entire chain statically from the PE — RVA-to-file-offset translation through the sections, un-XOR, internal blob decryption, then RC4 — and checks the result by re-encrypting the flag.</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Solveur du challenge Reverse/edge-echo (id 63).</span>
+
+<span class="sd">Le PE est un injecteur : il XOR-décrypte un shellcode (0x51e0 octets) avec</span>
+<span class="sd">une clé de 16 octets répétée, puis l&#39;injecte dans msedge.exe à l&#39;offset +0x254.</span>
+<span class="sd">Le shellcode contient lui-même un blob de 0x2e octets décrypté par un</span>
+<span class="sd">xorshift32 ; ce blob est composé de :</span>
+<span class="sd">  - 13 octets : la clé RC4 (&quot;3dg3_3ch0_k3y&quot;)</span>
+<span class="sd">  - 33 octets : le flag chiffré en RC4</span>
+
+<span class="sd">Ce script fait toute la chaîne en statique, sans lancer Windows/Edge.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+
+<span class="n">HERE</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+<span class="n">EXE</span> <span class="o">=</span> <span class="n">HERE</span> <span class="o">/</span> <span class="s2">&quot;edge_echo.exe&quot;</span>
+
+<span class="n">SHELLCODE_SIZE</span> <span class="o">=</span> <span class="mh">0x51E0</span>
+<span class="c1"># RVA dans .rdata (voir .rdata : VirtualAddress=0x2000, RawOffset=0x800)</span>
+<span class="n">RDATA_RVA</span> <span class="o">=</span> <span class="mh">0x2000</span>
+<span class="n">KEY_RVA</span> <span class="o">=</span> <span class="n">RDATA_RVA</span> <span class="o">+</span> <span class="mh">0x00</span>          <span class="c1"># 16 octets : 0x72 * 16</span>
+<span class="n">SHELLCODE_RVA</span> <span class="o">=</span> <span class="n">RDATA_RVA</span> <span class="o">+</span> <span class="mh">0x30</span>    <span class="c1"># données XORées</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">rva_to_offset</span><span class="p">(</span><span class="n">pe</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">rva</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convertit une RVA en offset fichier en parcourant les sections PE.&quot;&quot;&quot;</span>
+    <span class="n">e_lfanew</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;I&quot;</span><span class="p">,</span> <span class="n">pe</span><span class="p">,</span> <span class="mh">0x3C</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">nsec</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;H&quot;</span><span class="p">,</span> <span class="n">pe</span><span class="p">,</span> <span class="n">e_lfanew</span> <span class="o">+</span> <span class="mi">6</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">opt_size</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;H&quot;</span><span class="p">,</span> <span class="n">pe</span><span class="p">,</span> <span class="n">e_lfanew</span> <span class="o">+</span> <span class="mi">20</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">sec_off</span> <span class="o">=</span> <span class="n">e_lfanew</span> <span class="o">+</span> <span class="mi">24</span> <span class="o">+</span> <span class="n">opt_size</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nsec</span><span class="p">):</span>
+        <span class="n">off</span> <span class="o">=</span> <span class="n">sec_off</span> <span class="o">+</span> <span class="n">i</span> <span class="o">*</span> <span class="mi">40</span>
+        <span class="n">vsize</span><span class="p">,</span> <span class="n">vaddr</span><span class="p">,</span> <span class="n">rsize</span><span class="p">,</span> <span class="n">rptr</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;IIII&quot;</span><span class="p">,</span> <span class="n">pe</span><span class="p">,</span> <span class="n">off</span> <span class="o">+</span> <span class="mi">8</span><span class="p">)</span>
+        <span class="n">span</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">vsize</span><span class="p">,</span> <span class="n">rsize</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">vaddr</span> <span class="o">&lt;=</span> <span class="n">rva</span> <span class="o">&lt;</span> <span class="n">vaddr</span> <span class="o">+</span> <span class="n">span</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">rptr</span> <span class="o">+</span> <span class="p">(</span><span class="n">rva</span> <span class="o">-</span> <span class="n">vaddr</span><span class="p">)</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;RVA </span><span class="si">{</span><span class="n">rva</span><span class="si">:</span><span class="s2">#x</span><span class="si">}</span><span class="s2"> introuvable&quot;</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">rc4</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+    <span class="n">S</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">256</span><span class="p">))</span>
+    <span class="n">j</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">256</span><span class="p">):</span>
+        <span class="n">j</span> <span class="o">=</span> <span class="p">(</span><span class="n">j</span> <span class="o">+</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">key</span><span class="p">[</span><span class="n">i</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">key</span><span class="p">)])</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>
+        <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">S</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">S</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="n">j</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+        <span class="n">i</span> <span class="o">=</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>
+        <span class="n">j</span> <span class="o">=</span> <span class="p">(</span><span class="n">j</span> <span class="o">+</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>
+        <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">S</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">S</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">b</span> <span class="o">^</span> <span class="n">S</span><span class="p">[(</span><span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">S</span><span class="p">[</span><span class="n">j</span><span class="p">])</span> <span class="o">&amp;</span> <span class="mh">0xFF</span><span class="p">])</span>
+    <span class="k">return</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">decrypt_blob</span><span class="p">(</span><span class="n">shellcode</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Décrypte les 0x2e octets à l&#39;offset 0x51ac (xorshift32 + opérations).&quot;&quot;&quot;</span>
+    <span class="n">seed</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;I&quot;</span><span class="p">,</span> <span class="n">shellcode</span><span class="p">,</span> <span class="mh">0x51A8</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">ct</span> <span class="o">=</span> <span class="n">shellcode</span><span class="p">[</span><span class="mh">0x51AC</span><span class="p">:</span><span class="mh">0x51AC</span> <span class="o">+</span> <span class="mh">0x2E</span><span class="p">]</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">seed</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">ct</span><span class="p">):</span>
+        <span class="n">s</span> <span class="o">^=</span> <span class="p">(</span><span class="n">s</span> <span class="o">&lt;&lt;</span> <span class="mi">13</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFFFFFFFF</span>
+        <span class="n">s</span> <span class="o">&amp;=</span> <span class="mh">0xFFFFFFFF</span>
+        <span class="n">s</span> <span class="o">^=</span> <span class="n">s</span> <span class="o">&gt;&gt;</span> <span class="mi">17</span>
+        <span class="n">s</span> <span class="o">^=</span> <span class="p">(</span><span class="n">s</span> <span class="o">&lt;&lt;</span> <span class="mi">5</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFFFFFFFF</span>
+        <span class="n">s</span> <span class="o">&amp;=</span> <span class="mh">0xFFFFFFFF</span>
+        <span class="n">ror3</span> <span class="o">=</span> <span class="p">((</span><span class="n">c</span> <span class="o">&gt;&gt;</span> <span class="mi">3</span><span class="p">)</span> <span class="o">|</span> <span class="p">((</span><span class="n">c</span> <span class="o">&amp;</span> <span class="mi">7</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="mi">5</span><span class="p">))</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">((((</span><span class="n">ror3</span> <span class="o">-</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFF</span><span class="p">)</span> <span class="o">^</span> <span class="p">(</span><span class="n">s</span> <span class="o">&amp;</span> <span class="mh">0xFF</span><span class="p">))</span> <span class="o">&amp;</span> <span class="mh">0xFF</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">pe</span> <span class="o">=</span> <span class="n">EXE</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+    <span class="n">rdata_off</span> <span class="o">=</span> <span class="n">rva_to_offset</span><span class="p">(</span><span class="n">pe</span><span class="p">,</span> <span class="n">RDATA_RVA</span><span class="p">)</span>
+
+    <span class="c1"># 1) Dé-XOR du shellcode par la clé de 16 octets répétée.</span>
+    <span class="n">key16</span> <span class="o">=</span> <span class="n">pe</span><span class="p">[</span><span class="n">rdata_off</span><span class="p">:</span><span class="n">rdata_off</span> <span class="o">+</span> <span class="mh">0x10</span><span class="p">]</span>
+    <span class="n">encrypted</span> <span class="o">=</span> <span class="n">pe</span><span class="p">[</span><span class="n">rdata_off</span> <span class="o">+</span> <span class="mh">0x30</span><span class="p">:</span><span class="n">rdata_off</span> <span class="o">+</span> <span class="mh">0x30</span> <span class="o">+</span> <span class="n">SHELLCODE_SIZE</span><span class="p">]</span>
+    <span class="n">shellcode</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">encrypted</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">^</span> <span class="n">key16</span><span class="p">[</span><span class="n">i</span> <span class="o">%</span> <span class="mi">16</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">encrypted</span><span class="p">)))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] clé XOR externe      : </span><span class="si">{</span><span class="n">key16</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] shellcode dé-XORé    : </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">shellcode</span><span class="p">)</span><span class="si">}</span><span class="s2"> octets&quot;</span><span class="p">)</span>
+
+    <span class="c1"># 2) Décryptage du blob interne (xorshift32).</span>
+    <span class="n">blob</span> <span class="o">=</span> <span class="n">decrypt_blob</span><span class="p">(</span><span class="n">shellcode</span><span class="p">)</span>
+    <span class="n">rc4_key</span> <span class="o">=</span> <span class="n">blob</span><span class="p">[:</span><span class="mi">13</span><span class="p">]</span>
+    <span class="n">flag_ct</span> <span class="o">=</span> <span class="n">blob</span><span class="p">[</span><span class="mi">13</span><span class="p">:]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] clé RC4 (13 octets)  : </span><span class="si">{</span><span class="n">rc4_key</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] flag chiffré (hex)   : </span><span class="si">{</span><span class="n">flag_ct</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># 3) Déchiffrement RC4.</span>
+    <span class="n">flag</span> <span class="o">=</span> <span class="n">rc4</span><span class="p">(</span><span class="n">rc4_key</span><span class="p">,</span> <span class="n">flag_ct</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] FLAG                 : </span><span class="si">{</span><span class="n">flag</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Vérification par recoupement : ré-encryption == chiffré d&#39;origine.</span>
+    <span class="k">assert</span> <span class="n">rc4</span><span class="p">(</span><span class="n">rc4_key</span><span class="p">,</span> <span class="n">flag</span><span class="p">)</span> <span class="o">==</span> <span class="n">flag_ct</span>
+    <span class="k">assert</span> <span class="n">flag</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;shellmates{&quot;</span><span class="p">)</span> <span class="ow">and</span> <span class="n">flag</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;}&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<p>We run it from the challenge directory:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nb">cd</span><span class="w"> </span>challenges/Reverse/edge-echo
+python3<span class="w"> </span>solve.py</code></pre></div>
+<p>The output confirms each step of the chain:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[*] clé XOR externe      : 72727272727272727272727272727272
+[*] shellcode dé-XORé    : 20960 octets
+[*] clé RC4 (13 octets)  : b&#39;3dg3_3ch0_k3y&#39;
+[*] flag chiffré (hex)   : 722fd668975de4cd80b04fbff2b4e3ddb3de0b4c3560af936fe0ff0f208bfae075
+[+] FLAG                 : shellmates{3dg3_3ch03s_p0st_1337}</code></pre></div>
+<p>The script re-encrypts the flag with the same RC4 key and recovers the exact original 33 bytes. The resulting text is a well-formed 33-character flag, a nod to the <code>POST</code> requests and port <code>1337</code>.</p>
+<p>The flag is therefore:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{3dg3_3ch03s_p0st_1337}</code></pre></div>
       </div>
 
       <div class="article-end">

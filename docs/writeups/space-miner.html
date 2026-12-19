@@ -79,9 +79,10 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>Space Miner</h1>
-      <p class="article-deck">Un client de minage spatial : GET /token puis POST /score avec score=1000 renvoie directement le flag en JSON.</p>
+      <p class="article-deck" data-lang-deck="fr">Un client de minage spatial : GET /token puis POST /score avec score=1000 renvoie directement le flag en JSON.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>The zip contains a stripped 64-bit Linux binary spaceminer and an MIT license indicating that it&#x27;s the open-source game Space Miner by James William Fletcher. The binary uses GLFW/OpenGL: it&#x27;s a small game where you pilot a…</p>
       <div class="article-meta">
-        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
         <span class="meta-item">challenge by <strong>H4ds</strong></span>
         <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       </div>
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#1-contexte-et-enonce">1. Contexte et énoncé</a></li><li><a href="#2-premieres-chaines-utiles">2. Premières chaînes utiles</a></li><li><a href="#3-reverse-du-code-de-validation">3. Reverse du code de validation</a><ul class="toc-list"><li><a href="#31-get-token-et-recuperation-du-token">3.1 GET /token et récupération du token</a></li><li><a href="#32-envoi-du-score">3.2 Envoi du score</a></li><li><a href="#33-la-condition-de-victoire-dans-le-jeu">3.3 La condition de victoire dans le jeu</a></li></ul></li><li><a href="#4-interaction-avec-le-serveur">4. Interaction avec le serveur</a></li><li><a href="#5-script-solveur">5. Script solveur</a></li><li><a href="#6-lecons-erreurs-de-debutant">6. Leçons / erreurs de débutant</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#les-chaines-qui-parlent-avant-le-jeu">Les chaînes qui parlent avant le jeu</a></li><li><a href="#ce-que-le-client-envoie-vraiment">Ce que le client envoie vraiment</a><ul class="toc-list"><li><a href="#recuperer-un-token">Récupérer un token</a></li><li><a href="#envoyer-le-score">Envoyer le score</a></li><li><a href="#la-condition-de-victoire">La condition de victoire</a></li></ul></li><li><a href="#parler-au-serveur-sans-jouer">Parler au serveur sans jouer</a></li><li><a href="#le-script-de-resolution">Le script de résolution</a></li><li><a href="#le-flag">Le flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-the-strings-that-talk-before-the-game-does">The strings that talk before the game does</a></li><li><a href="#en-what-the-client-actually-sends">What the client actually sends</a><ul class="toc-list"><li><a href="#en-fetching-a-token">Fetching a token</a></li><li><a href="#en-submitting-the-score">Submitting the score</a></li><li><a href="#en-the-victory-condition">The victory condition</a></li></ul></li><li><a href="#en-talking-to-the-server-without-playing">Talking to the server without playing</a></li><li><a href="#en-the-solve-script">The solve script</a></li><li><a href="#en-the-flag">The flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#1-contexte-et-enonce">1. Contexte et énoncé</a></li><li><a href="#2-premieres-chaines-utiles">2. Premières chaînes utiles</a></li><li><a href="#3-reverse-du-code-de-validation">3. Reverse du code de validation</a><ul class="toc-list"><li><a href="#31-get-token-et-recuperation-du-token">3.1 GET /token et récupération du token</a></li><li><a href="#32-envoi-du-score">3.2 Envoi du score</a></li><li><a href="#33-la-condition-de-victoire-dans-le-jeu">3.3 La condition de victoire dans le jeu</a></li></ul></li><li><a href="#4-interaction-avec-le-serveur">4. Interaction avec le serveur</a></li><li><a href="#5-script-solveur">5. Script solveur</a></li><li><a href="#6-lecons-erreurs-de-debutant">6. Leçons / erreurs de débutant</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#les-chaines-qui-parlent-avant-le-jeu">Les chaînes qui parlent avant le jeu</a></li><li><a href="#ce-que-le-client-envoie-vraiment">Ce que le client envoie vraiment</a><ul class="toc-list"><li><a href="#recuperer-un-token">Récupérer un token</a></li><li><a href="#envoyer-le-score">Envoyer le score</a></li><li><a href="#la-condition-de-victoire">La condition de victoire</a></li></ul></li><li><a href="#parler-au-serveur-sans-jouer">Parler au serveur sans jouer</a></li><li><a href="#le-script-de-resolution">Le script de résolution</a></li><li><a href="#le-flag">Le flag</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-the-strings-that-talk-before-the-game-does">The strings that talk before the game does</a></li><li><a href="#en-what-the-client-actually-sends">What the client actually sends</a><ul class="toc-list"><li><a href="#en-fetching-a-token">Fetching a token</a></li><li><a href="#en-submitting-the-score">Submitting the score</a></li><li><a href="#en-the-victory-condition">The victory condition</a></li></ul></li><li><a href="#en-talking-to-the-server-without-playing">Talking to the server without playing</a></li><li><a href="#en-the-solve-script">The solve script</a></li><li><a href="#en-the-flag">The flag</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,29 +111,21 @@
     <button class="flag-copy" type="button" data-copy="shellmates{m1n3_1000_1s_just_4_sugg3st10n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <ul>
+      <div class="article-body" data-lang-body="fr">
+<ul>
 <li><strong>ID</strong> : 64</li>
 <li><strong>Catégorie</strong> : Reverse</li>
 <li><strong>Auteur</strong> : H4ds</li>
 <li><strong>Fichier fourni</strong> : <code>dist.zip</code> (contient <code>spaceminer</code>, ELF x86-64, et <code>LICENSE</code>)</li>
 <li><strong>Service</strong> : <code>reverse-spaceminer.challenges.bsides.shellmates.club:11500</code></li>
-<li><strong>Flag</strong> : <code>shellmates{m1n3_1000_1s_just_4_sugg3st10n}</code></li>
 </ul>
-<hr>
-<h2 id="1-contexte-et-enonce">1. Contexte et énoncé</h2>
 <blockquote>
 <p><em>Deep-space mining shift</em></p>
 </blockquote>
 <p>Le zip contient un binaire Linux 64 bits <code>spaceminer</code> (sans symboles) et une licence MIT indiquant qu&rsquo;il s&rsquo;agit du jeu open-source <em>Space Miner</em> de James William Fletcher. Le binaire utilise GLFW/OpenGL : c&rsquo;est un petit jeu où l&rsquo;on pilote un vaisseau, on mine des astéroïdes, et où il faut atteindre 1000 points pour gagner.</p>
-<p>Deux approches sont possibles :</p>
-<ol>
-<li>jouer réellement au jeu (compliqué en environnement sans écran, et long) ;</li>
-<li>comprendre comment le jeu valide la victoire et récupère le flag.</li>
-</ol>
-<p>C&rsquo;est évidemment la deuxième qui est la plus intéressante — et la plus rapide.</p>
-<hr>
-<h2 id="2-premieres-chaines-utiles">2. Premières chaînes utiles</h2>
+<p>Deux approches sont possibles : jouer réellement au jeu, ce qui est compliqué en environnement sans écran et long, ou comprendre comment le jeu valide la victoire et récupère le flag. C&rsquo;est évidemment la deuxième qui est la plus intéressante — et la plus rapide.</p>
+<h2 id="les-chaines-qui-parlent-avant-le-jeu">Les chaînes qui parlent avant le jeu</h2>
+<p>On commence par déballer l&rsquo;archive et passer le binaire au crible :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>unzip<span class="w"> </span>dist.zip
 file<span class="w"> </span>spaceminer
 strings<span class="w"> </span>-a<span class="w"> </span>-n<span class="w"> </span><span class="m">5</span><span class="w"> </span>spaceminer<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s1">&#39;shellmates|flag|score|mine|mission|server|http|token&#39;</span></code></pre></div>
@@ -155,30 +147,32 @@ UPLINK: STANDBY
 UPLINK: READY
 UPLINK: OK
 UPLINK: DENIED</code></pre></div>
-<p>Un serveur HTTP est donc utilisé pour le score et le flag :
-- endpoint <code>/token</code> (GET) ;
-- endpoint <code>/score</code> (POST, corps <code>score=%u</code>, en-tête <code>Authorization: Bearer &lt;token&gt;</code>) ;
-- variable d&rsquo;environnement <code>SPACEMINER_SERVER</code> pour surcharger l&rsquo;URL par défaut.</p>
-<hr>
-<h2 id="3-reverse-du-code-de-validation">3. Reverse du code de validation</h2>
-<p>Le binaire étant strippé, on repère les adresses des chaînes dans <code>.rodata</code> (<code>objdump -s -j .rodata</code> / <code>strings -t x</code>), puis on cherche leurs références dans le désassemblage.</p>
-<h3 id="31-get-token-et-recuperation-du-token">3.1 <code>GET /token</code> et récupération du token</h3>
+<p>Un serveur HTTP est donc utilisé pour le score et le flag :</p>
+<ul>
+<li>endpoint <code>/token</code> en GET ;</li>
+<li>endpoint <code>/score</code> en POST, corps <code>score=%u</code>, en-tête <code>Authorization: Bearer &lt;token&gt;</code> ;</li>
+<li>variable d&rsquo;environnement <code>SPACEMINER_SERVER</code> pour surcharger l&rsquo;URL par défaut.</li>
+</ul>
+<p>Ces quelques chaînes donnent déjà presque tout le protocole. Reste à confirmer comment le client les utilise et surtout quelle valeur de score il envoie.</p>
+<h2 id="ce-que-le-client-envoie-vraiment">Ce que le client envoie vraiment</h2>
+<p>Le binaire étant strippé, on repère les adresses des chaînes dans <code>.rodata</code> avec <code>objdump -s -j .rodata</code> ou <code>strings -t x</code>, puis on cherche leurs références dans le désassemblage.</p>
+<h3 id="recuperer-un-token">Récupérer un token</h3>
 <p>Vers <code>0xfc70</code>, on voit une fonction qui :</p>
 <ol>
 <li>appelle une fonction HTTP avec la méthode <code>GET</code>, le chemin <code>/token</code>, aucun corps et aucun token ;</li>
 <li>vérifie que le code de statut HTTP vaut <code>200</code> (<code>cmp eax, 0xc8</code>) ;</li>
 <li>extrait le champ JSON <code>"token"</code> de la réponse (fonction <code>0xf4e0</code>).</li>
 </ol>
-<p>En gros :</p>
+<p>En résumé :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>GET /token   -&gt;   {&quot;token&quot;: &quot;&lt;chaîne hexadécimale&gt;&quot;}</code></pre></div>
-<h3 id="32-envoi-du-score">3.2 Envoi du score</h3>
-<p>Une autre fonction (vers <code>0xfcf0</code>) fait :</p>
+<h3 id="envoyer-le-score">Envoyer le score</h3>
+<p>Une autre fonction, vers <code>0xfcf0</code>, fait :</p>
 <div class="code-block" data-lang="c"><div class="code-head"><span class="code-lang">c</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">snprintf</span><span class="p">(</span><span class="n">body</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">body</span><span class="p">),</span><span class="w"> </span><span class="s">&quot;score=%u&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">score</span><span class="p">);</span>
 <span class="n">http_request</span><span class="p">(</span><span class="s">&quot;POST&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;/score&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">token</span><span class="p">,</span><span class="w"> </span><span class="n">body</span><span class="p">,</span><span class="w"> </span><span class="n">response</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">response</span><span class="p">));</span>
 <span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">200</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">extract_json_string</span><span class="p">(</span><span class="n">response</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;flag&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">flag_buffer</span><span class="p">,</span><span class="w"> </span><span class="n">flag_size</span><span class="p">);</span>
 <span class="p">}</span></code></pre></div>
-<p>Avec le format remarqué dans <code>.rodata</code> :</p>
+<p>Le format de la requête se lit directement dans <code>.rodata</code> :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>POST /score HTTP/1.1
 Host: ...
 Authorization: Bearer &lt;token&gt;
@@ -186,20 +180,19 @@ Content-Type: application/x-www-form-urlencoded
 Content-Length: ...
 ...
 score=1000</code></pre></div>
-<p>La réponse attendue au format JSON contient un champ <code>flag</code>.</p>
-<h3 id="33-la-condition-de-victoire-dans-le-jeu">3.3 La condition de victoire dans le jeu</h3>
+<p>La réponse attendue est un JSON contenant un champ <code>flag</code>.</p>
+<h3 id="la-condition-de-victoire">La condition de victoire</h3>
 <p>La fonction vers <code>0xf410</code> contient le test suivant :</p>
 <div class="code-block" data-lang="asm"><div class="code-head"><span class="code-lang">asm</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nf">cmp</span><span class="w">    </span><span class="no">r12d</span><span class="p">,</span><span class="w"> </span><span class="mi">0x3e7</span><span class="w">      </span><span class="c1">; 0x3e7 = 999</span>
 <span class="nf">jbe</span><span class="w">    </span><span class="no">...</span><span class="w">              </span><span class="c1">; si score &lt;= 999, on ne fait rien</span></code></pre></div>
 <p>Autrement dit, le client n&rsquo;envoie le rapport de score que si <strong>score &gt; 999</strong>, donc à partir de 1000. Le reste du code (timer, état de partie, etc.) n&rsquo;a aucun rapport avec la valeur envoyée : le serveur reçoit simplement le score et le token.</p>
-<p>Le binaire affiche <code>MISSION COMPLETE</code> quand le score atteint 1000. Mais rien n&rsquo;empêche de parler directement au serveur avec le même protocole…</p>
-<hr>
-<h2 id="4-interaction-avec-le-serveur">4. Interaction avec le serveur</h2>
+<p>Le binaire affiche <code>MISSION COMPLETE</code> quand le score atteint 1000. Mais rien n&rsquo;empêche de parler directement au serveur avec le même protocole, puisque la valeur du score est envoyée telle quelle dans un formulaire et que le serveur ne fait aucune vérification côté jeu.</p>
+<h2 id="parler-au-serveur-sans-jouer">Parler au serveur sans jouer</h2>
 <p>On commence par demander un token :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>curl<span class="w"> </span>-s<span class="w"> </span>http://reverse-spaceminer.challenges.bsides.shellmates.club:11500/token</code></pre></div>
 <p>Réponse :</p>
 <div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span><span class="nt">&quot;token&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;eecfaa85eda28b3b063b5a81d2712ff9000000006b268f9898c3f14a5c6c80acc27ed4562d716e9b4c218728cfeaa492328ac0c076d8523&quot;</span><span class="p">}</span></code></pre></div>
-<p>Puis on imite exactement la requête du binaire avec <code>score=1000</code> (la valeur minimale acceptée par le client) :</p>
+<p>Puis on imite exactement la requête du binaire avec <code>score=1000</code>, la valeur minimale acceptée par le client :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span>http://...:11500/token<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;import sys,json;print(json.load(sys.stdin)[&quot;token&quot;])&#39;</span><span class="k">)</span>
 curl<span class="w"> </span>-s<span class="w"> </span>-i<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
@@ -213,38 +206,223 @@ curl<span class="w"> </span>-s<span class="w"> </span>-i<span class="w"> </span>
 <span class="na">Content-Length</span><span class="o">:</span> <span class="l">54</span>
 
 <span class="p">{</span><span class="nt">&quot;flag&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;shellmates{m1n3_1000_1s_just_4_sugg3st10n}&quot;</span><span class="p">}</span></code></pre></div>
-<p>Le flag est donc :</p>
-<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{m1n3_1000_1s_just_4_sugg3st10n}</code></pre></div>
-<p>Le jeu de mots du flag (« miner 1000 n&rsquo;est qu&rsquo;une suggestion ») confirme l&rsquo;analyse : le seuil de 1000 est une convention côté client, le serveur accepte directement le score rapporté.</p>
-<hr>
-<h2 id="5-script-solveur">5. Script solveur</h2>
-<p>Le script <code>solve.py</code> dans <code>challenges/Reverse/space-miner/</code> automatise tout :</p>
-<ol>
-<li><code>GET /token</code> ;</li>
-<li><code>POST /score</code> avec <code>Authorization: Bearer &lt;token&gt;</code> et <code>score=1000</code> ;</li>
-<li>lecture du JSON et affichage du flag.</li>
-</ol>
+<p>Le flag sort directement dans le JSON, et le jeu de mots (« miner 1000 n&rsquo;est qu&rsquo;une suggestion ») confirme l&rsquo;analyse : le seuil de 1000 est une convention côté client, tandis que le serveur accepte le score rapporté sans broncher.</p>
+<h2 id="le-script-de-resolution">Le script de résolution</h2>
+<p>Le script <code>solve.py</code> dans <code>challenges/Reverse/space-miner/</code> automatise les deux requêtes : <code>GET /token</code>, puis <code>POST /score</code> avec <code>Authorization: Bearer &lt;token&gt;</code> et <code>score=1000</code>, et enfin lecture du JSON et affichage du flag. Le serveur peut être changé via la variable d&rsquo;environnement <code>SPACEMINER_SERVER</code>, comme dans le binaire d&rsquo;origine.</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nb">cd</span><span class="w"> </span>challenges/Reverse/space-miner
 python3<span class="w"> </span>solve.py</code></pre></div>
-<p>Sortie :</p>
+<p>Sortie observée (également conservée dans <code>terminal_capture.txt</code> à côté du script) :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[*] token obtenu : 05d654176233c4aed418c07e12d18fd5000000006b269026532ac3576707473b03e6b76d9dbc363beecd2d3b7b98c39c093863d25fcaa559
 [*] réponse /score : {&quot;flag&quot;: &quot;shellmates{m1n3_1000_1s_just_4_sugg3st10n}&quot;}
 [+] FLAG : shellmates{m1n3_1000_1s_just_4_sugg3st10n}</code></pre></div>
-<p>Le serveur peut être changé via la variable d&rsquo;environnement <code>SPACEMINER_SERVER</code> (comme dans le binaire d&rsquo;origine).</p>
-<hr>
-<h2 id="6-lecons-erreurs-de-debutant">6. Leçons / erreurs de débutant</h2>
+<p>Le code complet :</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Solveur du challenge Reverse/space-miner (id 64).</span>
+
+<span class="sd">Le binaire est un jeu GLFW « Space Miner ». Dans son code réseau :</span>
+<span class="sd">  - GET /token          -&gt; renvoie {&quot;token&quot;: &quot;...&quot;}</span>
+<span class="sd">  - POST /score         -&gt; en-tête Authorization: Bearer &lt;token&gt;,</span>
+<span class="sd">                            corps application/x-www-form-urlencoded: score=1000</span>
+<span class="sd">Le binaire considère la mission réussie si score &gt; 999 (cmp r12d, 0x3e7 / jbe)</span>
+<span class="sd">et affiche le champ JSON &quot;flag&quot; de la réponse.</span>
+
+<span class="sd">Le serveur ne vérifie pas que le score vient réellement d&#39;une partie : on</span>
+<span class="sd">reproduit donc la requête HTTP du client avec score=1000.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.parse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
+
+<span class="n">DEFAULT_SERVER</span> <span class="o">=</span> <span class="s2">&quot;http://reverse-spaceminer.challenges.bsides.shellmates.club:11500&quot;</span>
+<span class="n">SERVER</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;SPACEMINER_SERVER&quot;</span><span class="p">,</span> <span class="n">DEFAULT_SERVER</span><span class="p">)</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">&quot;/&quot;</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="c1"># 1) Demande d&#39;un token (GET /token)</span>
+    <span class="k">with</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">SERVER</span><span class="si">}</span><span class="s2">/token&quot;</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span> <span class="k">as</span> <span class="n">r</span><span class="p">:</span>
+        <span class="n">token_body</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+    <span class="n">token</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">token_body</span><span class="p">)[</span><span class="s2">&quot;token&quot;</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] token obtenu : </span><span class="si">{</span><span class="n">token</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># 2) Rapport de score (POST /score, formule du binaire : score=%u)</span>
+    <span class="n">body</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">parse</span><span class="o">.</span><span class="n">urlencode</span><span class="p">({</span><span class="s2">&quot;score&quot;</span><span class="p">:</span> <span class="mi">1000</span><span class="p">})</span><span class="o">.</span><span class="n">encode</span><span class="p">()</span>
+    <span class="n">req</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">Request</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">SERVER</span><span class="si">}</span><span class="s2">/score&quot;</span><span class="p">,</span>
+        <span class="n">data</span><span class="o">=</span><span class="n">body</span><span class="p">,</span>
+        <span class="n">method</span><span class="o">=</span><span class="s2">&quot;POST&quot;</span><span class="p">,</span>
+        <span class="n">headers</span><span class="o">=</span><span class="p">{</span>
+            <span class="s2">&quot;Authorization&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;Bearer </span><span class="si">{</span><span class="n">token</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;User-Agent&quot;</span><span class="p">:</span> <span class="s2">&quot;SpaceMiner&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;Content-Type&quot;</span><span class="p">:</span> <span class="s2">&quot;application/x-www-form-urlencoded&quot;</span><span class="p">,</span>
+        <span class="p">},</span>
+    <span class="p">)</span>
+    <span class="k">with</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="n">req</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span> <span class="k">as</span> <span class="n">r</span><span class="p">:</span>
+        <span class="n">resp_body</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">errors</span><span class="o">=</span><span class="s2">&quot;replace&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] réponse /score : </span><span class="si">{</span><span class="n">resp_body</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">resp_body</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] FLAG : </span><span class="si">{</span><span class="n">data</span><span class="p">[</span><span class="s1">&#39;flag&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<h2 id="le-flag">Le flag</h2>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{m1n3_1000_1s_just_4_sugg3st10n}</code></pre></div>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
 <ul>
-<li><strong>Ne pas se laisser impressionner par un gros binaire de jeu</strong> : ici, la logique utile tient dans deux petites fonctions réseau (<code>0xfc70</code> et <code>0xfcf0</code>) et une comparaison <code>score &gt; 999</code>. Les chaînes du type <code>Authorization: Bearer</code>, <code>/token</code>, <code>/score</code> sont de gros indices.</li>
-<li><strong>Penser à <code>strings -t x</code> puis chercher les xrefs</strong> dans le désassemblage : c&rsquo;est la méthode la plus rapide sur un binaire strippé.</li>
-<li><strong>Reproduire exactement la requête du client</strong> : méthode HTTP, en-têtes, encodage <code>application/x-www-form-urlencoded</code>, extraction du token JSON.</li>
-<li><strong>Piège classique</strong> : lancer le binaire dans un environnement sans affichage et croire qu&rsquo;il « ne marche pas » (GLFW a besoin d&rsquo;un serveur X/Wayland). Le reverse statique + requêtes HTTP contourne complètement le problème.</li>
-<li><strong>Vérification</strong> : la réponse JSON du serveur contient directement le flag, et la valeur <code>1000</code> correspond pile au test <code>score &gt; 999</code> (<code>cmp r12d, 0x3e7; jbe</code>) du binaire.</li>
+<li><strong>ID:</strong> 64</li>
+<li><strong>Provided file:</strong> <code>dist.zip</code> (contains <code>spaceminer</code>, an x86-64 ELF, and <code>LICENSE</code>)</li>
 </ul>
-<p>Fichiers produits dans <code>challenges/Reverse/space-miner/</code> :</p>
+<blockquote>
+<p><em>Deep-space mining shift</em></p>
+</blockquote>
+<p>The zip contains a stripped 64-bit Linux binary <code>spaceminer</code> and an MIT license indicating that it&rsquo;s the open-source game <em>Space Miner</em> by James William Fletcher. The binary uses GLFW/OpenGL: it&rsquo;s a small game where you pilot a ship, mine asteroids, and have to reach 1000 points to win.</p>
+<p>There are two ways in: actually play the game — awkward in a headless environment and slow — or figure out how the game validates victory and fetches the flag. Obviously the second one is the more interesting, and faster.</p>
+<h2 id="en-the-strings-that-talk-before-the-game-does">The strings that talk before the game does</h2>
+<p>We start by unpacking the archive and running the binary through the usual tools:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>unzip<span class="w"> </span>dist.zip
+file<span class="w"> </span>spaceminer
+strings<span class="w"> </span>-a<span class="w"> </span>-n<span class="w"> </span><span class="m">5</span><span class="w"> </span>spaceminer<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s1">&#39;shellmates|flag|score|mine|mission|server|http|token&#39;</span></code></pre></div>
+<p>We find in particular:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>Space Miner | Mission complete | %s
+MINE 1000 TO WIN
+MISSION COMPLETE
+SCORE %u
+SPACEMINER_SERVER
+/score
+flag
+http://reverse-spaceminer.challenges.bsides.shellmates.club:11500
+/token
+GET
+POST
+score=%u
+Authorization: Bearer %s
+UPLINK: STANDBY
+UPLINK: READY
+UPLINK: OK
+UPLINK: DENIED</code></pre></div>
+<p>So an HTTP server handles the score and the flag:</p>
 <ul>
-<li><code>solve.py</code> : solveur HTTP commenté ;</li>
-<li><code>terminal_capture.txt</code> : trace de son exécution.</li>
+<li><code>/token</code> endpoint, GET;</li>
+<li><code>/score</code> endpoint, POST, body <code>score=%u</code>, header <code>Authorization: Bearer &lt;token&gt;</code>;</li>
+<li><code>SPACEMINER_SERVER</code> environment variable to override the default URL.</li>
 </ul>
+<p>Those few strings already give us almost the entire protocol. What&rsquo;s left is confirming how the client uses them and, above all, which score value it sends.</p>
+<h2 id="en-what-the-client-actually-sends">What the client actually sends</h2>
+<p>Since the binary is stripped, we locate the string addresses in <code>.rodata</code> using <code>objdump -s -j .rodata</code> or <code>strings -t x</code>, then look for their references in the disassembly.</p>
+<h3 id="en-fetching-a-token">Fetching a token</h3>
+<p>Around <code>0xfc70</code>, we see a function that:</p>
+<ol>
+<li>calls an HTTP helper with method <code>GET</code>, path <code>/token</code>, no body and no token;</li>
+<li>checks that the HTTP status code is <code>200</code> (<code>cmp eax, 0xc8</code>);</li>
+<li>extracts the JSON field <code>"token"</code> from the response (function <code>0xf4e0</code>).</li>
+</ol>
+<p>In short:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>GET /token   -&gt;   {&quot;token&quot;: &quot;&lt;hex string&gt;&quot;}</code></pre></div>
+<h3 id="en-submitting-the-score">Submitting the score</h3>
+<p>Another function, around <code>0xfcf0</code>, does:</p>
+<div class="code-block" data-lang="c"><div class="code-head"><span class="code-lang">c</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">snprintf</span><span class="p">(</span><span class="n">body</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">body</span><span class="p">),</span><span class="w"> </span><span class="s">&quot;score=%u&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">score</span><span class="p">);</span>
+<span class="n">http_request</span><span class="p">(</span><span class="s">&quot;POST&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;/score&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">token</span><span class="p">,</span><span class="w"> </span><span class="n">body</span><span class="p">,</span><span class="w"> </span><span class="n">response</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">response</span><span class="p">));</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">200</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">extract_json_string</span><span class="p">(</span><span class="n">response</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;flag&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">flag_buffer</span><span class="p">,</span><span class="w"> </span><span class="n">flag_size</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>The request format is right there in <code>.rodata</code>:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>POST /score HTTP/1.1
+Host: ...
+Authorization: Bearer &lt;token&gt;
+Content-Type: application/x-www-form-urlencoded
+Content-Length: ...
+...
+score=1000</code></pre></div>
+<p>The expected response is a JSON object with a <code>flag</code> field.</p>
+<h3 id="en-the-victory-condition">The victory condition</h3>
+<p>The function around <code>0xf410</code> contains this test:</p>
+<div class="code-block" data-lang="asm"><div class="code-head"><span class="code-lang">asm</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nf">cmp</span><span class="w">    </span><span class="no">r12d</span><span class="p">,</span><span class="w"> </span><span class="mi">0x3e7</span><span class="w">      </span><span class="c1">; 0x3e7 = 999</span>
+<span class="nf">jbe</span><span class="w">    </span><span class="no">...</span><span class="w">              </span><span class="c1">; if score &lt;= 999, do nothing</span></code></pre></div>
+<p>In other words, the client only reports the score if <strong>score &gt; 999</strong>, i.e. from 1000 onwards. The rest of the code (timer, game state, etc.) has nothing to do with the value sent: the server simply receives the score and the token.</p>
+<p>The binary displays <code>MISSION COMPLETE</code> when the score reaches 1000. But nothing stops us from talking directly to the server with the same protocol, since the score is sent as-is in a form body and the server performs no game-side validation.</p>
+<h2 id="en-talking-to-the-server-without-playing">Talking to the server without playing</h2>
+<p>We start by asking for a token:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>curl<span class="w"> </span>-s<span class="w"> </span>http://reverse-spaceminer.challenges.bsides.shellmates.club:11500/token</code></pre></div>
+<p>Response:</p>
+<div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span><span class="nt">&quot;token&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;eecfaa85eda28b3b063b5a81d2712ff9000000006b268f9898c3f14a5c6c80acc27ed4562d716e9b4c218728cfeaa492328ac0c076d8523&quot;</span><span class="p">}</span></code></pre></div>
+<p>Then we mimic the binary&rsquo;s request exactly with <code>score=1000</code>, the minimum value the client accepts:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nv">TOKEN</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-s<span class="w"> </span>http://...:11500/token<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;import sys,json;print(json.load(sys.stdin)[&quot;token&quot;])&#39;</span><span class="k">)</span>
+curl<span class="w"> </span>-s<span class="w"> </span>-i<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer </span><span class="nv">$TOKEN</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/x-www-form-urlencoded&#39;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--data<span class="w"> </span><span class="s1">&#39;score=1000&#39;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>http://reverse-spaceminer.challenges.bsides.shellmates.club:11500/score</code></pre></div>
+<p>Response:</p>
+<div class="code-block" data-lang="http"><div class="code-head"><span class="code-lang">http</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kr">HTTP</span><span class="o">/</span><span class="m">1.1</span> <span class="m">200</span> <span class="ne">OK</span>
+<span class="na">Server</span><span class="o">:</span> <span class="l">SpaceMinerMission/1.0 Python/3.12.16</span>
+<span class="na">Content-Type</span><span class="o">:</span> <span class="l">application/json</span>
+<span class="na">Content-Length</span><span class="o">:</span> <span class="l">54</span>
+
+<span class="p">{</span><span class="nt">&quot;flag&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;shellmates{m1n3_1000_1s_just_4_sugg3st10n}&quot;</span><span class="p">}</span></code></pre></div>
+<p>The flag comes straight back in the JSON, and the pun in it (&ldquo;mining 1000 is just a suggestion&rdquo;) confirms the analysis: the 1000 threshold is a client-side convention, while the server happily accepts the reported score.</p>
+<h2 id="en-the-solve-script">The solve script</h2>
+<p>The <code>solve.py</code> script in <code>challenges/Reverse/space-miner/</code> automates both requests: <code>GET /token</code>, then <code>POST /score</code> with <code>Authorization: Bearer &lt;token&gt;</code> and <code>score=1000</code>, and finally parses the JSON and prints the flag. The server can be changed via the <code>SPACEMINER_SERVER</code> environment variable, just like in the original binary.</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nb">cd</span><span class="w"> </span>challenges/Reverse/space-miner
+python3<span class="w"> </span>solve.py</code></pre></div>
+<p>Observed output (also saved in <code>terminal_capture.txt</code> next to the script):</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[*] token obtenu : 05d654176233c4aed418c07e12d18fd5000000006b269026532ac3576707473b03e6b76d9dbc363beecd2d3b7b98c39c093863d25fcaa559
+[*] réponse /score : {&quot;flag&quot;: &quot;shellmates{m1n3_1000_1s_just_4_sugg3st10n}&quot;}
+[+] FLAG : shellmates{m1n3_1000_1s_just_4_sugg3st10n}</code></pre></div>
+<p>The full code:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Solveur du challenge Reverse/space-miner (id 64).</span>
+
+<span class="sd">Le binaire est un jeu GLFW « Space Miner ». Dans son code réseau :</span>
+<span class="sd">  - GET /token          -&gt; renvoie {&quot;token&quot;: &quot;...&quot;}</span>
+<span class="sd">  - POST /score         -&gt; en-tête Authorization: Bearer &lt;token&gt;,</span>
+<span class="sd">                            corps application/x-www-form-urlencoded: score=1000</span>
+<span class="sd">Le binaire considère la mission réussie si score &gt; 999 (cmp r12d, 0x3e7 / jbe)</span>
+<span class="sd">et affiche le champ JSON &quot;flag&quot; de la réponse.</span>
+
+<span class="sd">Le serveur ne vérifie pas que le score vient réellement d&#39;une partie : on</span>
+<span class="sd">reproduit donc la requête HTTP du client avec score=1000.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.parse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
+
+<span class="n">DEFAULT_SERVER</span> <span class="o">=</span> <span class="s2">&quot;http://reverse-spaceminer.challenges.bsides.shellmates.club:11500&quot;</span>
+<span class="n">SERVER</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;SPACEMINER_SERVER&quot;</span><span class="p">,</span> <span class="n">DEFAULT_SERVER</span><span class="p">)</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">&quot;/&quot;</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="c1"># 1) Demande d&#39;un token (GET /token)</span>
+    <span class="k">with</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">SERVER</span><span class="si">}</span><span class="s2">/token&quot;</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span> <span class="k">as</span> <span class="n">r</span><span class="p">:</span>
+        <span class="n">token_body</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+    <span class="n">token</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">token_body</span><span class="p">)[</span><span class="s2">&quot;token&quot;</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] token obtenu : </span><span class="si">{</span><span class="n">token</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># 2) Rapport de score (POST /score, formule du binaire : score=%u)</span>
+    <span class="n">body</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">parse</span><span class="o">.</span><span class="n">urlencode</span><span class="p">({</span><span class="s2">&quot;score&quot;</span><span class="p">:</span> <span class="mi">1000</span><span class="p">})</span><span class="o">.</span><span class="n">encode</span><span class="p">()</span>
+    <span class="n">req</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">Request</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">SERVER</span><span class="si">}</span><span class="s2">/score&quot;</span><span class="p">,</span>
+        <span class="n">data</span><span class="o">=</span><span class="n">body</span><span class="p">,</span>
+        <span class="n">method</span><span class="o">=</span><span class="s2">&quot;POST&quot;</span><span class="p">,</span>
+        <span class="n">headers</span><span class="o">=</span><span class="p">{</span>
+            <span class="s2">&quot;Authorization&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;Bearer </span><span class="si">{</span><span class="n">token</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;User-Agent&quot;</span><span class="p">:</span> <span class="s2">&quot;SpaceMiner&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;Content-Type&quot;</span><span class="p">:</span> <span class="s2">&quot;application/x-www-form-urlencoded&quot;</span><span class="p">,</span>
+        <span class="p">},</span>
+    <span class="p">)</span>
+    <span class="k">with</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="n">req</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span> <span class="k">as</span> <span class="n">r</span><span class="p">:</span>
+        <span class="n">resp_body</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">errors</span><span class="o">=</span><span class="s2">&quot;replace&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] réponse /score : </span><span class="si">{</span><span class="n">resp_body</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">resp_body</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] FLAG : </span><span class="si">{</span><span class="n">data</span><span class="p">[</span><span class="s1">&#39;flag&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<h2 id="en-the-flag">The flag</h2>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{m1n3_1000_1s_just_4_sugg3st10n}</code></pre></div>
       </div>
 
       <div class="article-end">

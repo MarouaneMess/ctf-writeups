@@ -6,19 +6,9 @@
 - **Fichier fourni** : `edge_echo.exe` (PE32+ Windows x86-64)
 - **Flag** : `shellmates{3dg3_3ch03s_p0st_1337}`
 
----
+Le challenge nous tend un exécutable Windows 64 bits, `edge_echo.exe`, sans symboles, accompagné de cette phrase : « A strange module has started speaking through Microsoft Edge. Find out what it says. » Un binaire qui mentionne Edge est souvent soit un injecteur, soit un module qui discute avec le réseau ou d'autres processus. On commence donc par regarder sa surface — sections, imports, chaînes — avant de plonger dans sa logique.
 
-## 1. Contexte et énoncé
-
-> *A strange module has started speaking through Microsoft Edge. Find out what it says.*
-
-On nous donne un exécutable Windows 64 bits nommé `edge_echo.exe`, sans symboles. Le texte parle d'un « module étrange » qui « parle à travers Microsoft Edge ». L'objectif est de retrouver ce qu'il dit, c'est-à-dire le flag caché dans son fonctionnement.
-
-Réflexe de base : un binaire Windows qui mentionne Edge est souvent soit un injecteur, soit un module qui interagit avec le réseau/les processus. On va d'abord regarder sa surface (sections, imports, chaînes), puis désosser sa logique.
-
----
-
-## 2. Première analyse statique
+## Un PE qui parle d'Edge
 
 ```bash
 file edge_echo.exe
@@ -27,12 +17,9 @@ objdump -p edge_echo.exe | grep -A40 'DLL Name'
 strings -a -n 4 edge_echo.exe | grep -iE 'edge|flag|shell|http|pipe|dll|str'
 ```
 
-On obtient :
+Le résultat est un PE32+ x86-64 qui n'importe que `KERNEL32.dll`, mais avec des fonctions très parlantes :
 
-- un **PE32+** (x86-64) avec seulement `KERNEL32.dll` en import ;
-- des imports très révélateurs :
-
-```
+```text
 OpenProcess
 VirtualAllocEx
 VirtualProtectEx
@@ -45,25 +32,17 @@ WaitForSingleObject
 CloseHandle
 ```
 
-C'est la recette classique d'une **injection de code dans un processus distant** (ici `msedge.exe`, on trouve la chaîne `msedge.exe` dans `.rdata`).
+C'est la recette classique d'une injection de code dans un processus distant ; la chaîne `msedge.exe` se trouve d'ailleurs dans `.rdata`. Cette même section est étonnamment volumineuse (`0x5230` octets) et contient beaucoup de données qui, passées à `strings`, ressemblent à du code ou à des chaînes bruitées. Il y a manifestement une couche d'obfuscation ou de déchiffrement à dépasser.
 
-La section `.rdata` est assez grosse (`0x5230` octets) et contient énormément de données qui, passées à `strings`, ressemblent à du code ou à des chaînes bruitées. Signe qu'il y a une couche d'obfuscation/déchiffrement.
+## Déchiffrer le module embarqué
 
----
-
-## 3. Comprendre l'injecteur (`main`)
-
-Le point d'entrée logique est autour de `0x140001020` (l'image a pour base `0x140000000`). En désassemblant :
+Le point d'entrée logique se situe autour de `0x140001020` (l'image a pour base `0x140000000`). En désassemblant cette zone :
 
 ```bash
 objdump -d -M intel edge_echo.exe --start-address=0x140001020 --stop-address=0x1400012a0
 ```
 
-On voit immédiatement deux choses intéressantes.
-
-### 3.1 Déchiffrement XOR du « module »
-
-Au début de la fonction :
+On tombe sur une boucle de déchiffrement XOR :
 
 ```asm
 movdqu xmm1, [0x140002000]     ; 16 octets de clé
@@ -76,16 +55,11 @@ add    rax, 0x10
 cmp    rax, 0x51e0
 ```
 
-Le binaire alloue `0x51e0` octets et déchiffre `0x51e0` octets situés à `0x140002030` en les XORant avec les 16 octets à `0x140002000`, répétés en boucle.
+Le binaire alloue `0x51e0` octets et déchiffre autant d'octets à partir de `0x140002030` en les XORant avec les 16 octets répétés à `0x140002000`. L'analyse PE donne la clé XOR `72 72 72 72 72 72 72 72 72 72 72 72 72 72 72 72`, soit la chaîne `"rrrrrrrrrrrrrrrr"`, et les données chiffrées commencent à `.rdata + 0x30`.
 
-Avec l'analyse PE, on retrouve :
+Une fois extrait et déchiffré en Python, le blob est du code x86-64 valide parsemé de chaînes très utiles :
 
-- clé XOR : `72 72 72 72 72 72 72 72 72 72 72 72 72 72 72 72` (`"rrrrrrrrrrrrrrrr"`) ;
-- données chiffrées : `0x51e0` octets à partir de `.rdata + 0x30`.
-
-On peut extraire et déchiffrer ce shellcode en Python (voir `solve.py`). Une fois déchiffré, on voit du code x86-64 valide et plein de chaînes utiles :
-
-```
+```text
 VirtualAlloc
 VirtualProtect
 FlushInstructionCache
@@ -110,15 +84,11 @@ POST rc4_flag:
 POST rc4_key:
 ```
 
-### 3.2 Injection dans `msedge.exe`
+## L'injection dans msedge.exe et l'offset 0x254
 
-Le reste de la fonction parcourt la liste des processus avec `CreateToolhelp32Snapshot` / `Process32First` / `Process32Next`, cherche `msedge.exe`, ouvre le processus, alloue de la mémoire avec `VirtualAllocEx`, copie le shellcode avec `WriteProcessMemory`, passe la page en exécutable avec `VirtualProtectEx`, puis appelle :
+Le reste de la fonction parcourt les processus avec `CreateToolhelp32Snapshot`, `Process32First` et `Process32Next`, cherche `msedge.exe`, ouvre le processus, alloue de la mémoire avec `VirtualAllocEx`, y copie le shellcode via `WriteProcessMemory`, passe la page en exécutable avec `VirtualProtectEx`, puis appelle `CreateRemoteThread(hProcess, NULL, 0, startAddress, NULL, 0, NULL)`.
 
-```asm
-; CreateRemoteThread(hProcess, NULL, 0, startAddress, NULL, 0, NULL)
-```
-
-Dans le code, l'adresse de départ n'est **pas** la base du buffer alloué, mais `base + 0x254` :
+Le détail qui change tout est l'adresse de départ passée à ce thread distant : ce n'est pas la base du buffer alloué, mais `base + 0x254`.
 
 ```asm
 lea r9, [rdx+0x254]      ; rdx = base allouée, r9 = adresse de départ
@@ -126,44 +96,30 @@ lea r9, [rdx+0x254]      ; rdx = base allouée, r9 = adresse de départ
 call CreateRemoteThread
 ```
 
-C'est une information capitale : le shellcode réel commence à l'offset `0x254` du blob déchiffré. Le début du blob contient des helpers (résolution d'API, fonctions de copie, etc.).
+Le vrai shellcode commence donc à l'offset `0x254` du blob déchiffré ; le début contient des helpers, comme la résolution d'API et des fonctions de copie.
 
----
+## Dans le shellcode : API résolues par CRC32C
 
-## 4. Analyse du shellcode
+Le shellcode est position-independent et n'utilise aucune table d'imports. Il résout ses fonctions à la main : une routine parcourt la liste des modules chargés via le PEB (`gs:[0x30]` → TEB → PEB → `Ldr` → `InMemoryOrderModuleList`), calcule un CRC32C (polynôme réfléchi `0x82f63b78`) sur les noms de modules et d'exports, puis compare le résultat à des hashes codés en dur. L'un des hashes d'export utilisés vaut `0xbc553b82` et correspond exactement à la chaîne `GetProcAddress` (CRC32C sans XOR final), ce qui confirme la méthode.
 
-### 4.1 Résolution dynamique d'API
+Le shellcode récupère ensuite `GetProcAddress`, charge `ws2_32.dll` via `LoadLibraryA`, puis résout les API réseau (`WSAStartup`, `socket`, `connect`, `sendto`, `send`, `WSASend`) et les fonctions de manipulation de threads et de mémoire (`VirtualAlloc`, `VirtualProtect`, `FlushInstructionCache`, `CreateToolhelp32Snapshot`, `OpenThread`, `SuspendThread`, `GetThreadContext`, `SetThreadContext`, etc.).
 
-Le shellcode est position-independent et ne dépend pas d'une table d'imports. Il résout ses fonctions à la main :
+## Les hooks réseau et les deux messages POST
 
-- une routine parcourt la liste des modules chargés via le PEB (`gs:[0x30]` → TEB → PEB → `Ldr` → `InMemoryOrderModuleList`) ;
-- elle calcule un **CRC32C** (polynôme réfléchi `0x82f63b78`) sur les noms de modules/exports et compare à des hashes codés en dur ;
-- un des hashes d'export utilisés est `0xbc553b82`, qui correspond exactement à la chaîne `GetProcAddress` (CRC32C sans XOR final), ce qui confirme la méthode.
+Dans Edge, le module installe des hooks sur les fonctions d'envoi réseau (`send` et `WSASend`). Les callbacks vérifient si le buffer commence par `POST` ; le cas échéant, ils transforment le buffer et en envoient une copie en UDP vers `127.0.0.1:1337`, puis rendent la main à la fonction d'origine.
 
-Ensuite, il récupère `GetProcAddress`, charge `ws2_32.dll` via `LoadLibraryA`, puis résout les API réseau (`WSAStartup`, `socket`, `connect`, `sendto`, `send`, `WSASend`) et les API de manipulation de threads/mémoire (`VirtualAlloc`, `VirtualProtect`, `FlushInstructionCache`, `CreateToolhelp32Snapshot`, `OpenThread`, `SuspendThread`, `GetThreadContext`, `SetThreadContext`, etc.).
+Mais surtout, le module prépare et envoie deux messages particuliers vers `127.0.0.1:31337`, en UDP, avec `socket(AF_INET, SOCK_DGRAM, 0)` (sous Windows, `SOCK_DGRAM = 2`) :
 
-### 4.2 Ce que fait le module dans Edge
-
-Le shellcode installe des *hooks* sur les fonctions d'envoi réseau d'Edge (`send` et `WSASend`). Les callbacks de hook vérifient si le buffer commence par `POST` ; si oui, ils transforment le buffer et en envoient une copie via UDP vers `127.0.0.1:1337`, puis rendent la main à la fonction originale.
-
-Mais surtout, le module prépare et envoie deux messages particuliers vers `127.0.0.1:31337` (UDP, `socket(AF_INET, SOCK_DGRAM, 0)` sous Windows où `SOCK_DGRAM = 2`) :
-
-```
+```text
 POST rc4_key:3dg3_3ch0_k3y\n
 POST rc4_flag:<66 caractères hexadécimaux>\n
 ```
 
-On retrouve ces deux préfixes en clair aux adresses `0x5118` (`POST rc4_key:`) et `0x5108` (`POST rc4_flag:`) du shellcode déchiffré.
+Ces deux préfixes se retrouvent en clair aux adresses `0x5118` (`POST rc4_key:`) et `0x5108` (`POST rc4_flag:`) du shellcode déchiffré. Les 66 caractères hexadécimaux correspondent à 33 octets, soit le flag chiffré.
 
-### 4.3 Le blob de 46 octets caché dans le shellcode
+## Le blob xorshift32 de 46 octets
 
-Avant de construire ces messages, le shellcode déchiffre un petit blob interne de `0x2e` (46) octets :
-
-- graine xorshift32 : dword à l'offset `0x51a8` du shellcode ;
-- données chiffrées : `0x2e` octets à l'offset `0x51ac` ;
-- le déchiffrement combine un xorshift32 et une petite transformation de chaque octet (rotation à droite de 3 bits, soustraction de l'index, XOR avec l'octet bas de l'état).
-
-Le pseudo-code exact, reconstitué depuis le désassemblage, est :
+Avant de construire ces messages, le shellcode déchiffre un petit blob interne de `0x2e` (46) octets. La graine xorshift32 est le dword situé à l'offset `0x51a8` du shellcode, et les données chiffrées occupent `0x2e` octets à partir de `0x51ac`. Le déchiffrement combine un xorshift32 classique et une transformation par octet : rotation à droite de 3 bits, soustraction de l'index, puis XOR avec l'octet bas de l'état. Le pseudo-code exact reconstitué depuis le désassemblage est le suivant :
 
 ```python
 s = seed
@@ -175,31 +131,134 @@ for i, c in enumerate(ct):
     out[i] = ((ror3 - i) & 0xff) ^ (s & 0xff)
 ```
 
-Résultat :
+On obtient 46 octets clairs dont les 13 premiers forment la clé RC4 `3dg3_3ch0_k3y` et les 33 suivants sont le flag chiffré en RC4, que le shellcode convertit en hexadécimal pour le message `POST rc4_flag:` :
 
-```
+```text
 3dg3_3ch0_k3y  +  72 2f d6 68 97 5d e4 cd 80 b0 4f bf f2 b4 e3 dd
                   b3 de 0b 4c 35 60 af 93 6f e0 ff 0f 20 8b fa e0 75
 ```
 
-Les 13 premiers octets sont la clé RC4 `3dg3_3ch0_k3y` ; les 33 octets suivants sont le **flag chiffré en RC4** (le shellcode les convertit en hexadécimal et les envoie dans le message `POST rc4_flag:`).
+## Déchiffrement RC4 et script complet
 
----
+Il ne reste qu'à inverser le RC4 : il est symétrique, donc déchiffrer les 33 octets avec la clé `3dg3_3ch0_k3y` redonne le flag. Le script `solve.py` fait toute la chaîne en statique depuis le PE — conversion RVA vers offset dans les sections, dé-XOR, déchiffrement du blob interne, puis RC4 — et vérifie le résultat par recoupement en ré-chiffrant le flag.
 
-## 5. Résolution
+```python
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Solveur du challenge Reverse/edge-echo (id 63).
 
-Il suffit de faire l'inverse : RC4 étant symétrique, on déchiffre les 33 octets avec la clé `3dg3_3ch0_k3y`.
+Le PE est un injecteur : il XOR-décrypte un shellcode (0x51e0 octets) avec
+une clé de 16 octets répétée, puis l'injecte dans msedge.exe à l'offset +0x254.
+Le shellcode contient lui-même un blob de 0x2e octets décrypté par un
+xorshift32 ; ce blob est composé de :
+  - 13 octets : la clé RC4 ("3dg3_3ch0_k3y")
+  - 33 octets : le flag chiffré en RC4
 
-Le script `solve.py` (sauvegardé dans le dossier du challenge) fait toute la chaîne en partant du PE :
+Ce script fait toute la chaîne en statique, sans lancer Windows/Edge.
+"""
+import pathlib
+import struct
+
+HERE = pathlib.Path(__file__).resolve().parent
+EXE = HERE / "edge_echo.exe"
+
+SHELLCODE_SIZE = 0x51E0
+# RVA dans .rdata (voir .rdata : VirtualAddress=0x2000, RawOffset=0x800)
+RDATA_RVA = 0x2000
+KEY_RVA = RDATA_RVA + 0x00          # 16 octets : 0x72 * 16
+SHELLCODE_RVA = RDATA_RVA + 0x30    # données XORées
+
+
+def rva_to_offset(pe: bytes, rva: int) -> int:
+    """Convertit une RVA en offset fichier en parcourant les sections PE."""
+    e_lfanew = struct.unpack_from("<I", pe, 0x3C)[0]
+    nsec = struct.unpack_from("<H", pe, e_lfanew + 6)[0]
+    opt_size = struct.unpack_from("<H", pe, e_lfanew + 20)[0]
+    sec_off = e_lfanew + 24 + opt_size
+    for i in range(nsec):
+        off = sec_off + i * 40
+        vsize, vaddr, rsize, rptr = struct.unpack_from("<IIII", pe, off + 8)
+        span = max(vsize, rsize)
+        if vaddr <= rva < vaddr + span:
+            return rptr + (rva - vaddr)
+    raise ValueError(f"RVA {rva:#x} introuvable")
+
+
+def rc4(key: bytes, data: bytes) -> bytes:
+    S = list(range(256))
+    j = 0
+    for i in range(256):
+        j = (j + S[i] + key[i % len(key)]) & 0xFF
+        S[i], S[j] = S[j], S[i]
+    i = j = 0
+    out = bytearray()
+    for b in data:
+        i = (i + 1) & 0xFF
+        j = (j + S[i]) & 0xFF
+        S[i], S[j] = S[j], S[i]
+        out.append(b ^ S[(S[i] + S[j]) & 0xFF])
+    return bytes(out)
+
+
+def decrypt_blob(shellcode: bytes) -> bytes:
+    """Décrypte les 0x2e octets à l'offset 0x51ac (xorshift32 + opérations)."""
+    seed = struct.unpack_from("<I", shellcode, 0x51A8)[0]
+    ct = shellcode[0x51AC:0x51AC + 0x2E]
+    s = seed
+    out = bytearray()
+    for i, c in enumerate(ct):
+        s ^= (s << 13) & 0xFFFFFFFF
+        s &= 0xFFFFFFFF
+        s ^= s >> 17
+        s ^= (s << 5) & 0xFFFFFFFF
+        s &= 0xFFFFFFFF
+        ror3 = ((c >> 3) | ((c & 7) << 5)) & 0xFF
+        out.append((((ror3 - i) & 0xFF) ^ (s & 0xFF)) & 0xFF)
+    return bytes(out)
+
+
+def main() -> None:
+    pe = EXE.read_bytes()
+    rdata_off = rva_to_offset(pe, RDATA_RVA)
+
+    # 1) Dé-XOR du shellcode par la clé de 16 octets répétée.
+    key16 = pe[rdata_off:rdata_off + 0x10]
+    encrypted = pe[rdata_off + 0x30:rdata_off + 0x30 + SHELLCODE_SIZE]
+    shellcode = bytes(encrypted[i] ^ key16[i % 16] for i in range(len(encrypted)))
+    print(f"[*] clé XOR externe      : {key16.hex()}")
+    print(f"[*] shellcode dé-XORé    : {len(shellcode)} octets")
+
+    # 2) Décryptage du blob interne (xorshift32).
+    blob = decrypt_blob(shellcode)
+    rc4_key = blob[:13]
+    flag_ct = blob[13:]
+    print(f"[*] clé RC4 (13 octets)  : {rc4_key!r}")
+    print(f"[*] flag chiffré (hex)   : {flag_ct.hex()}")
+
+    # 3) Déchiffrement RC4.
+    flag = rc4(rc4_key, flag_ct)
+    print(f"[+] FLAG                 : {flag.decode()}")
+
+    # Vérification par recoupement : ré-encryption == chiffré d'origine.
+    assert rc4(rc4_key, flag) == flag_ct
+    assert flag.startswith(b"shellmates{") and flag.endswith(b"}")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+On l'exécute depuis le dossier du challenge :
 
 ```bash
 cd challenges/Reverse/edge-echo
 python3 solve.py
 ```
 
-Sortie :
+La sortie confirme chaque étape de la chaîne :
 
-```
+```text
 [*] clé XOR externe      : 72727272727272727272727272727272
 [*] shellcode dé-XORé    : 20960 octets
 [*] clé RC4 (13 octets)  : b'3dg3_3ch0_k3y'
@@ -207,25 +266,10 @@ Sortie :
 [+] FLAG                 : shellmates{3dg3_3ch03s_p0st_1337}
 ```
 
+Le script ré-chiffre le flag avec la même clé RC4 et retrouve exactement les 33 octets d'origine. Le texte obtenu est un flag bien formé de 33 caractères, clin d'œil aux requêtes `POST` et au port `1337`.
+
 Le flag est donc :
 
-```
+```text
 shellmates{3dg3_3ch03s_p0st_1337}
 ```
-
-Vérification par recoupement : le script ré-chiffre le flag avec la même clé RC4 et retrouve exactement les 33 octets d'origine ; le texte obtenu est un flag bien formé, de longueur 33, qui fait un clin d'œil aux messages `POST` et au port `1337`.
-
----
-
-## 6. Pourquoi ça marche / leçons
-
-- **Chaîne d'obfuscation en deux couches** : le PE cache un shellcode par XOR 16 octets ; le shellcode cache à son tour un petit blob par xorshift32 ; ce blob contient une clé RC4 et le flag chiffré. Chaque couche se voit quand on regarde les bonnes constantes/offsets.
-- **Ne pas se fier au point d'entrée du buffer injecté** : ici `CreateRemoteThread` démarre à `base + 0x254`, pas à `base`. Toujours vérifier les arguments réels de l'appel.
-- **Reconnaître les API Windows** : `VirtualAllocEx` + `WriteProcessMemory` + `CreateRemoteThread` = injection ; `ws2_32.dll` + `send`/`WSASend` = hooks réseau.
-- **Erreur de débutant classique** : lancer `strings` sur le PE et s'arrêter là. Le flag n'est jamais en clair : il faut suivre le flux de déchiffrement (XOR → shellcode → blob xorshift → RC4).
-- **Astuce d'analyse** : le CRC32C avec polynôme `0x82f63b78` et XOR final est très courant dans le résolution d'API par hash ; on peut identifier `GetProcAddress` en calculant les hashes de noms connus.
-
-Fichiers produits dans `challenges/Reverse/edge-echo/` :
-
-- `solve.py` : solveur complet et vérification ;
-- `terminal_capture.txt` : trace de l'exécution du solveur.

@@ -79,9 +79,10 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>Patchwork</h1>
-      <p class="article-deck">Dix clients ont entraîné un LeNet ensemble sans partager d’images : l’inversion des gradients par L-BFGS reconstruit les patchs 32x32 et révèle la phrase.</p>
+      <p class="article-deck" data-lang-deck="fr">Dix clients ont entraîné un LeNet ensemble sans partager d’images : l’inversion des gradients par L-BFGS reconstruit les patchs 32x32 et révèle la phrase.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>We&#x27;re given patchwork.zip, containing three things: client.py, the code each client runs; global.pt, the weights of a shared LeNet before training; and an updates/ folder with ten .pt files with random names, each holding the…</p>
       <div class="article-meta">
-        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>10 min read</span>
         <span class="meta-item">challenge by <strong>L&#x27;coach</strong></span>
         <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       </div>
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#enonce">Énoncé</a></li><li><a href="#1-comprendre-le-modele-et-les-gradients">1. Comprendre le modèle et les gradients</a></li><li><a href="#2-retrouver-les-labels-sans-optimiser">2. Retrouver les labels sans optimiser</a></li><li><a href="#3-recuperer-aussi-les-features-exactes">3. Récupérer aussi les features exactes</a></li><li><a href="#4-inverser-le-reseau-pour-retrouver-le-patch">4. Inverser le réseau pour retrouver le patch</a></li><li><a href="#5-remettre-les-patches-dans-lordre">5. Remettre les patches dans l&rsquo;ordre</a></li><li><a href="#6-flag">6. Flag</a></li><li><a href="#pourquoi-ca-marche-lecons">Pourquoi ça marche / leçons</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#ce-que-fait-reellement-un-client">Ce que fait réellement un client</a></li><li><a href="#le-label-se-lit-directement-dans-le-biais-de-sortie">Le label se lit directement dans le biais de sortie</a></li><li><a href="#les-features-exactes-en-bonus">Les features exactes en bonus</a></li><li><a href="#inverser-le-reseau-patch-par-patch">Inverser le réseau patch par patch</a></li><li><a href="#remettre-les-dix-patchs-dans-lordre">Remettre les dix patchs dans l&rsquo;ordre</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#le-flag">Le flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-what-a-client-actually-does">What a client actually does</a></li><li><a href="#en-the-label-falls-straight-out-of-the-output-bias">The label falls straight out of the output bias</a></li><li><a href="#en-exact-features-as-a-bonus">Exact features as a bonus</a></li><li><a href="#en-inverting-the-network-patch-by-patch">Inverting the network, patch by patch</a></li><li><a href="#en-putting-the-ten-patches-back-in-order">Putting the ten patches back in order</a></li><li><a href="#en-the-full-script">The full script</a></li><li><a href="#en-the-flag">The flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#enonce">Énoncé</a></li><li><a href="#1-comprendre-le-modele-et-les-gradients">1. Comprendre le modèle et les gradients</a></li><li><a href="#2-retrouver-les-labels-sans-optimiser">2. Retrouver les labels sans optimiser</a></li><li><a href="#3-recuperer-aussi-les-features-exactes">3. Récupérer aussi les features exactes</a></li><li><a href="#4-inverser-le-reseau-pour-retrouver-le-patch">4. Inverser le réseau pour retrouver le patch</a></li><li><a href="#5-remettre-les-patches-dans-lordre">5. Remettre les patches dans l&rsquo;ordre</a></li><li><a href="#6-flag">6. Flag</a></li><li><a href="#pourquoi-ca-marche-lecons">Pourquoi ça marche / leçons</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#ce-que-fait-reellement-un-client">Ce que fait réellement un client</a></li><li><a href="#le-label-se-lit-directement-dans-le-biais-de-sortie">Le label se lit directement dans le biais de sortie</a></li><li><a href="#les-features-exactes-en-bonus">Les features exactes en bonus</a></li><li><a href="#inverser-le-reseau-patch-par-patch">Inverser le réseau patch par patch</a></li><li><a href="#remettre-les-dix-patchs-dans-lordre">Remettre les dix patchs dans l&rsquo;ordre</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#le-flag">Le flag</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-what-a-client-actually-does">What a client actually does</a></li><li><a href="#en-the-label-falls-straight-out-of-the-output-bias">The label falls straight out of the output bias</a></li><li><a href="#en-exact-features-as-a-bonus">Exact features as a bonus</a></li><li><a href="#en-inverting-the-network-patch-by-patch">Inverting the network, patch by patch</a></li><li><a href="#en-putting-the-ten-patches-back-in-order">Putting the ten patches back in order</a></li><li><a href="#en-the-full-script">The full script</a></li><li><a href="#en-the-flag">The flag</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,27 +111,16 @@
     <button class="flag-copy" type="button" data-copy="shellmates{gr4d13nts_n3v3r_f0rg3t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <h2 id="enonce">Énoncé</h2>
+      <div class="article-body" data-lang-body="fr">
 <blockquote>
 <p>Ten clients trained one model together. Nobody shared a picture, only gradients.</p>
 <p>Recover what they trained on.</p>
 <p><strong>Author:</strong> L&rsquo;coach</p>
 </blockquote>
-<p>On dispose de <code>patchwork.zip</code> qui contient :</p>
-<ul>
-<li><code>client.py</code> : le code exécuté par les clients ;</li>
-<li><code>global.pt</code> : les poids du modèle LeNet partagé avant l&rsquo;entraînement ;</li>
-<li><code>updates/*.pt</code> : dix fichiers (noms aléatoires) contenant chacun la liste des gradients renvoyés par un client.</li>
-</ul>
-<p>Le brief du challenge donne trois pistes :</p>
-<ul>
-<li>un gradient calculé sur un seul exemple dit énormément sur cet exemple ;</li>
-<li>il faut comprendre ce que fait la cross-entropy sur la dernière couche, pour la bonne classe et pour les autres ;</li>
-<li>une recherche qui part du bruit n&rsquo;arrive pas toujours (il faudra parfois relancer l&rsquo;optimisation avec un autre tirage).</li>
-</ul>
-<h2 id="1-comprendre-le-modele-et-les-gradients">1. Comprendre le modèle et les gradients</h2>
-<p><code>client.py</code> définit un petit LeNet :</p>
+<p>On nous donne <code>patchwork.zip</code>, et à l&rsquo;intérieur trois choses : <code>client.py</code>, le code que chaque client exécute ; <code>global.pt</code>, les poids d&rsquo;un LeNet partagé avant l&rsquo;entraînement ; et un dossier <code>updates/</code> avec dix fichiers <code>.pt</code> aux noms aléatoires, contenant chacun la liste des gradients renvoyés par un client. Aucune image n&rsquo;a circulé entre les clients et le serveur, seulement ces gradients.</p>
+<p>L&rsquo;énoncé et le brief du challenge orientent la réflexion : un gradient calculé sur un seul exemple parle énormément de cet exemple, il faut regarder ce que la cross-entropy produit sur la dernière couche (pour la bonne classe et pour les autres), et une recherche partie du bruit n&rsquo;aboutit pas toujours — il faudra parfois relancer l&rsquo;optimisation avec un autre tirage.</p>
+<h2 id="ce-que-fait-reellement-un-client">Ce que fait réellement un client</h2>
+<p>En ouvrant <code>client.py</code>, on trouve l&rsquo;architecture du modèle :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">class</span><span class="w"> </span><span class="nc">LeNet</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
@@ -141,25 +130,20 @@
             <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="n">kernel_size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">stride</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sigmoid</span><span class="p">(),</span>
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">fc</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">12</span> <span class="o">*</span> <span class="mi">8</span> <span class="o">*</span> <span class="mi">8</span><span class="p">,</span> <span class="n">POSITIONS</span><span class="p">))</span></code></pre></div>
-<p>avec <code>POSITIONS = 10</code>. Un client possède <strong>un patch</strong> <code>1x1x32x32</code> (valeurs dans <code>[0,1]</code>) et une <strong>position</strong> <code>position ∈ {0,…,9}</code>. Il calcule :</p>
+<p>avec <code>POSITIONS = 10</code>. Un client détient un patch de taille <code>1x1x32x32</code> dont les valeurs sont dans <code>[0,1]</code>, ainsi qu&rsquo;une position <code>position ∈ {0,…,9}</code>. Il effectue la passe avant puis le calcul de perte suivant :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">loss</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">net</span><span class="p">(</span><span class="n">patch</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="n">position</span><span class="p">]))</span>
 <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">autograd</span><span class="o">.</span><span class="n">grad</span><span class="p">(</span><span class="n">loss</span><span class="p">,</span> <span class="n">net</span><span class="o">.</span><span class="n">parameters</span><span class="p">()))</span></code></pre></div>
-<p>et renvoie la liste des gradients pour tous les paramètres. Aucune image n&rsquo;est transmise : on a seulement <code>global.pt</code> (les poids initiaux, communs) et 10 listes de gradients.</p>
-<p>C&rsquo;est exactement le cadre de l&rsquo;attaque <strong>DLG (Deep Leakage from Gradients)</strong>, avec l&rsquo;amélioration <strong>iDLG</strong> pour retrouver le label.</p>
-<h2 id="2-retrouver-les-labels-sans-optimiser">2. Retrouver les labels sans optimiser</h2>
-<p>Pour la cross-entropy, le gradient par rapport au biais de la dernière couche vaut :</p>
+<p>Le résultat est renvoyé sous forme de liste de gradients, un tenseur par paramètre, dans l&rsquo;ordre exact de <code>net.parameters()</code>. On se retrouve donc précisément dans le cadre de l&rsquo;attaque <strong>DLG (Deep Leakage from Gradients)</strong>, avec la variante <strong>iDLG</strong> pour déterminer le label sans lancer d&rsquo;optimisation.</p>
+<h2 id="le-label-se-lit-directement-dans-le-biais-de-sortie">Le label se lit directement dans le biais de sortie</h2>
+<p>Pour la cross-entropy, le gradient par rapport au biais de la dernière couche a une forme très simple :</p>
 <p>$$
 \nabla_{b} L = \operatorname{softmax}(z) - e_y
 $$</p>
-<p>où <code>y</code> est la classe correcte et <code>e_y</code> le vecteur one-hot. Donc :</p>
-<ul>
-<li>la composante de la bonne classe est négative (proche de <code>-1</code>),</li>
-<li>les autres composantes sont positives et somment à <code>1</code>.</li>
-</ul>
-<p>Il suffit de regarder l&rsquo;indice du minimum du gradient du biais <code>fc.0.bias</code> (le dernier tenseur de la liste) :</p>
+<p>où <code>z</code> est le vecteur des logits, <code>y</code> la classe correcte et <code>e_y</code> le vecteur one-hot correspondant. La composante de la bonne classe vaut donc <code>softmax(z)[y] - 1</code>, une valeur négative proche de <code>-1</code>, tandis que les neuf autres composantes sont positives et somment à <code>1</code>. Le minimum du vecteur désigne sans ambiguïté la classe.</p>
+<p>Le gradient du biais de <code>fc.0</code> est le dernier élément de la liste renvoyée. On peut l&rsquo;extraire en une ligne :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">delta</span> <span class="o">=</span> <span class="n">target</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>          <span class="c1"># gradient du biais fc</span>
 <span class="n">label</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">delta</span><span class="o">.</span><span class="n">argmin</span><span class="p">())</span></code></pre></div>
-<p>En pratique on obtient pour chaque fichier :</p>
+<p>En appliquant ce calcul aux dix fichiers, on obtient les positions suivantes :</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -210,23 +194,22 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>Les labels sont tous distincts : chaque client correspond à une position du puzzle (0 à 9), ce qui confirme l&rsquo;hypothèse du « patchwork ».</p>
-<h2 id="3-recuperer-aussi-les-features-exactes">3. Récupérer aussi les features exactes</h2>
-<p>Pour la couche linéaire finale, le gradient des poids est :</p>
+<p>Les dix labels sont tous différents et couvrent <code>0</code> à <code>9</code>. Chaque client correspond donc à une pièce précise du puzzle, ce qui colle parfaitement au thème « patchwork ».</p>
+<h2 id="les-features-exactes-en-bonus">Les features exactes en bonus</h2>
+<p>On n&rsquo;est pas obligé de s&rsquo;arrêter au label. Pour la couche linéaire finale, le gradient des poids s&rsquo;écrit :</p>
 <p>$$
 \nabla_{W} L = (\operatorname{softmax}(z) - e_y) \, h^\top
 $$</p>
-<p>où <code>h</code> est le vecteur de features de taille 768 sorti du <code>body</code> (aplati). Comme on connaît <code>delta = softmax(z) - e_y</code> par le gradient du biais, on peut isoler <strong>exactement</strong> <code>h</code> sur la ligne de la vraie classe :</p>
+<p>où <code>h</code> est le vecteur de features de dimension 768 produit par le <code>body</code> puis aplati. Comme <code>delta = softmax(z) - e_y</code> est déjà connu grâce au gradient du biais, on peut isoler exactement <code>h</code> sur la ligne correspondant à la vraie classe :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">feat</span> <span class="o">=</span> <span class="n">target</span><span class="p">[</span><span class="mi">6</span><span class="p">][</span><span class="n">label</span><span class="p">]</span> <span class="o">/</span> <span class="n">delta</span><span class="p">[</span><span class="n">label</span><span class="p">]</span>   <span class="c1"># target[6] = gradient de fc.weight</span></code></pre></div>
-<p>Ce n&rsquo;est pas strictement nécessaire pour DLG mais ça stabilise énormément l&rsquo;inversion : on impose à la fois les gradients et les features.</p>
-<h2 id="4-inverser-le-reseau-pour-retrouver-le-patch">4. Inverser le réseau pour retrouver le patch</h2>
-<p>On cherche une image <code>x = sigmoid(z) ∈ [0,1]^{1×1×32×32}</code> telle que, lorsqu&rsquo;on refait une passe avant + backward sur <code>LeNet(global.pt)</code> avec le label connu, on retrouve les mêmes gradients que le client.</p>
-<p>On optimise donc <code>z</code> avec L-BFGS (float64) en minimisant :</p>
+<p>Ce n&rsquo;est pas indispensable pour DLG, mais imposer ces features en plus des gradients stabilise énormément l&rsquo;inversion : au lieu de chercher uniquement une image dont les gradients collent, on contraint aussi les activations internes du réseau.</p>
+<h2 id="inverser-le-reseau-patch-par-patch">Inverser le réseau patch par patch</h2>
+<p>L&rsquo;objectif est maintenant de retrouver une image <code>x = sigmoid(z) ∈ [0,1]^{1×1×32×32}</code> telle que, si on refait une passe avant suivie d&rsquo;un backward sur <code>LeNet</code> chargé avec <code>global.pt</code>, avec le label connu, on retombe sur les gradients fournis par le client. On optimise donc les logits <code>z</code> avec L-BFGS en float64, en minimisant deux termes :</p>
 <ul>
 <li>l&rsquo;erreur relative sur chaque tenseur de gradient ;</li>
 <li>l&rsquo;erreur relative sur le vecteur de features <code>h</code>.</li>
 </ul>
-<p>Le cœur du solveur (voir <code>solve.py</code>) :</p>
+<p>Le cœur du solveur ressemble à ceci :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">loss</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">net</span><span class="o">.</span><span class="n">fc</span><span class="p">(</span><span class="n">feat_rec</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="n">label</span><span class="p">]))</span>
 <span class="n">grads</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">autograd</span><span class="o">.</span><span class="n">grad</span><span class="p">(</span><span class="n">loss</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">create_graph</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
@@ -234,36 +217,425 @@ $$</p>
          <span class="k">for</span> <span class="n">g</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">grads</span><span class="p">,</span> <span class="n">target</span><span class="p">))</span>
 <span class="n">Lf</span> <span class="o">=</span> <span class="p">((</span><span class="n">feat_rec</span> <span class="o">-</span> <span class="n">feat</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="p">(</span><span class="n">feat</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">clamp_min</span><span class="p">(</span><span class="mf">1e-16</span><span class="p">)</span>
 <span class="n">L</span> <span class="o">=</span> <span class="n">Lg</span> <span class="o">+</span> <span class="mf">5.0</span> <span class="o">*</span> <span class="n">Lf</span></code></pre></div>
-<p>Initialisation : <code>z = 0</code> (donc <code>x = 0.5</code> partout) ou bruit gaussien selon le seed. On fait jusqu&rsquo;à 4 redémarrages si la loss de gradient ne descend pas sous <code>1e-4</code>. C&rsquo;est le sens de la piste « une recherche qui part du bruit n&rsquo;arrive pas toujours » : sur un ou deux patchs, le premier essai depuis le bruit reste coincé dans un minimum local ; un second seed converge.</p>
-<p>Exemples de pertes finales obtenues :</p>
+<p>Le point délicat est l&rsquo;initialisation. Si l&rsquo;on part de <code>z = 0</code>, l&rsquo;image de départ est uniformément grise (<code>x = 0.5</code>) ; avec un seed différent on part d&rsquo;un bruit gaussien d&rsquo;écart-type 0.8. Sur certains patchs, le premier essai depuis le bruit reste bloqué dans un minimum local et la perte de gradient ne descend pas. Le script prévoit donc jusqu&rsquo;à quatre redémarrages et garde la meilleure solution ; il s&rsquo;arrête dès que <code>Lg &lt; 1e-4</code>. C&rsquo;est exactement ce que signalait l&rsquo;indice du brief sur les recherches parties du bruit.</p>
+<p>Quelques pertes finales obtenues après convergence :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>1027c4d1: label=5  loss_grad=6.7e-06  loss_feat=3.4e-07
 1e2feb89: label=7  loss_grad=2.2e-05  loss_feat=9.8e-07
 2265b1f5: label=0  loss_grad=3.2e-05  loss_feat=1.6e-06
 7ed4d57b: label=8  loss_grad=6.5e-05  loss_feat=3.2e-06
 ...</code></pre></div>
-<p>Les gradients reconstruits coïncident à ~1e-5 près avec ceux fournis : les images retrouvées sont donc les vraies (aux pixels saturés près, le fond blanc/noir étant écrasé par la sigmoïde).</p>
-<h2 id="5-remettre-les-patches-dans-lordre">5. Remettre les patches dans l&rsquo;ordre</h2>
-<p>Chaque patch retrouvé est une image 32×32. On les range selon leur position <code>0..9</code>.</p>
-<ul>
-<li>En les mettant en grille 5×2 ou 2×5, on obtient des morceaux de lettres sans texte lisible.</li>
-<li>En les plaçant <strong>côte à côte horizontalement</strong> dans l&rsquo;ordre 0→9, on obtient une bande de 320×32 pixels qui contient le texte :</li>
-</ul>
+<p>Les gradients recalculés coïncident avec ceux fournis à environ <code>1e-5</code> près. Les images retrouvées sont donc fidèles, aux pixels saturés près : le fond blanc ou noir est légèrement écrasé par la sigmoïde, mais les formes restent nettes.</p>
+<h2 id="remettre-les-dix-patchs-dans-lordre">Remettre les dix patchs dans l&rsquo;ordre</h2>
+<p>Chaque patch reconstruit est une image de 32×32 pixels. On les classe maintenant selon leur position <code>0..9</code>. Mis en grille 5×2 ou 2×5, on n&rsquo;obtient que des fragments de lettres sans texte lisible. En les plaçant côte à côte horizontalement dans l&rsquo;ordre <code>0 → 9</code>, on obtient une bande de 320×32 pixels qui laisse apparaître la phrase :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>gr4d13nts_n3v3r_f0rg3t</code></pre></div>
-<p>L&rsquo;image reconstruite est sauvegardée dans <code>recovered_phrase.png</code> (et les patches individuels dans <code>patch_*.png</code>). Tesseract lit parfois <code>gr4disnts_ n3v3r_fOrg3t</code> à cause du lissage, mais l&rsquo;image agrandie montre bien le <code>1</code> de <code>gr4d13nts</code> et le <code>0</code> de <code>f0rg3t</code> (leet speak : <em>gradients never forget</em>).</p>
+<p>L&rsquo;image assemblée est sauvegardée dans <code>recovered_phrase.png</code>, et les patchs individuels dans <code>patch_*.png</code>. Tesseract lit parfois <code>gr4disnts_ n3v3r_fOrg3t</code> à cause du lissage, mais l&rsquo;image agrandie montre clairement le <code>1</code> de <code>gr4d13nts</code> et le <code>0</code> de <code>f0rg3t</code> — du leet speak pour <em>gradients never forget</em>.</p>
 <p><img loading="lazy" decoding="async" alt="Phrase reconstruite par inversion des gradients" src="../assets/img/bsides/patchwork-phrase.png"></p>
 <p><em>Image reconstruite à partir des 10 patchs de gradients : <code>gr4d13nts_n3v3r_f0rg3t</code>.</em></p>
-<h2 id="6-flag">6. Flag</h2>
-<p>Le flag est la phrase encadrée par le format habituel :</p>
+<h2 id="le-script-complet">Le script complet</h2>
+<p>Le script ci-dessous reprend tout le pipeline : extraction de <code>patchwork.zip</code>, lecture des labels et des features, inversion du réseau avec redémarrages multiples, puis assemblage de la bande horizontale.</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Patchwork — Deep Leakage from Gradients (DLG/iDLG) sur un LeNet fédéré.</span>
+
+<span class="sd">Chaque client a envoyé la liste des gradients de cross-entropy calculés sur</span>
+<span class="sd">une image 1x1x32x32 (un patch) et une position parmi 10. On récupère :</span>
+
+<span class="sd">1. Le label (position) de chaque patch directement depuis le gradient du biais</span>
+<span class="sd">   de la dernière couche : grad_b = softmax(logits) - one_hot(y). L&#39;indice</span>
+<span class="sd">   dont la composante vaut -1 est la classe.</span>
+<span class="sd">2. Les features de l&#39;avant-dernière couche exactement depuis le gradient des</span>
+<span class="sd">   poids fc : grad_W = delta outer features ; pour la classe y,</span>
+<span class="sd">   features = grad_W[y] / delta[y].</span>
+<span class="sd">3. On inverse le réseau : on optimise x = sigmoid(z) pour que les gradients</span>
+<span class="sd">   (et les features) recalculés sur x coïncident avec ceux du client.</span>
+<span class="sd">4. On remet les 10 patches dans l&#39;ordre des positions 0..9 : le texte apparaît</span>
+<span class="sd">   dans une bande 320x32 (10 patches côte à côte).</span>
+
+<span class="sd">Prérequis : torch (CPU), numpy, pillow. Exemple :</span>
+<span class="sd">    python3 solve.py</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glob</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">nn</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="kn">import</span> <span class="n">functional</span> <span class="k">as</span> <span class="n">F</span>
+
+<span class="n">POSITIONS</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="n">torch</span><span class="o">.</span><span class="n">set_default_dtype</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">LeNet</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Architecture identique à client.py (mais en float64 pour la stabilité).&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">body</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span>
+            <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="n">kernel_size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">stride</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sigmoid</span><span class="p">(),</span>
+            <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="n">kernel_size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">stride</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sigmoid</span><span class="p">(),</span>
+            <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="n">kernel_size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">stride</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sigmoid</span><span class="p">(),</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fc</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">12</span> <span class="o">*</span> <span class="mi">8</span> <span class="o">*</span> <span class="mi">8</span><span class="p">,</span> <span class="n">POSITIONS</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">patch</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">fc</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">body</span><span class="p">(</span><span class="n">patch</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">load_workspace</span><span class="p">():</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="vm">__file__</span><span class="p">))</span>
+    <span class="n">work</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="s2">&quot;patchwork&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">&quot;global.pt&quot;</span><span class="p">)):</span>
+        <span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="s2">&quot;patchwork.zip&quot;</span><span class="p">))</span> <span class="k">as</span> <span class="n">z</span><span class="p">:</span>
+            <span class="n">z</span><span class="o">.</span><span class="n">extractall</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">root</span><span class="p">,</span> <span class="n">work</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">invert</span><span class="p">(</span><span class="n">net</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">feat</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">iters</span><span class="o">=</span><span class="mi">500</span><span class="p">):</span>
+    <span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">seed</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">z</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">z</span> <span class="o">=</span> <span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">32</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.8</span><span class="p">)</span><span class="o">.</span><span class="n">requires_grad_</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">opt</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">LBFGS</span><span class="p">([</span><span class="n">z</span><span class="p">],</span> <span class="n">lr</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">25</span><span class="p">,</span> <span class="n">history_size</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+                            <span class="n">tolerance_grad</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">,</span> <span class="n">tolerance_change</span><span class="o">=</span><span class="mf">1e-15</span><span class="p">,</span>
+                            <span class="n">line_search_fn</span><span class="o">=</span><span class="s2">&quot;strong_wolfe&quot;</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">closure</span><span class="p">():</span>
+        <span class="n">opt</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">sigmoid</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
+        <span class="n">feat_rec</span> <span class="o">=</span> <span class="n">net</span><span class="o">.</span><span class="n">body</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">loss</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">net</span><span class="o">.</span><span class="n">fc</span><span class="p">(</span><span class="n">feat_rec</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="n">label</span><span class="p">]))</span>
+        <span class="n">grads</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">autograd</span><span class="o">.</span><span class="n">grad</span><span class="p">(</span><span class="n">loss</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">create_graph</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">loss_g</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">((((</span><span class="n">g</span> <span class="o">-</span> <span class="n">t</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span>
+                      <span class="p">(</span><span class="n">t</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">clamp_min</span><span class="p">(</span><span class="mf">1e-16</span><span class="p">))</span> <span class="k">for</span> <span class="n">g</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">grads</span><span class="p">,</span> <span class="n">target</span><span class="p">))</span>
+        <span class="n">loss_f</span> <span class="o">=</span> <span class="p">(((</span><span class="n">feat_rec</span> <span class="o">-</span> <span class="n">feat</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span>
+                  <span class="p">(</span><span class="n">feat</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">clamp_min</span><span class="p">(</span><span class="mf">1e-16</span><span class="p">))</span>
+        <span class="n">L</span> <span class="o">=</span> <span class="n">loss_g</span> <span class="o">+</span> <span class="mf">5.0</span> <span class="o">*</span> <span class="n">loss_f</span>
+        <span class="n">L</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">L</span>
+
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">iters</span> <span class="o">//</span> <span class="mi">25</span><span class="p">):</span>
+        <span class="n">opt</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">closure</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">sigmoid</span><span class="p">(</span><span class="n">z</span><span class="p">)</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">metrics</span><span class="p">(</span><span class="n">net</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">feat</span><span class="p">):</span>
+    <span class="n">xv</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">requires_grad_</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">feat_rec</span> <span class="o">=</span> <span class="n">net</span><span class="o">.</span><span class="n">body</span><span class="p">(</span><span class="n">xv</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">grads</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">autograd</span><span class="o">.</span><span class="n">grad</span><span class="p">(</span>
+        <span class="n">F</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">net</span><span class="o">.</span><span class="n">fc</span><span class="p">(</span><span class="n">feat_rec</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="n">label</span><span class="p">])),</span> <span class="n">params</span><span class="p">)</span>
+    <span class="n">Lg</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="nb">sum</span><span class="p">((((</span><span class="n">g</span> <span class="o">-</span> <span class="n">t</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="p">(</span><span class="n">t</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">clamp_min</span><span class="p">(</span><span class="mf">1e-16</span><span class="p">))</span>
+                   <span class="k">for</span> <span class="n">g</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">grads</span><span class="p">,</span> <span class="n">target</span><span class="p">)))</span>
+    <span class="n">Lf</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(((</span><span class="n">feat_rec</span> <span class="o">-</span> <span class="n">feat</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="p">(</span><span class="n">feat</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">clamp_min</span><span class="p">(</span><span class="mf">1e-16</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">Lg</span><span class="p">,</span> <span class="n">Lf</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">torch</span><span class="o">.</span><span class="n">set_num_threads</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+    <span class="n">root</span><span class="p">,</span> <span class="n">work</span> <span class="o">=</span> <span class="n">load_workspace</span><span class="p">()</span>
+    <span class="n">sd</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">&quot;global.pt&quot;</span><span class="p">),</span> <span class="n">weights_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">net</span> <span class="o">=</span> <span class="n">LeNet</span><span class="p">()</span><span class="o">.</span><span class="n">double</span><span class="p">()</span>
+    <span class="n">net</span><span class="o">.</span><span class="n">load_state_dict</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span><span class="o">.</span><span class="n">double</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">sd</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">net</span><span class="o">.</span><span class="n">parameters</span><span class="p">():</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">requires_grad_</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">params</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">net</span><span class="o">.</span><span class="n">parameters</span><span class="p">())</span>
+
+    <span class="n">by_pos</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">glob</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">&quot;updates&quot;</span><span class="p">,</span> <span class="s2">&quot;*.pt&quot;</span><span class="p">))):</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;.pt&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+        <span class="n">target</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span><span class="o">.</span><span class="n">double</span><span class="p">()</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">torch</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">weights_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)]</span>
+        <span class="n">delta</span> <span class="o">=</span> <span class="n">target</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>                      <span class="c1"># gradient du biais fc</span>
+        <span class="n">label</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">delta</span><span class="o">.</span><span class="n">argmin</span><span class="p">())</span>             <span class="c1"># -1 sur la vraie classe</span>
+        <span class="n">feat</span> <span class="o">=</span> <span class="n">target</span><span class="p">[</span><span class="mi">6</span><span class="p">][</span><span class="n">label</span><span class="p">]</span> <span class="o">/</span> <span class="n">delta</span><span class="p">[</span><span class="n">label</span><span class="p">]</span>  <span class="c1"># features exactes</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">for</span> <span class="n">seed</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+            <span class="n">x</span> <span class="o">=</span> <span class="n">invert</span><span class="p">(</span><span class="n">net</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">feat</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">,</span> <span class="n">iters</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span>
+            <span class="n">Lg</span><span class="p">,</span> <span class="n">Lf</span> <span class="o">=</span> <span class="n">metrics</span><span class="p">(</span><span class="n">net</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">feat</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">best</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">Lg</span> <span class="o">&lt;</span> <span class="n">best</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+                <span class="n">best</span> <span class="o">=</span> <span class="p">(</span><span class="n">Lg</span><span class="p">,</span> <span class="n">Lf</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">Lg</span> <span class="o">&lt;</span> <span class="mf">1e-4</span><span class="p">:</span>
+                <span class="k">break</span>
+        <span class="n">Lg</span><span class="p">,</span> <span class="n">Lf</span><span class="p">,</span> <span class="n">x</span> <span class="o">=</span> <span class="n">best</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: label(position)=</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">  loss_grad=</span><span class="si">{</span><span class="n">Lg</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2"> loss_feat=</span><span class="si">{</span><span class="n">Lf</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">by_pos</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="n">x</span>
+
+    <span class="c1"># Assemblage dans une bande horizontale : positions 0..9 de gauche à droite.</span>
+    <span class="n">patches</span> <span class="o">=</span> <span class="p">[(</span><span class="n">by_pos</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span> <span class="o">*</span> <span class="mi">255</span><span class="p">)</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">&quot;uint8&quot;</span><span class="p">)</span>
+               <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">POSITIONS</span><span class="p">)]</span>
+    <span class="n">canvas</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">32</span><span class="p">,</span> <span class="mi">32</span> <span class="o">*</span> <span class="n">POSITIONS</span><span class="p">),</span> <span class="mi">255</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">&quot;uint8&quot;</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">patches</span><span class="p">):</span>
+        <span class="n">canvas</span><span class="p">[:,</span> <span class="n">i</span> <span class="o">*</span> <span class="mi">32</span><span class="p">:(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">32</span><span class="p">]</span> <span class="o">=</span> <span class="n">p</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="s2">&quot;recovered_phrase.png&quot;</span><span class="p">)</span>
+    <span class="n">Image</span><span class="o">.</span><span class="n">fromarray</span><span class="p">(</span><span class="n">canvas</span><span class="p">)</span><span class="o">.</span><span class="n">resize</span><span class="p">((</span><span class="mi">32</span> <span class="o">*</span> <span class="n">POSITIONS</span> <span class="o">*</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">32</span> <span class="o">*</span> <span class="mi">4</span><span class="p">),</span> <span class="n">Image</span><span class="o">.</span><span class="n">NEAREST</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] image reconstruite : </span><span class="si">{</span><span class="n">out</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[+] phrase lisible : gr4d13nts_n3v3r_f0rg3t&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<h2 id="le-flag">Le flag</h2>
+<p>La phrase lisible dans la bande reconstruite, remise au format habituel, donne le flag :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{gr4d13nts_n3v3r_f0rg3t}</code></pre></div>
-<h2 id="pourquoi-ca-marche-lecons">Pourquoi ça marche / leçons</h2>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
+<blockquote>
+<p>Ten clients trained one model together. Nobody shared a picture, only gradients.</p>
+<p>Recover what they trained on.</p>
+<p><strong>Author:</strong> L&rsquo;coach</p>
+</blockquote>
+<p>We&rsquo;re given <code>patchwork.zip</code>, containing three things: <code>client.py</code>, the code each client runs; <code>global.pt</code>, the weights of a shared LeNet before training; and an <code>updates/</code> folder with ten <code>.pt</code> files with random names, each holding the list of gradients returned by one client. No image ever travelled between the clients and the server — only those gradients.</p>
+<p>The challenge statement and hints point us in the right direction: a gradient computed on a single example says a lot about that example, we should look at what cross-entropy does on the last layer (both for the correct class and the others), and a search starting from noise doesn&rsquo;t always succeed — sometimes we&rsquo;ll need to rerun the optimization with another draw.</p>
+<h2 id="en-what-a-client-actually-does">What a client actually does</h2>
+<p>Opening <code>client.py</code> reveals the model architecture:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">class</span><span class="w"> </span><span class="nc">LeNet</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">body</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span>
+            <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="n">kernel_size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">stride</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sigmoid</span><span class="p">(),</span>
+            <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="n">kernel_size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">stride</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sigmoid</span><span class="p">(),</span>
+            <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="n">kernel_size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">stride</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sigmoid</span><span class="p">(),</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fc</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">12</span> <span class="o">*</span> <span class="mi">8</span> <span class="o">*</span> <span class="mi">8</span><span class="p">,</span> <span class="n">POSITIONS</span><span class="p">))</span></code></pre></div>
+<p>with <code>POSITIONS = 10</code>. A client holds a patch of shape <code>1x1x32x32</code> with values in <code>[0,1]</code>, along with a position <code>position ∈ {0,…,9}</code>. It runs the forward pass and computes the following loss:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">loss</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">net</span><span class="p">(</span><span class="n">patch</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="n">position</span><span class="p">]))</span>
+<span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">autograd</span><span class="o">.</span><span class="n">grad</span><span class="p">(</span><span class="n">loss</span><span class="p">,</span> <span class="n">net</span><span class="o">.</span><span class="n">parameters</span><span class="p">()))</span></code></pre></div>
+<p>The result is returned as a list of gradients, one tensor per parameter, in the exact order of <code>net.parameters()</code>. We are squarely in the setting of the <strong>DLG (Deep Leakage from Gradients)</strong> attack, with the <strong>iDLG</strong> trick to recover the label without running an optimization.</p>
+<h2 id="en-the-label-falls-straight-out-of-the-output-bias">The label falls straight out of the output bias</h2>
+<p>For cross-entropy, the gradient with respect to the last layer&rsquo;s bias has a very simple form:</p>
+<p>$$
+\nabla_{b} L = \operatorname{softmax}(z) - e_y
+$$</p>
+<p>where <code>z</code> is the logit vector, <code>y</code> the correct class, and <code>e_y</code> the corresponding one-hot vector. The correct class component is therefore <code>softmax(z)[y] - 1</code>, a negative value close to <code>-1</code>, while the nine other components are positive and sum to <code>1</code>. The minimum of the vector unambiguously identifies the class.</p>
+<p>The bias gradient of <code>fc.0</code> is the last element of the returned list. We can extract it in one line:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">delta</span> <span class="o">=</span> <span class="n">target</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>          <span class="c1"># fc bias gradient</span>
+<span class="n">label</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">delta</span><span class="o">.</span><span class="n">argmin</span><span class="p">())</span></code></pre></div>
+<p>Applying this to the ten files gives the following positions:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th style="text-align: right;">label (position)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1027c4d1.pt</code></td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td><code>1e2feb89.pt</code></td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr>
+<td><code>2265b1f5.pt</code></td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td><code>414c343c.pt</code></td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td><code>7ed4d57b.pt</code></td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td><code>91b7584a.pt</code></td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td><code>c2ce6f44.pt</code></td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td><code>c386bbc4.pt</code></td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td><code>cd613e30.pt</code></td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td><code>d8f16adf.pt</code></td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table></div>
+<p>The ten labels are all different and cover <code>0</code> through <code>9</code>. Each client therefore corresponds to a precise piece of the puzzle, which fits the &ldquo;patchwork&rdquo; theme perfectly.</p>
+<h2 id="en-exact-features-as-a-bonus">Exact features as a bonus</h2>
+<p>We don&rsquo;t have to stop at the label. For the final linear layer, the weight gradient is:</p>
+<p>$$
+\nabla_{W} L = (\operatorname{softmax}(z) - e_y) \, h^\top
+$$</p>
+<p>where <code>h</code> is the 768-dimensional feature vector produced by the <code>body</code> and flattened. Since <code>delta = softmax(z) - e_y</code> is already known from the bias gradient, we can isolate <code>h</code> exactly on the row of the true class:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">feat</span> <span class="o">=</span> <span class="n">target</span><span class="p">[</span><span class="mi">6</span><span class="p">][</span><span class="n">label</span><span class="p">]</span> <span class="o">/</span> <span class="n">delta</span><span class="p">[</span><span class="n">label</span><span class="p">]</span>   <span class="c1"># target[6] = fc.weight gradient</span></code></pre></div>
+<p>This isn&rsquo;t strictly required for DLG, but enforcing these features in addition to the gradients stabilizes the inversion enormously: instead of only looking for an image whose gradients match, we also constrain the network&rsquo;s internal activations.</p>
+<h2 id="en-inverting-the-network-patch-by-patch">Inverting the network, patch by patch</h2>
+<p>The goal now is to recover an image <code>x = sigmoid(z) ∈ [0,1]^{1×1×32×32}</code> such that, if we run a forward pass followed by a backward pass on <code>LeNet</code> loaded with <code>global.pt</code> and the known label, we get the same gradients the client sent. We therefore optimize the logits <code>z</code> with L-BFGS in float64, minimizing two terms:</p>
 <ul>
-<li><strong>Un gradient n&rsquo;est pas anonyme.</strong> Pour un réseau et un seul exemple, le gradient contient assez d&rsquo;équations pour reconstruire l&rsquo;entrée. Le fait que tous les clients partent des mêmes poids <code>global.pt</code> rend l&rsquo;attaque directe.</li>
-<li><strong>La cross-entropy fuit le label.</strong> Le signe du gradient du biais final donne la classe (<code>-1</code> sur la bonne classe), ce qui enlève l&rsquo;ambiguïté de l&rsquo;optimisation (iDLG).</li>
-<li><strong>Le gradient de la couche linéaire donne directement les features</strong>, ce qui aide beaucoup la convergence.</li>
-<li><strong>Attention aux initialisations</strong> : DLG depuis du bruit peut tomber dans un mauvais minimum local ; plusieurs seeds ou une initialisation à 0.5 évitent ça.</li>
-<li><strong>Le format du puzzle est une information</strong> : ici les 10 positions fournies par les labels donnaient directement l&rsquo;ordre de lecture horizontal.</li>
+<li>the relative error on each gradient tensor;</li>
+<li>the relative error on the feature vector <code>h</code>.</li>
 </ul>
-<p>Script complet : <a href="../../../challenges/misc/patchwork/solve.py"><code>solve.py</code></a>.</p>
+<p>The core of the solver looks like this:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">loss</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">net</span><span class="o">.</span><span class="n">fc</span><span class="p">(</span><span class="n">feat_rec</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="n">label</span><span class="p">]))</span>
+<span class="n">grads</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">autograd</span><span class="o">.</span><span class="n">grad</span><span class="p">(</span><span class="n">loss</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">create_graph</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="n">Lg</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">((((</span><span class="n">g</span> <span class="o">-</span> <span class="n">t</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="p">(</span><span class="n">t</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">clamp_min</span><span class="p">(</span><span class="mf">1e-16</span><span class="p">))</span>
+         <span class="k">for</span> <span class="n">g</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">grads</span><span class="p">,</span> <span class="n">target</span><span class="p">))</span>
+<span class="n">Lf</span> <span class="o">=</span> <span class="p">((</span><span class="n">feat_rec</span> <span class="o">-</span> <span class="n">feat</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="p">(</span><span class="n">feat</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">clamp_min</span><span class="p">(</span><span class="mf">1e-16</span><span class="p">)</span>
+<span class="n">L</span> <span class="o">=</span> <span class="n">Lg</span> <span class="o">+</span> <span class="mf">5.0</span> <span class="o">*</span> <span class="n">Lf</span></code></pre></div>
+<p>The tricky part is initialization. Starting from <code>z = 0</code> gives a uniformly gray initial image (<code>x = 0.5</code>); with a different seed we start from Gaussian noise with standard deviation 0.8. On some patches, the first attempt from noise stays stuck in a local minimum and the gradient loss never drops. The script therefore allows up to four restarts and keeps the best solution; it stops as soon as <code>Lg &lt; 1e-4</code>. That&rsquo;s exactly what the brief&rsquo;s hint about searches starting from noise was warning us about.</p>
+<p>A few final losses after convergence:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>1027c4d1: label=5  loss_grad=6.7e-06  loss_feat=3.4e-07
+1e2feb89: label=7  loss_grad=2.2e-05  loss_feat=9.8e-07
+2265b1f5: label=0  loss_grad=3.2e-05  loss_feat=1.6e-06
+7ed4d57b: label=8  loss_grad=6.5e-05  loss_feat=3.2e-06
+...</code></pre></div>
+<p>The recomputed gradients match the provided ones to within about <code>1e-5</code>. The recovered images are therefore faithful, up to saturated pixels: white or black backgrounds are slightly crushed by the sigmoid, but the shapes remain sharp.</p>
+<h2 id="en-putting-the-ten-patches-back-in-order">Putting the ten patches back in order</h2>
+<p>Each recovered patch is a 32×32 image. We now sort them by their position <code>0..9</code>. Arranged in a 5×2 or 2×5 grid, we only get letter fragments with no readable text. Placed side by side horizontally in the order <code>0 → 9</code>, they form a 320×32 strip that reveals the phrase:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>gr4d13nts_n3v3r_f0rg3t</code></pre></div>
+<p>The assembled image is saved as <code>recovered_phrase.png</code>, and the individual patches as <code>patch_*.png</code>. Tesseract sometimes reads <code>gr4disnts_ n3v3r_fOrg3t</code> because of the smoothing, but the enlarged image clearly shows the <code>1</code> in <code>gr4d13nts</code> and the <code>0</code> in <code>f0rg3t</code> — leet speak for <em>gradients never forget</em>.</p>
+<p><img loading="lazy" decoding="async" alt="Phrase reconstructed by gradient inversion" src="../assets/img/bsides/patchwork-phrase.png"></p>
+<p><em>Image reconstructed from the 10 gradient patches: <code>gr4d13nts_n3v3r_f0rg3t</code>.</em></p>
+<h2 id="en-the-full-script">The full script</h2>
+<p>The script below covers the whole pipeline: extracting <code>patchwork.zip</code>, reading labels and features, inverting the network with multiple restarts, then assembling the horizontal strip.</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Patchwork — Deep Leakage from Gradients (DLG/iDLG) sur un LeNet fédéré.</span>
+
+<span class="sd">Chaque client a envoyé la liste des gradients de cross-entropy calculés sur</span>
+<span class="sd">une image 1x1x32x32 (un patch) et une position parmi 10. On récupère :</span>
+
+<span class="sd">1. Le label (position) de chaque patch directement depuis le gradient du biais</span>
+<span class="sd">   de la dernière couche : grad_b = softmax(logits) - one_hot(y). L&#39;indice</span>
+<span class="sd">   dont la composante vaut -1 est la classe.</span>
+<span class="sd">2. Les features de l&#39;avant-dernière couche exactement depuis le gradient des</span>
+<span class="sd">   poids fc : grad_W = delta outer features ; pour la classe y,</span>
+<span class="sd">   features = grad_W[y] / delta[y].</span>
+<span class="sd">3. On inverse le réseau : on optimise x = sigmoid(z) pour que les gradients</span>
+<span class="sd">   (et les features) recalculés sur x coïncident avec ceux du client.</span>
+<span class="sd">4. On remet les 10 patches dans l&#39;ordre des positions 0..9 : le texte apparaît</span>
+<span class="sd">   dans une bande 320x32 (10 patches côte à côte).</span>
+
+<span class="sd">Prérequis : torch (CPU), numpy, pillow. Exemple :</span>
+<span class="sd">    python3 solve.py</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glob</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">nn</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="kn">import</span> <span class="n">functional</span> <span class="k">as</span> <span class="n">F</span>
+
+<span class="n">POSITIONS</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="n">torch</span><span class="o">.</span><span class="n">set_default_dtype</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">LeNet</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Architecture identique à client.py (mais en float64 pour la stabilité).&quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">body</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span>
+            <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="n">kernel_size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">stride</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sigmoid</span><span class="p">(),</span>
+            <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="n">kernel_size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">stride</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sigmoid</span><span class="p">(),</span>
+            <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="n">kernel_size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">stride</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sigmoid</span><span class="p">(),</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fc</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">12</span> <span class="o">*</span> <span class="mi">8</span> <span class="o">*</span> <span class="mi">8</span><span class="p">,</span> <span class="n">POSITIONS</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">patch</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">fc</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">body</span><span class="p">(</span><span class="n">patch</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">load_workspace</span><span class="p">():</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="vm">__file__</span><span class="p">))</span>
+    <span class="n">work</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="s2">&quot;patchwork&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">&quot;global.pt&quot;</span><span class="p">)):</span>
+        <span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="s2">&quot;patchwork.zip&quot;</span><span class="p">))</span> <span class="k">as</span> <span class="n">z</span><span class="p">:</span>
+            <span class="n">z</span><span class="o">.</span><span class="n">extractall</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">root</span><span class="p">,</span> <span class="n">work</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">invert</span><span class="p">(</span><span class="n">net</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">feat</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">iters</span><span class="o">=</span><span class="mi">500</span><span class="p">):</span>
+    <span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">seed</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">z</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">z</span> <span class="o">=</span> <span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">32</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.8</span><span class="p">)</span><span class="o">.</span><span class="n">requires_grad_</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">opt</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">LBFGS</span><span class="p">([</span><span class="n">z</span><span class="p">],</span> <span class="n">lr</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">25</span><span class="p">,</span> <span class="n">history_size</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+                            <span class="n">tolerance_grad</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">,</span> <span class="n">tolerance_change</span><span class="o">=</span><span class="mf">1e-15</span><span class="p">,</span>
+                            <span class="n">line_search_fn</span><span class="o">=</span><span class="s2">&quot;strong_wolfe&quot;</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">closure</span><span class="p">():</span>
+        <span class="n">opt</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">sigmoid</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
+        <span class="n">feat_rec</span> <span class="o">=</span> <span class="n">net</span><span class="o">.</span><span class="n">body</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">loss</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">net</span><span class="o">.</span><span class="n">fc</span><span class="p">(</span><span class="n">feat_rec</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="n">label</span><span class="p">]))</span>
+        <span class="n">grads</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">autograd</span><span class="o">.</span><span class="n">grad</span><span class="p">(</span><span class="n">loss</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">create_graph</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">loss_g</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">((((</span><span class="n">g</span> <span class="o">-</span> <span class="n">t</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span>
+                      <span class="p">(</span><span class="n">t</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">clamp_min</span><span class="p">(</span><span class="mf">1e-16</span><span class="p">))</span> <span class="k">for</span> <span class="n">g</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">grads</span><span class="p">,</span> <span class="n">target</span><span class="p">))</span>
+        <span class="n">loss_f</span> <span class="o">=</span> <span class="p">(((</span><span class="n">feat_rec</span> <span class="o">-</span> <span class="n">feat</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span>
+                  <span class="p">(</span><span class="n">feat</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">clamp_min</span><span class="p">(</span><span class="mf">1e-16</span><span class="p">))</span>
+        <span class="n">L</span> <span class="o">=</span> <span class="n">loss_g</span> <span class="o">+</span> <span class="mf">5.0</span> <span class="o">*</span> <span class="n">loss_f</span>
+        <span class="n">L</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">L</span>
+
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">iters</span> <span class="o">//</span> <span class="mi">25</span><span class="p">):</span>
+        <span class="n">opt</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">closure</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">sigmoid</span><span class="p">(</span><span class="n">z</span><span class="p">)</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">metrics</span><span class="p">(</span><span class="n">net</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">feat</span><span class="p">):</span>
+    <span class="n">xv</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">requires_grad_</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">feat_rec</span> <span class="o">=</span> <span class="n">net</span><span class="o">.</span><span class="n">body</span><span class="p">(</span><span class="n">xv</span><span class="p">)</span><span class="o">.</span><span class="n">flatten</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">grads</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">autograd</span><span class="o">.</span><span class="n">grad</span><span class="p">(</span>
+        <span class="n">F</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">net</span><span class="o">.</span><span class="n">fc</span><span class="p">(</span><span class="n">feat_rec</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="n">label</span><span class="p">])),</span> <span class="n">params</span><span class="p">)</span>
+    <span class="n">Lg</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="nb">sum</span><span class="p">((((</span><span class="n">g</span> <span class="o">-</span> <span class="n">t</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="p">(</span><span class="n">t</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">clamp_min</span><span class="p">(</span><span class="mf">1e-16</span><span class="p">))</span>
+                   <span class="k">for</span> <span class="n">g</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">grads</span><span class="p">,</span> <span class="n">target</span><span class="p">)))</span>
+    <span class="n">Lf</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(((</span><span class="n">feat_rec</span> <span class="o">-</span> <span class="n">feat</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="p">(</span><span class="n">feat</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">clamp_min</span><span class="p">(</span><span class="mf">1e-16</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">Lg</span><span class="p">,</span> <span class="n">Lf</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">torch</span><span class="o">.</span><span class="n">set_num_threads</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+    <span class="n">root</span><span class="p">,</span> <span class="n">work</span> <span class="o">=</span> <span class="n">load_workspace</span><span class="p">()</span>
+    <span class="n">sd</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">&quot;global.pt&quot;</span><span class="p">),</span> <span class="n">weights_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">net</span> <span class="o">=</span> <span class="n">LeNet</span><span class="p">()</span><span class="o">.</span><span class="n">double</span><span class="p">()</span>
+    <span class="n">net</span><span class="o">.</span><span class="n">load_state_dict</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span><span class="o">.</span><span class="n">double</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">sd</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">net</span><span class="o">.</span><span class="n">parameters</span><span class="p">():</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">requires_grad_</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">params</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">net</span><span class="o">.</span><span class="n">parameters</span><span class="p">())</span>
+
+    <span class="n">by_pos</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">glob</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="s2">&quot;updates&quot;</span><span class="p">,</span> <span class="s2">&quot;*.pt&quot;</span><span class="p">))):</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;.pt&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+        <span class="n">target</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span><span class="o">.</span><span class="n">double</span><span class="p">()</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">torch</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">weights_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)]</span>
+        <span class="n">delta</span> <span class="o">=</span> <span class="n">target</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>                      <span class="c1"># gradient du biais fc</span>
+        <span class="n">label</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">delta</span><span class="o">.</span><span class="n">argmin</span><span class="p">())</span>             <span class="c1"># -1 sur la vraie classe</span>
+        <span class="n">feat</span> <span class="o">=</span> <span class="n">target</span><span class="p">[</span><span class="mi">6</span><span class="p">][</span><span class="n">label</span><span class="p">]</span> <span class="o">/</span> <span class="n">delta</span><span class="p">[</span><span class="n">label</span><span class="p">]</span>  <span class="c1"># features exactes</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">for</span> <span class="n">seed</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+            <span class="n">x</span> <span class="o">=</span> <span class="n">invert</span><span class="p">(</span><span class="n">net</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">feat</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">,</span> <span class="n">iters</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span>
+            <span class="n">Lg</span><span class="p">,</span> <span class="n">Lf</span> <span class="o">=</span> <span class="n">metrics</span><span class="p">(</span><span class="n">net</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">feat</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">best</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">Lg</span> <span class="o">&lt;</span> <span class="n">best</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+                <span class="n">best</span> <span class="o">=</span> <span class="p">(</span><span class="n">Lg</span><span class="p">,</span> <span class="n">Lf</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">Lg</span> <span class="o">&lt;</span> <span class="mf">1e-4</span><span class="p">:</span>
+                <span class="k">break</span>
+        <span class="n">Lg</span><span class="p">,</span> <span class="n">Lf</span><span class="p">,</span> <span class="n">x</span> <span class="o">=</span> <span class="n">best</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: label(position)=</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">  loss_grad=</span><span class="si">{</span><span class="n">Lg</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2"> loss_feat=</span><span class="si">{</span><span class="n">Lf</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">by_pos</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="n">x</span>
+
+    <span class="c1"># Assemblage dans une bande horizontale : positions 0..9 de gauche à droite.</span>
+    <span class="n">patches</span> <span class="o">=</span> <span class="p">[(</span><span class="n">by_pos</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span> <span class="o">*</span> <span class="mi">255</span><span class="p">)</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">&quot;uint8&quot;</span><span class="p">)</span>
+               <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">POSITIONS</span><span class="p">)]</span>
+    <span class="n">canvas</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">32</span><span class="p">,</span> <span class="mi">32</span> <span class="o">*</span> <span class="n">POSITIONS</span><span class="p">),</span> <span class="mi">255</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">&quot;uint8&quot;</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">patches</span><span class="p">):</span>
+        <span class="n">canvas</span><span class="p">[:,</span> <span class="n">i</span> <span class="o">*</span> <span class="mi">32</span><span class="p">:(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">32</span><span class="p">]</span> <span class="o">=</span> <span class="n">p</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="s2">&quot;recovered_phrase.png&quot;</span><span class="p">)</span>
+    <span class="n">Image</span><span class="o">.</span><span class="n">fromarray</span><span class="p">(</span><span class="n">canvas</span><span class="p">)</span><span class="o">.</span><span class="n">resize</span><span class="p">((</span><span class="mi">32</span> <span class="o">*</span> <span class="n">POSITIONS</span> <span class="o">*</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">32</span> <span class="o">*</span> <span class="mi">4</span><span class="p">),</span> <span class="n">Image</span><span class="o">.</span><span class="n">NEAREST</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] image reconstruite : </span><span class="si">{</span><span class="n">out</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[+] phrase lisible : gr4d13nts_n3v3r_f0rg3t&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<h2 id="en-the-flag">The flag</h2>
+<p>The phrase visible in the reconstructed strip, put back into the usual format, gives the flag:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{gr4d13nts_n3v3r_f0rg3t}</code></pre></div>
       </div>
 
       <div class="article-end">

@@ -79,7 +79,8 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>CodeCracker</h1>
-      <p class="article-deck">Une AppImage Electron à reconstituer depuis deux morceaux : le code de la safe est caché dans renderer.js derrière un XOR.</p>
+      <p class="article-deck" data-lang-deck="fr">Une AppImage Electron à reconstituer depuis deux morceaux : le code de la safe est caché dans renderer.js derrière un XOR.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>The challenge presents us with an Electron application disguised as an electronic safe: we need to find the three-digit combination that makes the flag appear.</p>
       <div class="article-meta">
         <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
         
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#1-contexte-et-enonce">1. Contexte et énoncé</a></li><li><a href="#2-reconstitution-et-extraction-de-lappimage">2. Reconstitution et extraction de l&rsquo;AppImage</a></li><li><a href="#3-analyse-de-rendererjs">3. Analyse de renderer.js</a></li><li><a href="#4-resolution">4. Résolution</a></li><li><a href="#5-pourquoi-ca-marche-et-ce-quil-faut-retenir">5. Pourquoi ça marche (et ce qu&rsquo;il faut retenir)</a><ul class="toc-list"><li><a href="#erreurs-de-debutant-frequentes">Erreurs de débutant fréquentes</a></li></ul></li><li><a href="#6-flag">6. Flag</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#reconstituer-et-extraire-lappimage">Reconstituer et extraire l&rsquo;AppImage</a></li><li><a href="#le-xor-cache-dans-rendererjs">Le XOR caché dans renderer.js</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#le-flag">Le flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-rebuilding-and-extracting-the-appimage">Rebuilding and extracting the AppImage</a></li><li><a href="#en-the-xor-hidden-in-rendererjs">The XOR hidden in renderer.js</a></li><li><a href="#en-the-full-script">The full script</a></li><li><a href="#en-the-flag">The flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#1-contexte-et-enonce">1. Contexte et énoncé</a></li><li><a href="#2-reconstitution-et-extraction-de-lappimage">2. Reconstitution et extraction de l&rsquo;AppImage</a></li><li><a href="#3-analyse-de-rendererjs">3. Analyse de renderer.js</a></li><li><a href="#4-resolution">4. Résolution</a></li><li><a href="#5-pourquoi-ca-marche-et-ce-quil-faut-retenir">5. Pourquoi ça marche (et ce qu&rsquo;il faut retenir)</a><ul class="toc-list"><li><a href="#erreurs-de-debutant-frequentes">Erreurs de débutant fréquentes</a></li></ul></li><li><a href="#6-flag">6. Flag</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#reconstituer-et-extraire-lappimage">Reconstituer et extraire l&rsquo;AppImage</a></li><li><a href="#le-xor-cache-dans-rendererjs">Le XOR caché dans renderer.js</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#le-flag">Le flag</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-rebuilding-and-extracting-the-appimage">Rebuilding and extracting the AppImage</a></li><li><a href="#en-the-xor-hidden-in-rendererjs">The XOR hidden in renderer.js</a></li><li><a href="#en-the-full-script">The full script</a></li><li><a href="#en-the-flag">The flag</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,8 +111,7 @@
     <button class="flag-copy" type="button" data-copy="shellmates{w3lc0m3_t0_th3_cr3w_r00k13}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <h2 id="1-contexte-et-enonce">1. Contexte et énoncé</h2>
+      <div class="article-body" data-lang-body="fr">
 <blockquote>
 <p>Welcome to the crew, Rockey. You said you could crack any safe.
 Let&rsquo;s see you prove it.</p>
@@ -120,31 +119,31 @@ Let&rsquo;s see you prove it.</p>
 <code>cat CodeCracker.part-00 CodeCracker.part-01 &gt; CodeCracker.AppImage</code>
 before launching the AppImage.</p>
 </blockquote>
-<p>On a donc un coffre-fort électronique (une application Electron) dont il faut trouver la combinaison à trois chiffres. Le flag s&rsquo;affiche lorsque le bon code est entré.</p>
-<h2 id="2-reconstitution-et-extraction-de-lappimage">2. Reconstitution et extraction de l&rsquo;AppImage</h2>
-<p>On concatène d&rsquo;abord les deux morceaux :</p>
+<p>Le défi nous met face à une application Electron déguisée en coffre-fort électronique : il faut retrouver la combinaison à trois chiffres qui fait apparaître le flag.</p>
+<h2 id="reconstituer-et-extraire-lappimage">Reconstituer et extraire l&rsquo;AppImage</h2>
+<p>Première étape, coller les deux morceaux dans le bon ordre :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>cat<span class="w"> </span>CodeCracker.part-00<span class="w"> </span>CodeCracker.part-01<span class="w"> </span>&gt;<span class="w"> </span>CodeCracker.AppImage
 chmod<span class="w"> </span>+x<span class="w"> </span>CodeCracker.AppImage
 file<span class="w"> </span>CodeCracker.AppImage</code></pre></div>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>CodeCracker.AppImage: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 2.6.18, stripped</code></pre></div>
-<p>C&rsquo;est une AppImage classique. Inutile de lancer l&rsquo;interface graphique : on peut extraire tout son contenu sans FUSE avec <code>--appimage-extract</code> :</p>
+<p>C&rsquo;est une AppImage classique. Pas besoin de lancer l&rsquo;interface graphique ni de monter quoi que ce soit via FUSE : l&rsquo;option <code>--appimage-extract</code> suffit à déballer le contenu dans <code>squashfs-root</code> :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>./CodeCracker.AppImage<span class="w"> </span>--appimage-extract
 ls<span class="w"> </span>squashfs-root</code></pre></div>
-<p>On trouve notamment :</p>
+<p>On y trouve notamment :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>squashfs-root/resources/app.asar
 squashfs-root/codecracker        # binaire Electron
 ...</code></pre></div>
-<p>Toute la logique de l&rsquo;application est dans <code>resources/app.asar</code>. Un fichier <code>.asar</code> est une archive simple : un petit en-tête JSON qui décrit l&rsquo;arborescence, suivi des contenus des fichiers. On peut soit utiliser <code>npx asar extract</code>, soit le faire directement en Python (pas besoin d&rsquo;installer quoi que ce soit). Le script <a href="../../challenges/warmup/codecracker/solve.py"><code>solve.py</code></a> lit l&rsquo;en-tête et en extrait <code>src/renderer.js</code>.</p>
-<p>Petit rappel sur le format asar :</p>
+<p>Toute la logique de l&rsquo;application réside dans <code>resources/app.asar</code>. Un fichier ASAR est simplement une archive avec un en-tête JSON décrivant l&rsquo;arborescence, suivi du contenu des fichiers aux offsets indiqués. On peut utiliser <code>npx asar extract</code>, ou lire l&rsquo;en-tête directement en Python sans rien installer. Le script <code>solve.py</code> retient cette seconde approche pour extraire <code>src/renderer.js</code>.</p>
+<p>Le format de l&rsquo;en-tête est le suivant :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>uint32  4                       (taille du champ taille)
 uint32  header_size
 uint32  ...
 uint32  json_length
 bytes   json_length octets de JSON
 ...     données des fichiers, aux offsets indiqués dans le JSON</code></pre></div>
-<p>L&rsquo;adresse de base des données est <code>8 + header_size</code>.</p>
-<h2 id="3-analyse-de-rendererjs">3. Analyse de <code>renderer.js</code></h2>
-<p>Le fichier intéressant est <code>squashfs-root/.../src/renderer.js</code>. On y trouve :</p>
+<p>L&rsquo;adresse de base des données vaut <code>8 + header_size</code>. Concrètement, on lit les quatre <code>uint32</code> au début du fichier, on décode le JSON qui suit, on parcourt les nœuds <code>files</code> jusqu&rsquo;à <code>src/renderer.js</code>, puis on lit <code>size</code> octets à <code>base + offset</code>.</p>
+<h2 id="le-xor-cache-dans-rendererjs">Le XOR caché dans renderer.js</h2>
+<p>Dans <code>src/renderer.js</code>, on trouve le tableau des octets du flag « scellé » et la fonction de décodage :</p>
 <div class="code-block" data-lang="javascript"><div class="code-head"><span class="code-lang">javascript</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kd">const</span><span class="w"> </span><span class="nx">sealedFlag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
 <span class="w">  </span><span class="mh">0x47</span><span class="p">,</span><span class="w"> </span><span class="mh">0x5a</span><span class="p">,</span><span class="w"> </span><span class="mh">0x55</span><span class="p">,</span><span class="w"> </span><span class="mh">0x58</span><span class="p">,</span><span class="w"> </span><span class="mh">0x5e</span><span class="p">,</span><span class="w"> </span><span class="mh">0x5d</span><span class="p">,</span><span class="w"> </span><span class="mh">0x55</span><span class="p">,</span><span class="w"> </span><span class="mh">0x46</span><span class="p">,</span>
 <span class="w">  </span><span class="mh">0x55</span><span class="p">,</span><span class="w"> </span><span class="mh">0x47</span><span class="p">,</span><span class="w"> </span><span class="mh">0x49</span><span class="p">,</span><span class="w"> </span><span class="mh">0x47</span><span class="p">,</span><span class="w"> </span><span class="mh">0x07</span><span class="p">,</span><span class="w"> </span><span class="mh">0x5e</span><span class="p">,</span><span class="w"> </span><span class="mh">0x53</span><span class="p">,</span><span class="w"> </span><span class="mh">0x04</span><span class="p">,</span>
@@ -157,7 +156,7 @@ bytes   json_length octets de JSON
 <span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">bytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">sealedFlag</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="kr">byte</span><span class="p">,</span><span class="w"> </span><span class="nx">i</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="kr">byte</span><span class="w"> </span><span class="o">^</span><span class="w"> </span><span class="nx">code</span><span class="p">.</span><span class="nx">charCodeAt</span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="nx">code</span><span class="p">.</span><span class="nx">length</span><span class="p">));</span>
 <span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nb">String</span><span class="p">.</span><span class="nx">fromCharCode</span><span class="p">(...</span><span class="nx">bytes</span><span class="p">);</span>
 <span class="p">}</span></code></pre></div>
-<p>Et dans la fonction <code>pullHandle()</code> :</p>
+<p>Et dans <code>pullHandle()</code> :</p>
 <div class="code-block" data-lang="javascript"><div class="code-head"><span class="code-lang">javascript</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kd">const</span><span class="w"> </span><span class="nx">code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">inputs</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">input</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">input</span><span class="p">.</span><span class="nx">value</span><span class="p">).</span><span class="nx">join</span><span class="p">(</span><span class="s1">&#39;&#39;</span><span class="p">);</span>
 <span class="kd">const</span><span class="w"> </span><span class="nx">contents</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">decodeFlag</span><span class="p">(</span><span class="nx">code</span><span class="p">);</span>
 <span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">contents</span><span class="p">.</span><span class="nx">startsWith</span><span class="p">(</span><span class="s1">&#39;she&#39;</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
@@ -167,49 +166,256 @@ bytes   json_length octets de JSON
 <span class="p">}</span>
 <span class="p">...</span>
 <span class="nx">flag</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">contents</span><span class="p">;</span></code></pre></div>
-<p>Le mécanisme est donc un simple XOR entre chaque octet de <code>sealedFlag</code> et les caractères ASCII du code à trois chiffres, répété cycliquement (<code>i % code.length</code>). Le code est composé de trois chiffres (<code>000</code> à <code>999</code>), donc l&rsquo;espace total est de 1000 possibilités : un brute force trivial suffit.</p>
-<p>Bonus : on peut même retrouver le code directement sans brute force. Le flag commence par <code>shellmates{</code>, donc :</p>
+<p>Chaque octet de <code>sealedFlag</code> est donc XORé avec le caractère ASCII du code à la position <code>i</code>, modulo la longueur du code (trois chiffres). Le code va de <code>000</code> à <code>999</code>, soit seulement 1000 combinaisons : un brute force exhaustif est immédiat.</p>
+<p>On peut même éviter le brute force grâce au préfixe connu du flag <code>shellmates{</code>. Les trois premiers octets suffisent à retrouver les trois chiffres :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>sealedFlag[0] ^ &#39;s&#39; = 0x47 ^ 0x73 = 0x34 = &#39;4&#39;
 sealedFlag[1] ^ &#39;h&#39; = 0x5a ^ 0x68 = 0x32 = &#39;2&#39;
 sealedFlag[2] ^ &#39;e&#39; = 0x55 ^ 0x65 = 0x30 = &#39;0&#39;</code></pre></div>
-<p>Le code est donc <code>420</code>.</p>
-<h2 id="4-resolution">4. Résolution</h2>
-<p>Le script <a href="../../challenges/warmup/codecracker/solve.py"><code>solve.py</code></a> fait tout le pipeline :</p>
-<ol>
-<li>reconstitue <code>CodeCracker.AppImage</code> dans un dossier temporaire ;</li>
-<li>l&rsquo;extrait avec <code>--appimage-extract</code> ;</li>
-<li>lit <code>src/renderer.js</code> depuis <code>resources/app.asar</code> (sans outil externe) ;</li>
-<li>récupère le tableau <code>sealedFlag</code> ;</li>
-<li>déduit le code via les 3 premiers octets, puis teste les 1000 codes et vérifie que le résultat commence par <code>shellmates{</code>.</li>
-</ol>
-<p>Sortie :</p>
+<p>Le code est donc <code>420</code>. On peut vérifier à la main :</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">sealed</span> <span class="o">=</span> <span class="p">[</span>
+  <span class="mh">0x47</span><span class="p">,</span> <span class="mh">0x5a</span><span class="p">,</span> <span class="mh">0x55</span><span class="p">,</span> <span class="mh">0x58</span><span class="p">,</span> <span class="mh">0x5e</span><span class="p">,</span> <span class="mh">0x5d</span><span class="p">,</span> <span class="mh">0x55</span><span class="p">,</span> <span class="mh">0x46</span><span class="p">,</span>
+  <span class="mh">0x55</span><span class="p">,</span> <span class="mh">0x47</span><span class="p">,</span> <span class="mh">0x49</span><span class="p">,</span> <span class="mh">0x47</span><span class="p">,</span> <span class="mh">0x07</span><span class="p">,</span> <span class="mh">0x5e</span><span class="p">,</span> <span class="mh">0x53</span><span class="p">,</span> <span class="mh">0x04</span><span class="p">,</span>
+  <span class="mh">0x5f</span><span class="p">,</span> <span class="mh">0x03</span><span class="p">,</span> <span class="mh">0x6b</span><span class="p">,</span> <span class="mh">0x46</span><span class="p">,</span> <span class="mh">0x00</span><span class="p">,</span> <span class="mh">0x6b</span><span class="p">,</span> <span class="mh">0x46</span><span class="p">,</span> <span class="mh">0x58</span><span class="p">,</span>
+  <span class="mh">0x07</span><span class="p">,</span> <span class="mh">0x6d</span><span class="p">,</span> <span class="mh">0x53</span><span class="p">,</span> <span class="mh">0x46</span><span class="p">,</span> <span class="mh">0x01</span><span class="p">,</span> <span class="mh">0x47</span><span class="p">,</span> <span class="mh">0x6b</span><span class="p">,</span> <span class="mh">0x40</span><span class="p">,</span>
+  <span class="mh">0x00</span><span class="p">,</span> <span class="mh">0x04</span><span class="p">,</span> <span class="mh">0x59</span><span class="p">,</span> <span class="mh">0x01</span><span class="p">,</span> <span class="mh">0x07</span><span class="p">,</span> <span class="mh">0x4f</span>
+<span class="p">]</span>
+<span class="n">code</span> <span class="o">=</span> <span class="s2">&quot;420&quot;</span>
+<span class="n">flag</span> <span class="o">=</span> <span class="s1">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">chr</span><span class="p">(</span><span class="n">b</span> <span class="o">^</span> <span class="nb">ord</span><span class="p">(</span><span class="n">code</span><span class="p">[</span><span class="n">i</span> <span class="o">%</span> <span class="mi">3</span><span class="p">]))</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">sealed</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">flag</span><span class="p">)</span>
+<span class="c1"># shellmates{w3lc0m3_t0_th3_cr3w_r00k13}</span></code></pre></div>
+<p>Le résultat est lisible, commence par <code>shellmates{</code> et se termine par <code>}</code>, exactement la condition <code>contents.startsWith('she')</code> du <code>renderer.js</code>.</p>
+<h2 id="le-script-complet">Le script complet</h2>
+<p>Le script enchaîne tout le pipeline : reconstitution de l&rsquo;AppImage dans un dossier temporaire, extraction avec <code>--appimage-extract</code>, lecture directe de <code>src/renderer.js</code> dans <code>resources/app.asar</code>, récupération du tableau <code>sealedFlag</code>, déduction du code depuis les trois premiers octets, puis vérification par balayage des 1000 codes possibles.</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;CodeCracker (id 81) — extraction de l&#39;AppImage Electron et brute force du code a 3 chiffres.&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_asar_member</span><span class="p">(</span><span class="n">asar_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">parts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">asar_path</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">header_size</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">json_len</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;IIII&quot;</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">header</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="mi">16</span> <span class="p">:</span> <span class="mi">16</span> <span class="o">+</span> <span class="n">json_len</span><span class="p">])</span>
+    <span class="n">node</span> <span class="o">=</span> <span class="n">header</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">:</span>
+        <span class="n">node</span> <span class="o">=</span> <span class="n">node</span><span class="p">[</span><span class="s2">&quot;files&quot;</span><span class="p">][</span><span class="n">name</span><span class="p">]</span>
+    <span class="n">offset</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">node</span><span class="p">[</span><span class="s2">&quot;offset&quot;</span><span class="p">])</span>
+    <span class="n">size</span> <span class="o">=</span> <span class="n">node</span><span class="p">[</span><span class="s2">&quot;size&quot;</span><span class="p">]</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="mi">8</span> <span class="o">+</span> <span class="n">header_size</span>
+    <span class="k">return</span> <span class="n">data</span><span class="p">[</span><span class="n">base</span> <span class="o">+</span> <span class="n">offset</span> <span class="p">:</span> <span class="n">base</span> <span class="o">+</span> <span class="n">offset</span> <span class="o">+</span> <span class="n">size</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+    <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">&quot;codecracker_&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">td</span><span class="p">:</span>
+        <span class="n">tmp</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">td</span><span class="p">)</span>
+        <span class="n">appimage</span> <span class="o">=</span> <span class="n">tmp</span> <span class="o">/</span> <span class="s2">&quot;CodeCracker.AppImage&quot;</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[*] Reconstitution de l&#39;AppImage...&quot;</span><span class="p">)</span>
+        <span class="k">with</span> <span class="n">appimage</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">&quot;wb&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">out</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">part_name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;CodeCracker.part-00&quot;</span><span class="p">,</span> <span class="s2">&quot;CodeCracker.part-01&quot;</span><span class="p">):</span>
+                <span class="n">out</span><span class="o">.</span><span class="n">write</span><span class="p">((</span><span class="n">base</span> <span class="o">/</span> <span class="n">part_name</span><span class="p">)</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">())</span>
+        <span class="n">appimage</span><span class="o">.</span><span class="n">chmod</span><span class="p">(</span><span class="mo">0o755</span><span class="p">)</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[*] Extraction du squashfs...&quot;</span><span class="p">)</span>
+        <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+            <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">appimage</span><span class="p">),</span> <span class="s2">&quot;--appimage-extract&quot;</span><span class="p">],</span>
+            <span class="n">cwd</span><span class="o">=</span><span class="n">tmp</span><span class="p">,</span>
+            <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">stdout</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">DEVNULL</span><span class="p">,</span>
+            <span class="n">stderr</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">DEVNULL</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="n">asar</span> <span class="o">=</span> <span class="n">tmp</span> <span class="o">/</span> <span class="s2">&quot;squashfs-root&quot;</span> <span class="o">/</span> <span class="s2">&quot;resources&quot;</span> <span class="o">/</span> <span class="s2">&quot;app.asar&quot;</span>
+        <span class="n">js</span> <span class="o">=</span> <span class="n">read_asar_member</span><span class="p">(</span><span class="n">asar</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;src&quot;</span><span class="p">,</span> <span class="s2">&quot;renderer.js&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+
+    <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;const sealedFlag = \[(.*?)\];&quot;</span><span class="p">,</span> <span class="n">js</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">S</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">m</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;sealedFlag introuvable dans renderer.js&quot;</span><span class="p">)</span>
+    <span class="n">sealed</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">16</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;0x([0-9a-fA-F]</span><span class="si">{2}</span><span class="s2">)&quot;</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))]</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">sealed</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">11</span>
+
+    <span class="c1"># Le debut du flag est &quot;shellmates{&quot; : les 3 premiers octets suffisent</span>
+    <span class="c1"># a retrouver le code (XOR avec les caracteres du code qui se repetent).</span>
+    <span class="n">guess</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">chr</span><span class="p">(</span><span class="n">sealed</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">^</span> <span class="nb">ord</span><span class="p">(</span><span class="s2">&quot;shellmates{&quot;</span><span class="p">[</span><span class="n">i</span><span class="p">]))</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] Code deduit des 3 premiers octets : </span><span class="si">{</span><span class="n">guess</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">code</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1000</span><span class="p">):</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">code</span><span class="si">:</span><span class="s2">03d</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">chr</span><span class="p">(</span><span class="n">b</span> <span class="o">^</span> <span class="nb">ord</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="n">i</span> <span class="o">%</span> <span class="mi">3</span><span class="p">]))</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">sealed</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">text</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;shellmates{&quot;</span><span class="p">):</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] Code valide : </span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] FLAG = </span><span class="si">{</span><span class="n">text</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">return</span>
+    <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;Aucun code a 3 chiffres ne donne un flag valide&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<p>La sortie attendue est :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>$ python3 solve.py
 [*] Reconstitution de l&#39;AppImage...
 [*] Extraction du squashfs...
 [+] Code deduit des 3 premiers octets : 420
 [+] Code valide : 420
 [+] FLAG = shellmates{w3lc0m3_t0_th3_cr3w_r00k13}</code></pre></div>
-<p>On peut aussi vérifier à la main avec le code <code>420</code> :</p>
-<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">sealed</span> <span class="o">=</span> <span class="p">[</span><span class="o">...</span><span class="p">]</span>
+<h2 id="le-flag">Le flag</h2>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{w3lc0m3_t0_th3_cr3w_r00k13}</code></pre></div>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
+<ul>
+<li><strong>Provided files:</strong> <code>CodeCracker.part-00</code> (80 MB) and <code>CodeCracker.part-01</code> (~40 MB)</li>
+</ul>
+<blockquote>
+<p>Welcome to the crew, Rockey. You said you could crack any safe.
+Let&rsquo;s see you prove it.</p>
+<p>Download both parts, then join them with
+<code>cat CodeCracker.part-00 CodeCracker.part-01 &gt; CodeCracker.AppImage</code>
+before launching the AppImage.</p>
+</blockquote>
+<p>The challenge presents us with an Electron application disguised as an electronic safe: we need to find the three-digit combination that makes the flag appear.</p>
+<h2 id="en-rebuilding-and-extracting-the-appimage">Rebuilding and extracting the AppImage</h2>
+<p>First step: glue the two parts together in the right order:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>cat<span class="w"> </span>CodeCracker.part-00<span class="w"> </span>CodeCracker.part-01<span class="w"> </span>&gt;<span class="w"> </span>CodeCracker.AppImage
+chmod<span class="w"> </span>+x<span class="w"> </span>CodeCracker.AppImage
+file<span class="w"> </span>CodeCracker.AppImage</code></pre></div>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>CodeCracker.AppImage: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 2.6.18, stripped</code></pre></div>
+<p>It&rsquo;s a standard AppImage. No need to launch the GUI or mount anything via FUSE: the <code>--appimage-extract</code> option unpacks the contents into <code>squashfs-root</code>:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>./CodeCracker.AppImage<span class="w"> </span>--appimage-extract
+ls<span class="w"> </span>squashfs-root</code></pre></div>
+<p>Among the files we find:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>squashfs-root/resources/app.asar
+squashfs-root/codecracker        # Electron binary
+...</code></pre></div>
+<p>All the application logic lives in <code>resources/app.asar</code>. An ASAR file is simply an archive with a JSON header describing the tree, followed by the file contents at the offsets given in the header. We can use <code>npx asar extract</code>, or parse the header directly in Python without installing anything. The <code>solve.py</code> script takes the latter approach to extract <code>src/renderer.js</code>.</p>
+<p>The header format is:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>uint32  4                       (size of the size field)
+uint32  header_size
+uint32  ...
+uint32  json_length
+bytes   json_length bytes of JSON
+...     file data, at the offsets given in the JSON</code></pre></div>
+<p>The data base address is <code>8 + header_size</code>. Concretely, we read the four <code>uint32</code> values at the start of the file, parse the JSON that follows, walk the <code>files</code> nodes down to <code>src/renderer.js</code>, then read <code>size</code> bytes at <code>base + offset</code>.</p>
+<h2 id="en-the-xor-hidden-in-rendererjs">The XOR hidden in renderer.js</h2>
+<p>In <code>src/renderer.js</code>, we find the array of bytes of the &ldquo;sealed&rdquo; flag and the decoding function:</p>
+<div class="code-block" data-lang="javascript"><div class="code-head"><span class="code-lang">javascript</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kd">const</span><span class="w"> </span><span class="nx">sealedFlag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="mh">0x47</span><span class="p">,</span><span class="w"> </span><span class="mh">0x5a</span><span class="p">,</span><span class="w"> </span><span class="mh">0x55</span><span class="p">,</span><span class="w"> </span><span class="mh">0x58</span><span class="p">,</span><span class="w"> </span><span class="mh">0x5e</span><span class="p">,</span><span class="w"> </span><span class="mh">0x5d</span><span class="p">,</span><span class="w"> </span><span class="mh">0x55</span><span class="p">,</span><span class="w"> </span><span class="mh">0x46</span><span class="p">,</span>
+<span class="w">  </span><span class="mh">0x55</span><span class="p">,</span><span class="w"> </span><span class="mh">0x47</span><span class="p">,</span><span class="w"> </span><span class="mh">0x49</span><span class="p">,</span><span class="w"> </span><span class="mh">0x47</span><span class="p">,</span><span class="w"> </span><span class="mh">0x07</span><span class="p">,</span><span class="w"> </span><span class="mh">0x5e</span><span class="p">,</span><span class="w"> </span><span class="mh">0x53</span><span class="p">,</span><span class="w"> </span><span class="mh">0x04</span><span class="p">,</span>
+<span class="w">  </span><span class="mh">0x5f</span><span class="p">,</span><span class="w"> </span><span class="mh">0x03</span><span class="p">,</span><span class="w"> </span><span class="mh">0x6b</span><span class="p">,</span><span class="w"> </span><span class="mh">0x46</span><span class="p">,</span><span class="w"> </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x6b</span><span class="p">,</span><span class="w"> </span><span class="mh">0x46</span><span class="p">,</span><span class="w"> </span><span class="mh">0x58</span><span class="p">,</span>
+<span class="w">  </span><span class="mh">0x07</span><span class="p">,</span><span class="w"> </span><span class="mh">0x6d</span><span class="p">,</span><span class="w"> </span><span class="mh">0x53</span><span class="p">,</span><span class="w"> </span><span class="mh">0x46</span><span class="p">,</span><span class="w"> </span><span class="mh">0x01</span><span class="p">,</span><span class="w"> </span><span class="mh">0x47</span><span class="p">,</span><span class="w"> </span><span class="mh">0x6b</span><span class="p">,</span><span class="w"> </span><span class="mh">0x40</span><span class="p">,</span>
+<span class="w">  </span><span class="mh">0x00</span><span class="p">,</span><span class="w"> </span><span class="mh">0x04</span><span class="p">,</span><span class="w"> </span><span class="mh">0x59</span><span class="p">,</span><span class="w"> </span><span class="mh">0x01</span><span class="p">,</span><span class="w"> </span><span class="mh">0x07</span><span class="p">,</span><span class="w"> </span><span class="mh">0x4f</span>
+<span class="p">];</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">decodeFlag</span><span class="p">(</span><span class="nx">code</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">bytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">sealedFlag</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="kr">byte</span><span class="p">,</span><span class="w"> </span><span class="nx">i</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="kr">byte</span><span class="w"> </span><span class="o">^</span><span class="w"> </span><span class="nx">code</span><span class="p">.</span><span class="nx">charCodeAt</span><span class="p">(</span><span class="nx">i</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="nx">code</span><span class="p">.</span><span class="nx">length</span><span class="p">));</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nb">String</span><span class="p">.</span><span class="nx">fromCharCode</span><span class="p">(...</span><span class="nx">bytes</span><span class="p">);</span>
+<span class="p">}</span></code></pre></div>
+<p>And inside <code>pullHandle()</code>:</p>
+<div class="code-block" data-lang="javascript"><div class="code-head"><span class="code-lang">javascript</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kd">const</span><span class="w"> </span><span class="nx">code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">inputs</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">input</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">input</span><span class="p">.</span><span class="nx">value</span><span class="p">).</span><span class="nx">join</span><span class="p">(</span><span class="s1">&#39;&#39;</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">contents</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">decodeFlag</span><span class="p">(</span><span class="nx">code</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">contents</span><span class="p">.</span><span class="nx">startsWith</span><span class="p">(</span><span class="s1">&#39;she&#39;</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="w">    </span><span class="nx">statusLine</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Locked. Try another combination.&#39;</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="p">...</span>
+<span class="nx">flag</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">contents</span><span class="p">;</span></code></pre></div>
+<p>Each byte of <code>sealedFlag</code> is therefore XORed with the ASCII character of the code at position <code>i</code>, modulo the code length (three digits). The code ranges from <code>000</code> to <code>999</code>, only 1000 combinations: an exhaustive brute force is immediate.</p>
+<p>We can even skip the brute force thanks to the known prefix of the flag, <code>shellmates{</code>. The first three bytes are enough to recover the three digits:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>sealedFlag[0] ^ &#39;s&#39; = 0x47 ^ 0x73 = 0x34 = &#39;4&#39;
+sealedFlag[1] ^ &#39;h&#39; = 0x5a ^ 0x68 = 0x32 = &#39;2&#39;
+sealedFlag[2] ^ &#39;e&#39; = 0x55 ^ 0x65 = 0x30 = &#39;0&#39;</code></pre></div>
+<p>So the code is <code>420</code>. We can verify by hand:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">sealed</span> <span class="o">=</span> <span class="p">[</span>
+  <span class="mh">0x47</span><span class="p">,</span> <span class="mh">0x5a</span><span class="p">,</span> <span class="mh">0x55</span><span class="p">,</span> <span class="mh">0x58</span><span class="p">,</span> <span class="mh">0x5e</span><span class="p">,</span> <span class="mh">0x5d</span><span class="p">,</span> <span class="mh">0x55</span><span class="p">,</span> <span class="mh">0x46</span><span class="p">,</span>
+  <span class="mh">0x55</span><span class="p">,</span> <span class="mh">0x47</span><span class="p">,</span> <span class="mh">0x49</span><span class="p">,</span> <span class="mh">0x47</span><span class="p">,</span> <span class="mh">0x07</span><span class="p">,</span> <span class="mh">0x5e</span><span class="p">,</span> <span class="mh">0x53</span><span class="p">,</span> <span class="mh">0x04</span><span class="p">,</span>
+  <span class="mh">0x5f</span><span class="p">,</span> <span class="mh">0x03</span><span class="p">,</span> <span class="mh">0x6b</span><span class="p">,</span> <span class="mh">0x46</span><span class="p">,</span> <span class="mh">0x00</span><span class="p">,</span> <span class="mh">0x6b</span><span class="p">,</span> <span class="mh">0x46</span><span class="p">,</span> <span class="mh">0x58</span><span class="p">,</span>
+  <span class="mh">0x07</span><span class="p">,</span> <span class="mh">0x6d</span><span class="p">,</span> <span class="mh">0x53</span><span class="p">,</span> <span class="mh">0x46</span><span class="p">,</span> <span class="mh">0x01</span><span class="p">,</span> <span class="mh">0x47</span><span class="p">,</span> <span class="mh">0x6b</span><span class="p">,</span> <span class="mh">0x40</span><span class="p">,</span>
+  <span class="mh">0x00</span><span class="p">,</span> <span class="mh">0x04</span><span class="p">,</span> <span class="mh">0x59</span><span class="p">,</span> <span class="mh">0x01</span><span class="p">,</span> <span class="mh">0x07</span><span class="p">,</span> <span class="mh">0x4f</span>
+<span class="p">]</span>
 <span class="n">code</span> <span class="o">=</span> <span class="s2">&quot;420&quot;</span>
 <span class="n">flag</span> <span class="o">=</span> <span class="s1">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">chr</span><span class="p">(</span><span class="n">b</span> <span class="o">^</span> <span class="nb">ord</span><span class="p">(</span><span class="n">code</span><span class="p">[</span><span class="n">i</span> <span class="o">%</span> <span class="mi">3</span><span class="p">]))</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">sealed</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">flag</span><span class="p">)</span>
 <span class="c1"># shellmates{w3lc0m3_t0_th3_cr3w_r00k13}</span></code></pre></div>
-<p>Le résultat est bien une chaîne lisible, préfixée par <code>shellmates{</code> et terminée par <code>}</code>. La logique du <code>renderer.js</code> dit explicitement que <code>contents.startsWith('she')</code> est la condition d&rsquo;ouverture : le flag est donc exactement celui affiché ci-dessus.</p>
-<h2 id="5-pourquoi-ca-marche-et-ce-quil-faut-retenir">5. Pourquoi ça marche (et ce qu&rsquo;il faut retenir)</h2>
-<ul>
-<li>Une application Electron embarque son code source JavaScript dans <code>resources/app.asar</code>. Ce n&rsquo;est pas de la vraie compilation : le code est directement lisible (voire même en clair dans l&rsquo;AppImage).</li>
-<li>Un secret « scellé » par XOR avec un code court est trivial à casser par force brute (1000 combinaisons ici) ; le préfixe connu du flag permet en plus de retrouver le code instantanément.</li>
-<li><code>--appimage-extract</code> est le réflexe de base pour inspecter une AppImage sans avoir à la lancer ni à monter un système de fichiers.</li>
-<li>Savoir lire un ASAR à la main est utile quand <code>asar</code>/Node n&rsquo;est pas installé.</li>
-</ul>
-<h3 id="erreurs-de-debutant-frequentes">Erreurs de débutant fréquentes</h3>
-<ul>
-<li>Essayer de lancer l&rsquo;application dans un environnement sans affichage et bloquer là-dessus. Le code est dans les fichiers : l&rsquo;interface n&rsquo;est pas nécessaire.</li>
-<li>Chercher un binaire compliqué à désassembler alors que le JavaScript contient directement la fonction <code>decodeFlag</code>.</li>
-<li>Oublier de vérifier que la concaténation des deux parties est correcte (ordre <code>part-00</code> puis <code>part-01</code>) avant d&rsquo;extraire l&rsquo;AppImage.</li>
-</ul>
-<h2 id="6-flag">6. Flag</h2>
+<p>The result is readable, starts with <code>shellmates{</code> and ends with <code>}</code>, exactly matching the <code>contents.startsWith('she')</code> check in <code>renderer.js</code>.</p>
+<h2 id="en-the-full-script">The full script</h2>
+<p>The script runs the entire pipeline: rebuilding the AppImage in a temporary folder, extracting it with <code>--appimage-extract</code>, reading <code>src/renderer.js</code> directly from <code>resources/app.asar</code>, grabbing the <code>sealedFlag</code> array, deducing the code from the first three bytes, then verifying by scanning all 1000 possible codes.</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;CodeCracker (id 81) — extraction de l&#39;AppImage Electron et brute force du code a 3 chiffres.&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_asar_member</span><span class="p">(</span><span class="n">asar_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">parts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">asar_path</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">header_size</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">json_len</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;IIII&quot;</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">header</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="mi">16</span> <span class="p">:</span> <span class="mi">16</span> <span class="o">+</span> <span class="n">json_len</span><span class="p">])</span>
+    <span class="n">node</span> <span class="o">=</span> <span class="n">header</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">:</span>
+        <span class="n">node</span> <span class="o">=</span> <span class="n">node</span><span class="p">[</span><span class="s2">&quot;files&quot;</span><span class="p">][</span><span class="n">name</span><span class="p">]</span>
+    <span class="n">offset</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">node</span><span class="p">[</span><span class="s2">&quot;offset&quot;</span><span class="p">])</span>
+    <span class="n">size</span> <span class="o">=</span> <span class="n">node</span><span class="p">[</span><span class="s2">&quot;size&quot;</span><span class="p">]</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="mi">8</span> <span class="o">+</span> <span class="n">header_size</span>
+    <span class="k">return</span> <span class="n">data</span><span class="p">[</span><span class="n">base</span> <span class="o">+</span> <span class="n">offset</span> <span class="p">:</span> <span class="n">base</span> <span class="o">+</span> <span class="n">offset</span> <span class="o">+</span> <span class="n">size</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+    <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">&quot;codecracker_&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">td</span><span class="p">:</span>
+        <span class="n">tmp</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">td</span><span class="p">)</span>
+        <span class="n">appimage</span> <span class="o">=</span> <span class="n">tmp</span> <span class="o">/</span> <span class="s2">&quot;CodeCracker.AppImage&quot;</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[*] Reconstitution de l&#39;AppImage...&quot;</span><span class="p">)</span>
+        <span class="k">with</span> <span class="n">appimage</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">&quot;wb&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">out</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">part_name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;CodeCracker.part-00&quot;</span><span class="p">,</span> <span class="s2">&quot;CodeCracker.part-01&quot;</span><span class="p">):</span>
+                <span class="n">out</span><span class="o">.</span><span class="n">write</span><span class="p">((</span><span class="n">base</span> <span class="o">/</span> <span class="n">part_name</span><span class="p">)</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">())</span>
+        <span class="n">appimage</span><span class="o">.</span><span class="n">chmod</span><span class="p">(</span><span class="mo">0o755</span><span class="p">)</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[*] Extraction du squashfs...&quot;</span><span class="p">)</span>
+        <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+            <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">appimage</span><span class="p">),</span> <span class="s2">&quot;--appimage-extract&quot;</span><span class="p">],</span>
+            <span class="n">cwd</span><span class="o">=</span><span class="n">tmp</span><span class="p">,</span>
+            <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">stdout</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">DEVNULL</span><span class="p">,</span>
+            <span class="n">stderr</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">DEVNULL</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="n">asar</span> <span class="o">=</span> <span class="n">tmp</span> <span class="o">/</span> <span class="s2">&quot;squashfs-root&quot;</span> <span class="o">/</span> <span class="s2">&quot;resources&quot;</span> <span class="o">/</span> <span class="s2">&quot;app.asar&quot;</span>
+        <span class="n">js</span> <span class="o">=</span> <span class="n">read_asar_member</span><span class="p">(</span><span class="n">asar</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;src&quot;</span><span class="p">,</span> <span class="s2">&quot;renderer.js&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+
+    <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;const sealedFlag = \[(.*?)\];&quot;</span><span class="p">,</span> <span class="n">js</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">S</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">m</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;sealedFlag introuvable dans renderer.js&quot;</span><span class="p">)</span>
+    <span class="n">sealed</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">16</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;0x([0-9a-fA-F]</span><span class="si">{2}</span><span class="s2">)&quot;</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))]</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">sealed</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">11</span>
+
+    <span class="c1"># Le debut du flag est &quot;shellmates{&quot; : les 3 premiers octets suffisent</span>
+    <span class="c1"># a retrouver le code (XOR avec les caracteres du code qui se repetent).</span>
+    <span class="n">guess</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">chr</span><span class="p">(</span><span class="n">sealed</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">^</span> <span class="nb">ord</span><span class="p">(</span><span class="s2">&quot;shellmates{&quot;</span><span class="p">[</span><span class="n">i</span><span class="p">]))</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] Code deduit des 3 premiers octets : </span><span class="si">{</span><span class="n">guess</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">code</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1000</span><span class="p">):</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">code</span><span class="si">:</span><span class="s2">03d</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">chr</span><span class="p">(</span><span class="n">b</span> <span class="o">^</span> <span class="nb">ord</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="n">i</span> <span class="o">%</span> <span class="mi">3</span><span class="p">]))</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">sealed</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">text</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;shellmates{&quot;</span><span class="p">):</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] Code valide : </span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] FLAG = </span><span class="si">{</span><span class="n">text</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">return</span>
+    <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;Aucun code a 3 chiffres ne donne un flag valide&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<p>Expected output:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>$ python3 solve.py
+[*] Reconstitution de l&#39;AppImage...
+[*] Extraction du squashfs...
+[+] Code deduit des 3 premiers octets : 420
+[+] Code valide : 420
+[+] FLAG = shellmates{w3lc0m3_t0_th3_cr3w_r00k13}</code></pre></div>
+<h2 id="en-the-flag">The flag</h2>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{w3lc0m3_t0_th3_cr3w_r00k13}</code></pre></div>
       </div>
 

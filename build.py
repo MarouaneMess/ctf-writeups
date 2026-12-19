@@ -1187,6 +1187,7 @@ def challenge_card(ch: dict, base: str = "") -> str:
             ch["difficulty"],
             ch["status"],
             ch["excerpt"],
+            ch.get("excerpt_en", ""),
             " ".join(ch["tags"]),
             ch.get("flag", ""),
             ch.get("author", ""),
@@ -1209,7 +1210,7 @@ def challenge_card(ch: dict, base: str = "") -> str:
     </div>
     <div class="card-event">{esc(ch["event"])}</div>
     <h3 class="card-title">{esc(ch["title"])}</h3>
-    <p class="card-excerpt">{esc(ch["excerpt"])}</p>
+    <p class="card-excerpt" data-fr="{esc(ch['excerpt'])}" data-en="{esc(ch.get('excerpt_en') or ch['excerpt'])}">{esc(ch["excerpt"])}</p>
     <div class="card-tags">{tags}</div>
     <div class="card-foot">
       <span class="card-meta">{icon("clock", "meta-icon")}{minutes} min read</span>
@@ -1385,16 +1386,8 @@ def build_index() -> str:
         <span class="stat-label">writeups</span>
       </div>
       <div class="stat">
-        <span class="stat-value" data-count="{total_points}" data-format="comma">{points_label(total_points)}</span>
-        <span class="stat-label">points documented</span>
-      </div>
-      <div class="stat">
         <span class="stat-value" data-count="{len(CATEGORIES)}">{len(CATEGORIES)}</span>
         <span class="stat-label">categories</span>
-      </div>
-      <div class="stat">
-        <span class="stat-value" data-count="{flagged}">{flagged}</span>
-        <span class="stat-label">flags captured</span>
       </div>
     </div>
   </section>
@@ -1512,8 +1505,6 @@ def build_index() -> str:
         </div>
         <div class="about-stats">
           <div><strong>{len(CHALLENGES)}</strong><span>writeups</span></div>
-          <div><strong>{points_label(total_points)}</strong><span>points</span></div>
-          <div><strong>{flagged}</strong><span>flags</span></div>
         </div>
         <a class="btn btn-primary" href="#writeups">Read the archive {icon("arrow")}</a>
       </div>
@@ -1601,6 +1592,20 @@ def build_event_page(key: str) -> str:
     )
     title = f'{ev["name"]} writeups — c0ff33'
     desc = f'{ev["blurb"]} {len(items)} writeups by c0ff33.'
+    # Filtres par categorie specifiques a cet evenement.
+    ev_cat_counts = {k: sum(1 for c in items if c["category"] == k) for k in CATEGORY_ORDER}
+    ev_filters = [
+        f'<button class="chip is-active" type="button" data-filter="all" aria-pressed="true">'
+        f'All <span>{len(items)}</span></button>'
+    ]
+    for cat_key in CATEGORY_ORDER:
+        if ev_cat_counts.get(cat_key, 0) == 0:
+            continue
+        cat = CATEGORIES[cat_key]
+        ev_filters.append(
+            f'<button class="chip" type="button" data-filter="{cat_key}" aria-pressed="false" '
+            f'style="--cat:{cat["color"]}">{esc(cat["name"])} <span>{ev_cat_counts[cat_key]}</span></button>'
+        )
     html_doc = head(title, desc, "../", "event-page")
     html_doc += header("../", "events")
     html_doc += f"""
@@ -1642,6 +1647,9 @@ def build_event_page(key: str) -> str:
           </select>
         </label>
       </div>
+      <div class="filters" id="filters" role="group" aria-label="Filter by category">
+        {''.join(ev_filters)}
+      </div>
       <div class="results-line">
         <span id="results-count">{len(items)} writeup{"s" if len(items) != 1 else ""}</span>
         <button class="clear-btn" id="clear-filters" type="button" hidden>Clear filters ×</button>
@@ -1666,6 +1674,26 @@ def build_article(ch: dict, index: int) -> str:
     raw = (CONTENT_DIR / ch["file"]).read_text(encoding="utf-8")
     content, toc_tokens = render_markdown(raw)
     toc_html = render_toc(toc_tokens)
+    raw_en = None
+    if ch.get("file_en") and (CONTENT_DIR / ch["file_en"]).exists():
+        raw_en = (CONTENT_DIR / ch["file_en"]).read_text(encoding="utf-8")
+        content_en, toc_tokens_en = render_markdown(raw_en)
+        content_en = re.sub(r'(<h[1-6][^>]*\bid=")([^"]+)(")', r'\1en-\2\3', content_en)
+
+        def _prefix_toc(tokens, prefix="en-"):
+            out = []
+            for tok in tokens:
+                tok = dict(tok)
+                tok["id"] = prefix + tok.get("id", "")
+                tok["children"] = _prefix_toc(tok.get("children") or [], prefix)
+                out.append(tok)
+            return out
+
+        toc_tokens_en = _prefix_toc(toc_tokens_en)
+        toc_html_en = render_toc(toc_tokens_en)
+    else:
+        content_en = None
+        toc_html_en = ""
     ch["_minutes"] = read_time(raw)
     cat = CATEGORIES[ch["category"]]
     status_label, status_class = STATUS_LABELS[ch["status"]]
@@ -1739,28 +1767,62 @@ def build_article(ch: dict, index: int) -> str:
         related_cta_label = "View event"
     related_html = "".join(mini_card(c, "../") for c in related)
 
+    if toc_html and raw_en and toc_html_en:
+        toc_mobile_inner = (
+            f'<div class="toc-block" data-lang-toc="fr">{toc_html}</div>'
+            f'<div class="toc-block" data-lang-toc="en" hidden>{toc_html_en}</div>'
+        )
+    elif toc_html:
+        toc_mobile_inner = toc_html
+    else:
+        toc_mobile_inner = ""
     toc_mobile = (
         f"""
 <details class="toc-mobile">
   <summary>{icon("menu")} On this page</summary>
-  {toc_html}
+  {toc_mobile_inner}
 </details>"""
-        if toc_html
+        if toc_mobile_inner
         else ""
     )
 
+    if toc_html and raw_en and toc_html_en:
+        toc_aside_inner = (
+            f'<div class="toc-block" data-lang-toc="fr">{toc_html}<a class="toc-top" href="#top">Back to top ↑</a></div>'
+            f'<div class="toc-block" data-lang-toc="en" hidden>{toc_html_en}<a class="toc-top" href="#top">Back to top ↑</a></div>'
+        )
+    elif toc_html:
+        toc_aside_inner = f'{toc_html}<a class="toc-top" href="#top">Back to top ↑</a>'
+    else:
+        toc_aside_inner = ""
     toc_aside = (
         f"""
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    {toc_html}
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    {toc_aside_inner}
   </div>
 </aside>"""
-        if toc_html
+        if toc_aside_inner
         else '<aside class="article-side"></aside>'
     )
+
+    if raw_en and content_en is not None:
+        article_bodies = (
+            f'<div class="article-body" data-lang-body="fr">\n{content}\n      </div>\n'
+            f'      <div class="article-body" data-lang-body="en" hidden>\n{content_en}\n      </div>'
+        )
+    else:
+        article_bodies = f'<div class="article-body">\n{content}\n      </div>'
+
+    excerpt_en = ch.get("excerpt_en") or ch["excerpt"]
+    if raw_en and excerpt_en != ch["excerpt"]:
+        deck_html = (
+            f'<p class="article-deck" data-lang-deck="fr">{esc(ch["excerpt"])}</p>\n'
+            f'      <p class="article-deck" data-lang-deck="en" hidden>{esc(excerpt_en)}</p>'
+        )
+    else:
+        deck_html = f'<p class="article-deck">{esc(ch["excerpt"])}</p>'
 
     title = f'{ch["title"]} — {cat["name"]} writeup | c0ff33'
     html_doc = head(title, ch["excerpt"], "../", "article-page")
@@ -1779,7 +1841,7 @@ def build_article(ch: dict, index: int) -> str:
         <a class="kicker-pill event-pill" href="../events/{event_slug(ch['event'])}.html">{esc(ch["event"])}</a>
       </div>
       <h1>{esc(ch["title"])}</h1>
-      <p class="article-deck">{esc(ch["excerpt"])}</p>
+      {deck_html}
       <div class="article-meta">
         <span class="meta-item">{icon("clock", "meta-icon")}{ch["_minutes"]} min read</span>
         {author_bit}
@@ -1793,9 +1855,7 @@ def build_article(ch: dict, index: int) -> str:
     <article class="prose" id="article">
       {toc_mobile}
       {flag_panel}
-      <div class="article-body">
-      {content}
-      </div>
+      {article_bodies}
 
       <div class="article-end">
         <div class="article-end-line"></div>

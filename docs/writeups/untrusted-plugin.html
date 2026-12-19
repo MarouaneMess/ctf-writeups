@@ -79,9 +79,10 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>untrusted plugin</h1>
-      <p class="article-deck">Une image ext4 de /var : le journal révèle une requête non approuvée, un conteneur, un site et un fichier supprimé exécuté sur le nœud.</p>
+      <p class="article-deck" data-lang-deck="fr">Une image ext4 de /var : le journal révèle une requête non approuvée, un conteneur, un site et un fichier supprimé exécuté sur le nœud.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>The untrusted-plugin.zip archive drops us into an incident-response analyst&#x27;s shoes. It contains IR-BRIEF.md, a checksums.txt file, and above all node07-var.img, a raw 201,326,592-byte ext4 image with no partition table that…</p>
       <div class="article-meta">
-        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>10 min read</span>
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>14 min read</span>
         
         <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       </div>
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#contexte-et-enonce">Contexte et énoncé</a></li><li><a href="#analyse-de-limage-ext4">Analyse de l&rsquo;image ext4</a></li><li><a href="#etape-1-identifier-la-requete-non-approuvee">Étape 1 — Identifier la requête non approuvée</a></li><li><a href="#etape-2-mapper-mount_id-conteneur-site-uuid">Étape 2 — Mapper mount_id → conteneur → site UUID</a></li><li><a href="#etape-3-retrouver-luuid-dexecution-dans-le-journal-systemd">Étape 3 — Retrouver l&rsquo;UUID d&rsquo;exécution dans le journal systemd</a></li><li><a href="#etape-4-prouver-le-contexte-dexecution-plugin-fichier-supprime-et-carve">Étape 4 — Prouver le contexte d&rsquo;exécution : plugin, fichier supprimé et carve</a><ul class="toc-list"><li><a href="#le-leurre-backup-1db51127cdjson">Le leurre backup-1db51127cd.json</a></li><li><a href="#resolution-des-conflits-de-timestamps">Résolution des conflits de timestamps</a></li></ul></li><li><a href="#etape-5-assembler-le-flag">Étape 5 — Assembler le flag</a></li><li><a href="#pourquoi-ca-marche-enseignements">Pourquoi ça marche / enseignements</a></li><li><a href="#script-de-resolution">Script de résolution</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#ce-que-contient-reellement-limage">Ce que contient réellement l&rsquo;image</a></li><li><a href="#isoler-la-requete-qui-na-jamais-ete-approuvee">Isoler la requête qui n&rsquo;a jamais été approuvée</a></li><li><a href="#du-mount_id-docker-jusquau-site-uuid">Du mount_id Docker jusqu&rsquo;au site UUID</a></li><li><a href="#retrouver-lexecution_id-dans-le-journal-systemd">Retrouver l&rsquo;execution_id dans le journal systemd</a></li><li><a href="#le-plugin-le-fichier-supprime-et-le-carve">Le plugin, le fichier supprimé et le carve</a></li><li><a href="#le-leurre-backup-1db51127cdjson-et-la-question-des-timestamps">Le leurre backup-1db51127cd.json et la question des timestamps</a></li><li><a href="#le-script-complet-et-le-flag">Le script complet et le flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-what-the-image-actually-contains">What the image actually contains</a></li><li><a href="#en-isolating-the-request-that-was-never-approved">Isolating the request that was never approved</a></li><li><a href="#en-from-docker-mount_id-to-site-uuid">From Docker mount_id to site UUID</a></li><li><a href="#en-finding-the-execution_id-in-the-systemd-journal">Finding the execution_id in the systemd journal</a></li><li><a href="#en-the-plugin-the-deleted-file-and-the-carve">The plugin, the deleted file, and the carve</a></li><li><a href="#en-the-backup-1db51127cdjson-decoy-and-the-timeline">The backup-1db51127cd.json decoy and the timeline</a></li><li><a href="#en-the-full-script-and-the-flag">The full script and the flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#contexte-et-enonce">Contexte et énoncé</a></li><li><a href="#analyse-de-limage-ext4">Analyse de l&rsquo;image ext4</a></li><li><a href="#etape-1-identifier-la-requete-non-approuvee">Étape 1 — Identifier la requête non approuvée</a></li><li><a href="#etape-2-mapper-mount_id-conteneur-site-uuid">Étape 2 — Mapper mount_id → conteneur → site UUID</a></li><li><a href="#etape-3-retrouver-luuid-dexecution-dans-le-journal-systemd">Étape 3 — Retrouver l&rsquo;UUID d&rsquo;exécution dans le journal systemd</a></li><li><a href="#etape-4-prouver-le-contexte-dexecution-plugin-fichier-supprime-et-carve">Étape 4 — Prouver le contexte d&rsquo;exécution : plugin, fichier supprimé et carve</a><ul class="toc-list"><li><a href="#le-leurre-backup-1db51127cdjson">Le leurre backup-1db51127cd.json</a></li><li><a href="#resolution-des-conflits-de-timestamps">Résolution des conflits de timestamps</a></li></ul></li><li><a href="#etape-5-assembler-le-flag">Étape 5 — Assembler le flag</a></li><li><a href="#pourquoi-ca-marche-enseignements">Pourquoi ça marche / enseignements</a></li><li><a href="#script-de-resolution">Script de résolution</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#ce-que-contient-reellement-limage">Ce que contient réellement l&rsquo;image</a></li><li><a href="#isoler-la-requete-qui-na-jamais-ete-approuvee">Isoler la requête qui n&rsquo;a jamais été approuvée</a></li><li><a href="#du-mount_id-docker-jusquau-site-uuid">Du mount_id Docker jusqu&rsquo;au site UUID</a></li><li><a href="#retrouver-lexecution_id-dans-le-journal-systemd">Retrouver l&rsquo;execution_id dans le journal systemd</a></li><li><a href="#le-plugin-le-fichier-supprime-et-le-carve">Le plugin, le fichier supprimé et le carve</a></li><li><a href="#le-leurre-backup-1db51127cdjson-et-la-question-des-timestamps">Le leurre backup-1db51127cd.json et la question des timestamps</a></li><li><a href="#le-script-complet-et-le-flag">Le script complet et le flag</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-what-the-image-actually-contains">What the image actually contains</a></li><li><a href="#en-isolating-the-request-that-was-never-approved">Isolating the request that was never approved</a></li><li><a href="#en-from-docker-mount_id-to-site-uuid">From Docker mount_id to site UUID</a></li><li><a href="#en-finding-the-execution_id-in-the-systemd-journal">Finding the execution_id in the systemd journal</a></li><li><a href="#en-the-plugin-the-deleted-file-and-the-carve">The plugin, the deleted file, and the carve</a></li><li><a href="#en-the-backup-1db51127cdjson-decoy-and-the-timeline">The backup-1db51127cd.json decoy and the timeline</a></li><li><a href="#en-the-full-script-and-the-flag">The full script and the flag</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,35 +111,14 @@
     <button class="flag-copy" type="button" data-copy="shellmates{set-template-autoupdate_7cd8c517-f0f7-443a-8a2e-c8a392e55dfd_7712c972-ccd2-43b4-a30a-81f95b1c3845_0b4b3b31-b846-47bd-b013-56cc23857efa}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <h2 id="contexte-et-enonce">Contexte et énoncé</h2>
-<p>L&rsquo;archive <code>untrusted-plugin.zip</code> contient :</p>
-<ul>
-<li><code>IR-BRIEF.md</code> : brief d&rsquo;investigation incident response ;</li>
-<li><code>checksums.txt</code> ;</li>
-<li><code>node07-var.img</code> : image ext4 brute de 201 326 592 octets, sans table de
-  partitions, correspondant au <code>/var</code> du nœud <code>sites-node-07</code>.</li>
-</ul>
-<p>Le brief indique qu&rsquo;un déploiement client (<code>sites-node-07</code>) a laissé une tâche
-de maintenance non approuvée. Le tableau de bord a conservé l&rsquo;état de
-complétion mais pas le site d&rsquo;origine. Le fournisseur exécute des sites PHP
-clients dans des conteneurs ; les clients gèrent leurs propres plugins, et
-certaines opérations de maintenance initialisent le site et chargent ses
-plugins activés. Il faut retrouver :</p>
-<ol>
-<li>la requête (action + UUID de requête) ;</li>
-<li>le site (UUID du site) ;</li>
-<li>l&rsquo;exécution correspondante (UUID d&rsquo;exécution) ;</li>
-<li>établir si le code PHP s&rsquo;est exécuté dans le conteneur du site ou dans le
-   contexte du nœud fournisseur.</li>
-</ol>
-<p>Format du flag :</p>
+      <div class="article-body" data-lang-body="fr">
+<p>L&rsquo;archive <code>untrusted-plugin.zip</code> nous met dans la peau d&rsquo;un analyste incident response. On y trouve <code>IR-BRIEF.md</code>, un fichier <code>checksums.txt</code>, et surtout <code>node07-var.img</code>, une image ext4 brute de 201 326 592 octets sans table de partitions qui correspond au contenu de <code>/var</code> du nœud <code>sites-node-07</code>.</p>
+<p>Le brief raconte qu&rsquo;un déploiement client sur <code>sites-node-07</code> a laissé derrière lui une tâche de maintenance non approuvée. Le tableau de bord a bien conservé l&rsquo;état de complétion, mais il a perdu le site d&rsquo;origine. Le fournisseur exécute les sites PHP de ses clients dans des conteneurs ; les clients gèrent eux-mêmes leurs plugins, et certaines opérations de maintenance initialisent le site en chargeant ses plugins activés. Notre mission est de retrouver quatre éléments : l&rsquo;action et l&rsquo;UUID de la requête, l&rsquo;UUID du site, l&rsquo;UUID de l&rsquo;exécution correspondante, puis de déterminer si le code PHP s&rsquo;est exécuté dans le conteneur du site ou dans le contexte du nœud fournisseur.</p>
+<p>Le format attendu est :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{&lt;action&gt;_&lt;request-uuid&gt;_&lt;site-uuid&gt;_&lt;execution-uuid&gt;}</code></pre></div>
-<p>L&rsquo;action est celle telle que le worker la journalise, et tous les UUID sont en
-minuscules canoniques.</p>
-<h2 id="analyse-de-limage-ext4">Analyse de l&rsquo;image ext4</h2>
-<p>L&rsquo;image est une ext4 valide montée sur <code>/</code> mais qui représente le contenu de
-<code>/var</code> :</p>
+<p>L&rsquo;action doit être écrite telle que le worker la journalise, et tous les UUID sont en minuscules canoniques.</p>
+<h2 id="ce-que-contient-reellement-limage">Ce que contient réellement l&rsquo;image</h2>
+<p>Le fichier se présente comme un système ext4 classique, mais monté sur <code>/</code> il joue le rôle de <code>/var</code> :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>sha256sum<span class="w"> </span>node07-var.img
 <span class="c1"># 1fbb11b656cbad28a537eea03224a093d2f94266650a2b3e394bb26689b236d7</span>
 file<span class="w"> </span>node07-var.img
@@ -150,32 +129,18 @@ fls<span class="w"> </span>-p<span class="w"> </span>node07-var.img
 <span class="c1"># d/d 12: lib</span>
 <span class="c1"># d/d 24577: tmp</span>
 <span class="c1"># d/d 24578: log</span></code></pre></div>
-<p>On récupère facilement l&rsquo;arborescence avec Sleuth Kit :</p>
+<p>On récupère l&rsquo;arborescence complète avec Sleuth Kit :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>tsk_recover<span class="w"> </span>-e<span class="w"> </span>node07-var.img<span class="w"> </span>recovered/</code></pre></div>
-<p>Les répertoires utiles sont :</p>
-<ul>
-<li><code>log/sitewarden/sitewarden-maint.log.2.gz</code> : journal JSONL du worker de
-  maintenance ;</li>
-<li><code>log/sitewarden/portal-actions.log.1.gz</code> : actions du portail ;</li>
-<li><code>log/sitewarden/change-tickets.jsonl</code> : registre des changements approuvés ;</li>
-<li><code>log/sitewarden/ns-baseline.jsonl</code> : baseline des namespaces PID/mount/user
-  des rôles du nœud et des conteneurs ;</li>
-<li><code>log/journal/d883b8a3227069e2a0b2a7cabbf3511e/system.journal</code> : journal
-  systemd du nœud ;</li>
-<li><code>lib/docker/...</code> : état Docker (containers, overlay2, layerdb) ;</li>
-<li><code>lib/sitewarden/volumes/...</code> : volumes des sites clients et plugins ;</li>
-<li><code>lib/sitewarden/runtime/site_bootstrap.php</code> : code de bootstrap de site.</li>
-</ul>
-<h2 id="etape-1-identifier-la-requete-non-approuvee">Étape 1 — Identifier la requête non approuvée</h2>
-<p>On décompresse le journal de maintenance et on compare les
-<code>maintenance_queued</code> aux change tickets approuvés.</p>
+<p>Quelques répertoires attirent immédiatement l&rsquo;attention. Dans <code>log/sitewarden/</code>, on trouve le journal JSONL du worker de maintenance <code>sitewarden-maint.log.2.gz</code>, les actions du portail <code>portal-actions.log.1.gz</code>, le registre des changements approuvés <code>change-tickets.jsonl</code>, ainsi que <code>ns-baseline.jsonl</code>, une baseline des namespaces PID/mount/user des rôles du nœud et des conteneurs. Le journal systemd du nœud est rangé dans <code>log/journal/d883b8a3227069e2a0b2a7cabbf3511e/system.journal</code>. Enfin, <code>lib/docker/...</code> contient l&rsquo;état Docker (conteneurs, overlay2, layerdb), <code>lib/sitewarden/volumes/...</code> les volumes des sites clients et leurs plugins, et <code>lib/sitewarden/runtime/site_bootstrap.php</code> le code de bootstrap d&rsquo;un site.</p>
+<h2 id="isoler-la-requete-qui-na-jamais-ete-approuvee">Isoler la requête qui n&rsquo;a jamais été approuvée</h2>
+<p>On décompresse le journal de maintenance et on compte les événements <code>maintenance_queued</code>, puis on les compare aux tickets de changement approuvés :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>zcat<span class="w"> </span>recovered/log/sitewarden/sitewarden-maint.log.2.gz<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-c<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="s1">&#39;select(.event==&quot;maintenance_queued&quot;)&#39;</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/queued.jsonl
 wc<span class="w"> </span>-l<span class="w"> </span>/tmp/queued.jsonl
 <span class="c1"># 43</span>
 wc<span class="w"> </span>-l<span class="w"> </span>recovered/log/sitewarden/change-tickets.jsonl
 <span class="c1"># 42</span></code></pre></div>
-<p>En croisant les <code>request_id</code> :</p>
+<p>Il y a donc 43 requêtes mises en file pour seulement 42 tickets. En croisant les <code>request_id</code> en Python :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">gzip</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
 <span class="n">maint</span> <span class="o">=</span> <span class="p">[</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">l</span><span class="p">)</span> <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="n">gzip</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">&quot;.../sitewarden-maint.log.2.gz&quot;</span><span class="p">,</span> <span class="s2">&quot;rt&quot;</span><span class="p">)]</span>
 <span class="n">queued</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">maint</span> <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">&quot;event&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;maintenance_queued&quot;</span><span class="p">]</span>
@@ -183,7 +148,7 @@ wc<span class="w"> </span>-l<span class="w"> </span>recovered/log/sitewarden/cha
 <span class="n">approved</span> <span class="o">=</span> <span class="p">{</span><span class="n">t</span><span class="p">[</span><span class="s2">&quot;request_id&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tickets</span><span class="p">}</span>
 <span class="n">unaccounted</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">queued</span> <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">&quot;request_id&quot;</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">approved</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">unaccounted</span><span class="p">)</span></code></pre></div>
-<p>Résultat : une seule requête non approuvée :</p>
+<p>Il reste une seule requête non approuvée :</p>
 <div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;ts&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-13T23:48:51Z&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;event&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;maintenance_queued&quot;</span><span class="p">,</span>
@@ -192,74 +157,53 @@ wc<span class="w"> </span>-l<span class="w"> </span>recovered/log/sitewarden/cha
 <span class="w">  </span><span class="nt">&quot;mount_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;560b0fb721d04cccd4286f7e592068aefc483075d63534599d5213889e4d4017&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;result&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;QUEUED&quot;</span>
 <span class="p">}</span></code></pre></div>
-<p>On note aussi qu&rsquo;un <code>tenant_cleanup</code> a eu lieu juste après sur le même
-<code>mount_id</code> :</p>
+<p>Juste après, un événement <code>tenant_cleanup</code> vise le même <code>mount_id</code> :</p>
 <div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span><span class="nt">&quot;ts&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-13T23:48:52Z&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;event&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;tenant_cleanup&quot;</span><span class="p">,</span>
 <span class="w"> </span><span class="nt">&quot;mount_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;560b0fb721d04cccd4286f7e592068aefc483075d63534599d5213889e4d4017&quot;</span><span class="p">,</span>
 <span class="w"> </span><span class="nt">&quot;removed_modules&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;backup_helper.sh&quot;</span><span class="p">]}</span></code></pre></div>
-<p>On a donc :</p>
-<ul>
-<li><code>action = set-template-autoupdate</code> (ne pas confondre avec le nom de
-  l&rsquo;opération portail <code>template.auto_update.set</code>) ;</li>
-<li><code>request_id = 7cd8c517-f0f7-443a-8a2e-c8a392e55dfd</code> ;</li>
-<li><code>mount_id = 560b0fb721d04cccd4286f7e592068aefc483075d63534599d5213889e4d4017</code>.</li>
-</ul>
-<h2 id="etape-2-mapper-mount_id-conteneur-site-uuid">Étape 2 — Mapper <code>mount_id</code> → conteneur → site UUID</h2>
-<p>Docker overlay2 utilise des identifiants de mount séparés des IDs de
-conteneurs. Le lien se trouve dans <code>lib/docker/image/overlay2/layerdb/mounts</code> :</p>
+<p>On tient déjà trois informations : <code>action = set-template-autoupdate</code> (à ne pas confondre avec le nom de l&rsquo;opération côté portail, <code>template.auto_update.set</code>), <code>request_id = 7cd8c517-f0f7-443a-8a2e-c8a392e55dfd</code>, et le fameux <code>mount_id</code> qu&rsquo;il va falloir rattacher à un conteneur.</p>
+<h2 id="du-mount_id-docker-jusquau-site-uuid">Du mount_id Docker jusqu&rsquo;au site UUID</h2>
+<p>Docker overlay2 sépare l&rsquo;identifiant de mount des IDs de conteneurs ; le lien se trouve dans <code>lib/docker/image/overlay2/layerdb/mounts</code>. On cherche le <code>mount_id</code> dans les fichiers <code>mount-id</code> :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>grep<span class="w"> </span>-rl<span class="w"> </span><span class="s1">&#39;560b0fb721d04cccd4286f7e592068aefc483075d63534599d5213889e4d4017&#39;</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>recovered/lib/docker/image/overlay2/layerdb/mounts/*/mount-id
 <span class="c1"># .../layerdb/mounts/b007585926ca30383048639767fa99de71f52c3af5c9136f078614fb47b1a1ba/mount-id</span></code></pre></div>
-<p>Le conteneur correspondant est donc
-<code>b007585926ca30383048639767fa99de71f52c3af5c9136f078614fb47b1a1ba</code>. On lit
-son <code>config.v2.json</code> :</p>
+<p>Le conteneur correspondant est donc <code>b007585926ca30383048639767fa99de71f52c3af5c9136f078614fb47b1a1ba</code>. On ouvre son <code>config.v2.json</code> :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>jq<span class="w"> </span><span class="s1">&#39;{Name, Labels: .Config.Labels, Mounts: .MountPoints, Image: .Config.Image, Cmd: .Config.Cmd}&#39;</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>recovered/lib/docker/containers/b007.../config.v2.json</code></pre></div>
-<p>Extraits :</p>
+<p>Les champs utiles sont :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>Name   = /trg-tenant-primary
 Labels = {&quot;io.thornwick.site_uuid&quot;: &quot;7712c972-ccd2-43b4-a30a-81f95b1c3845&quot;}
 MountPoints[&quot;/site-data&quot;][&quot;Source&quot;] =
     /var/lib/sitewarden/volumes/v-4b026624e84cd0e0ed151178
 Image = sha256:9c0e2225... ; Cmd = [&quot;/usr/local/bin/php&quot;,&quot;-n&quot;,&quot;/srv/site/runtime.php&quot;]</code></pre></div>
-<p>Dans le volume du site :</p>
+<p>Le volume monté sur <code>/site-data</code> correspond, dans l&rsquo;image (qui est le <code>/var</code>), à <code>lib/sitewarden/volumes/v-4b026624e84cd0e0ed151178</code>. Son fichier <code>site.json</code> indique :</p>
 <div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="c1">// lib/sitewarden/volumes/v-4b026624e84cd0e0ed151178/site.json</span>
 <span class="p">{</span><span class="nt">&quot;site_host&quot;</span><span class="p">:</span><span class="s2">&quot;site-00.thornwick.test&quot;</span><span class="p">,</span><span class="nt">&quot;release&quot;</span><span class="p">:</span><span class="s2">&quot;2026.12&quot;</span><span class="p">,</span><span class="nt">&quot;active_plugins&quot;</span><span class="p">:[</span><span class="s2">&quot;asset-cache&quot;</span><span class="p">]}</span></code></pre></div>
-<p>Le plugin activé est donc <code>asset-cache</code>, et le site associé est
-<code>site-00.thornwick.test</code> avec :</p>
+<p>On apprend ainsi que le plugin activé est <code>asset-cache</code>, que le site est <code>site-00.thornwick.test</code> et que :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>site_uuid = 7712c972-ccd2-43b4-a30a-81f95b1c3845</code></pre></div>
-<p>Le volume contient aussi <code>site-admin-audit.jsonl</code> avec un événement
-<code>plugin_activated</code> pour <code>asset-cache</code> à <code>2026-12-13T23:48:42Z</code>.</p>
-<h2 id="etape-3-retrouver-luuid-dexecution-dans-le-journal-systemd">Étape 3 — Retrouver l&rsquo;UUID d&rsquo;exécution dans le journal systemd</h2>
-<p>Le journal systemd du nœud est lisible avec <code>journalctl</code> :</p>
+<p>Le volume contient également <code>site-admin-audit.jsonl</code>, où l&rsquo;on retrouve un événement <code>plugin_activated</code> pour <code>asset-cache</code> daté de <code>2026-12-13T23:48:42Z</code>.</p>
+<h2 id="retrouver-lexecution_id-dans-le-journal-systemd">Retrouver l&rsquo;execution_id dans le journal systemd</h2>
+<p>Le journal systemd se lit directement avec <code>journalctl</code> :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>journalctl<span class="w"> </span>--file<span class="o">=</span>recovered/log/journal/d883b8a3227069e2a0b2a7cabbf3511e/system.journal<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--no-pager<span class="w"> </span>-o<span class="w"> </span>short-iso</code></pre></div>
-<p>On obtient deux lignes de démarrage de <code>journald</code>, puis <strong>43 lignes</strong>
-<code>site_bootstrap execution_id=...</code> émises par <code>sitewarden-maint[PID]</code> entre
-<code>2026-12-14T00:48:46+01:00</code> et <code>00:48:51+01:00</code>.</p>
-<p>Attention au fuseau horaire : le journal est en heure locale <code>+01:00</code> (CET),
-alors que <code>sitewarden-maint.log.2.gz</code> est en UTC (<code>Z</code>). Donc
-<code>00:48:51+01:00</code> = <code>23:48:51Z</code>.</p>
-<p>Les 43 lignes <code>site_bootstrap</code> correspondent une à une aux 43 requêtes
-<code>maintenance_queued</code> (même nombre, même ordre chronologique, PIDs croissants de
-3421 à 4760). Pour la seconde <code>23:48:51Z</code>, il y a 11 requêtes dans le log de
-maintenance ; notre requête <code>7cd8c517...</code> est la <strong>3e</strong> de cette seconde. Dans
-le journal, les 11 entrées <code>site_bootstrap</code> de <code>23:48:51Z</code> sont :</p>
+<p>On y voit deux lignes de démarrage de <code>journald</code>, puis <strong>43 lignes</strong> <code>site_bootstrap execution_id=...</code> émises par <code>sitewarden-maint[PID]</code> entre <code>2026-12-14T00:48:46+01:00</code> et <code>00:48:51+01:00</code>.</p>
+<p>Attention au décalage de fuseau horaire : le journal systemd est en heure locale <code>+01:00</code> (CET), tandis que <code>sitewarden-maint.log.2.gz</code> est en UTC (<code>Z</code>). Ainsi <code>00:48:51+01:00</code> correspond bien à <code>23:48:51Z</code>.</p>
+<p>Les 43 lignes <code>site_bootstrap</code> font face aux 43 requêtes <code>maintenance_queued</code> : même nombre, même ordre chronologique, et des PID croissants de 3421 à 4760. Pour la seconde <code>23:48:51Z</code>, le journal de maintenance contient 11 requêtes et la nôtre (<code>7cd8c517...</code>) est la <strong>3e</strong>. Dans le journal systemd, les entrées <code>site_bootstrap</code> de cette même seconde sont :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>index 0: 23:48:51.108559  PID 4662  f8b48015-b28d-45a5-a8ec-0be5e7c46889
 index 1: 23:48:51.264447  PID 4700  357249e6-1dd1-4c1f-846b-ed4b7198389e
 index 2: 23:48:51.314171  PID 4706  0b4b3b31-b846-47bd-b013-56cc23857efa  &lt;-- 3e
 index 3: 23:48:51.402742  PID 4718  35e8610d-07a2-4209-b1d0-a1c8b1e871c9
 ...</code></pre></div>
-<p>La 3e entrée est donc :</p>
+<p>La 3e entrée nous donne donc :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>execution_id = 0b4b3b31-b846-47bd-b013-56cc23857efa
 worker PID   = 4706
 timestamp    = 2026-12-13T23:48:51.314171Z</code></pre></div>
-<p>Le mapping chronologique est cohérent avec la seconde du log, et il sera
-confirmé par le PID 4706 retrouvé dans le fichier <code>diag</code> supprimé (étape 4).</p>
-<h2 id="etape-4-prouver-le-contexte-dexecution-plugin-fichier-supprime-et-carve">Étape 4 — Prouver le contexte d&rsquo;exécution : plugin, fichier supprimé et carve</h2>
-<p>Le plugin activé du site est :</p>
+<p>Ce rattachement chronologique est cohérent avec la seconde du log applicatif, et il sera confirmé plus loin par le PID 4706 retrouvé dans le fichier <code>diag</code> supprimé.</p>
+<h2 id="le-plugin-le-fichier-supprime-et-le-carve">Le plugin, le fichier supprimé et le carve</h2>
+<p>Le plugin activé du site se trouve dans le volume :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>lib/sitewarden/volumes/v-4b026624e84cd0e0ed151178/plugins/asset-cache/bootstrap.php
 inode 1172, taille 682 octets</code></pre></div>
-<p>Son contenu est le suivant (extraits) :</p>
+<p>Son contenu, en extrait, est très parlant :</p>
 <div class="code-block" data-lang="php"><div class="code-head"><span class="code-lang">php</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="o">&lt;?</span><span class="nx">php</span>
 <span class="k">declare</span><span class="p">(</span><span class="nx">strict_types</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span>
 
@@ -281,24 +225,15 @@ inode 1172, taille 682 octets</code></pre></div>
 <span class="p">];</span>
 <span class="nv">$out</span> <span class="o">=</span> <span class="nb">dirname</span><span class="p">(</span><span class="no">__DIR__</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="o">.</span> <span class="s1">&#39;/.cache/diag-4b4c328275.json.gz&#39;</span><span class="p">;</span>
 <span class="nb">file_put_contents</span><span class="p">(</span><span class="nv">$out</span><span class="p">,</span> <span class="nb">gzencode</span><span class="p">(</span><span class="nb">json_encode</span><span class="p">(</span><span class="nv">$record</span><span class="p">,</span> <span class="nx">JSON_THROW_ON_ERROR</span><span class="p">)</span> <span class="o">.</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">));</span></code></pre></div>
-<p>Le plugin ne s&rsquo;exécute que si la variable <code>SITEWARDEN_JOB</code> vaut exactement
-<code>set-template-autoupdate</code> : c&rsquo;est précisément l&rsquo;action de notre requête non
-approuvée. Il écrit un fichier gzippé <code>diag-4b4c328275.json.gz</code> dans
-<code>.cache</code> du volume du site.</p>
-<p>Dans le système de fichiers actif, ce fichier n&rsquo;existe plus : <code>.cache</code> contient
-seulement <code>runtime-heartbeat</code> (inode 230) et <code>backup-1db51127cd.json</code>
-(inode 1213). Mais l&rsquo;<strong>ext4 journal</strong> (inode 8) conserve un ancien bloc de
-répertoire dans le bloc 3549 (offset absolu <code>0xddd000</code>), avec une entrée
-supprimée :</p>
+<p>Tout s&rsquo;emboîte : le plugin ne fait quelque chose que si <code>SITEWARDEN_JOB</code> vaut exactement <code>set-template-autoupdate</code>, c&rsquo;est-à-dire l&rsquo;action de notre requête non approuvée. Dans ce cas il écrit un fichier gzippé <code>diag-4b4c328275.json.gz</code> dans le dossier <code>.cache</code> du volume.</p>
+<p>Dans le système de fichiers actif, ce fichier n&rsquo;existe plus : <code>.cache</code> ne contient plus que <code>runtime-heartbeat</code> (inode 230) et <code>backup-1db51127cd.json</code> (inode 1213). Mais le <strong>journal ext4</strong> (inode 8) garde un ancien bloc de répertoire dans le bloc 3549 (offset absolu <code>0xddd000</code>) où figure une entrée supprimée :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>bloc 3549, offset 52 (absolu 0xddd034) :
   inode 1210, nom &quot;diag-4b4c328275.json.gz&quot;</code></pre></div>
-<p><code>istat</code> sur l&rsquo;inode 1210 montre qu&rsquo;il est désalloué mais garde ses dates :</p>
+<p>Un <code>istat</code> sur l&rsquo;inode 1210 confirme qu&rsquo;il est désalloué tout en conservant ses dates :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>inode 1210 : Not Allocated
 File Created: 2026-12-14 00:48:51.326963371 (CET) = 2026-12-13 23:48:51.326963371Z
 Deleted:      2026-12-14 00:48:56 (CET)</code></pre></div>
-<p>Le contenu du fichier n&rsquo;est pas perdu : le bloc de données 33930, désalloué,
-contient encore le flux gzip à l&rsquo;offset absolu <code>0x848a000</code>. On le carve et le
-décompresse :</p>
+<p>Le contenu n&rsquo;est pas perdu pour autant : le bloc de données 33930, lui aussi désalloué, contient encore le flux gzip à l&rsquo;offset absolu <code>0x848a000</code>. On le carve et on le décompresse :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">zlib</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
 <span class="n">img</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="s2">&quot;node07-var.img&quot;</span><span class="p">,</span> <span class="s2">&quot;rb&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
 <span class="n">off</span> <span class="o">=</span> <span class="mh">0x848a000</span>
@@ -308,98 +243,539 @@ décompresse :</p>
 <span class="c1"># b&#39;{&quot;ts&quot;:&quot;2026-12-13T23:48:51Z&quot;,&quot;pid&quot;:4706,&quot;euid&quot;:0,&quot;egid&quot;:0,&#39;</span>
 <span class="c1"># b&#39;&quot;mntns&quot;:&quot;mnt:[4026533326]&quot;,&quot;pidns&quot;:&quot;pid:[4026533330]&quot;,&#39;</span>
 <span class="c1"># b&#39;&quot;userns&quot;:&quot;user:[4026531837]&quot;,&quot;host_docker_socket&quot;:true}\n&#39;</span></code></pre></div>
-<p>Le flux gzip fait 137 octets et commence à l&rsquo;octet <code>0x848a000</code> (bloc 33930).
-Le JSON obtenu dit :</p>
+<p>Le flux gzip fait 137 octets et commence à l&rsquo;octet <code>0x848a000</code> (bloc 33930). Le JSON obtenu est une pièce à conviction décisive :</p>
 <ul>
-<li><code>pid = 4706</code> : exactement le PID du worker <code>sitewarden-maint[4706]</code> qui a
-  journalisé <code>execution_id=0b4b3b31...</code> ;</li>
+<li><code>pid = 4706</code> : exactement le PID du worker <code>sitewarden-maint[4706]</code> qui a journalisé <code>execution_id=0b4b3b31...</code> ;</li>
 <li><code>euid = 0</code>, <code>egid = 0</code> ;</li>
-<li><code>mntns = mnt:[4026533326]</code>, <code>pidns = pid:[4026533330]</code>,
-  <code>userns = user:[4026531837]</code> ;</li>
+<li><code>mntns = mnt:[4026533326]</code>, <code>pidns = pid:[4026533330]</code>, <code>userns = user:[4026531837]</code> ;</li>
 <li><code>host_docker_socket = true</code>.</li>
 </ul>
 <p>En comparant avec <code>ns-baseline.jsonl</code> :</p>
 <div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span><span class="nt">&quot;role&quot;</span><span class="p">:</span><span class="s2">&quot;node-maintenance&quot;</span><span class="p">,</span><span class="nt">&quot;pid&quot;</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="nt">&quot;mntns&quot;</span><span class="p">:</span><span class="s2">&quot;mnt:[4026533326]&quot;</span><span class="p">,</span>
 <span class="w"> </span><span class="nt">&quot;pidns&quot;</span><span class="p">:</span><span class="s2">&quot;pid:[4026533330]&quot;</span><span class="p">,</span><span class="nt">&quot;userns&quot;</span><span class="p">:</span><span class="s2">&quot;user:[4026531837]&quot;</span><span class="p">}</span></code></pre></div>
-<p>Les namespaces sont ceux du rôle <strong>node-maintenance</strong> (le nœud fournisseur), et
-le processus tourne en root avec accès au socket Docker de l&rsquo;hôte. Le code PHP
-du plugin client s&rsquo;est donc exécuté dans le <strong>contexte du nœud fournisseur</strong>,
-pas dans le conteneur du site.</p>
-<h3 id="le-leurre-backup-1db51127cdjson">Le leurre <code>backup-1db51127cd.json</code></h3>
-<p>Le fichier <code>.cache/backup-1db51127cd.json</code> (inode 1213) contient :</p>
+<p>On voit que les namespaces sont ceux du rôle <strong>node-maintenance</strong>, c&rsquo;est-à-dire du nœud fournisseur. Le processus tourne en root et a accès au socket Docker de l&rsquo;hôte. Le code PHP du plugin client s&rsquo;est donc exécuté dans le <strong>contexte du nœud fournisseur</strong>, et non dans le conteneur du site.</p>
+<h2 id="le-leurre-backup-1db51127cdjson-et-la-question-des-timestamps">Le leurre backup-1db51127cd.json et la question des timestamps</h2>
+<p>Le fichier <code>.cache/backup-1db51127cd.json</code> (inode 1213) contient pourtant :</p>
 <div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span><span class="nt">&quot;ts&quot;</span><span class="p">:</span><span class="s2">&quot;2026-12-13T23:48:51Z&quot;</span><span class="p">,</span><span class="nt">&quot;pid&quot;</span><span class="p">:</span><span class="mi">33</span><span class="p">,</span><span class="nt">&quot;euid&quot;</span><span class="p">:</span><span class="mi">1001</span><span class="p">,</span>
 <span class="w"> </span><span class="nt">&quot;mntns&quot;</span><span class="p">:</span><span class="s2">&quot;mnt:[4026533398]&quot;</span><span class="p">,</span><span class="nt">&quot;pidns&quot;</span><span class="p">:</span><span class="s2">&quot;pid:[4026533401]&quot;</span><span class="p">,</span><span class="nt">&quot;backup_ref&quot;</span><span class="p">:</span><span class="s2">&quot;bkp-72557416402c&quot;</span><span class="p">}</span></code></pre></div>
-<p>Ses namespaces correspondent à ceux du conteneur <code>b007...</code>
-(<code>tenant-init</code> dans <code>ns-baseline.jsonl</code>), ce qui pourrait faire croire à une
-exécution dans le conteneur. Mais ses dates sont contradictoires :</p>
+<p>Ses namespaces sont ceux du conteneur <code>b007...</code> (<code>tenant-init</code> dans <code>ns-baseline.jsonl</code>), ce qui pourrait laisser croire à une exécution dans le conteneur. Ses dates sont heureusement incohérentes :</p>
 <ul>
-<li><code>mtime/atime</code> = <code>2026-12-14 00:46:51 CET</code> (23:46:51Z), soit <strong>avant</strong> la
-  requête et avant la création du fichier ;</li>
-<li>création (<code>ctime/crtime</code>) = <code>2026-12-14 00:48:51.876956 CET</code>
-  (23:48:51.876956Z) ;</li>
+<li><code>mtime/atime</code> = <code>2026-12-14 00:46:51 CET</code> (23:46:51Z), soit <strong>avant</strong> la requête et avant la création du fichier ;</li>
+<li>création (<code>ctime/crtime</code>) = <code>2026-12-14 00:48:51.876956 CET</code> (23:48:51.876956Z) ;</li>
 <li>timestamp contenu = <code>2026-12-13T23:48:51Z</code>.</li>
 </ul>
-<p>Le <code>mtime</code> a donc été antidaté. On ne peut pas s&rsquo;en servir pour attribuer
-l&rsquo;exécution. Ce fichier est produit par <code>backup_helper.sh</code>, présent dans des
-couches d&rsquo;image overlay2 (<code>xcdja4.../diff/srv/site/modules/backup_helper.sh</code>
-inode 147 et <code>j4l5.../diff/backup_helper.sh</code> inode 120) et supprimé du layer
-supérieur par un whiteout (périphérique caractère 0/0, inode 1217, dans
-<code>560b0f.../diff/srv/site/modules/backup_helper.sh</code> et <code>work/work/#307d</code>,
-mtime <code>00:48:52.137264143 CET</code>), en cohérence avec le <code>tenant_cleanup</code> de
-<code>23:48:52Z</code> retirant <code>backup_helper.sh</code>. C&rsquo;est un leurre / artefact de
-nettoyage, pas la preuve de l&rsquo;exécution du plugin.</p>
-<h3 id="resolution-des-conflits-de-timestamps">Résolution des conflits de timestamps</h3>
+<p>Le <code>mtime</code> a donc été antidaté et ce fichier ne peut pas servir à attribuer l&rsquo;exécution. On comprend d&rsquo;ailleurs d&rsquo;où il vient : <code>backup_helper.sh</code> est présent dans des couches d&rsquo;image overlay2 (<code>xcdja4.../diff/srv/site/modules/backup_helper.sh</code>, inode 147, et <code>j4l5.../diff/backup_helper.sh</code>, inode 120) et a été supprimé du layer supérieur par un whiteout (périphérique caractère 0/0, inode 1217, dans <code>560b0f.../diff/srv/site/modules/backup_helper.sh</code> et <code>work/work/#307d</code>, avec un mtime à <code>00:48:52.137264143 CET</code>). Cela colle parfaitement au <code>tenant_cleanup</code> de <code>23:48:52Z</code> qui retire <code>backup_helper.sh</code>. C&rsquo;est un leurre ou un simple artefact de nettoyage, pas la preuve de l&rsquo;exécution du plugin.</p>
+<p>Si l&rsquo;on remet toutes les horloges côte à côte, la chronologie devient limpide :</p>
 <ol>
-<li><code>sitewarden-maint.log.2.gz</code> : UTC, précision à la seconde :
-   <code>2026-12-13T23:48:51Z</code>.</li>
-<li>Journal systemd : heure locale <code>+01:00</code> avec microsecondes :
-   <code>2026-12-14T00:48:51.314171+01:00</code> = <code>23:48:51.314171Z</code>.</li>
-<li>Inode 1210 (diag) créé à <code>00:48:51.326963 CET</code> = <code>23:48:51.326963Z</code>,
-   soit ~13 ms après l&rsquo;entrée du journal : cohérent.</li>
-<li>Inode 1213 (<code>backup-...json</code>) : <code>mtime</code> antidaté à <code>23:46:51Z</code>, mais
-   création à <code>23:48:51.876Z</code> et contenu à <code>23:48:51Z</code> : ignorer le <code>mtime</code>
-   pour l&rsquo;attribution.</li>
-<li>Le <code>diag</code> et le journal portent tous les deux le PID 4706, ce qui verrouille
-   le mapping requête → exécution.</li>
+<li><code>sitewarden-maint.log.2.gz</code> est en UTC, à la seconde près : <code>2026-12-13T23:48:51Z</code>.</li>
+<li>Le journal systemd est en heure locale <code>+01:00</code> avec les microsecondes : <code>2026-12-14T00:48:51.314171+01:00</code> = <code>23:48:51.314171Z</code>.</li>
+<li>L&rsquo;inode 1210 (<code>diag</code>) a été créé à <code>00:48:51.326963 CET</code> = <code>23:48:51.326963Z</code>, soit environ 13 ms après l&rsquo;entrée du journal : c&rsquo;est cohérent.</li>
+<li>L&rsquo;inode 1213 (<code>backup-...json</code>) a un <code>mtime</code> antidaté à <code>23:46:51Z</code>, mais une création à <code>23:48:51.876Z</code> et un contenu à <code>23:48:51Z</code> : on ignore donc son <code>mtime</code> pour l&rsquo;attribution.</li>
+<li>Le <code>diag</code> et le journal portent tous les deux le PID 4706, ce qui verrouille définitivement le mapping requête → exécution.</li>
 </ol>
-<h2 id="etape-5-assembler-le-flag">Étape 5 — Assembler le flag</h2>
-<p>Les quatre éléments sont :</p>
+<h2 id="le-script-complet-et-le-flag">Le script complet et le flag</h2>
+<p>Le script reproductible est fourni dans <code>challenges/forensics/untrusted-plugin/solve.py</code>. Il s&rsquo;appuie sur Sleuth Kit (<code>fls</code>, <code>icat</code>), <code>journalctl</code>, <code>gzip</code> et un scan des flux gzip de l&rsquo;image pour refaire toute la chaîne d&rsquo;attribution :</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Solveur untrusted-plugin (forensics, id 86).</span>
+
+<span class="sd">Analyse l&#39;image ext4 /var de sites-node-07 avec The Sleuth Kit :</span>
+<span class="sd">  1) croise le journal de maintenance et les change tickets ;</span>
+<span class="sd">  2) mappe mount_id -&gt; conteneur -&gt; label site_uuid ;</span>
+<span class="sd">  3) mappe la requête au site_bootstrap du journal systemd ;</span>
+<span class="sd">  4) carve le fichier diag supprimé pour prouver le contexte d&#39;exécution.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">gzip</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zlib</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">HERE</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span>
+<span class="n">ZIP</span> <span class="o">=</span> <span class="n">HERE</span> <span class="o">/</span> <span class="s2">&quot;untrusted-plugin.zip&quot;</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">get_image</span><span class="p">(</span><span class="n">tmp</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+    <span class="n">env</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;IMG&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">env</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">env</span><span class="p">)</span>
+    <span class="n">img</span> <span class="o">=</span> <span class="n">tmp</span> <span class="o">/</span> <span class="s2">&quot;node07-var.img&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">img</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">ZIP</span><span class="p">)</span> <span class="k">as</span> <span class="n">zf</span><span class="p">:</span>
+            <span class="n">member</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">zf</span><span class="o">.</span><span class="n">namelist</span><span class="p">()</span> <span class="k">if</span> <span class="n">n</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">&quot;node07-var.img&quot;</span><span class="p">))</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] extraction de </span><span class="si">{</span><span class="n">member</span><span class="si">}</span><span class="s2"> ...&quot;</span><span class="p">)</span>
+            <span class="k">with</span> <span class="n">zf</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">member</span><span class="p">)</span> <span class="k">as</span> <span class="n">src</span><span class="p">,</span> <span class="nb">open</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="s2">&quot;wb&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">dst</span><span class="p">:</span>
+                <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+                    <span class="n">b</span> <span class="o">=</span> <span class="n">src</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">20</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="n">b</span><span class="p">:</span>
+                        <span class="k">break</span>
+                    <span class="n">dst</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">img</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">build_inodes</span><span class="p">(</span><span class="n">img</span><span class="p">:</span> <span class="n">Path</span><span class="p">):</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">check_output</span><span class="p">([</span><span class="s2">&quot;fls&quot;</span><span class="p">,</span> <span class="s2">&quot;-r&quot;</span><span class="p">,</span> <span class="s2">&quot;-p&quot;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">img</span><span class="p">)],</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">mapping</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">out</span><span class="o">.</span><span class="n">splitlines</span><span class="p">():</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;^(\S+)\s+(\d+):\t(.*)$&quot;</span><span class="p">,</span> <span class="n">line</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">m</span><span class="p">:</span>
+            <span class="n">mapping</span><span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">mapping</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">td</span><span class="p">:</span>
+        <span class="n">tmp</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">td</span><span class="p">)</span>
+        <span class="n">img_path</span> <span class="o">=</span> <span class="n">get_image</span><span class="p">(</span><span class="n">tmp</span><span class="p">)</span>
+        <span class="n">img</span> <span class="o">=</span> <span class="n">img_path</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+        <span class="n">inodes</span> <span class="o">=</span> <span class="n">build_inodes</span><span class="p">(</span><span class="n">img_path</span><span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">read_path</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">check_output</span><span class="p">([</span><span class="s2">&quot;icat&quot;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">img_path</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">inodes</span><span class="p">[</span><span class="n">path</span><span class="p">])])</span>
+
+        <span class="c1"># 1) Maintenance : une requête absente du registre des changements.</span>
+        <span class="n">maint_path</span> <span class="o">=</span> <span class="s2">&quot;log/sitewarden/sitewarden-maint.log.2.gz&quot;</span>
+        <span class="n">maint</span> <span class="o">=</span> <span class="p">[</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">l</span><span class="p">)</span> <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="n">gzip</span><span class="o">.</span><span class="n">decompress</span><span class="p">(</span><span class="n">read_path</span><span class="p">(</span><span class="n">maint_path</span><span class="p">))</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()]</span>
+        <span class="n">tickets_path</span> <span class="o">=</span> <span class="s2">&quot;log/sitewarden/change-tickets.jsonl&quot;</span>
+        <span class="n">tickets</span> <span class="o">=</span> <span class="p">[</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">l</span><span class="p">)</span> <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="n">read_path</span><span class="p">(</span><span class="n">tickets_path</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()]</span>
+        <span class="n">approved</span> <span class="o">=</span> <span class="p">{</span><span class="n">t</span><span class="p">[</span><span class="s2">&quot;request_id&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tickets</span><span class="p">}</span>
+        <span class="n">queued</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">maint</span> <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">&quot;event&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;maintenance_queued&quot;</span><span class="p">]</span>
+        <span class="n">unaccounted</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">queued</span> <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">&quot;request_id&quot;</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">approved</span><span class="p">]</span>
+        <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">unaccounted</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="n">unaccounted</span>
+        <span class="n">req</span> <span class="o">=</span> <span class="n">unaccounted</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[+] requête non approuvée :&quot;</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">req</span><span class="p">))</span>
+        <span class="n">action</span> <span class="o">=</span> <span class="n">req</span><span class="p">[</span><span class="s2">&quot;action&quot;</span><span class="p">]</span>
+        <span class="n">request_id</span> <span class="o">=</span> <span class="n">req</span><span class="p">[</span><span class="s2">&quot;request_id&quot;</span><span class="p">]</span>
+        <span class="n">mount_id</span> <span class="o">=</span> <span class="n">req</span><span class="p">[</span><span class="s2">&quot;mount_id&quot;</span><span class="p">]</span>
+
+        <span class="c1"># 2) mount_id -&gt; conteneur Docker -&gt; label site_uuid.</span>
+        <span class="n">container</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">inodes</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;/image/overlay2/layerdb/mounts/[^/]+/mount-id$&quot;</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">read_path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="o">==</span> <span class="n">mount_id</span><span class="p">:</span>
+                    <span class="n">container</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;/&quot;</span><span class="p">)[</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span>
+        <span class="k">assert</span> <span class="n">container</span>
+        <span class="n">cfg_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;lib/docker/containers/</span><span class="si">{</span><span class="n">container</span><span class="si">}</span><span class="s2">/config.v2.json&quot;</span>
+        <span class="n">cfg</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">read_path</span><span class="p">(</span><span class="n">cfg_path</span><span class="p">))</span>
+        <span class="n">site_uuid</span> <span class="o">=</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">&quot;Config&quot;</span><span class="p">][</span><span class="s2">&quot;Labels&quot;</span><span class="p">][</span><span class="s2">&quot;io.thornwick.site_uuid&quot;</span><span class="p">]</span>
+        <span class="n">site_volume</span> <span class="o">=</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">&quot;MountPoints&quot;</span><span class="p">][</span><span class="s2">&quot;/site-data&quot;</span><span class="p">][</span><span class="s2">&quot;Source&quot;</span><span class="p">]</span>
+        <span class="n">volume_rel</span> <span class="o">=</span> <span class="n">site_volume</span><span class="o">.</span><span class="n">lstrip</span><span class="p">(</span><span class="s2">&quot;/&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">volume_rel</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;var/&quot;</span><span class="p">):</span>
+            <span class="n">volume_rel</span> <span class="o">=</span> <span class="n">volume_rel</span><span class="p">[</span><span class="mi">4</span><span class="p">:]</span>  <span class="c1"># l&#39;image est montée sur /var</span>
+        <span class="n">site</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">read_path</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">volume_rel</span><span class="si">}</span><span class="s2">/site.json&quot;</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] conteneur=</span><span class="si">{</span><span class="n">container</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">cfg</span><span class="p">[</span><span class="s1">&#39;Name&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">) site_uuid=</span><span class="si">{</span><span class="n">site_uuid</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] volume=</span><span class="si">{</span><span class="n">site_volume</span><span class="si">}</span><span class="s2"> site=</span><span class="si">{</span><span class="n">site</span><span class="p">[</span><span class="s1">&#39;site_host&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> plugins=</span><span class="si">{</span><span class="n">site</span><span class="p">[</span><span class="s1">&#39;active_plugins&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="c1"># 3) Journal systemd : 43 sites_bootstrap ; le 3e de 23:48:51Z est PID 4706.</span>
+        <span class="n">journal_path</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">inodes</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">&quot;/system.journal&quot;</span><span class="p">))</span>
+        <span class="n">jtmp</span> <span class="o">=</span> <span class="n">tmp</span> <span class="o">/</span> <span class="s2">&quot;system.journal&quot;</span>
+        <span class="n">jtmp</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">read_path</span><span class="p">(</span><span class="n">journal_path</span><span class="p">))</span>
+        <span class="n">jout</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">check_output</span><span class="p">(</span>
+            <span class="p">[</span><span class="s2">&quot;journalctl&quot;</span><span class="p">,</span> <span class="s2">&quot;--file&quot;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">jtmp</span><span class="p">),</span> <span class="s2">&quot;--no-pager&quot;</span><span class="p">,</span> <span class="s2">&quot;-o&quot;</span><span class="p">,</span> <span class="s2">&quot;json&quot;</span><span class="p">],</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span>
+        <span class="p">)</span>
+        <span class="n">entries</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">jout</span><span class="o">.</span><span class="n">splitlines</span><span class="p">():</span>
+            <span class="n">j</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+            <span class="k">if</span> <span class="s2">&quot;site_bootstrap&quot;</span> <span class="ow">in</span> <span class="n">j</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;MESSAGE&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">):</span>
+                <span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span>
+
+                <span class="n">dt</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">fromtimestamp</span><span class="p">(</span>
+                    <span class="nb">int</span><span class="p">(</span><span class="n">j</span><span class="p">[</span><span class="s2">&quot;__REALTIME_TIMESTAMP&quot;</span><span class="p">])</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">,</span> <span class="n">datetime</span><span class="o">.</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span>
+                <span class="p">)</span>
+                <span class="n">entries</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                    <span class="p">{</span>
+                        <span class="s2">&quot;dt&quot;</span><span class="p">:</span> <span class="n">dt</span><span class="p">,</span>
+                        <span class="s2">&quot;sec&quot;</span><span class="p">:</span> <span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">&quot;%Y-%m-</span><span class="si">%d</span><span class="s2">T%H:%M:%SZ&quot;</span><span class="p">),</span>
+                        <span class="s2">&quot;pid&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">j</span><span class="p">[</span><span class="s2">&quot;_PID&quot;</span><span class="p">]),</span>
+                        <span class="s2">&quot;exec&quot;</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;execution_id=([0-9a-f-]+)&quot;</span><span class="p">,</span> <span class="n">j</span><span class="p">[</span><span class="s2">&quot;MESSAGE&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
+                    <span class="p">}</span>
+                <span class="p">)</span>
+        <span class="n">entries</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="n">e</span><span class="p">[</span><span class="s2">&quot;dt&quot;</span><span class="p">])</span>
+        <span class="n">same_sec</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">queued</span> <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">&quot;ts&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="n">req</span><span class="p">[</span><span class="s2">&quot;ts&quot;</span><span class="p">]]</span>
+        <span class="n">ordinal</span> <span class="o">=</span> <span class="n">same_sec</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">req</span><span class="p">)</span>
+        <span class="n">jsame</span> <span class="o">=</span> <span class="p">[</span><span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">entries</span> <span class="k">if</span> <span class="n">e</span><span class="p">[</span><span class="s2">&quot;sec&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="n">req</span><span class="p">[</span><span class="s2">&quot;ts&quot;</span><span class="p">]]</span>
+        <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">jsame</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">same_sec</span><span class="p">),</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">jsame</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">same_sec</span><span class="p">))</span>
+        <span class="n">ex</span> <span class="o">=</span> <span class="n">jsame</span><span class="p">[</span><span class="n">ordinal</span><span class="p">]</span>
+        <span class="n">execution_id</span> <span class="o">=</span> <span class="n">ex</span><span class="p">[</span><span class="s2">&quot;exec&quot;</span><span class="p">]</span>
+        <span class="n">worker_pid</span> <span class="o">=</span> <span class="n">ex</span><span class="p">[</span><span class="s2">&quot;pid&quot;</span><span class="p">]</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] execution_id=</span><span class="si">{</span><span class="n">execution_id</span><span class="si">}</span><span class="s2"> pid=</span><span class="si">{</span><span class="n">worker_pid</span><span class="si">}</span><span class="s2"> ts=</span><span class="si">{</span><span class="n">ex</span><span class="p">[</span><span class="s1">&#39;dt&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="c1"># 4) Carve du fichier diag supprimé : flux gzip dans le bloc 33930.</span>
+        <span class="n">baselines</span> <span class="o">=</span> <span class="p">[</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">l</span><span class="p">)</span> <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="n">read_path</span><span class="p">(</span><span class="s2">&quot;log/sitewarden/ns-baseline.jsonl&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()]</span>
+        <span class="n">node_ns</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">b</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">baselines</span> <span class="k">if</span> <span class="n">b</span><span class="p">[</span><span class="s2">&quot;role&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;node-maintenance&quot;</span><span class="p">)</span>
+        <span class="n">carved</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">pos</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">pos</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;</span><span class="se">\x1f\x8b\x08</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">pos</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">pos</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="n">d</span> <span class="o">=</span> <span class="n">zlib</span><span class="o">.</span><span class="n">decompressobj</span><span class="p">(</span><span class="mi">31</span><span class="p">)</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">out</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">decompress</span><span class="p">(</span><span class="n">img</span><span class="p">[</span><span class="n">pos</span><span class="p">:</span><span class="n">pos</span> <span class="o">+</span> <span class="mi">65536</span><span class="p">])</span>
+                <span class="k">if</span> <span class="n">d</span><span class="o">.</span><span class="n">eof</span> <span class="ow">and</span> <span class="sa">b</span><span class="s2">&quot;host_docker_socket&quot;</span> <span class="ow">in</span> <span class="n">out</span><span class="p">:</span>
+                    <span class="n">consumed</span> <span class="o">=</span> <span class="mi">65536</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">unused_data</span><span class="p">)</span>
+                    <span class="n">carved</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">pos</span><span class="p">,</span> <span class="n">consumed</span><span class="p">,</span> <span class="n">out</span><span class="p">))</span>
+            <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+                <span class="k">pass</span>
+            <span class="n">pos</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">assert</span> <span class="n">carved</span>
+        <span class="k">for</span> <span class="n">off</span><span class="p">,</span> <span class="n">consumed</span><span class="p">,</span> <span class="n">out</span> <span class="ow">in</span> <span class="n">carved</span><span class="p">:</span>
+            <span class="n">rec</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] gzip carved @ image offset 0x</span><span class="si">{</span><span class="n">off</span><span class="si">:</span><span class="s2">x</span><span class="si">}</span><span class="s2"> (bloc </span><span class="si">{</span><span class="n">off</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="mi">4096</span><span class="si">}</span><span class="s2">), </span><span class="si">{</span><span class="n">consumed</span><span class="si">}</span><span class="s2"> octets -&gt; </span><span class="si">{</span><span class="n">rec</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">rec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;pid&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="n">worker_pid</span><span class="p">:</span>
+                <span class="n">record</span> <span class="o">=</span> <span class="n">rec</span>
+                <span class="n">carve_off</span> <span class="o">=</span> <span class="n">off</span>
+        <span class="k">assert</span> <span class="n">record</span><span class="p">[</span><span class="s2">&quot;euid&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">record</span><span class="p">[</span><span class="s2">&quot;host_docker_socket&quot;</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">True</span>
+        <span class="k">assert</span> <span class="n">record</span><span class="p">[</span><span class="s2">&quot;mntns&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="n">node_ns</span><span class="p">[</span><span class="s2">&quot;mntns&quot;</span><span class="p">]</span> <span class="ow">and</span> <span class="n">record</span><span class="p">[</span><span class="s2">&quot;pidns&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="n">node_ns</span><span class="p">[</span><span class="s2">&quot;pidns&quot;</span><span class="p">]</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[+] le plugin a tourné dans le contexte node-maintenance (pas le conteneur tenant)&quot;</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;    diag timestamp=</span><span class="si">{</span><span class="n">record</span><span class="p">[</span><span class="s1">&#39;ts&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> inode 1210 créé 00:48:51.326963 CET (23:48:51.326963Z)&quot;</span><span class="p">)</span>
+
+        <span class="n">flag</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;shellmates</span><span class="se">{{</span><span class="si">{</span><span class="n">action</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">request_id</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">site_uuid</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">execution_id</span><span class="si">}</span><span class="se">}}</span><span class="s2">&quot;</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;FLAG:&quot;</span><span class="p">,</span> <span class="n">flag</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<p>Avec les quatre éléments réunis :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>action         = set-template-autoupdate
 request-uuid   = 7cd8c517-f0f7-443a-8a2e-c8a392e55dfd
 site-uuid      = 7712c972-ccd2-43b4-a30a-81f95b1c3845
 execution-uuid = 0b4b3b31-b846-47bd-b013-56cc23857efa</code></pre></div>
-<p>D&rsquo;où :</p>
+<p>on assemble le flag :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{set-template-autoupdate_7cd8c517-f0f7-443a-8a2e-c8a392e55dfd_7712c972-ccd2-43b4-a30a-81f95b1c3845_0b4b3b31-b846-47bd-b013-56cc23857efa}</code></pre></div>
-<h2 id="pourquoi-ca-marche-enseignements">Pourquoi ça marche / enseignements</h2>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
+<p>The <code>untrusted-plugin.zip</code> archive drops us into an incident-response analyst&rsquo;s shoes. It contains <code>IR-BRIEF.md</code>, a <code>checksums.txt</code> file, and above all <code>node07-var.img</code>, a raw 201,326,592-byte ext4 image with no partition table that represents the contents of <code>/var</code> on the <code>sites-node-07</code> host.</p>
+<p>The brief says that a customer deployment on <code>sites-node-07</code> left behind an unapproved maintenance task. The dashboard kept the completion state, but it lost which site it belonged to. The provider runs customer PHP sites inside containers; customers manage their own plugins, and some maintenance operations initialize the site and load its active plugins. Our goal is to recover four things: the action and request UUID, the site UUID, the matching execution UUID, and whether the PHP code ran inside the site container or in the provider host&rsquo;s context.</p>
+<p>The expected format is:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{&lt;action&gt;_&lt;request-uuid&gt;_&lt;site-uuid&gt;_&lt;execution-uuid&gt;}</code></pre></div>
+<p>The action must be written exactly as the worker logs it, and every UUID is canonical lowercase.</p>
+<h2 id="en-what-the-image-actually-contains">What the image actually contains</h2>
+<p>The file looks like a normal ext4 filesystem, but when mounted at <code>/</code> it plays the role of <code>/var</code>:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>sha256sum<span class="w"> </span>node07-var.img
+<span class="c1"># 1fbb11b656cbad28a537eea03224a093d2f94266650a2b3e394bb26689b236d7</span>
+file<span class="w"> </span>node07-var.img
+<span class="c1"># Linux rev 1.0 ext4 filesystem data, UUID=15404df8-267c-4dad-b7d9-0ba37a7c1810</span>
+
+fls<span class="w"> </span>-p<span class="w"> </span>node07-var.img
+<span class="c1"># d/d 11: lost+found</span>
+<span class="c1"># d/d 12: lib</span>
+<span class="c1"># d/d 24577: tmp</span>
+<span class="c1"># d/d 24578: log</span></code></pre></div>
+<p>We recover the full tree with Sleuth Kit:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>tsk_recover<span class="w"> </span>-e<span class="w"> </span>node07-var.img<span class="w"> </span>recovered/</code></pre></div>
+<p>A few directories immediately draw attention. Under <code>log/sitewarden/</code> we find the maintenance worker&rsquo;s JSONL journal <code>sitewarden-maint.log.2.gz</code>, the portal actions <code>portal-actions.log.1.gz</code>, the approved change registry <code>change-tickets.jsonl</code>, and <code>ns-baseline.jsonl</code>, a baseline of the PID/mount/user namespaces for the host and container roles. The host&rsquo;s systemd journal lives in <code>log/journal/d883b8a3227069e2a0b2a7cabbf3511e/system.journal</code>. Finally, <code>lib/docker/...</code> holds the Docker state (containers, overlay2, layerdb), <code>lib/sitewarden/volumes/...</code> holds the customer site volumes and plugins, and <code>lib/sitewarden/runtime/site_bootstrap.php</code> is the site bootstrap code.</p>
+<h2 id="en-isolating-the-request-that-was-never-approved">Isolating the request that was never approved</h2>
+<p>We decompress the maintenance journal, count the <code>maintenance_queued</code> events, and compare them with the approved change tickets:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>zcat<span class="w"> </span>recovered/log/sitewarden/sitewarden-maint.log.2.gz<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-c<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s1">&#39;select(.event==&quot;maintenance_queued&quot;)&#39;</span><span class="w"> </span>&gt;<span class="w"> </span>/tmp/queued.jsonl
+wc<span class="w"> </span>-l<span class="w"> </span>/tmp/queued.jsonl
+<span class="c1"># 43</span>
+wc<span class="w"> </span>-l<span class="w"> </span>recovered/log/sitewarden/change-tickets.jsonl
+<span class="c1"># 42</span></code></pre></div>
+<p>So there are 43 queued requests for only 42 tickets. Cross-checking the <code>request_id</code> values in Python:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">gzip</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="n">maint</span> <span class="o">=</span> <span class="p">[</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">l</span><span class="p">)</span> <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="n">gzip</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">&quot;.../sitewarden-maint.log.2.gz&quot;</span><span class="p">,</span> <span class="s2">&quot;rt&quot;</span><span class="p">)]</span>
+<span class="n">queued</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">maint</span> <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">&quot;event&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;maintenance_queued&quot;</span><span class="p">]</span>
+<span class="n">tickets</span> <span class="o">=</span> <span class="p">[</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">l</span><span class="p">)</span> <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="nb">open</span><span class="p">(</span><span class="s2">&quot;.../change-tickets.jsonl&quot;</span><span class="p">)]</span>
+<span class="n">approved</span> <span class="o">=</span> <span class="p">{</span><span class="n">t</span><span class="p">[</span><span class="s2">&quot;request_id&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tickets</span><span class="p">}</span>
+<span class="n">unaccounted</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">queued</span> <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">&quot;request_id&quot;</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">approved</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">unaccounted</span><span class="p">)</span></code></pre></div>
+<p>Exactly one unapproved request remains:</p>
+<div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;ts&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-13T23:48:51Z&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;event&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;maintenance_queued&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;action&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;set-template-autoupdate&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;request_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;7cd8c517-f0f7-443a-8a2e-c8a392e55dfd&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;mount_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;560b0fb721d04cccd4286f7e592068aefc483075d63534599d5213889e4d4017&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;result&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;QUEUED&quot;</span>
+<span class="p">}</span></code></pre></div>
+<p>Right after it, a <code>tenant_cleanup</code> event targets the same <code>mount_id</code>:</p>
+<div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span><span class="nt">&quot;ts&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2026-12-13T23:48:52Z&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;event&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;tenant_cleanup&quot;</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">&quot;mount_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;560b0fb721d04cccd4286f7e592068aefc483075d63534599d5213889e4d4017&quot;</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">&quot;removed_modules&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;backup_helper.sh&quot;</span><span class="p">]}</span></code></pre></div>
+<p>We now have three pieces of information: <code>action = set-template-autoupdate</code> (not to be confused with the portal-side operation name <code>template.auto_update.set</code>), <code>request_id = 7cd8c517-f0f7-443a-8a2e-c8a392e55dfd</code>, and the <code>mount_id</code> we still need to tie to a container.</p>
+<h2 id="en-from-docker-mount_id-to-site-uuid">From Docker mount_id to site UUID</h2>
+<p>Docker overlay2 keeps mount identifiers separate from container IDs; the link lives in <code>lib/docker/image/overlay2/layerdb/mounts</code>. We search for the <code>mount_id</code> in the <code>mount-id</code> files:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>grep<span class="w"> </span>-rl<span class="w"> </span><span class="s1">&#39;560b0fb721d04cccd4286f7e592068aefc483075d63534599d5213889e4d4017&#39;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>recovered/lib/docker/image/overlay2/layerdb/mounts/*/mount-id
+<span class="c1"># .../layerdb/mounts/b007585926ca30383048639767fa99de71f52c3af5c9136f078614fb47b1a1ba/mount-id</span></code></pre></div>
+<p>The matching container is <code>b007585926ca30383048639767fa99de71f52c3af5c9136f078614fb47b1a1ba</code>. We open its <code>config.v2.json</code>:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>jq<span class="w"> </span><span class="s1">&#39;{Name, Labels: .Config.Labels, Mounts: .MountPoints, Image: .Config.Image, Cmd: .Config.Cmd}&#39;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>recovered/lib/docker/containers/b007.../config.v2.json</code></pre></div>
+<p>The relevant fields are:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>Name   = /trg-tenant-primary
+Labels = {&quot;io.thornwick.site_uuid&quot;: &quot;7712c972-ccd2-43b4-a30a-81f95b1c3845&quot;}
+MountPoints[&quot;/site-data&quot;][&quot;Source&quot;] =
+    /var/lib/sitewarden/volumes/v-4b026624e84cd0e0ed151178
+Image = sha256:9c0e2225... ; Cmd = [&quot;/usr/local/bin/php&quot;,&quot;-n&quot;,&quot;/srv/site/runtime.php&quot;]</code></pre></div>
+<p>The volume mounted at <code>/site-data</code> maps, inside the image (which is <code>/var</code>), to <code>lib/sitewarden/volumes/v-4b026624e84cd0e0ed151178</code>. Its <code>site.json</code> says:</p>
+<div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="c1">// lib/sitewarden/volumes/v-4b026624e84cd0e0ed151178/site.json</span>
+<span class="p">{</span><span class="nt">&quot;site_host&quot;</span><span class="p">:</span><span class="s2">&quot;site-00.thornwick.test&quot;</span><span class="p">,</span><span class="nt">&quot;release&quot;</span><span class="p">:</span><span class="s2">&quot;2026.12&quot;</span><span class="p">,</span><span class="nt">&quot;active_plugins&quot;</span><span class="p">:[</span><span class="s2">&quot;asset-cache&quot;</span><span class="p">]}</span></code></pre></div>
+<p>So the active plugin is <code>asset-cache</code>, the site is <code>site-00.thornwick.test</code>, and:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>site_uuid = 7712c972-ccd2-43b4-a30a-81f95b1c3845</code></pre></div>
+<p>The volume also contains <code>site-admin-audit.jsonl</code>, which records a <code>plugin_activated</code> event for <code>asset-cache</code> at <code>2026-12-13T23:48:42Z</code>.</p>
+<h2 id="en-finding-the-execution_id-in-the-systemd-journal">Finding the execution_id in the systemd journal</h2>
+<p>The systemd journal can be read directly with <code>journalctl</code>:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>journalctl<span class="w"> </span>--file<span class="o">=</span>recovered/log/journal/d883b8a3227069e2a0b2a7cabbf3511e/system.journal<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--no-pager<span class="w"> </span>-o<span class="w"> </span>short-iso</code></pre></div>
+<p>We see two <code>journald</code> startup lines, then <strong>43 lines</strong> of <code>site_bootstrap execution_id=...</code> emitted by <code>sitewarden-maint[PID]</code> between <code>2026-12-14T00:48:46+01:00</code> and <code>00:48:51+01:00</code>.</p>
+<p>Watch out for the timezone offset: the systemd journal is in local time <code>+01:00</code> (CET), while <code>sitewarden-maint.log.2.gz</code> is in UTC (<code>Z</code>). So <code>00:48:51+01:00</code> really means <code>23:48:51Z</code>.</p>
+<p>The 43 <code>site_bootstrap</code> lines match the 43 <code>maintenance_queued</code> requests one-for-one: same count, same chronological order, and PIDs increasing from 3421 to 4760. For the second <code>23:48:51Z</code>, the maintenance log has 11 requests and ours (<code>7cd8c517...</code>) is the <strong>3rd</strong>. In the systemd journal, the <code>site_bootstrap</code> entries for that same second are:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>index 0: 23:48:51.108559  PID 4662  f8b48015-b28d-45a5-a8ec-0be5e7c46889
+index 1: 23:48:51.264447  PID 4700  357249e6-1dd1-4c1f-846b-ed4b7198389e
+index 2: 23:48:51.314171  PID 4706  0b4b3b31-b846-47bd-b013-56cc23857efa  &lt;-- 3rd
+index 3: 23:48:51.402742  PID 4718  35e8610d-07a2-4209-b1d0-a1c8b1e871c9
+...</code></pre></div>
+<p>The 3rd entry gives us:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>execution_id = 0b4b3b31-b846-47bd-b013-56cc23857efa
+worker PID   = 4706
+timestamp    = 2026-12-13T23:48:51.314171Z</code></pre></div>
+<p>That chronological mapping is consistent with the second in the application log, and it will be confirmed later by PID 4706 found in the deleted <code>diag</code> file.</p>
+<h2 id="en-the-plugin-the-deleted-file-and-the-carve">The plugin, the deleted file, and the carve</h2>
+<p>The site&rsquo;s active plugin lives in the volume:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>lib/sitewarden/volumes/v-4b026624e84cd0e0ed151178/plugins/asset-cache/bootstrap.php
+inode 1172, size 682 bytes</code></pre></div>
+<p>An excerpt of its content is very telling:</p>
+<div class="code-block" data-lang="php"><div class="code-head"><span class="code-lang">php</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="o">&lt;?</span><span class="nx">php</span>
+<span class="k">declare</span><span class="p">(</span><span class="nx">strict_types</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span>
+
+<span class="c1">// Customer-owned plugin loaded during normal site bootstrap.</span>
+<span class="k">if</span> <span class="p">(</span><span class="nb">getenv</span><span class="p">(</span><span class="s1">&#39;SITEWARDEN_JOB&#39;</span><span class="p">)</span> <span class="o">!==</span> <span class="s1">&#39;set-template-autoupdate&#39;</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">return</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nv">$stamp</span> <span class="o">=</span> <span class="nb">gmdate</span><span class="p">(</span><span class="s1">&#39;Y-m-d\TH:i:s\Z&#39;</span><span class="p">);</span>
+<span class="nv">$record</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s1">&#39;ts&#39;</span> <span class="o">=&gt;</span> <span class="nv">$stamp</span><span class="p">,</span>
+    <span class="s1">&#39;pid&#39;</span> <span class="o">=&gt;</span> <span class="nb">getmypid</span><span class="p">(),</span>
+    <span class="s1">&#39;euid&#39;</span> <span class="o">=&gt;</span> <span class="nb">posix_geteuid</span><span class="p">(),</span>
+    <span class="s1">&#39;egid&#39;</span> <span class="o">=&gt;</span> <span class="nb">posix_getegid</span><span class="p">(),</span>
+    <span class="s1">&#39;mntns&#39;</span> <span class="o">=&gt;</span> <span class="nb">readlink</span><span class="p">(</span><span class="s1">&#39;/proc/self/ns/mnt&#39;</span><span class="p">),</span>
+    <span class="s1">&#39;pidns&#39;</span> <span class="o">=&gt;</span> <span class="nb">readlink</span><span class="p">(</span><span class="s1">&#39;/proc/self/ns/pid&#39;</span><span class="p">),</span>
+    <span class="s1">&#39;userns&#39;</span> <span class="o">=&gt;</span> <span class="nb">readlink</span><span class="p">(</span><span class="s1">&#39;/proc/self/ns/user&#39;</span><span class="p">),</span>
+    <span class="s1">&#39;host_docker_socket&#39;</span> <span class="o">=&gt;</span> <span class="nb">file_exists</span><span class="p">(</span><span class="s1">&#39;/var/run/docker.sock&#39;</span><span class="p">),</span>
+<span class="p">];</span>
+<span class="nv">$out</span> <span class="o">=</span> <span class="nb">dirname</span><span class="p">(</span><span class="no">__DIR__</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="o">.</span> <span class="s1">&#39;/.cache/diag-4b4c328275.json.gz&#39;</span><span class="p">;</span>
+<span class="nb">file_put_contents</span><span class="p">(</span><span class="nv">$out</span><span class="p">,</span> <span class="nb">gzencode</span><span class="p">(</span><span class="nb">json_encode</span><span class="p">(</span><span class="nv">$record</span><span class="p">,</span> <span class="nx">JSON_THROW_ON_ERROR</span><span class="p">)</span> <span class="o">.</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">));</span></code></pre></div>
+<p>Everything fits together: the plugin only does anything when <code>SITEWARDEN_JOB</code> is exactly <code>set-template-autoupdate</code>, which is the action of our unapproved request. In that case it writes a gzipped file <code>diag-4b4c328275.json.gz</code> into the volume&rsquo;s <code>.cache</code> directory.</p>
+<p>In the live filesystem that file no longer exists: <code>.cache</code> only contains <code>runtime-heartbeat</code> (inode 230) and <code>backup-1db51127cd.json</code> (inode 1213). But the <strong>ext4 journal</strong> (inode 8) still keeps an old directory block in block 3549 (absolute offset <code>0xddd000</code>) with a deleted entry:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>block 3549, offset 52 (absolute 0xddd034):
+  inode 1210, name &quot;diag-4b4c328275.json.gz&quot;</code></pre></div>
+<p>Running <code>istat</code> on inode 1210 confirms it is deallocated while keeping its timestamps:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>inode 1210 : Not Allocated
+File Created: 2026-12-14 00:48:51.326963371 (CET) = 2026-12-13 23:48:51.326963371Z
+Deleted:      2026-12-14 00:48:56 (CET)</code></pre></div>
+<p>The content is not lost, though: data block 33930, also deallocated, still contains the gzip stream at absolute offset <code>0x848a000</code>. We carve and decompress it:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">zlib</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="n">img</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="s2">&quot;node07-var.img&quot;</span><span class="p">,</span> <span class="s2">&quot;rb&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+<span class="n">off</span> <span class="o">=</span> <span class="mh">0x848a000</span>
+<span class="n">d</span> <span class="o">=</span> <span class="n">zlib</span><span class="o">.</span><span class="n">decompressobj</span><span class="p">(</span><span class="mi">31</span><span class="p">)</span>
+<span class="n">out</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">decompress</span><span class="p">(</span><span class="n">img</span><span class="p">[</span><span class="n">off</span><span class="p">:</span><span class="n">off</span><span class="o">+</span><span class="mi">65536</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+<span class="c1"># b&#39;{&quot;ts&quot;:&quot;2026-12-13T23:48:51Z&quot;,&quot;pid&quot;:4706,&quot;euid&quot;:0,&quot;egid&quot;:0,&#39;</span>
+<span class="c1"># b&#39;&quot;mntns&quot;:&quot;mnt:[4026533326]&quot;,&quot;pidns&quot;:&quot;pid:[4026533330]&quot;,&#39;</span>
+<span class="c1"># b&#39;&quot;userns&quot;:&quot;user:[4026531837]&quot;,&quot;host_docker_socket&quot;:true}\n&#39;</span></code></pre></div>
+<p>The gzip stream is 137 bytes long and starts at byte <code>0x848a000</code> (block 33930). The JSON we recover is decisive evidence:</p>
 <ul>
-<li><strong>Chaîne d&rsquo;attribution</strong> : un <code>mount_id</code> Docker n&rsquo;est pas directement un ID
-  de conteneur ; il faut le résoudre via <code>layerdb/mounts/*/mount-id</code>, puis le
-  label <code>io.thornwick.site_uuid</code> dans <code>config.v2.json</code>.</li>
-<li><strong>Journal systemd</strong> : les entrées <code>site_bootstrap execution_id=...</code> donnent
-  l&rsquo;UUID d&rsquo;exécution et le PID du worker. Le fuseau horaire et la troncature à
-  la seconde du log applicatif obligent à croiser les deux sources ; le PID
-  permet de confirmer sans ambiguïté.</li>
-<li><strong>Ext4</strong> : même après <code>rm</code>, le journal ext4 peut conserver d&rsquo;anciens blocs de
-  répertoires, et un bloc désalloué peut encore contenir le contenu d&rsquo;un
-  fichier. Ici, l&rsquo;entrée <code>diag-...</code> est dans un bloc du journal ext4 (inode 8)
-  et le flux gzip est resté dans le bloc libéré 33930.</li>
-<li><strong>Contexte d&rsquo;exécution</strong> : le plugin PHP a été chargé par le worker
-  <code>sitewarden-maint</code> sur le nœud, pas par le conteneur. Le test
-  <code>SITEWARDEN_JOB</code> et le fichier <code>diag</code> avec PID 4706, euid 0, namespaces
-  <code>node-maintenance</code> et accès au socket Docker le prouvent. Le fichier
-  <code>backup-...json</code> aux namespaces du conteneur est un leurre avec un <code>mtime</code>
-  antidaté.</li>
-<li><strong>À isoler ensuite</strong> : le nœud <code>sites-node-07</code>, le worker
-  <code>sitewarden-maint</code>, le socket Docker de l&rsquo;hôte (accès root depuis un plugin
-  client), le volume du site <code>v-4b026624...</code> et les autres sites ayant chargé
-  <code>asset-cache</code>. L&rsquo;image <code>/var</code> seule ne permet pas de savoir si des données
-  ont été exfiltrées par le réseau ni depuis combien de temps le plugin était
-  actif ; il faudrait des logs réseau et l&rsquo;état du portail.</li>
+<li><code>pid = 4706</code>: exactly the <code>sitewarden-maint[4706]</code> worker PID that logged <code>execution_id=0b4b3b31...</code> ;</li>
+<li><code>euid = 0</code>, <code>egid = 0</code> ;</li>
+<li><code>mntns = mnt:[4026533326]</code>, <code>pidns = pid:[4026533330]</code>, <code>userns = user:[4026531837]</code> ;</li>
+<li><code>host_docker_socket = true</code>.</li>
 </ul>
-<h2 id="script-de-resolution">Script de résolution</h2>
-<p>Le script complet et reproductible est fourni dans
-<code>challenges/forensics/untrusted-plugin/solve.py</code>. Il utilise Sleuth Kit
-(<code>fls</code>, <code>icat</code>), <code>journalctl</code>, <code>gzip</code> et le scan des flux gzip de l&rsquo;image.</p>
+<p>Comparing with <code>ns-baseline.jsonl</code>:</p>
+<div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span><span class="nt">&quot;role&quot;</span><span class="p">:</span><span class="s2">&quot;node-maintenance&quot;</span><span class="p">,</span><span class="nt">&quot;pid&quot;</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="nt">&quot;mntns&quot;</span><span class="p">:</span><span class="s2">&quot;mnt:[4026533326]&quot;</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">&quot;pidns&quot;</span><span class="p">:</span><span class="s2">&quot;pid:[4026533330]&quot;</span><span class="p">,</span><span class="nt">&quot;userns&quot;</span><span class="p">:</span><span class="s2">&quot;user:[4026531837]&quot;</span><span class="p">}</span></code></pre></div>
+<p>We see those namespaces belong to the <strong>node-maintenance</strong> role, meaning the provider host. The process runs as root and can reach the host&rsquo;s Docker socket. The customer plugin&rsquo;s PHP code therefore ran in the <strong>provider host context</strong>, not inside the site container.</p>
+<h2 id="en-the-backup-1db51127cdjson-decoy-and-the-timeline">The backup-1db51127cd.json decoy and the timeline</h2>
+<p>Yet the <code>.cache/backup-1db51127cd.json</code> file (inode 1213) contains:</p>
+<div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span><span class="nt">&quot;ts&quot;</span><span class="p">:</span><span class="s2">&quot;2026-12-13T23:48:51Z&quot;</span><span class="p">,</span><span class="nt">&quot;pid&quot;</span><span class="p">:</span><span class="mi">33</span><span class="p">,</span><span class="nt">&quot;euid&quot;</span><span class="p">:</span><span class="mi">1001</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">&quot;mntns&quot;</span><span class="p">:</span><span class="s2">&quot;mnt:[4026533398]&quot;</span><span class="p">,</span><span class="nt">&quot;pidns&quot;</span><span class="p">:</span><span class="s2">&quot;pid:[4026533401]&quot;</span><span class="p">,</span><span class="nt">&quot;backup_ref&quot;</span><span class="p">:</span><span class="s2">&quot;bkp-72557416402c&quot;</span><span class="p">}</span></code></pre></div>
+<p>Its namespaces match the <code>b007...</code> container (<code>tenant-init</code> in <code>ns-baseline.jsonl</code>), which could suggest execution inside the container. Its timestamps are inconsistent, fortunately:</p>
+<ul>
+<li><code>mtime/atime</code> = <code>2026-12-14 00:46:51 CET</code> (23:46:51Z), i.e. <strong>before</strong> the request and before the file was created;</li>
+<li>creation (<code>ctime/crtime</code>) = <code>2026-12-14 00:48:51.876956 CET</code> (23:48:51.876956Z) ;</li>
+<li>embedded timestamp = <code>2026-12-13T23:48:51Z</code>.</li>
+</ul>
+<p>So the <code>mtime</code> was backdated and this file cannot be used to attribute the execution. We can also see where it comes from: <code>backup_helper.sh</code> exists in overlay2 image layers (<code>xcdja4.../diff/srv/site/modules/backup_helper.sh</code>, inode 147, and <code>j4l5.../diff/backup_helper.sh</code>, inode 120) and was removed from the upper layer by a whiteout (character device 0/0, inode 1217, in <code>560b0f.../diff/srv/site/modules/backup_helper.sh</code> and <code>work/work/#307d</code>, with mtime <code>00:48:52.137264143 CET</code>). That lines up perfectly with the <code>tenant_cleanup</code> at <code>23:48:52Z</code> removing <code>backup_helper.sh</code>. It is a decoy or cleanup artifact, not proof that the plugin ran.</p>
+<p>Putting all the clocks side by side makes the timeline clear:</p>
+<ol>
+<li><code>sitewarden-maint.log.2.gz</code> is UTC, to the second: <code>2026-12-13T23:48:51Z</code>.</li>
+<li>The systemd journal is local time <code>+01:00</code> with microseconds: <code>2026-12-14T00:48:51.314171+01:00</code> = <code>23:48:51.314171Z</code>.</li>
+<li>Inode 1210 (<code>diag</code>) was created at <code>00:48:51.326963 CET</code> = <code>23:48:51.326963Z</code>, roughly 13 ms after the journal entry: consistent.</li>
+<li>Inode 1213 (<code>backup-...json</code>) has a backdated <code>mtime</code> at <code>23:46:51Z</code>, but a creation time of <code>23:48:51.876Z</code> and content at <code>23:48:51Z</code>: we ignore its <code>mtime</code> for attribution.</li>
+<li>Both <code>diag</code> and the journal carry PID 4706, which locks in the request → execution mapping.</li>
+</ol>
+<h2 id="en-the-full-script-and-the-flag">The full script and the flag</h2>
+<p>The reproducible script lives in <code>challenges/forensics/untrusted-plugin/solve.py</code>. It relies on Sleuth Kit (<code>fls</code>, <code>icat</code>), <code>journalctl</code>, <code>gzip</code>, and a scan of the gzip streams inside the image to walk the entire attribution chain:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Solveur untrusted-plugin (forensics, id 86).</span>
+
+<span class="sd">Analyse l&#39;image ext4 /var de sites-node-07 avec The Sleuth Kit :</span>
+<span class="sd">  1) croise le journal de maintenance et les change tickets ;</span>
+<span class="sd">  2) mappe mount_id -&gt; conteneur -&gt; label site_uuid ;</span>
+<span class="sd">  3) mappe la requête au site_bootstrap du journal systemd ;</span>
+<span class="sd">  4) carve le fichier diag supprimé pour prouver le contexte d&#39;exécution.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">gzip</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zlib</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">HERE</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span>
+<span class="n">ZIP</span> <span class="o">=</span> <span class="n">HERE</span> <span class="o">/</span> <span class="s2">&quot;untrusted-plugin.zip&quot;</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">get_image</span><span class="p">(</span><span class="n">tmp</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+    <span class="n">env</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;IMG&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">env</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">env</span><span class="p">)</span>
+    <span class="n">img</span> <span class="o">=</span> <span class="n">tmp</span> <span class="o">/</span> <span class="s2">&quot;node07-var.img&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">img</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">ZIP</span><span class="p">)</span> <span class="k">as</span> <span class="n">zf</span><span class="p">:</span>
+            <span class="n">member</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">zf</span><span class="o">.</span><span class="n">namelist</span><span class="p">()</span> <span class="k">if</span> <span class="n">n</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">&quot;node07-var.img&quot;</span><span class="p">))</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] extraction de </span><span class="si">{</span><span class="n">member</span><span class="si">}</span><span class="s2"> ...&quot;</span><span class="p">)</span>
+            <span class="k">with</span> <span class="n">zf</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">member</span><span class="p">)</span> <span class="k">as</span> <span class="n">src</span><span class="p">,</span> <span class="nb">open</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="s2">&quot;wb&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">dst</span><span class="p">:</span>
+                <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+                    <span class="n">b</span> <span class="o">=</span> <span class="n">src</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">20</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="n">b</span><span class="p">:</span>
+                        <span class="k">break</span>
+                    <span class="n">dst</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">img</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">build_inodes</span><span class="p">(</span><span class="n">img</span><span class="p">:</span> <span class="n">Path</span><span class="p">):</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">check_output</span><span class="p">([</span><span class="s2">&quot;fls&quot;</span><span class="p">,</span> <span class="s2">&quot;-r&quot;</span><span class="p">,</span> <span class="s2">&quot;-p&quot;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">img</span><span class="p">)],</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">mapping</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">out</span><span class="o">.</span><span class="n">splitlines</span><span class="p">():</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;^(\S+)\s+(\d+):\t(.*)$&quot;</span><span class="p">,</span> <span class="n">line</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">m</span><span class="p">:</span>
+            <span class="n">mapping</span><span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">mapping</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">td</span><span class="p">:</span>
+        <span class="n">tmp</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">td</span><span class="p">)</span>
+        <span class="n">img_path</span> <span class="o">=</span> <span class="n">get_image</span><span class="p">(</span><span class="n">tmp</span><span class="p">)</span>
+        <span class="n">img</span> <span class="o">=</span> <span class="n">img_path</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+        <span class="n">inodes</span> <span class="o">=</span> <span class="n">build_inodes</span><span class="p">(</span><span class="n">img_path</span><span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">read_path</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">check_output</span><span class="p">([</span><span class="s2">&quot;icat&quot;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">img_path</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">inodes</span><span class="p">[</span><span class="n">path</span><span class="p">])])</span>
+
+        <span class="c1"># 1) Maintenance : une requête absente du registre des changements.</span>
+        <span class="n">maint_path</span> <span class="o">=</span> <span class="s2">&quot;log/sitewarden/sitewarden-maint.log.2.gz&quot;</span>
+        <span class="n">maint</span> <span class="o">=</span> <span class="p">[</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">l</span><span class="p">)</span> <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="n">gzip</span><span class="o">.</span><span class="n">decompress</span><span class="p">(</span><span class="n">read_path</span><span class="p">(</span><span class="n">maint_path</span><span class="p">))</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()]</span>
+        <span class="n">tickets_path</span> <span class="o">=</span> <span class="s2">&quot;log/sitewarden/change-tickets.jsonl&quot;</span>
+        <span class="n">tickets</span> <span class="o">=</span> <span class="p">[</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">l</span><span class="p">)</span> <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="n">read_path</span><span class="p">(</span><span class="n">tickets_path</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()]</span>
+        <span class="n">approved</span> <span class="o">=</span> <span class="p">{</span><span class="n">t</span><span class="p">[</span><span class="s2">&quot;request_id&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tickets</span><span class="p">}</span>
+        <span class="n">queued</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">maint</span> <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">&quot;event&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;maintenance_queued&quot;</span><span class="p">]</span>
+        <span class="n">unaccounted</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">queued</span> <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">&quot;request_id&quot;</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">approved</span><span class="p">]</span>
+        <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">unaccounted</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="n">unaccounted</span>
+        <span class="n">req</span> <span class="o">=</span> <span class="n">unaccounted</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[+] requête non approuvée :&quot;</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">req</span><span class="p">))</span>
+        <span class="n">action</span> <span class="o">=</span> <span class="n">req</span><span class="p">[</span><span class="s2">&quot;action&quot;</span><span class="p">]</span>
+        <span class="n">request_id</span> <span class="o">=</span> <span class="n">req</span><span class="p">[</span><span class="s2">&quot;request_id&quot;</span><span class="p">]</span>
+        <span class="n">mount_id</span> <span class="o">=</span> <span class="n">req</span><span class="p">[</span><span class="s2">&quot;mount_id&quot;</span><span class="p">]</span>
+
+        <span class="c1"># 2) mount_id -&gt; conteneur Docker -&gt; label site_uuid.</span>
+        <span class="n">container</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">inodes</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;/image/overlay2/layerdb/mounts/[^/]+/mount-id$&quot;</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">read_path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="o">==</span> <span class="n">mount_id</span><span class="p">:</span>
+                    <span class="n">container</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;/&quot;</span><span class="p">)[</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span>
+        <span class="k">assert</span> <span class="n">container</span>
+        <span class="n">cfg_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;lib/docker/containers/</span><span class="si">{</span><span class="n">container</span><span class="si">}</span><span class="s2">/config.v2.json&quot;</span>
+        <span class="n">cfg</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">read_path</span><span class="p">(</span><span class="n">cfg_path</span><span class="p">))</span>
+        <span class="n">site_uuid</span> <span class="o">=</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">&quot;Config&quot;</span><span class="p">][</span><span class="s2">&quot;Labels&quot;</span><span class="p">][</span><span class="s2">&quot;io.thornwick.site_uuid&quot;</span><span class="p">]</span>
+        <span class="n">site_volume</span> <span class="o">=</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">&quot;MountPoints&quot;</span><span class="p">][</span><span class="s2">&quot;/site-data&quot;</span><span class="p">][</span><span class="s2">&quot;Source&quot;</span><span class="p">]</span>
+        <span class="n">volume_rel</span> <span class="o">=</span> <span class="n">site_volume</span><span class="o">.</span><span class="n">lstrip</span><span class="p">(</span><span class="s2">&quot;/&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">volume_rel</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;var/&quot;</span><span class="p">):</span>
+            <span class="n">volume_rel</span> <span class="o">=</span> <span class="n">volume_rel</span><span class="p">[</span><span class="mi">4</span><span class="p">:]</span>  <span class="c1"># l&#39;image est montée sur /var</span>
+        <span class="n">site</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">read_path</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">volume_rel</span><span class="si">}</span><span class="s2">/site.json&quot;</span><span class="p">))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] conteneur=</span><span class="si">{</span><span class="n">container</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">cfg</span><span class="p">[</span><span class="s1">&#39;Name&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">) site_uuid=</span><span class="si">{</span><span class="n">site_uuid</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] volume=</span><span class="si">{</span><span class="n">site_volume</span><span class="si">}</span><span class="s2"> site=</span><span class="si">{</span><span class="n">site</span><span class="p">[</span><span class="s1">&#39;site_host&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> plugins=</span><span class="si">{</span><span class="n">site</span><span class="p">[</span><span class="s1">&#39;active_plugins&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="c1"># 3) Journal systemd : 43 sites_bootstrap ; le 3e de 23:48:51Z est PID 4706.</span>
+        <span class="n">journal_path</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">inodes</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">&quot;/system.journal&quot;</span><span class="p">))</span>
+        <span class="n">jtmp</span> <span class="o">=</span> <span class="n">tmp</span> <span class="o">/</span> <span class="s2">&quot;system.journal&quot;</span>
+        <span class="n">jtmp</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">read_path</span><span class="p">(</span><span class="n">journal_path</span><span class="p">))</span>
+        <span class="n">jout</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">check_output</span><span class="p">(</span>
+            <span class="p">[</span><span class="s2">&quot;journalctl&quot;</span><span class="p">,</span> <span class="s2">&quot;--file&quot;</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">jtmp</span><span class="p">),</span> <span class="s2">&quot;--no-pager&quot;</span><span class="p">,</span> <span class="s2">&quot;-o&quot;</span><span class="p">,</span> <span class="s2">&quot;json&quot;</span><span class="p">],</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span>
+        <span class="p">)</span>
+        <span class="n">entries</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">jout</span><span class="o">.</span><span class="n">splitlines</span><span class="p">():</span>
+            <span class="n">j</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+            <span class="k">if</span> <span class="s2">&quot;site_bootstrap&quot;</span> <span class="ow">in</span> <span class="n">j</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;MESSAGE&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">):</span>
+                <span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span>
+
+                <span class="n">dt</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">fromtimestamp</span><span class="p">(</span>
+                    <span class="nb">int</span><span class="p">(</span><span class="n">j</span><span class="p">[</span><span class="s2">&quot;__REALTIME_TIMESTAMP&quot;</span><span class="p">])</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">,</span> <span class="n">datetime</span><span class="o">.</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span>
+                <span class="p">)</span>
+                <span class="n">entries</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                    <span class="p">{</span>
+                        <span class="s2">&quot;dt&quot;</span><span class="p">:</span> <span class="n">dt</span><span class="p">,</span>
+                        <span class="s2">&quot;sec&quot;</span><span class="p">:</span> <span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">&quot;%Y-%m-</span><span class="si">%d</span><span class="s2">T%H:%M:%SZ&quot;</span><span class="p">),</span>
+                        <span class="s2">&quot;pid&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">j</span><span class="p">[</span><span class="s2">&quot;_PID&quot;</span><span class="p">]),</span>
+                        <span class="s2">&quot;exec&quot;</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;execution_id=([0-9a-f-]+)&quot;</span><span class="p">,</span> <span class="n">j</span><span class="p">[</span><span class="s2">&quot;MESSAGE&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
+                    <span class="p">}</span>
+                <span class="p">)</span>
+        <span class="n">entries</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="n">e</span><span class="p">[</span><span class="s2">&quot;dt&quot;</span><span class="p">])</span>
+        <span class="n">same_sec</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">queued</span> <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">&quot;ts&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="n">req</span><span class="p">[</span><span class="s2">&quot;ts&quot;</span><span class="p">]]</span>
+        <span class="n">ordinal</span> <span class="o">=</span> <span class="n">same_sec</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">req</span><span class="p">)</span>
+        <span class="n">jsame</span> <span class="o">=</span> <span class="p">[</span><span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">entries</span> <span class="k">if</span> <span class="n">e</span><span class="p">[</span><span class="s2">&quot;sec&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="n">req</span><span class="p">[</span><span class="s2">&quot;ts&quot;</span><span class="p">]]</span>
+        <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">jsame</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">same_sec</span><span class="p">),</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">jsame</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">same_sec</span><span class="p">))</span>
+        <span class="n">ex</span> <span class="o">=</span> <span class="n">jsame</span><span class="p">[</span><span class="n">ordinal</span><span class="p">]</span>
+        <span class="n">execution_id</span> <span class="o">=</span> <span class="n">ex</span><span class="p">[</span><span class="s2">&quot;exec&quot;</span><span class="p">]</span>
+        <span class="n">worker_pid</span> <span class="o">=</span> <span class="n">ex</span><span class="p">[</span><span class="s2">&quot;pid&quot;</span><span class="p">]</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] execution_id=</span><span class="si">{</span><span class="n">execution_id</span><span class="si">}</span><span class="s2"> pid=</span><span class="si">{</span><span class="n">worker_pid</span><span class="si">}</span><span class="s2"> ts=</span><span class="si">{</span><span class="n">ex</span><span class="p">[</span><span class="s1">&#39;dt&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="c1"># 4) Carve du fichier diag supprimé : flux gzip dans le bloc 33930.</span>
+        <span class="n">baselines</span> <span class="o">=</span> <span class="p">[</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">l</span><span class="p">)</span> <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="n">read_path</span><span class="p">(</span><span class="s2">&quot;log/sitewarden/ns-baseline.jsonl&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()]</span>
+        <span class="n">node_ns</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">b</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">baselines</span> <span class="k">if</span> <span class="n">b</span><span class="p">[</span><span class="s2">&quot;role&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;node-maintenance&quot;</span><span class="p">)</span>
+        <span class="n">carved</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">pos</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">pos</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;</span><span class="se">\x1f\x8b\x08</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">pos</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">pos</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="n">d</span> <span class="o">=</span> <span class="n">zlib</span><span class="o">.</span><span class="n">decompressobj</span><span class="p">(</span><span class="mi">31</span><span class="p">)</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">out</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">decompress</span><span class="p">(</span><span class="n">img</span><span class="p">[</span><span class="n">pos</span><span class="p">:</span><span class="n">pos</span> <span class="o">+</span> <span class="mi">65536</span><span class="p">])</span>
+                <span class="k">if</span> <span class="n">d</span><span class="o">.</span><span class="n">eof</span> <span class="ow">and</span> <span class="sa">b</span><span class="s2">&quot;host_docker_socket&quot;</span> <span class="ow">in</span> <span class="n">out</span><span class="p">:</span>
+                    <span class="n">consumed</span> <span class="o">=</span> <span class="mi">65536</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">unused_data</span><span class="p">)</span>
+                    <span class="n">carved</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">pos</span><span class="p">,</span> <span class="n">consumed</span><span class="p">,</span> <span class="n">out</span><span class="p">))</span>
+            <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+                <span class="k">pass</span>
+            <span class="n">pos</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">assert</span> <span class="n">carved</span>
+        <span class="k">for</span> <span class="n">off</span><span class="p">,</span> <span class="n">consumed</span><span class="p">,</span> <span class="n">out</span> <span class="ow">in</span> <span class="n">carved</span><span class="p">:</span>
+            <span class="n">rec</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] gzip carved @ image offset 0x</span><span class="si">{</span><span class="n">off</span><span class="si">:</span><span class="s2">x</span><span class="si">}</span><span class="s2"> (bloc </span><span class="si">{</span><span class="n">off</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="mi">4096</span><span class="si">}</span><span class="s2">), </span><span class="si">{</span><span class="n">consumed</span><span class="si">}</span><span class="s2"> octets -&gt; </span><span class="si">{</span><span class="n">rec</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">rec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;pid&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="n">worker_pid</span><span class="p">:</span>
+                <span class="n">record</span> <span class="o">=</span> <span class="n">rec</span>
+                <span class="n">carve_off</span> <span class="o">=</span> <span class="n">off</span>
+        <span class="k">assert</span> <span class="n">record</span><span class="p">[</span><span class="s2">&quot;euid&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">record</span><span class="p">[</span><span class="s2">&quot;host_docker_socket&quot;</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">True</span>
+        <span class="k">assert</span> <span class="n">record</span><span class="p">[</span><span class="s2">&quot;mntns&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="n">node_ns</span><span class="p">[</span><span class="s2">&quot;mntns&quot;</span><span class="p">]</span> <span class="ow">and</span> <span class="n">record</span><span class="p">[</span><span class="s2">&quot;pidns&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="n">node_ns</span><span class="p">[</span><span class="s2">&quot;pidns&quot;</span><span class="p">]</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[+] le plugin a tourné dans le contexte node-maintenance (pas le conteneur tenant)&quot;</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;    diag timestamp=</span><span class="si">{</span><span class="n">record</span><span class="p">[</span><span class="s1">&#39;ts&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> inode 1210 créé 00:48:51.326963 CET (23:48:51.326963Z)&quot;</span><span class="p">)</span>
+
+        <span class="n">flag</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;shellmates</span><span class="se">{{</span><span class="si">{</span><span class="n">action</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">request_id</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">site_uuid</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">execution_id</span><span class="si">}</span><span class="se">}}</span><span class="s2">&quot;</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;FLAG:&quot;</span><span class="p">,</span> <span class="n">flag</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<p>With the four pieces in hand:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>action         = set-template-autoupdate
+request-uuid   = 7cd8c517-f0f7-443a-8a2e-c8a392e55dfd
+site-uuid      = 7712c972-ccd2-43b4-a30a-81f95b1c3845
+execution-uuid = 0b4b3b31-b846-47bd-b013-56cc23857efa</code></pre></div>
+<p>we assemble the flag:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{set-template-autoupdate_7cd8c517-f0f7-443a-8a2e-c8a392e55dfd_7712c972-ccd2-43b4-a30a-81f95b1c3845_0b4b3b31-b846-47bd-b013-56cc23857efa}</code></pre></div>
       </div>
 
       <div class="article-end">

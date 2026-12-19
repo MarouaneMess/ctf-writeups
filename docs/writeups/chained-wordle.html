@@ -79,9 +79,10 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>Chained Wordle</h1>
-      <p class="article-deck">Quatre sections ELF chiffrées par xorshift32 et une chaîne de hashs MD5 : les trois mots du flag se retrouvent par variantes leet.</p>
+      <p class="article-deck" data-lang-deck="fr">Quatre sections ELF chiffrées par xorshift32 et une chaîne de hashs MD5 : les trois mots du flag se retrouvent par variantes leet.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>We are given a single stripped x86-64 ELF binary: chainedwordle (31 KB). When run, it asks for three pieces of a password (7, 4, then 7 characters) and prints:</p>
       <div class="article-meta">
-        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>8 min read</span>
         
         <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       </div>
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#contexte-enonce">Contexte / énoncé</a></li><li><a href="#premiere-analyse">Première analyse</a></li><li><a href="#dechiffrement-de-la-routine-0x400cd0">Déchiffrement de la routine (0x400cd0)</a></li><li><a href="#etude-des-etages-dechiffres">Étude des étages déchiffrés</a><ul class="toc-list"><li><a href="#etage-1-chk1-partie-1">Étage 1 — .chk1 (partie 1)</a></li><li><a href="#etage-2-chk2-partie-2">Étage 2 — .chk2 (partie 2)</a></li><li><a href="#etage-3-chk3-partie-3">Étage 3 — .chk3 (partie 3)</a></li><li><a href="#etage-final-fin">Étage final — .fin</a></li></ul></li><li><a href="#cassage-des-trois-hashs-md5">Cassage des trois hashs MD5</a><ul class="toc-list"><li><a href="#partie-2-brute-force-364">Partie 2 : brute-force (36⁴)</a></li><li><a href="#parties-1-et-3-mots-leet">Parties 1 et 3 : mots + leet</a></li></ul></li><li><a href="#verification">Vérification</a></li><li><a href="#flag">Flag</a></li><li><a href="#pourquoi-ca-marche-lecons-pour-debutants">Pourquoi ça marche / leçons pour débutants</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#un-binaire-strippe-aux-sections-etranges">Un binaire strippé aux sections étranges</a></li><li><a href="#dechiffrer-le-blob-xorshift">Déchiffrer le blob xorshift</a></li><li><a href="#trois-etages-et-un-hash-final">Trois étages et un hash final</a><ul class="toc-list"><li><a href="#etage-1-chk1-partie-1">Étage 1 — .chk1 (partie 1)</a></li><li><a href="#etage-2-chk2-partie-2">Étage 2 — .chk2 (partie 2)</a></li><li><a href="#etage-3-chk3-partie-3">Étage 3 — .chk3 (partie 3)</a></li><li><a href="#etage-final-fin">Étage final — .fin</a></li></ul></li><li><a href="#casser-les-trois-hashs-md5">Casser les trois hashs MD5</a><ul class="toc-list"><li><a href="#partie-2-brute-force-364">Partie 2 : brute-force (36⁴)</a></li><li><a href="#parties-1-et-3-mots-leet">Parties 1 et 3 : mots + leet</a></li></ul></li><li><a href="#verifier-contre-le-vrai-binaire">Vérifier contre le vrai binaire</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#le-flag">Le flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-a-stripped-binary-with-unusual-sections">A stripped binary with unusual sections</a></li><li><a href="#en-decrypting-the-xorshift-blob">Decrypting the xorshift blob</a></li><li><a href="#en-three-stages-and-a-final-hash">Three stages and a final hash</a><ul class="toc-list"><li><a href="#en-stage-1-chk1-part-1">Stage 1 — .chk1 (part 1)</a></li><li><a href="#en-stage-2-chk2-part-2">Stage 2 — .chk2 (part 2)</a></li><li><a href="#en-stage-3-chk3-part-3">Stage 3 — .chk3 (part 3)</a></li><li><a href="#en-final-stage-fin">Final stage — .fin</a></li></ul></li><li><a href="#en-cracking-the-three-md5-hashes">Cracking the three MD5 hashes</a><ul class="toc-list"><li><a href="#en-part-2-brute-force-364">Part 2: brute force (36⁴)</a></li><li><a href="#en-parts-1-and-3-words-leet">Parts 1 and 3: words + leet</a></li></ul></li><li><a href="#en-checking-against-the-real-binary">Checking against the real binary</a></li><li><a href="#en-the-complete-script">The complete script</a></li><li><a href="#en-the-flag">The flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#contexte-enonce">Contexte / énoncé</a></li><li><a href="#premiere-analyse">Première analyse</a></li><li><a href="#dechiffrement-de-la-routine-0x400cd0">Déchiffrement de la routine (0x400cd0)</a></li><li><a href="#etude-des-etages-dechiffres">Étude des étages déchiffrés</a><ul class="toc-list"><li><a href="#etage-1-chk1-partie-1">Étage 1 — .chk1 (partie 1)</a></li><li><a href="#etage-2-chk2-partie-2">Étage 2 — .chk2 (partie 2)</a></li><li><a href="#etage-3-chk3-partie-3">Étage 3 — .chk3 (partie 3)</a></li><li><a href="#etage-final-fin">Étage final — .fin</a></li></ul></li><li><a href="#cassage-des-trois-hashs-md5">Cassage des trois hashs MD5</a><ul class="toc-list"><li><a href="#partie-2-brute-force-364">Partie 2 : brute-force (36⁴)</a></li><li><a href="#parties-1-et-3-mots-leet">Parties 1 et 3 : mots + leet</a></li></ul></li><li><a href="#verification">Vérification</a></li><li><a href="#flag">Flag</a></li><li><a href="#pourquoi-ca-marche-lecons-pour-debutants">Pourquoi ça marche / leçons pour débutants</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#un-binaire-strippe-aux-sections-etranges">Un binaire strippé aux sections étranges</a></li><li><a href="#dechiffrer-le-blob-xorshift">Déchiffrer le blob xorshift</a></li><li><a href="#trois-etages-et-un-hash-final">Trois étages et un hash final</a><ul class="toc-list"><li><a href="#etage-1-chk1-partie-1">Étage 1 — .chk1 (partie 1)</a></li><li><a href="#etage-2-chk2-partie-2">Étage 2 — .chk2 (partie 2)</a></li><li><a href="#etage-3-chk3-partie-3">Étage 3 — .chk3 (partie 3)</a></li><li><a href="#etage-final-fin">Étage final — .fin</a></li></ul></li><li><a href="#casser-les-trois-hashs-md5">Casser les trois hashs MD5</a><ul class="toc-list"><li><a href="#partie-2-brute-force-364">Partie 2 : brute-force (36⁴)</a></li><li><a href="#parties-1-et-3-mots-leet">Parties 1 et 3 : mots + leet</a></li></ul></li><li><a href="#verifier-contre-le-vrai-binaire">Vérifier contre le vrai binaire</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#le-flag">Le flag</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-a-stripped-binary-with-unusual-sections">A stripped binary with unusual sections</a></li><li><a href="#en-decrypting-the-xorshift-blob">Decrypting the xorshift blob</a></li><li><a href="#en-three-stages-and-a-final-hash">Three stages and a final hash</a><ul class="toc-list"><li><a href="#en-stage-1-chk1-part-1">Stage 1 — .chk1 (part 1)</a></li><li><a href="#en-stage-2-chk2-part-2">Stage 2 — .chk2 (part 2)</a></li><li><a href="#en-stage-3-chk3-part-3">Stage 3 — .chk3 (part 3)</a></li><li><a href="#en-final-stage-fin">Final stage — .fin</a></li></ul></li><li><a href="#en-cracking-the-three-md5-hashes">Cracking the three MD5 hashes</a><ul class="toc-list"><li><a href="#en-part-2-brute-force-364">Part 2: brute force (36⁴)</a></li><li><a href="#en-parts-1-and-3-words-leet">Parts 1 and 3: words + leet</a></li></ul></li><li><a href="#en-checking-against-the-real-binary">Checking against the real binary</a></li><li><a href="#en-the-complete-script">The complete script</a></li><li><a href="#en-the-flag">The flag</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,31 +111,28 @@
     <button class="flag-copy" type="button" data-copy="shellmates{3x3cut3_th3n_d3crypt}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <h2 id="contexte-enonce">Contexte / énoncé</h2>
+      <div class="article-body" data-lang-body="fr">
 <blockquote>
 <p>Our word game arrived chained.</p>
 <p><strong>Author:</strong> H4ds</p>
 </blockquote>
-<p>On nous fournit un unique binaire ELF x86-64 strippé : <code>chained_wordle</code> (31 Ko).
-Au lancement, il demande trois morceaux de mot de passe (7, 4 puis 7 caractères)
-et affiche :</p>
+<p>On nous fournit un unique binaire ELF x86-64 strippé : <code>chained_wordle</code> (31 Ko). Au lancement, il demande trois morceaux de mot de passe (7, 4 puis 7 caractères) et affiche :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>Chained Wordle
 Three parts. One guess per part. A wrong guess ends the game.
 Part 1 (7 characters):</code></pre></div>
-<p>Le flag a le format <code>shellmates{partie1_partie2_partie3}</code>. Le but est de
-retrouver les trois parties.</p>
-<h2 id="premiere-analyse">Première analyse</h2>
+<p>Le flag a le format <code>shellmates{partie1_partie2_partie3}</code> ; le but est de retrouver les trois parties.</p>
+<h2 id="un-binaire-strippe-aux-sections-etranges">Un binaire strippé aux sections étranges</h2>
+<p>Un coup d&rsquo;œil rapide au format et aux sections montre vite que ce n&rsquo;est pas un binaire ordinaire :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>file<span class="w"> </span>chained_wordle
 <span class="c1"># ELF 64-bit LSB executable, x86-64, dynamically linked, stripped</span>
 
 readelf<span class="w"> </span>-S<span class="w"> </span>chained_wordle<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-25</code></pre></div>
-<p>On remarque tout de suite des sections inhabituelles :</p>
+<p>On remarque des sections inhabituelles :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[17] .chk1   PROGBITS  0000000000403000 ... taille 0x2cf
 [18] .chk2   PROGBITS  0000000000404000 ... taille 0x0d5
 [19] .chk3   PROGBITS  0000000000405000 ... taille 0x0d5
 [20] .fin    PROGBITS  0000000000406000 ... taille 0x0d5</code></pre></div>
-<p>Les chaînes du binaire sont très parlantes :</p>
+<p>Les chaînes du binaire sont tout aussi parlantes :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>Part %u (%u characters):
 Correct.
 shellmates{%s_%s_%s}
@@ -143,20 +140,14 @@ Final check failed.
 All three parts correct!
 abcdefghijklmnopqrstuvwxyz0123456789
 mprotect</code></pre></div>
-<p>Le point d&rsquo;entrée appelle <code>main</code> à <code>0x401000</code>. Ce « main » est en fait un petit
-décodeur : il déchiffre <code>.chk1</code> en mémoire, la rend exécutable avec <code>mprotect</code>
-et saute dedans. Chaque section <code>.chk*</code> déchiffrée fait de même avec la
-suivante : c&rsquo;est un chaînage de quatre mini-programmes chiffrés.</p>
-<h2 id="dechiffrement-de-la-routine-0x400cd0">Déchiffrement de la routine (0x400cd0)</h2>
+<p>Le point d&rsquo;entrée appelle <code>main</code> à <code>0x401000</code>. Ce « main » est en fait un petit décodeur : il déchiffre <code>.chk1</code> en mémoire, la rend exécutable avec <code>mprotect</code> et saute dedans. Chaque section <code>.chk*</code> déchiffrée fait de même avec la suivante : c&rsquo;est un chaînage de quatre mini-programmes chiffrés.</p>
 <p><img loading="lazy" decoding="async" alt="Ghidra — main() du binaire Chained Wordle" src="../assets/img/bsides/ghidra-chained-wordle.png"></p>
 <p><em>Capture Ghidra : <code>main()</code> à <code>0x401000</code> appelle la routine de déchiffrement xorshift avec la graine <code>0xb10c5eed</code>.</em></p>
-<p>En désassemblant <code>0x400cd0</code>, on comprend l&rsquo;algorithme de « déchiffrement » :</p>
+<h2 id="dechiffrer-le-blob-xorshift">Déchiffrer le blob xorshift</h2>
+<p>En désassemblant la routine de déchiffrement à <code>0x400cd0</code>, on comprend l&rsquo;algorithme appliqué à chaque octet :</p>
 <ul>
 <li>un générateur <code>xorshift32</code> est initialisé avec une graine de 32 bits ;</li>
-<li>pour chaque octet d&rsquo;indice <code>i</code> :</li>
-<li>on fait un <code>ror al, 3</code>,</li>
-<li>on soustrait <code>i</code>,</li>
-<li>on XOR avec l&rsquo;octet courant du flux xorshift32.</li>
+<li>pour chaque octet d&rsquo;indice <code>i</code>, on fait un <code>ror al, 3</code>, on soustrait <code>i</code>, puis on XOR avec l&rsquo;octet courant du flux xorshift32.</li>
 </ul>
 <p>En pseudo-code :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">decrypt_chunk</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">off</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">seed</span><span class="p">):</span>
@@ -170,15 +161,14 @@ suivante : c&rsquo;est un chaînage de quatre mini-programmes chiffrés.</p>
         <span class="n">al</span> <span class="o">=</span> <span class="p">((</span><span class="n">al</span> <span class="o">&gt;&gt;</span> <span class="mi">3</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">al</span> <span class="o">&lt;&lt;</span> <span class="mi">5</span><span class="p">))</span> <span class="o">&amp;</span> <span class="mh">0xff</span>
         <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">((((</span><span class="n">al</span> <span class="o">-</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xffffffff</span><span class="p">)</span> <span class="o">^</span> <span class="n">seed</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xff</span><span class="p">)</span>
     <span class="k">return</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">out</span><span class="p">)</span></code></pre></div>
-<p>En regardant <code>main</code> (<code>0x401000</code>), on voit l&rsquo;appel :</p>
+<p>En regardant <code>main</code> (<code>0x401000</code>), on voit l&rsquo;appel pour le premier chunk :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>rdi = 0x403000   ; début .chk1
 rsi = 0x4032cf   ; fin
 edx = 0xb10c5eed ; graine</code></pre></div>
-<p>Donc la graine de départ est fixe : <code>0xb10c5eed</code>.</p>
-<h2 id="etude-des-etages-dechiffres">Étude des étages déchiffrés</h2>
+<p>La graine de départ est donc fixe : <code>0xb10c5eed</code>. Une fois <code>.chk1</code> déchiffré, les octets commencent bien par <code>f3 0f 1e fa</code> (<code>endbr64</code>), ce qui confirme que le déchiffrement est correct.</p>
+<h2 id="trois-etages-et-un-hash-final">Trois étages et un hash final</h2>
 <h3 id="etage-1-chk1-partie-1">Étage 1 — <code>.chk1</code> (partie 1)</h3>
-<p>On déchiffre <code>.chk1</code> et on l&rsquo;inspecte. À l&rsquo;adresse <code>0x403051</code> (donc offset
-<code>0x51</code> dans le chunk), elle appelle une fonction de saisie avec :</p>
+<p>On déchiffre <code>.chk1</code> et on l&rsquo;inspecte. À l&rsquo;adresse <code>0x403051</code> (offset <code>0x51</code> dans le chunk), elle appelle une fonction de saisie avec :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>edi = 0            ; index de la partie (part 1)
 rsi = 0x403220     ; structure de description
 rdx = buffer</code></pre></div>
@@ -186,21 +176,15 @@ rdx = buffer</code></pre></div>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>&quot;CHNK&quot; 07 1f4b97280c7044ccdffaec71835649b8 ...
         ^^ longueur 7
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ MD5 cible (16 octets)</code></pre></div>
-<p>Le code calcule le MD5 de l&rsquo;entrée utilisateur et le compare à ces 16 octets.
-Le tampon de saisie est aussi validé par <code>strspn</code> contre l&rsquo;alphabet
-<code>abcdefghijklmnopqrstuvwxyz0123456789</code> : la partie 1 est donc composée de 7
-caractères parmi <code>[a-z0-9]</code>.</p>
-<p>En cas de succès, la chaîne est copiée dans une globale (<code>0x407320</code>), puis le
-programme déchiffre <code>.chk2</code>. Détail malin : la graine du xorshift utilisée pour
-<code>.chk2</code> n&rsquo;est pas fixe, c&rsquo;est le <strong>premier mot de 32 bits du MD5 de la partie
-1</strong> (chargé depuis le digest calculé sur la pile, <code>mov edx, [rsp+0xf0]</code>).</p>
+<p>Le code calcule le MD5 de l&rsquo;entrée utilisateur et le compare à ces 16 octets. Le tampon de saisie est aussi validé par <code>strspn</code> contre l&rsquo;alphabet <code>abcdefghijklmnopqrstuvwxyz0123456789</code> : la partie 1 est donc composée de 7 caractères parmi <code>[a-z0-9]</code>.</p>
+<p>En cas de succès, la chaîne est copiée dans une globale (<code>0x407320</code>), puis le programme déchiffre <code>.chk2</code>. Détail malin : la graine du xorshift utilisée pour <code>.chk2</code> n&rsquo;est pas fixe, c&rsquo;est le <strong>premier mot de 32 bits du MD5 de la partie 1</strong> (chargé depuis le digest calculé sur la pile, <code>mov edx, [rsp+0xf0]</code>).</p>
 <h3 id="etage-2-chk2-partie-2">Étage 2 — <code>.chk2</code> (partie 2)</h3>
 <p>Même principe. On trouve à <code>0x4040c0</code> la structure :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>&quot;CHNK&quot; 04 c509fdd0714e635f19595cb161253ef5</code></pre></div>
 <ul>
 <li>longueur 4 ;</li>
 <li>MD5 cible <code>c509fdd0714e635f19595cb161253ef5</code> ;</li>
-<li>graine suivante = <code>0xd0fd09c5</code> (les 4 premiers octets du MD5).</li>
+<li>graine suivante = <code>0xd0fd09c5</code> (les 4 premiers octets du MD5, lus en little-endian).</li>
 </ul>
 <h3 id="etage-3-chk3-partie-3">Étage 3 — <code>.chk3</code> (partie 3)</h3>
 <p>Structure à <code>0x4050c0</code> :</p>
@@ -211,38 +195,27 @@ programme déchiffre <code>.chk2</code>. Détail malin : la graine du xorshift u
 <li>graine finale = <code>0x2863a0b3</code>.</li>
 </ul>
 <h3 id="etage-final-fin">Étage final — <code>.fin</code></h3>
-<p>Le dernier chunk reconstruit la chaîne <code>shellmates{%s_%s_%s}</code> avec les trois
-réponses stockées aux adresses <code>0x407320</code>, <code>0x40732d</code> et <code>0x40733a</code>, puis
-vérifie le MD5 du flag complet contre :</p>
+<p>Le dernier chunk reconstruit la chaîne <code>shellmates{%s_%s_%s}</code> avec les trois réponses stockées aux adresses <code>0x407320</code>, <code>0x40732d</code> et <code>0x40733a</code>, puis vérifie le MD5 du flag complet contre :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>b79ad3aee5fef5aa02e28dfefff2fee6</code></pre></div>
 <p>Si le hash correspond, il affiche <code>All three parts correct!</code> suivi du flag.</p>
-<h2 id="cassage-des-trois-hashs-md5">Cassage des trois hashs MD5</h2>
+<h2 id="casser-les-trois-hashs-md5">Casser les trois hashs MD5</h2>
 <h3 id="partie-2-brute-force-364">Partie 2 : brute-force (36⁴)</h3>
-<p>La partie 2 ne fait que 4 caractères sur l&rsquo;alphabet <code>[a-z0-9]</code>, soit
-<code>36^4 = 1 679 616</code> combinaisons. Un simple script Python en vient à bout en
-environ une seconde :</p>
+<p>La partie 2 ne fait que 4 caractères sur l&rsquo;alphabet <code>[a-z0-9]</code>, soit <code>36^4 = 1 679 616</code> combinaisons. Un simple script Python en vient à bout en environ une seconde :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">for</span> <span class="n">tup</span> <span class="ow">in</span> <span class="n">itertools</span><span class="o">.</span><span class="n">product</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">4</span><span class="p">):</span>
     <span class="n">s</span> <span class="o">=</span> <span class="s1">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tup</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">md5</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">==</span> <span class="s1">&#39;c509fdd0714e635f19595cb161253ef5&#39;</span><span class="p">:</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="p">)</span></code></pre></div>
 <p>Résultat : <strong><code>th3n</code></strong> (« then » en leet).</p>
 <h3 id="parties-1-et-3-mots-leet">Parties 1 et 3 : mots + leet</h3>
-<p><code>36^7 ≈ 7,8 × 10¹⁰</code> combinaisons, trop pour un brute-force naïf en Python.
-L&rsquo;énoncé parle de « word game » et la partie 2 est un mot anglais en leetspeak
-(<code>th3n</code>). On génère donc les variantes leet de tous les mots de 7 lettres des
-wordlists locales (<code>rockyou.txt</code>, <code>/usr/share/dict/*</code>) avec les substitutions
-habituelles :</p>
+<p><code>36^7 ≈ 7,8 × 10¹⁰</code> combinaisons, trop pour un brute-force naïf en Python. L&rsquo;énoncé parle de « word game » et la partie 2 est un mot anglais en leetspeak (<code>th3n</code>). On génère donc les variantes leet de tous les mots de 7 lettres des wordlists locales (<code>rockyou.txt</code>, <code>/usr/share/dict/*</code>) avec les substitutions habituelles :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>a-&gt;4  e-&gt;3  i-&gt;1  o-&gt;0  s-&gt;5  t-&gt;7  l-&gt;1  g-&gt;9  b-&gt;8  z-&gt;2  r-&gt;2</code></pre></div>
 <p>On retrouve ainsi :</p>
 <ul>
-<li>partie 1 : <strong><code>3x3cut3</code></strong> (« execute »);</li>
+<li>partie 1 : <strong><code>3x3cut3</code></strong> (« execute ») ;</li>
 <li>partie 3 : <strong><code>d3crypt</code></strong> (« decrypt »).</li>
 </ul>
-<p>Le script complet est disponible dans le dossier du challenge :
-<code>crack_wordle_hashes.py</code>. Le script <code>solve.py</code> déchiffre automatiquement les
-quatre chunks, lit les hashs cibles, vérifie les trois réponses et rejoue le
-binaire.</p>
-<h2 id="verification">Vérification</h2>
+<p>Le script de cassage est <code>crack_wordle_hashes.py</code> dans le dossier du challenge. Le script <code>solve.py</code> ci-dessous va plus loin : il déchiffre automatiquement les quatre chunks, lit les hashs cibles, vérifie les trois réponses et rejoue le binaire.</p>
+<h2 id="verifier-contre-le-vrai-binaire">Vérifier contre le vrai binaire</h2>
 <p>On peut lancer le vrai binaire avec les trois réponses :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;3x3cut3\nth3n\nd3crypt\n&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>./chained_wordle</code></pre></div>
 <p>Sortie :</p>
@@ -254,34 +227,369 @@ Part 3 (7 characters): Correct.
 
 All three parts correct!
 shellmates{3x3cut3_th3n_d3crypt}</code></pre></div>
-<p>Vérifications complémentaires :</p>
+<p>Les hashs intermédiaires et le hash final confirment le résultat :</p>
 <ul>
 <li><code>md5("3x3cut3") = 1f4b97280c7044ccdffaec71835649b8</code> ✔</li>
 <li><code>md5("th3n")    = c509fdd0714e635f19595cb161253ef5</code> ✔</li>
 <li><code>md5("d3crypt") = b3a063282589a7de75af7c9ed3c51adc</code> ✔</li>
 <li><code>md5("shellmates{3x3cut3_th3n_d3crypt}") = b79ad3aee5fef5aa02e28dfefff2fee6</code> ✔ (hash stocké dans <code>.fin</code>)</li>
 </ul>
-<h2 id="flag">Flag</h2>
+<h2 id="le-script-complet">Le script complet</h2>
+<p>Le solveur <code>challenges/Reverse/chained-wordle/solve.py</code> reprend toute la chaîne : déchiffrement des quatre sections, lecture des structures <code>CHNK</code>, validation des trois réponses contre les hashs, vérification du MD5 final et exécution du binaire original dans un répertoire temporaire.</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Solve Chained Wordle (BSides Algiers 2k26, Reverse, id 62).</span>
+
+<span class="sd">Le binaire est un ELF strippé contenant quatre sections chiffrées :</span>
+<span class="sd">  .chk1 (partie 1), .chk2 (partie 2), .chk3 (partie 3) et .fin.</span>
+<span class="sd">Chaque étage est déchiffré à la volée avec un xorshift32 dont la graine est</span>
+<span class="sd">les 4 premiers octets du MD5 de la réponse précédente, puis exécuté.</span>
+
+<span class="sd">La partie 1 utilise la graine fixe 0xb10c5eed (visible dans main à 0x401006).</span>
+<span class="sd">On retrouve ensuite la chaîne MD5 -&gt; graine suivante en lisant les structures</span>
+<span class="sd">&quot;CHNK&quot; déchiffrées.</span>
+
+<span class="sd">Usage: python3 solve.py</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">BASE</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+<span class="n">BINARY</span> <span class="o">=</span> <span class="n">BASE</span> <span class="o">/</span> <span class="s2">&quot;chained_wordle&quot;</span>
+<span class="n">ALPHABET</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;abcdefghijklmnopqrstuvwxyz0123456789&quot;</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">decrypt_chunk</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">off</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">size</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Reproduit 0x400cd0 : xorshift32 + ror(al,3) - i ^ k.&quot;&quot;&quot;</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">size</span><span class="p">):</span>
+        <span class="n">seed</span> <span class="o">^=</span> <span class="p">(</span><span class="n">seed</span> <span class="o">&lt;&lt;</span> <span class="mi">13</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFFFFFFFF</span>
+        <span class="n">seed</span> <span class="o">^=</span> <span class="n">seed</span> <span class="o">&gt;&gt;</span> <span class="mi">17</span>
+        <span class="n">seed</span> <span class="o">^=</span> <span class="p">(</span><span class="n">seed</span> <span class="o">&lt;&lt;</span> <span class="mi">5</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFFFFFFFF</span>
+        <span class="n">seed</span> <span class="o">&amp;=</span> <span class="mh">0xFFFFFFFF</span>
+        <span class="n">al</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">off</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span>
+        <span class="n">al</span> <span class="o">=</span> <span class="p">((</span><span class="n">al</span> <span class="o">&gt;&gt;</span> <span class="mi">3</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">al</span> <span class="o">&lt;&lt;</span> <span class="mi">5</span><span class="p">))</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>  <span class="c1"># ror al, 3</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">((((</span><span class="n">al</span> <span class="o">-</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFFFFFFFF</span><span class="p">)</span> <span class="o">^</span> <span class="n">seed</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFF</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_struct</span><span class="p">(</span><span class="n">buf</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">off</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Lit un &#39;CHNK&#39; + longueur (1 octet) + MD5 cible (16 octets).&quot;&quot;&quot;</span>
+    <span class="k">assert</span> <span class="n">buf</span><span class="p">[</span><span class="n">off</span><span class="p">:</span><span class="n">off</span> <span class="o">+</span> <span class="mi">4</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">&quot;CHNK&quot;</span><span class="p">,</span> <span class="n">buf</span><span class="p">[</span><span class="n">off</span><span class="p">:</span><span class="n">off</span> <span class="o">+</span> <span class="mi">4</span><span class="p">]</span>
+    <span class="n">ln</span> <span class="o">=</span> <span class="n">buf</span><span class="p">[</span><span class="n">off</span> <span class="o">+</span> <span class="mi">4</span><span class="p">]</span>
+    <span class="n">digest</span> <span class="o">=</span> <span class="n">buf</span><span class="p">[</span><span class="n">off</span> <span class="o">+</span> <span class="mi">5</span><span class="p">:</span><span class="n">off</span> <span class="o">+</span> <span class="mi">21</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">ln</span><span class="p">,</span> <span class="n">digest</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">BINARY</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+
+    <span class="c1"># --- Étage 1 : .chk1 avec la graine fixe 0xb10c5eed -------------------</span>
+    <span class="n">chk1</span> <span class="o">=</span> <span class="n">decrypt_chunk</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="mh">0x3000</span><span class="p">,</span> <span class="mh">0x2CF</span><span class="p">,</span> <span class="mh">0xB10C5EED</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">chk1</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">&quot;</span><span class="se">\xf3\x0f\x1e\xfa</span><span class="s2">&quot;</span>  <span class="c1"># endbr64</span>
+
+    <span class="n">len1</span><span class="p">,</span> <span class="n">digest1</span> <span class="o">=</span> <span class="n">read_struct</span><span class="p">(</span><span class="n">chk1</span><span class="p">,</span> <span class="mh">0x220</span><span class="p">)</span>     <span class="c1"># 0x403220</span>
+    <span class="n">seed2</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">&quot;&lt;I&quot;</span><span class="p">,</span> <span class="n">digest1</span><span class="p">[:</span><span class="mi">4</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[1] longueur=</span><span class="si">{</span><span class="n">len1</span><span class="si">}</span><span class="s2">  md5=</span><span class="si">{</span><span class="n">digest1</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">  seed2=</span><span class="si">{</span><span class="n">seed2</span><span class="si">:</span><span class="s2">#x</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># --- Étage 2 : .chk2, graine = premiers 4 octets de digest1 -----------</span>
+    <span class="n">chk2</span> <span class="o">=</span> <span class="n">decrypt_chunk</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="mh">0x4000</span><span class="p">,</span> <span class="mh">0xD5</span><span class="p">,</span> <span class="n">seed2</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">chk2</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">&quot;</span><span class="se">\xf3\x0f\x1e\xfa</span><span class="s2">&quot;</span>
+    <span class="n">len2</span><span class="p">,</span> <span class="n">digest2</span> <span class="o">=</span> <span class="n">read_struct</span><span class="p">(</span><span class="n">chk2</span><span class="p">,</span> <span class="mh">0xC0</span><span class="p">)</span>      <span class="c1"># 0x4040c0</span>
+    <span class="n">seed3</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">&quot;&lt;I&quot;</span><span class="p">,</span> <span class="n">digest2</span><span class="p">[:</span><span class="mi">4</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[2] longueur=</span><span class="si">{</span><span class="n">len2</span><span class="si">}</span><span class="s2">  md5=</span><span class="si">{</span><span class="n">digest2</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">  seed3=</span><span class="si">{</span><span class="n">seed3</span><span class="si">:</span><span class="s2">#x</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># --- Étage 3 : .chk3 ---------------------------------------------------</span>
+    <span class="n">chk3</span> <span class="o">=</span> <span class="n">decrypt_chunk</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="mh">0x5000</span><span class="p">,</span> <span class="mh">0xD5</span><span class="p">,</span> <span class="n">seed3</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">chk3</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">&quot;</span><span class="se">\xf3\x0f\x1e\xfa</span><span class="s2">&quot;</span>
+    <span class="n">len3</span><span class="p">,</span> <span class="n">digest3</span> <span class="o">=</span> <span class="n">read_struct</span><span class="p">(</span><span class="n">chk3</span><span class="p">,</span> <span class="mh">0xC0</span><span class="p">)</span>      <span class="c1"># 0x4050c0</span>
+    <span class="n">seed4</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">&quot;&lt;I&quot;</span><span class="p">,</span> <span class="n">digest3</span><span class="p">[:</span><span class="mi">4</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[3] longueur=</span><span class="si">{</span><span class="n">len3</span><span class="si">}</span><span class="s2">  md5=</span><span class="si">{</span><span class="n">digest3</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">  seed4=</span><span class="si">{</span><span class="n">seed4</span><span class="si">:</span><span class="s2">#x</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># --- Étage final : .fin, vérifie le MD5 de shellmates{p1_p2_p3} --------</span>
+    <span class="n">fin</span> <span class="o">=</span> <span class="n">decrypt_chunk</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="mh">0x6000</span><span class="p">,</span> <span class="mh">0xD5</span><span class="p">,</span> <span class="n">seed4</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">fin</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">&quot;</span><span class="se">\xf3\x0f\x1e\xfa</span><span class="s2">&quot;</span>
+    <span class="n">final_digest</span> <span class="o">=</span> <span class="n">fin</span><span class="p">[</span><span class="mh">0xC5</span><span class="p">:</span><span class="mh">0xD5</span><span class="p">]</span>                <span class="c1"># 0x4060c5</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[4] md5 final=</span><span class="si">{</span><span class="n">final_digest</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># --- Réponses trouvées par cassage MD5 --------------------------------</span>
+    <span class="c1"># p2 : brute-force complet de l&#39;alphabet (36^4 ~ 1.7M) en ~1 seconde.</span>
+    <span class="c1"># p1/p3 : mots anglais + substitutions leet (a-&gt;4,e-&gt;3,i-&gt;1,o-&gt;0,...),</span>
+    <span class="c1">#          sur les wordlists (rockyou, /usr/share/dict).</span>
+    <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;3x3cut3&quot;</span><span class="p">,</span> <span class="s2">&quot;th3n&quot;</span><span class="p">,</span> <span class="s2">&quot;d3crypt&quot;</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[*] réponses :&quot;</span><span class="p">,</span> <span class="n">parts</span><span class="p">)</span>
+
+    <span class="c1"># Vérifications par recoupement avec les hashs du binaire</span>
+    <span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">ln</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">parts</span><span class="p">,</span> <span class="p">(</span><span class="n">digest1</span><span class="p">,</span> <span class="n">digest2</span><span class="p">,</span> <span class="n">digest3</span><span class="p">),</span> <span class="p">(</span><span class="n">len1</span><span class="p">,</span> <span class="n">len2</span><span class="p">,</span> <span class="n">len3</span><span class="p">)):</span>
+        <span class="n">h</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">md5</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span>
+        <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">==</span> <span class="n">ln</span><span class="p">,</span> <span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">),</span> <span class="n">ln</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="n">h</span> <span class="o">==</span> <span class="n">target</span><span class="p">,</span> <span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">h</span><span class="o">.</span><span class="n">hex</span><span class="p">(),</span> <span class="n">target</span><span class="o">.</span><span class="n">hex</span><span class="p">())</span>
+        <span class="k">assert</span> <span class="nb">all</span><span class="p">(</span><span class="n">c</span> <span class="ow">in</span> <span class="n">ALPHABET</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span>
+
+    <span class="n">flag</span> <span class="o">=</span> <span class="s2">&quot;shellmates{</span><span class="si">%s</span><span class="s2">}&quot;</span> <span class="o">%</span> <span class="s2">&quot;_&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">md5</span><span class="p">(</span><span class="n">flag</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span> <span class="o">==</span> <span class="n">final_digest</span>
+
+    <span class="c1"># Vérification finale en exécutant le vrai binaire en mode non-tty</span>
+    <span class="c1"># (copie temporaire car le fichier fourni n&#39;a pas le bit +x)</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+    <span class="n">tmpdir</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">&quot;wordle_&quot;</span><span class="p">)</span>
+    <span class="n">exe</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tmpdir</span><span class="p">,</span> <span class="s2">&quot;chained_wordle&quot;</span><span class="p">)</span>
+    <span class="n">shutil</span><span class="o">.</span><span class="n">copyfile</span><span class="p">(</span><span class="n">BINARY</span><span class="p">,</span> <span class="n">exe</span><span class="p">)</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">chmod</span><span class="p">(</span><span class="n">exe</span><span class="p">,</span> <span class="mo">0o755</span><span class="p">)</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">exe</span><span class="p">],</span> <span class="nb">input</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">+</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(),</span>
+        <span class="n">stdout</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">PIPE</span><span class="p">,</span> <span class="n">stderr</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">STDOUT</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">errors</span><span class="o">=</span><span class="s2">&quot;replace&quot;</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">flag</span> <span class="ow">in</span> <span class="n">out</span><span class="p">,</span> <span class="n">out</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[+] sortie du binaire :&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[+] FLAG =&quot;</span><span class="p">,</span> <span class="n">flag</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<h2 id="le-flag">Le flag</h2>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{3x3cut3_th3n_d3crypt}</code></pre></div>
-<h2 id="pourquoi-ca-marche-lecons-pour-debutants">Pourquoi ça marche / leçons pour débutants</h2>
-<ol>
-<li><strong>Ne pas avoir peur des sections bizarres.</strong> Ici <code>.chk1</code>, <code>.chk2</code>, etc. sont
-   simplement des blobs de code chiffrés, chargés à des adresses fixes et rendus
-   exécutables par <code>mprotect</code>. <code>readelf -S</code> les met immédiatement en évidence.</li>
-<li><strong>Le déchiffrement est souvent plus simple qu&rsquo;il n&rsquo;y paraît.</strong> Trois
-   opérations par octet (rotation, soustraction de l&rsquo;indice, XOR avec un PRNG
-   xorshift) suffisent à rendre le code méconnaissable à <code>objdump</code>.</li>
-<li><strong>Chaînage :</strong> la graine du chunk suivant est dérivée du hash de la réponse
-   courante. Il faut donc déchiffrer les chunks dans l&rsquo;ordre et lire les
-   structures <code>CHNK</code>.</li>
-<li><strong>Les hashs MD5 ne sont pas tous incassables.</strong> Un espace de 4 caractères
-   tombe en une seconde ; pour les plus longs, les listes de mots et les
-   transformations leet sont très efficaces quand l&rsquo;énoncé donne un indice
-   (« word game »). Utiliser <code>rockyou.txt</code> et <code>/usr/share/dict</code> est souvent
-   rentable avant de lancer un brute-force exhaustif.</li>
-<li><strong>Toujours recouper :</strong> on valide chaque hash intermédiaire, le hash final et
-   la sortie réelle du binaire, pas seulement une intuition sur le flag.</li>
-</ol>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
+<blockquote>
+<p>Our word game arrived chained.</p>
+<p><strong>Author:</strong> H4ds</p>
+</blockquote>
+<p>We are given a single stripped x86-64 ELF binary: <code>chained_wordle</code> (31 KB). When run, it asks for three pieces of a password (7, 4, then 7 characters) and prints:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>Chained Wordle
+Three parts. One guess per part. A wrong guess ends the game.
+Part 1 (7 characters):</code></pre></div>
+<p>The flag has the format <code>shellmates{part1_part2_part3}</code>; the goal is to recover the three parts.</p>
+<h2 id="en-a-stripped-binary-with-unusual-sections">A stripped binary with unusual sections</h2>
+<p>A quick look at the file type and sections shows this is not an ordinary binary:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>file<span class="w"> </span>chained_wordle
+<span class="c1"># ELF 64-bit LSB executable, x86-64, dynamically linked, stripped</span>
+
+readelf<span class="w"> </span>-S<span class="w"> </span>chained_wordle<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-25</code></pre></div>
+<p>Notice the unusual sections:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[17] .chk1   PROGBITS  0000000000403000 ... size 0x2cf
+[18] .chk2   PROGBITS  0000000000404000 ... size 0x0d5
+[19] .chk3   PROGBITS  0000000000405000 ... size 0x0d5
+[20] .fin    PROGBITS  0000000000406000 ... size 0x0d5</code></pre></div>
+<p>The strings in the binary tell the same story:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>Part %u (%u characters):
+Correct.
+shellmates{%s_%s_%s}
+Final check failed.
+All three parts correct!
+abcdefghijklmnopqrstuvwxyz0123456789
+mprotect</code></pre></div>
+<p>The entry point calls <code>main</code> at <code>0x401000</code>. That &ldquo;main&rdquo; is really a small decoder: it decrypts <code>.chk1</code> in memory, makes it executable with <code>mprotect</code> and jumps into it. Each decrypted <code>.chk*</code> section does the same for the next one: this is a chain of four encrypted mini-programs.</p>
+<p><img loading="lazy" decoding="async" alt="Ghidra — main() of the Chained Wordle binary" src="../assets/img/bsides/ghidra-chained-wordle.png"></p>
+<p><em>Ghidra screenshot: <code>main()</code> at <code>0x401000</code> calls the xorshift decryption routine with the seed <code>0xb10c5eed</code>.</em></p>
+<h2 id="en-decrypting-the-xorshift-blob">Decrypting the xorshift blob</h2>
+<p>Disassembling the decryption routine at <code>0x400cd0</code> reveals what happens to each byte:</p>
+<ul>
+<li>a <code>xorshift32</code> generator is initialized with a 32-bit seed;</li>
+<li>for each byte at index <code>i</code>, it does <code>ror al, 3</code>, subtracts <code>i</code>, then XORs with the current byte of the xorshift32 stream.</li>
+</ul>
+<p>In pseudocode:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">def</span><span class="w"> </span><span class="nf">decrypt_chunk</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">off</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">seed</span><span class="p">):</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">size</span><span class="p">):</span>
+        <span class="n">seed</span> <span class="o">^=</span> <span class="p">(</span><span class="n">seed</span> <span class="o">&lt;&lt;</span> <span class="mi">13</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xffffffff</span>
+        <span class="n">seed</span> <span class="o">^=</span> <span class="n">seed</span> <span class="o">&gt;&gt;</span> <span class="mi">17</span>
+        <span class="n">seed</span> <span class="o">^=</span> <span class="p">(</span><span class="n">seed</span> <span class="o">&lt;&lt;</span> <span class="mi">5</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xffffffff</span>
+        <span class="n">seed</span> <span class="o">&amp;=</span> <span class="mh">0xffffffff</span>
+        <span class="n">al</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">off</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span>
+        <span class="n">al</span> <span class="o">=</span> <span class="p">((</span><span class="n">al</span> <span class="o">&gt;&gt;</span> <span class="mi">3</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">al</span> <span class="o">&lt;&lt;</span> <span class="mi">5</span><span class="p">))</span> <span class="o">&amp;</span> <span class="mh">0xff</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">((((</span><span class="n">al</span> <span class="o">-</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xffffffff</span><span class="p">)</span> <span class="o">^</span> <span class="n">seed</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xff</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">out</span><span class="p">)</span></code></pre></div>
+<p>Looking at <code>main</code> (<code>0x401000</code>), we see the call for the first chunk:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>rdi = 0x403000   ; start of .chk1
+rsi = 0x4032cf   ; end
+edx = 0xb10c5eed ; seed</code></pre></div>
+<p>So the initial seed is fixed: <code>0xb10c5eed</code>. Once <code>.chk1</code> is decrypted, it starts with <code>f3 0f 1e fa</code> (<code>endbr64</code>), confirming that the decryption is correct.</p>
+<h2 id="en-three-stages-and-a-final-hash">Three stages and a final hash</h2>
+<h3 id="en-stage-1-chk1-part-1">Stage 1 — <code>.chk1</code> (part 1)</h3>
+<p>We decrypt <code>.chk1</code> and inspect it. At address <code>0x403051</code> (offset <code>0x51</code> in the chunk), it calls an input routine with:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>edi = 0            ; part index (part 1)
+rsi = 0x403220     ; description structure
+rdx = buffer</code></pre></div>
+<p>The structure at <code>0x403220</code> contains:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>&quot;CHNK&quot; 07 1f4b97280c7044ccdffaec71835649b8 ...
+        ^^ length 7
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ target MD5 (16 bytes)</code></pre></div>
+<p>The code computes the MD5 of the user input and compares it with those 16 bytes. The input buffer is also validated with <code>strspn</code> against the alphabet <code>abcdefghijklmnopqrstuvwxyz0123456789</code>: part 1 is therefore 7 characters from <code>[a-z0-9]</code>.</p>
+<p>On success, the string is copied into a global (<code>0x407320</code>), and the program decrypts <code>.chk2</code>. Neat detail: the xorshift seed used for <code>.chk2</code> is not fixed, it is the <strong>first 32-bit word of the MD5 of part 1</strong> (loaded from the digest computed on the stack, <code>mov edx, [rsp+0xf0]</code>).</p>
+<h3 id="en-stage-2-chk2-part-2">Stage 2 — <code>.chk2</code> (part 2)</h3>
+<p>Same principle. At <code>0x4040c0</code> we find the structure:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>&quot;CHNK&quot; 04 c509fdd0714e635f19595cb161253ef5</code></pre></div>
+<ul>
+<li>length 4;</li>
+<li>target MD5 <code>c509fdd0714e635f19595cb161253ef5</code>;</li>
+<li>next seed = <code>0xd0fd09c5</code> (the first 4 bytes of the MD5, read little-endian).</li>
+</ul>
+<h3 id="en-stage-3-chk3-part-3">Stage 3 — <code>.chk3</code> (part 3)</h3>
+<p>Structure at <code>0x4050c0</code>:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>&quot;CHNK&quot; 07 b3a063282589a7de75af7c9ed3c51adc</code></pre></div>
+<ul>
+<li>length 7;</li>
+<li>target MD5 <code>b3a063282589a7de75af7c9ed3c51adc</code>;</li>
+<li>final seed = <code>0x2863a0b3</code>.</li>
+</ul>
+<h3 id="en-final-stage-fin">Final stage — <code>.fin</code></h3>
+<p>The last chunk rebuilds the string <code>shellmates{%s_%s_%s}</code> from the three answers stored at <code>0x407320</code>, <code>0x40732d</code> and <code>0x40733a</code>, then checks the MD5 of the complete flag against:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>b79ad3aee5fef5aa02e28dfefff2fee6</code></pre></div>
+<p>If the hash matches, it prints <code>All three parts correct!</code> followed by the flag.</p>
+<h2 id="en-cracking-the-three-md5-hashes">Cracking the three MD5 hashes</h2>
+<h3 id="en-part-2-brute-force-364">Part 2: brute force (36⁴)</h3>
+<p>Part 2 is only 4 characters over the alphabet <code>[a-z0-9]</code>, i.e. <code>36^4 = 1,679,616</code> combinations. A simple Python script gets through that in about a second:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">for</span> <span class="n">tup</span> <span class="ow">in</span> <span class="n">itertools</span><span class="o">.</span><span class="n">product</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="mi">4</span><span class="p">):</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="s1">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tup</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">md5</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">==</span> <span class="s1">&#39;c509fdd0714e635f19595cb161253ef5&#39;</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="p">)</span></code></pre></div>
+<p>Result: <strong><code>th3n</code></strong> (&ldquo;then&rdquo; in leet).</p>
+<h3 id="en-parts-1-and-3-words-leet">Parts 1 and 3: words + leet</h3>
+<p><code>36^7 ≈ 7.8 × 10¹⁰</code> combinations, too many for a naive Python brute force. The challenge text says &ldquo;word game&rdquo; and part 2 is an English word in leetspeak (<code>th3n</code>). So we generate leet variants of all 7-letter words from the local wordlists (<code>rockyou.txt</code>, <code>/usr/share/dict/*</code>) using the usual substitutions:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>a-&gt;4  e-&gt;3  i-&gt;1  o-&gt;0  s-&gt;5  t-&gt;7  l-&gt;1  g-&gt;9  b-&gt;8  z-&gt;2  r-&gt;2</code></pre></div>
+<p>This recovers:</p>
+<ul>
+<li>part 1: <strong><code>3x3cut3</code></strong> (&ldquo;execute&rdquo;);</li>
+<li>part 3: <strong><code>d3crypt</code></strong> (&ldquo;decrypt&rdquo;).</li>
+</ul>
+<p>The cracking script is <code>crack_wordle_hashes.py</code> in the challenge folder. The <code>solve.py</code> script below goes further: it decrypts all four chunks automatically, reads the target hashes, checks the three answers and replays the binary.</p>
+<h2 id="en-checking-against-the-real-binary">Checking against the real binary</h2>
+<p>We can run the real binary with the three answers:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nb">printf</span><span class="w"> </span><span class="s1">&#39;3x3cut3\nth3n\nd3crypt\n&#39;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>./chained_wordle</code></pre></div>
+<p>Output:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>Chained Wordle
+Three parts. One guess per part. A wrong guess ends the game.
+Part 1 (7 characters): Correct.
+Part 2 (4 characters): Correct.
+Part 3 (7 characters): Correct.
+
+All three parts correct!
+shellmates{3x3cut3_th3n_d3crypt}</code></pre></div>
+<p>The intermediate hashes and the final hash confirm the result:</p>
+<ul>
+<li><code>md5("3x3cut3") = 1f4b97280c7044ccdffaec71835649b8</code> ✔</li>
+<li><code>md5("th3n")    = c509fdd0714e635f19595cb161253ef5</code> ✔</li>
+<li><code>md5("d3crypt") = b3a063282589a7de75af7c9ed3c51adc</code> ✔</li>
+<li><code>md5("shellmates{3x3cut3_th3n_d3crypt}") = b79ad3aee5fef5aa02e28dfefff2fee6</code> ✔ (hash stored in <code>.fin</code>)</li>
+</ul>
+<h2 id="en-the-complete-script">The complete script</h2>
+<p>The solver <code>challenges/Reverse/chained-wordle/solve.py</code> covers the whole chain: decrypting the four sections, reading the <code>CHNK</code> structures, validating the three answers against the hashes, checking the final MD5 and running the original binary in a temporary directory.</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Solve Chained Wordle (BSides Algiers 2k26, Reverse, id 62).</span>
+
+<span class="sd">Le binaire est un ELF strippé contenant quatre sections chiffrées :</span>
+<span class="sd">  .chk1 (partie 1), .chk2 (partie 2), .chk3 (partie 3) et .fin.</span>
+<span class="sd">Chaque étage est déchiffré à la volée avec un xorshift32 dont la graine est</span>
+<span class="sd">les 4 premiers octets du MD5 de la réponse précédente, puis exécuté.</span>
+
+<span class="sd">La partie 1 utilise la graine fixe 0xb10c5eed (visible dans main à 0x401006).</span>
+<span class="sd">On retrouve ensuite la chaîne MD5 -&gt; graine suivante en lisant les structures</span>
+<span class="sd">&quot;CHNK&quot; déchiffrées.</span>
+
+<span class="sd">Usage: python3 solve.py</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">BASE</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+<span class="n">BINARY</span> <span class="o">=</span> <span class="n">BASE</span> <span class="o">/</span> <span class="s2">&quot;chained_wordle&quot;</span>
+<span class="n">ALPHABET</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;abcdefghijklmnopqrstuvwxyz0123456789&quot;</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">decrypt_chunk</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">off</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">size</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Reproduit 0x400cd0 : xorshift32 + ror(al,3) - i ^ k.&quot;&quot;&quot;</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">size</span><span class="p">):</span>
+        <span class="n">seed</span> <span class="o">^=</span> <span class="p">(</span><span class="n">seed</span> <span class="o">&lt;&lt;</span> <span class="mi">13</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFFFFFFFF</span>
+        <span class="n">seed</span> <span class="o">^=</span> <span class="n">seed</span> <span class="o">&gt;&gt;</span> <span class="mi">17</span>
+        <span class="n">seed</span> <span class="o">^=</span> <span class="p">(</span><span class="n">seed</span> <span class="o">&lt;&lt;</span> <span class="mi">5</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFFFFFFFF</span>
+        <span class="n">seed</span> <span class="o">&amp;=</span> <span class="mh">0xFFFFFFFF</span>
+        <span class="n">al</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">off</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span>
+        <span class="n">al</span> <span class="o">=</span> <span class="p">((</span><span class="n">al</span> <span class="o">&gt;&gt;</span> <span class="mi">3</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">al</span> <span class="o">&lt;&lt;</span> <span class="mi">5</span><span class="p">))</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>  <span class="c1"># ror al, 3</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">((((</span><span class="n">al</span> <span class="o">-</span> <span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFFFFFFFF</span><span class="p">)</span> <span class="o">^</span> <span class="n">seed</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFF</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_struct</span><span class="p">(</span><span class="n">buf</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">off</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Lit un &#39;CHNK&#39; + longueur (1 octet) + MD5 cible (16 octets).&quot;&quot;&quot;</span>
+    <span class="k">assert</span> <span class="n">buf</span><span class="p">[</span><span class="n">off</span><span class="p">:</span><span class="n">off</span> <span class="o">+</span> <span class="mi">4</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">&quot;CHNK&quot;</span><span class="p">,</span> <span class="n">buf</span><span class="p">[</span><span class="n">off</span><span class="p">:</span><span class="n">off</span> <span class="o">+</span> <span class="mi">4</span><span class="p">]</span>
+    <span class="n">ln</span> <span class="o">=</span> <span class="n">buf</span><span class="p">[</span><span class="n">off</span> <span class="o">+</span> <span class="mi">4</span><span class="p">]</span>
+    <span class="n">digest</span> <span class="o">=</span> <span class="n">buf</span><span class="p">[</span><span class="n">off</span> <span class="o">+</span> <span class="mi">5</span><span class="p">:</span><span class="n">off</span> <span class="o">+</span> <span class="mi">21</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">ln</span><span class="p">,</span> <span class="n">digest</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">BINARY</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+
+    <span class="c1"># --- Étage 1 : .chk1 avec la graine fixe 0xb10c5eed -------------------</span>
+    <span class="n">chk1</span> <span class="o">=</span> <span class="n">decrypt_chunk</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="mh">0x3000</span><span class="p">,</span> <span class="mh">0x2CF</span><span class="p">,</span> <span class="mh">0xB10C5EED</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">chk1</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">&quot;</span><span class="se">\xf3\x0f\x1e\xfa</span><span class="s2">&quot;</span>  <span class="c1"># endbr64</span>
+
+    <span class="n">len1</span><span class="p">,</span> <span class="n">digest1</span> <span class="o">=</span> <span class="n">read_struct</span><span class="p">(</span><span class="n">chk1</span><span class="p">,</span> <span class="mh">0x220</span><span class="p">)</span>     <span class="c1"># 0x403220</span>
+    <span class="n">seed2</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">&quot;&lt;I&quot;</span><span class="p">,</span> <span class="n">digest1</span><span class="p">[:</span><span class="mi">4</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[1] longueur=</span><span class="si">{</span><span class="n">len1</span><span class="si">}</span><span class="s2">  md5=</span><span class="si">{</span><span class="n">digest1</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">  seed2=</span><span class="si">{</span><span class="n">seed2</span><span class="si">:</span><span class="s2">#x</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># --- Étage 2 : .chk2, graine = premiers 4 octets de digest1 -----------</span>
+    <span class="n">chk2</span> <span class="o">=</span> <span class="n">decrypt_chunk</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="mh">0x4000</span><span class="p">,</span> <span class="mh">0xD5</span><span class="p">,</span> <span class="n">seed2</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">chk2</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">&quot;</span><span class="se">\xf3\x0f\x1e\xfa</span><span class="s2">&quot;</span>
+    <span class="n">len2</span><span class="p">,</span> <span class="n">digest2</span> <span class="o">=</span> <span class="n">read_struct</span><span class="p">(</span><span class="n">chk2</span><span class="p">,</span> <span class="mh">0xC0</span><span class="p">)</span>      <span class="c1"># 0x4040c0</span>
+    <span class="n">seed3</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">&quot;&lt;I&quot;</span><span class="p">,</span> <span class="n">digest2</span><span class="p">[:</span><span class="mi">4</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[2] longueur=</span><span class="si">{</span><span class="n">len2</span><span class="si">}</span><span class="s2">  md5=</span><span class="si">{</span><span class="n">digest2</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">  seed3=</span><span class="si">{</span><span class="n">seed3</span><span class="si">:</span><span class="s2">#x</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># --- Étage 3 : .chk3 ---------------------------------------------------</span>
+    <span class="n">chk3</span> <span class="o">=</span> <span class="n">decrypt_chunk</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="mh">0x5000</span><span class="p">,</span> <span class="mh">0xD5</span><span class="p">,</span> <span class="n">seed3</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">chk3</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">&quot;</span><span class="se">\xf3\x0f\x1e\xfa</span><span class="s2">&quot;</span>
+    <span class="n">len3</span><span class="p">,</span> <span class="n">digest3</span> <span class="o">=</span> <span class="n">read_struct</span><span class="p">(</span><span class="n">chk3</span><span class="p">,</span> <span class="mh">0xC0</span><span class="p">)</span>      <span class="c1"># 0x4050c0</span>
+    <span class="n">seed4</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">&quot;&lt;I&quot;</span><span class="p">,</span> <span class="n">digest3</span><span class="p">[:</span><span class="mi">4</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[3] longueur=</span><span class="si">{</span><span class="n">len3</span><span class="si">}</span><span class="s2">  md5=</span><span class="si">{</span><span class="n">digest3</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">  seed4=</span><span class="si">{</span><span class="n">seed4</span><span class="si">:</span><span class="s2">#x</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># --- Étage final : .fin, vérifie le MD5 de shellmates{p1_p2_p3} --------</span>
+    <span class="n">fin</span> <span class="o">=</span> <span class="n">decrypt_chunk</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="mh">0x6000</span><span class="p">,</span> <span class="mh">0xD5</span><span class="p">,</span> <span class="n">seed4</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">fin</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">&quot;</span><span class="se">\xf3\x0f\x1e\xfa</span><span class="s2">&quot;</span>
+    <span class="n">final_digest</span> <span class="o">=</span> <span class="n">fin</span><span class="p">[</span><span class="mh">0xC5</span><span class="p">:</span><span class="mh">0xD5</span><span class="p">]</span>                <span class="c1"># 0x4060c5</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[4] md5 final=</span><span class="si">{</span><span class="n">final_digest</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># --- Réponses trouvées par cassage MD5 --------------------------------</span>
+    <span class="c1"># p2 : brute-force complet de l&#39;alphabet (36^4 ~ 1.7M) en ~1 seconde.</span>
+    <span class="c1"># p1/p3 : mots anglais + substitutions leet (a-&gt;4,e-&gt;3,i-&gt;1,o-&gt;0,...),</span>
+    <span class="c1">#          sur les wordlists (rockyou, /usr/share/dict).</span>
+    <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;3x3cut3&quot;</span><span class="p">,</span> <span class="s2">&quot;th3n&quot;</span><span class="p">,</span> <span class="s2">&quot;d3crypt&quot;</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[*] réponses :&quot;</span><span class="p">,</span> <span class="n">parts</span><span class="p">)</span>
+
+    <span class="c1"># Vérifications par recoupement avec les hashs du binaire</span>
+    <span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">ln</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">parts</span><span class="p">,</span> <span class="p">(</span><span class="n">digest1</span><span class="p">,</span> <span class="n">digest2</span><span class="p">,</span> <span class="n">digest3</span><span class="p">),</span> <span class="p">(</span><span class="n">len1</span><span class="p">,</span> <span class="n">len2</span><span class="p">,</span> <span class="n">len3</span><span class="p">)):</span>
+        <span class="n">h</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">md5</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span>
+        <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">==</span> <span class="n">ln</span><span class="p">,</span> <span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">),</span> <span class="n">ln</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="n">h</span> <span class="o">==</span> <span class="n">target</span><span class="p">,</span> <span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">h</span><span class="o">.</span><span class="n">hex</span><span class="p">(),</span> <span class="n">target</span><span class="o">.</span><span class="n">hex</span><span class="p">())</span>
+        <span class="k">assert</span> <span class="nb">all</span><span class="p">(</span><span class="n">c</span> <span class="ow">in</span> <span class="n">ALPHABET</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span>
+
+    <span class="n">flag</span> <span class="o">=</span> <span class="s2">&quot;shellmates{</span><span class="si">%s</span><span class="s2">}&quot;</span> <span class="o">%</span> <span class="s2">&quot;_&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">md5</span><span class="p">(</span><span class="n">flag</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span> <span class="o">==</span> <span class="n">final_digest</span>
+
+    <span class="c1"># Vérification finale en exécutant le vrai binaire en mode non-tty</span>
+    <span class="c1"># (copie temporaire car le fichier fourni n&#39;a pas le bit +x)</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+    <span class="n">tmpdir</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">&quot;wordle_&quot;</span><span class="p">)</span>
+    <span class="n">exe</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tmpdir</span><span class="p">,</span> <span class="s2">&quot;chained_wordle&quot;</span><span class="p">)</span>
+    <span class="n">shutil</span><span class="o">.</span><span class="n">copyfile</span><span class="p">(</span><span class="n">BINARY</span><span class="p">,</span> <span class="n">exe</span><span class="p">)</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">chmod</span><span class="p">(</span><span class="n">exe</span><span class="p">,</span> <span class="mo">0o755</span><span class="p">)</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">exe</span><span class="p">],</span> <span class="nb">input</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">+</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(),</span>
+        <span class="n">stdout</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">PIPE</span><span class="p">,</span> <span class="n">stderr</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">STDOUT</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">errors</span><span class="o">=</span><span class="s2">&quot;replace&quot;</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">flag</span> <span class="ow">in</span> <span class="n">out</span><span class="p">,</span> <span class="n">out</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[+] sortie du binaire :&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[+] FLAG =&quot;</span><span class="p">,</span> <span class="n">flag</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<h2 id="en-the-flag">The flag</h2>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{3x3cut3_th3n_d3crypt}</code></pre></div>
       </div>
 
       <div class="article-end">

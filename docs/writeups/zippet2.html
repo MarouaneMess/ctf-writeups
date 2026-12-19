@@ -79,9 +79,10 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>Zippet2</h1>
-      <p class="article-deck">Un en-tête ZIP local et un répertoire central qui ne sont pas d&#x27;accord : 47 octets cachés forment un flux deflate qui utilise data.bin comme dictionnaire.</p>
+      <p class="article-deck" data-lang-deck="fr">Un en-tête ZIP local et un répertoire central qui ne sont pas d&#x27;accord : 47 octets cachés forment un flux deflate qui utilise data.bin comme dictionnaire.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>The challenge hands us an archive, Zippet2.zip, with two cryptic lines attached:</p>
       <div class="article-meta">
-        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>6 min read</span>
         
         <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       </div>
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#contexte-et-enonce">Contexte et énoncé</a></li><li><a href="#premiere-analyse">Première analyse</a></li><li><a href="#demarche-pas-a-pas">Démarche pas à pas</a><ul class="toc-list"><li><a href="#1-lire-les-en-tetes-zip-a-la-main">1. Lire les en-têtes ZIP à la main</a></li><li><a href="#2-decompresser-le-flux-principal-et-recuperer-les-47-octets">2. Décompresser le flux principal et récupérer les 47 octets</a></li><li><a href="#3-le-flux-cache-a-besoin-de-lhistorique-deflate">3. Le flux caché a besoin de l&rsquo;historique DEFLATE</a></li></ul></li><li><a href="#flag">Flag</a></li><li><a href="#pourquoi-ca-marche">Pourquoi ça marche</a></li><li><a href="#lecons-et-pieges-de-debutant">Leçons et pièges de débutant</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#larchive-et-son-fichier-unique">L&rsquo;archive et son fichier unique</a></li><li><a href="#deux-en-tetes-qui-ne-racontent-pas-la-meme-histoire">Deux en-têtes qui ne racontent pas la même histoire</a></li><li><a href="#47-octets-oublies-entre-deux-flux">47 octets oubliés entre deux flux</a></li><li><a href="#un-second-flux-qui-reclame-son-historique">Un second flux qui réclame son historique</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#le-flag">Le flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-the-archive-and-its-single-file">The archive and its single file</a></li><li><a href="#en-two-headers-telling-different-stories">Two headers telling different stories</a></li><li><a href="#en-47-bytes-left-between-two-streams">47 bytes left between two streams</a></li><li><a href="#en-a-second-stream-asking-for-its-history">A second stream asking for its history</a></li><li><a href="#en-the-complete-script">The complete script</a></li><li><a href="#en-the-flag">The flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#contexte-et-enonce">Contexte et énoncé</a></li><li><a href="#premiere-analyse">Première analyse</a></li><li><a href="#demarche-pas-a-pas">Démarche pas à pas</a><ul class="toc-list"><li><a href="#1-lire-les-en-tetes-zip-a-la-main">1. Lire les en-têtes ZIP à la main</a></li><li><a href="#2-decompresser-le-flux-principal-et-recuperer-les-47-octets">2. Décompresser le flux principal et récupérer les 47 octets</a></li><li><a href="#3-le-flux-cache-a-besoin-de-lhistorique-deflate">3. Le flux caché a besoin de l&rsquo;historique DEFLATE</a></li></ul></li><li><a href="#flag">Flag</a></li><li><a href="#pourquoi-ca-marche">Pourquoi ça marche</a></li><li><a href="#lecons-et-pieges-de-debutant">Leçons et pièges de débutant</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#larchive-et-son-fichier-unique">L&rsquo;archive et son fichier unique</a></li><li><a href="#deux-en-tetes-qui-ne-racontent-pas-la-meme-histoire">Deux en-têtes qui ne racontent pas la même histoire</a></li><li><a href="#47-octets-oublies-entre-deux-flux">47 octets oubliés entre deux flux</a></li><li><a href="#un-second-flux-qui-reclame-son-historique">Un second flux qui réclame son historique</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#le-flag">Le flag</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-the-archive-and-its-single-file">The archive and its single file</a></li><li><a href="#en-two-headers-telling-different-stories">Two headers telling different stories</a></li><li><a href="#en-47-bytes-left-between-two-streams">47 bytes left between two streams</a></li><li><a href="#en-a-second-stream-asking-for-its-history">A second stream asking for its history</a></li><li><a href="#en-the-complete-script">The complete script</a></li><li><a href="#en-the-flag">The flag</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,42 +111,31 @@
     <button class="flag-copy" type="button" data-copy="shellmates{N0W_M4YB3_U_KN0W_M00R3_4B0U7_Z1P_F1L35}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <h2 id="contexte-et-enonce">Contexte et énoncé</h2>
-<p>Le challenge fournit <code>Zippet2.zip</code>, une archive qui contient un unique fichier
-<code>data.bin</code> de 16 384 octets. L&rsquo;énoncé est très court :</p>
+      <div class="article-body" data-lang-body="fr">
+<p>Le challenge nous tend une archive <code>Zippet2.zip</code> accompagnée de deux phrases sibyllines :</p>
 <blockquote>
 <p>Just learn how it works.
 What does ZIP even have to do with History &hellip;?</p>
 </blockquote>
-<p>Le titre et la phrase sur l&rsquo;« History » sont les indices principaux :
-ZIP utilise DEFLATE, et DEFLATE est un algorithme LZ77 qui s&rsquo;appuie sur une
-<strong>fenêtre d&rsquo;historique glissante</strong> (sliding window) de 32 Ko.</p>
-<h2 id="premiere-analyse">Première analyse</h2>
-<p><img loading="lazy" decoding="async" alt="Hexdump et flux deflate caché dans Zippet2.zip" src="../assets/img/bsides/hexdump-zippet2.png"></p>
-<p><em>Capture terminal : l&rsquo;écart de 47 octets entre l&rsquo;en-tête local et le répertoire central, puis décompression du flux caché avec <code>data.bin</code> comme <code>zdict</code> et ROT13.</em></p>
-<p>On décompresse l&rsquo;archive :</p>
+<p>Derrière le jeu de mots sur « History », il y a une allusion très concrète au fonctionnement interne de DEFLATE : le format de compression utilisé par ZIP repose sur LZ77 et son historique glissant de 32 Ko. Autrement dit, avant même d&rsquo;ouvrir l&rsquo;archive, on sait que l&rsquo;on va devoir regarder comment le flux compressé référence son passé.</p>
+<h2 id="larchive-et-son-fichier-unique">L&rsquo;archive et son fichier unique</h2>
+<p>Un premier <code>unzip</code> ne réserve aucune surprise. L&rsquo;archive contient un seul fichier, <code>data.bin</code>, long de 16 384 octets exactement :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>unzip<span class="w"> </span>-o<span class="w"> </span>Zippet2.zip<span class="w"> </span>-d<span class="w"> </span>work
 file<span class="w"> </span>work/data.bin
 <span class="c1"># work/data.bin: data</span>
 strings<span class="w"> </span>-a<span class="w"> </span>-n<span class="w"> </span><span class="m">5</span><span class="w"> </span>work/data.bin<span class="w"> </span><span class="p">|</span><span class="w"> </span>head</code></pre></div>
-<p><code>data.bin</code> semble être 16 Ko de données aléatoires (entropie ≈ 7,82 bits/octet,
-aucun motif répété, aucun magic connu). <code>unzip -l</code> et <code>zipfile</code> ne signalent
-rien d&rsquo;anormal : l&rsquo;archive contient bien un seul fichier de 16 384 octets,
-compressé par deflate.</p>
-<p>Le réflexe suivant est de regarder <strong>l&rsquo;archive elle-même</strong>, et pas seulement le
-fichier extrait. <code>zipinfo -v</code> donne le répertoire central, et un parsing de l&rsquo;en-tête local
-montre une incohérence intéressante :</p>
+<p><code>file</code> ne reconnaît aucun format et <code>strings</code> ne remonte rien de lisible. Le contenu paraît aléatoire : entropie d&rsquo;environ 7,82 bits par octet, aucun motif qui se répète, aucun magic connu. <code>unzip -l</code> et le module <code>zipfile</code> de Python décrivent tous deux une archive parfaitement banale, avec un unique fichier de 16 384 octets compressé en deflate. Si on s&rsquo;arrête là, on a un gros blob de données qui ne donne rien.</p>
+<p><img loading="lazy" decoding="async" alt="Hexdump et flux deflate caché dans Zippet2.zip" src="../assets/img/bsides/hexdump-zippet2.png"></p>
+<p><em>Capture terminal : l&rsquo;écart de 47 octets entre l&rsquo;en-tête local et le répertoire central, puis décompression du flux caché avec <code>data.bin</code> comme <code>zdict</code> et ROT13.</em></p>
+<p>Le réflexe suivant consiste donc à regarder l&rsquo;archive elle-même, et pas seulement ce qu&rsquo;elle contient. <code>zipinfo -v</code> affiche le répertoire central, et un parsing manuel de l&rsquo;en-tête local révèle une incohérence qui saute aux yeux.</p>
+<h2 id="deux-en-tetes-qui-ne-racontent-pas-la-meme-histoire">Deux en-têtes qui ne racontent pas la même histoire</h2>
+<p>Dans un ZIP, les métadonnées d&rsquo;une entrée existent en deux exemplaires : l&rsquo;en-tête local (<code>PK\x03\x04</code>) placé juste avant les données, et l&rsquo;entrée du répertoire central (<code>PK\x01\x02</code>) placée en fin de fichier. La plupart des outils font confiance au répertoire central et ne lisent que le nombre d&rsquo;octets qu&rsquo;il annonce. Ici, les deux copies ne donnent pas la même taille compressée :</p>
 <ul>
-<li>en-tête local (<code>PK\x03\x04</code>) : <code>compressed size = 16219</code> ;</li>
+<li>en-tête local : <code>compressed size = 16219</code> ;</li>
 <li>répertoire central : <code>compressed size = 16172</code> ;</li>
 <li>début du répertoire central : offset <code>16257</code>.</li>
 </ul>
-<p>Autrement dit, l&rsquo;en-tête local et le répertoire central <strong>ne sont pas
-d&rsquo;accord</strong> sur la taille des données compressées : il y a
-<code>16219 - 16172 = 47</code> octets d&rsquo;écart.</p>
-<h2 id="demarche-pas-a-pas">Démarche pas à pas</h2>
-<h3 id="1-lire-les-en-tetes-zip-a-la-main">1. Lire les en-têtes ZIP à la main</h3>
+<p>L&rsquo;écart est de <code>16219 - 16172 = 47</code> octets. Pour rendre la géométrie encore plus parlante, on peut lire les deux structures directement en Python :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">struct</span><span class="o">,</span><span class="w"> </span><span class="nn">zlib</span>
 <span class="n">z</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="s2">&quot;Zippet2.zip&quot;</span><span class="p">,</span> <span class="s2">&quot;rb&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
 
@@ -162,66 +151,203 @@ d&rsquo;accord</strong> sur la taille des données compressées : il y a
 <span class="n">cs_central</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;I&quot;</span><span class="p">,</span> <span class="n">cd</span><span class="p">,</span> <span class="mi">20</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">cs_central</span><span class="p">,</span> <span class="n">cd_off</span><span class="p">)</span>
 <span class="c1"># 16172 16257</span></code></pre></div>
-<p>L&rsquo;en-tête local place le début des données à l&rsquo;offset 38. Le flux deflate
-« officiel » décrit par le répertoire central fait 16 172 octets : il se
-termine donc à l&rsquo;offset <code>38 + 16172 = 16210</code>. Or le répertoire central ne
-commence qu&rsquo;à l&rsquo;offset 16257. Les 47 octets entre 16210 et 16257 sont donc
-cachés à l&rsquo;intérieur de l&rsquo;entrée locale.</p>
-<h3 id="2-decompresser-le-flux-principal-et-recuperer-les-47-octets">2. Décompresser le flux principal et récupérer les 47 octets</h3>
-<p><code>zlib.decompressobj(-15)</code> décompresse un flux deflate brut et expose dans
-<code>unused_data</code> ce qui suit la fin du flux :</p>
+<p>Les données commencent à l&rsquo;offset 38. Le flux deflate décrit par le répertoire central fait 16 172 octets : il se termine donc à l&rsquo;offset <code>38 + 16172 = 16210</code>. Or le répertoire central ne commence qu&rsquo;à l&rsquo;offset 16257. Les 47 octets compris entre 16210 et 16257 sont donc cachés à l&rsquo;intérieur de l&rsquo;entrée locale, juste après la fin logique du flux annoncé par le répertoire central. L&rsquo;en-tête local, lui, déclare bien 16 219 octets de données, soit exactement jusqu&rsquo;à l&rsquo;offset 16257. Tout concorde : quelqu&rsquo;un a glissé un second flux à la queue du premier et l&rsquo;a dissimulé en jouant sur la différence entre les deux en-têtes.</p>
+<h2 id="47-octets-oublies-entre-deux-flux">47 octets oubliés entre deux flux</h2>
+<p>Pour récupérer ces octets sans les découper à la main, on utilise <code>zlib.decompressobj(-15)</code>. Le paramètre <code>-15</code> signifie « flux deflate brut, sans en-tête zlib ». Une fois que le flux principal est terminé, tout ce qui suit dans le tampon fourni se retrouve dans l&rsquo;attribut <code>unused_data</code> :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">dec</span> <span class="o">=</span> <span class="n">zlib</span><span class="o">.</span><span class="n">decompressobj</span><span class="p">(</span><span class="o">-</span><span class="mi">15</span><span class="p">)</span>
 <span class="n">data_bin</span> <span class="o">=</span> <span class="n">dec</span><span class="o">.</span><span class="n">decompress</span><span class="p">(</span><span class="n">z</span><span class="p">[</span><span class="n">data_start</span><span class="p">:</span><span class="n">data_start</span><span class="o">+</span><span class="n">cs_local</span><span class="p">])</span>
 <span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">data_bin</span><span class="p">))</span>       <span class="c1"># 16384</span>
 <span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">dec</span><span class="o">.</span><span class="n">unused_data</span><span class="p">))</span><span class="c1"># 47</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">dec</span><span class="o">.</span><span class="n">unused_data</span><span class="o">.</span><span class="n">hex</span><span class="p">())</span>
 <span class="c1"># 03ce6803272280cb67806b9e809d1ca02dc06d29c0d127e03e50e0be046032063692809d50e01c0968cb3b68f21e00</span></code></pre></div>
-<h3 id="3-le-flux-cache-a-besoin-de-lhistorique-deflate">3. Le flux caché a besoin de l&rsquo;historique DEFLATE</h3>
-<p>Si on essaie de décompresser ces 47 octets avec un décodeur deflate neuf :</p>
+<p>On retrouve bien <code>data.bin</code> décompressé (16 384 octets) et, dans <code>unused_data</code>, un second flux deflate brut de 47 octets.</p>
+<h2 id="un-second-flux-qui-reclame-son-historique">Un second flux qui réclame son historique</h2>
+<p>Si on essaie de décompresser ces 47 octets avec un décodeur deflate neuf et sans contexte, zlib refuse immédiatement :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>zlib.error: Error -3 while decompressing data: invalid distance too far back</code></pre></div>
-<p>Le message est très parlant : le flux caché contient des références LZ77 vers
-une distance qui sort de tout historique existant. Ce n&rsquo;est pas un flux
-autonome : <strong>il utilise <code>data.bin</code> comme dictionnaire d&rsquo;historique</strong>.</p>
-<p>En zlib, pour un flux deflate brut, on peut fournir un dictionnaire prédéfini
-avec <code>zdict=</code> (les 32 768 derniers octets de l&rsquo;historique) :</p>
+<p>Le message est très précis : le flux caché contient des références LZ77 qui pointent vers une distance située avant le début du flux. Ce n&rsquo;est donc pas un flux autonome ; il a besoin d&rsquo;un historique préexistant. C&rsquo;est ici que l&rsquo;indice « History » prend tout son sens : DEFLATE permet de fournir un dictionnaire prédéfini via <code>zdict=</code>, qui correspond aux 32 768 derniers octets de l&rsquo;historique. Comme <code>data.bin</code> ne fait que 16 384 octets, on peut le passer en entier (ou sa tranche <code>[-32768:]</code>, ce qui revient au même ici) :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">dec2</span> <span class="o">=</span> <span class="n">zlib</span><span class="o">.</span><span class="n">decompressobj</span><span class="p">(</span><span class="o">-</span><span class="mi">15</span><span class="p">,</span> <span class="n">zdict</span><span class="o">=</span><span class="n">data_bin</span><span class="p">[</span><span class="o">-</span><span class="mi">32768</span><span class="p">:])</span>
 <span class="n">msg</span> <span class="o">=</span> <span class="n">dec2</span><span class="o">.</span><span class="n">decompress</span><span class="p">(</span><span class="n">hidden</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
 <span class="c1"># b&#39;furyyzngrf{A0J_Z4LO3_H_XA0J_Z00E3_4O0H7_M1C_S1Y35}&#39;</span></code></pre></div>
-<p>On obtient une chaîne qui ressemble à un flag chiffré par ROT13. Le ROT13
-donne :</p>
+<p><code>data.bin</code> n&rsquo;est donc pas le flag : c&rsquo;est le dictionnaire d&rsquo;historique nécessaire pour décompresser le second flux. Le résultat obtenu est encore encodé en ROT13, ce que l&rsquo;on reconnaît au préfixe <code>furyyzngrf</code> qui correspond à <code>shellmates</code>. Un simple aller-retour ROT13 suffit :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">codecs</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">codecs</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">msg</span><span class="o">.</span><span class="n">decode</span><span class="p">(),</span> <span class="s2">&quot;rot_13&quot;</span><span class="p">))</span>
 <span class="c1"># shellmates{N0W_M4YB3_U_KN0W_M00R3_4B0U7_Z1P_F1L35}</span></code></pre></div>
-<h2 id="flag">Flag</h2>
+<h2 id="le-script-complet">Le script complet</h2>
+<p>Le script rassemble tout le cheminement : lecture des deux en-têtes, décompression du flux principal, récupération des octets cachés, tests de dictionnaire et décodage ROT13.</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Solveur Zippet2 : différence d&#39;en-tête local/central ZIP + historique DEFLATE.&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">codecs</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zlib</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">ZIP</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">&quot;Zippet2.zip&quot;</span>
+<span class="n">z</span> <span class="o">=</span> <span class="n">ZIP</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+
+<span class="c1"># En-tête local</span>
+<span class="n">sig</span><span class="p">,</span> <span class="n">ver</span><span class="p">,</span> <span class="n">flags</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="n">mt</span><span class="p">,</span> <span class="n">md</span><span class="p">,</span> <span class="n">crc</span><span class="p">,</span> <span class="n">local_cs</span><span class="p">,</span> <span class="n">uncomp_sz</span><span class="p">,</span> <span class="n">fnlen</span><span class="p">,</span> <span class="n">exlen</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span>
+    <span class="s2">&quot;&lt;IHHHHHIIIHH&quot;</span><span class="p">,</span> <span class="n">z</span><span class="p">[:</span><span class="mi">30</span><span class="p">]</span>
+<span class="p">)</span>
+<span class="k">assert</span> <span class="n">sig</span> <span class="o">==</span> <span class="mh">0x04034B50</span>
+<span class="n">data_start</span> <span class="o">=</span> <span class="mi">30</span> <span class="o">+</span> <span class="n">fnlen</span> <span class="o">+</span> <span class="n">exlen</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;local header: method=</span><span class="si">{</span><span class="n">method</span><span class="si">}</span><span class="s2"> crc=0x</span><span class="si">{</span><span class="n">crc</span><span class="si">:</span><span class="s2">08x</span><span class="si">}</span><span class="s2"> cs=</span><span class="si">{</span><span class="n">local_cs</span><span class="si">}</span><span class="s2"> us=</span><span class="si">{</span><span class="n">uncomp_sz</span><span class="si">}</span><span class="s2"> data_start=</span><span class="si">{</span><span class="n">data_start</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># Répertoire central (EOCD)</span>
+<span class="n">eocd</span> <span class="o">=</span> <span class="n">z</span><span class="o">.</span><span class="n">rfind</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;PK</span><span class="se">\x05\x06</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">eocd</span> <span class="o">&gt;=</span> <span class="mi">0</span>
+<span class="n">cd_size</span><span class="p">,</span> <span class="n">cd_off</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;II&quot;</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">eocd</span> <span class="o">+</span> <span class="mi">12</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">z</span><span class="p">[</span><span class="n">cd_off</span><span class="p">:</span><span class="n">cd_off</span> <span class="o">+</span> <span class="n">cd_size</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">cd</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">&quot;PK</span><span class="se">\x01\x02</span><span class="s2">&quot;</span>
+<span class="n">central_cs</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;I&quot;</span><span class="p">,</span> <span class="n">cd</span><span class="p">,</span> <span class="mi">20</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">central_us</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;I&quot;</span><span class="p">,</span> <span class="n">cd</span><span class="p">,</span> <span class="mi">24</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;central dir: cs=</span><span class="si">{</span><span class="n">central_cs</span><span class="si">}</span><span class="s2"> us=</span><span class="si">{</span><span class="n">central_us</span><span class="si">}</span><span class="s2"> cd_off=</span><span class="si">{</span><span class="n">cd_off</span><span class="si">}</span><span class="s2"> (gap=</span><span class="si">{</span><span class="n">cd_off</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="n">data_start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">local_cs</span><span class="p">)</span><span class="si">}</span><span class="s2"> octets)&quot;</span><span class="p">)</span>
+
+<span class="c1"># Le flux deflate « officiel » (taille du répertoire central) se termine avant</span>
+<span class="c1"># les 47 octets cachés.</span>
+<span class="n">dec</span> <span class="o">=</span> <span class="n">zlib</span><span class="o">.</span><span class="n">decompressobj</span><span class="p">(</span><span class="o">-</span><span class="mi">15</span><span class="p">)</span>
+<span class="n">plain</span> <span class="o">=</span> <span class="n">dec</span><span class="o">.</span><span class="n">decompress</span><span class="p">(</span><span class="n">z</span><span class="p">[</span><span class="n">data_start</span><span class="p">:</span><span class="n">data_start</span> <span class="o">+</span> <span class="n">local_cs</span><span class="p">])</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">plain</span><span class="p">)</span> <span class="o">==</span> <span class="n">central_us</span> <span class="o">==</span> <span class="mi">16384</span>
+<span class="n">hidden</span> <span class="o">=</span> <span class="n">dec</span><span class="o">.</span><span class="n">unused_data</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;data.bin décompressé: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">plain</span><span class="p">)</span><span class="si">}</span><span class="s2"> octets ; caché après le flux: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">hidden</span><span class="p">)</span><span class="si">}</span><span class="s2"> octets&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;hidden hex:&quot;</span><span class="p">,</span> <span class="n">hidden</span><span class="o">.</span><span class="n">hex</span><span class="p">())</span>
+
+<span class="c1"># Le flux caché est un second flux deflate brut qui référence l&#39;historique</span>
+<span class="c1"># LZ77 (fenêtre glissante) de data.bin comme dictionnaire prédéfini.</span>
+<span class="k">for</span> <span class="n">zdict</span> <span class="ow">in</span> <span class="p">(</span><span class="n">plain</span><span class="p">[</span><span class="o">-</span><span class="mi">32768</span><span class="p">:],</span> <span class="n">plain</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">d2</span> <span class="o">=</span> <span class="n">zlib</span><span class="o">.</span><span class="n">decompressobj</span><span class="p">(</span><span class="o">-</span><span class="mi">15</span><span class="p">,</span> <span class="n">zdict</span><span class="o">=</span><span class="n">zdict</span><span class="p">)</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="n">d2</span><span class="o">.</span><span class="n">decompress</span><span class="p">(</span><span class="n">hidden</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">d2</span><span class="o">.</span><span class="n">eof</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;décompressé avec dictionnaire:&quot;</span><span class="p">,</span> <span class="n">msg</span><span class="o">.</span><span class="n">decode</span><span class="p">())</span>
+            <span class="k">break</span>
+    <span class="k">except</span> <span class="n">zlib</span><span class="o">.</span><span class="n">error</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;échec dictionnaire:&quot;</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>
+        <span class="k">raise</span>
+
+<span class="n">flag</span> <span class="o">=</span> <span class="n">codecs</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">msg</span><span class="o">.</span><span class="n">decode</span><span class="p">(),</span> <span class="s2">&quot;rot_13&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;FLAG:&quot;</span><span class="p">,</span> <span class="n">flag</span><span class="p">)</span></code></pre></div>
+<h2 id="le-flag">Le flag</h2>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{N0W_M4YB3_U_KN0W_M00R3_4B0U7_Z1P_F1L35}</code></pre></div>
-<h2 id="pourquoi-ca-marche">Pourquoi ça marche</h2>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
+<p>The challenge hands us an archive, <code>Zippet2.zip</code>, with two cryptic lines attached:</p>
+<blockquote>
+<p>Just learn how it works.
+What does ZIP even have to do with History &hellip;?</p>
+</blockquote>
+<p>The &ldquo;History&rdquo; pun is quite literal once you think about how ZIP compresses data. ZIP uses DEFLATE, and DEFLATE is built on LZ77 and its sliding history window of 32 KB. So before we even open the archive, we already know we should look at how the compressed stream references its past.</p>
+<h2 id="en-the-archive-and-its-single-file">The archive and its single file</h2>
+<p>A first <code>unzip</code> turns up nothing unusual. The archive contains one file, <code>data.bin</code>, exactly 16,384 bytes long:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>unzip<span class="w"> </span>-o<span class="w"> </span>Zippet2.zip<span class="w"> </span>-d<span class="w"> </span>work
+file<span class="w"> </span>work/data.bin
+<span class="c1"># work/data.bin: data</span>
+strings<span class="w"> </span>-a<span class="w"> </span>-n<span class="w"> </span><span class="m">5</span><span class="w"> </span>work/data.bin<span class="w"> </span><span class="p">|</span><span class="w"> </span>head</code></pre></div>
+<p><code>file</code> recognizes no format and <code>strings</code> shows nothing readable. The content looks random: entropy around 7.82 bits per byte, no repeating pattern, no known magic. Both <code>unzip -l</code> and Python&rsquo;s <code>zipfile</code> describe a perfectly ordinary archive holding a single 16,384-byte file compressed with deflate. If we stop there, we are left with a big blob that goes nowhere.</p>
+<p><img loading="lazy" decoding="async" alt="Hexdump and hidden deflate stream inside Zippet2.zip" src="../assets/img/bsides/hexdump-zippet2.png"></p>
+<p><em>Terminal capture: the 47-byte gap between the local header and the central directory, then decompression of the hidden stream using <code>data.bin</code> as <code>zdict</code> and ROT13.</em></p>
+<p>The next move is to inspect the archive itself rather than only the file extracted from it. <code>zipinfo -v</code> prints the central directory, and parsing the local header by hand exposes a suspicious inconsistency.</p>
+<h2 id="en-two-headers-telling-different-stories">Two headers telling different stories</h2>
+<p>In a ZIP file, an entry&rsquo;s metadata exists twice: the local header (<code>PK\x03\x04</code>) placed just before the data, and the central directory entry (<code>PK\x01\x02</code>) stored near the end of the file. Most tools trust the central directory and read only the number of bytes it advertises. Here the two copies disagree on the compressed size:</p>
 <ul>
-<li>Dans un ZIP, il existe <strong>deux copies</strong> des métadonnées : l&rsquo;en-tête local
-  (<code>PK\x03\x04</code>) et l&rsquo;entrée du répertoire central (<code>PK\x01\x02</code>). La plupart
-  des outils (dont <code>unzip</code>, <code>zipfile</code>) font confiance au répertoire central et
-  ne lisent que <code>compressed_size</code> octets à partir du début des données.</li>
-<li>Le flux deflate réel s&rsquo;arrête avant la taille indiquée par l&rsquo;en-tête local.
-  Les octets qui suivent la fin du flux (marqueur de fin de bloc deflate)
-  peuvent donc être ignorés par un décodeur standard tout en restant dans
-  l&rsquo;archive.</li>
-<li>DEFLATE autorise un <strong>dictionnaire prédéfini</strong> (preset dictionary) : les
-  premières références LZ77 peuvent pointer dans un historique fourni par
-  l&rsquo;appelant. Ici, l&rsquo;historique est exactement <code>data.bin</code>, ce qui explique
-  l&rsquo;indice « History ». <code>data.bin</code> n&rsquo;est pas le flag : c&rsquo;est le dictionnaire
-  qui permet de décompresser les 47 octets cachés.</li>
+<li>local header: <code>compressed size = 16219</code>;</li>
+<li>central directory: <code>compressed size = 16172</code>;</li>
+<li>start of the central directory: offset <code>16257</code>.</li>
 </ul>
-<h2 id="lecons-et-pieges-de-debutant">Leçons et pièges de débutant</h2>
-<ul>
-<li>Ne pas s&rsquo;arrêter au résultat d&rsquo;<code>unzip</code> : explorer la structure binaire de
-  l&rsquo;archive (<code>xxd</code>, <code>zipinfo -v</code>, parsing manuel).</li>
-<li>Une différence entre en-tête local et répertoire central est souvent le
-  signe d&rsquo;un <strong>polyglotte</strong> ou de données cachées.</li>
-<li>Un flux deflate brut peut nécessiter un <code>zdict</code> ; l&rsquo;erreur
-  <code>invalid distance too far back</code> doit faire penser à un historique manquant.</li>
-<li>ROT13 n&rsquo;est pas un chiffrement : c&rsquo;est un indice/une étape de décodage.</li>
-<li>Script de résolution sauvegardé : <code>challenges/forensics/zippet2/solve.py</code>.</li>
-</ul>
+<p>The difference is <code>16219 - 16172 = 47</code> bytes. Reading both structures directly in Python makes the geometry even clearer:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">struct</span><span class="o">,</span><span class="w"> </span><span class="nn">zlib</span>
+<span class="n">z</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="s2">&quot;Zippet2.zip&quot;</span><span class="p">,</span> <span class="s2">&quot;rb&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+
+<span class="n">sig</span><span class="p">,</span> <span class="n">ver</span><span class="p">,</span> <span class="n">flags</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="n">mt</span><span class="p">,</span> <span class="n">md</span><span class="p">,</span> <span class="n">crc</span><span class="p">,</span> <span class="n">cs_local</span><span class="p">,</span> <span class="n">us</span><span class="p">,</span> <span class="n">fnlen</span><span class="p">,</span> <span class="n">exlen</span> <span class="o">=</span> \
+    <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">&quot;&lt;IHHHHHIIIHH&quot;</span><span class="p">,</span> <span class="n">z</span><span class="p">[:</span><span class="mi">30</span><span class="p">])</span>
+<span class="n">data_start</span> <span class="o">=</span> <span class="mi">30</span> <span class="o">+</span> <span class="n">fnlen</span> <span class="o">+</span> <span class="n">exlen</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">hex</span><span class="p">(</span><span class="n">method</span><span class="p">),</span> <span class="n">cs_local</span><span class="p">,</span> <span class="n">data_start</span><span class="p">)</span>
+<span class="c1"># 0x8 16219 38</span>
+
+<span class="n">eocd</span> <span class="o">=</span> <span class="n">z</span><span class="o">.</span><span class="n">rfind</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;PK</span><span class="se">\x05\x06</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">cd_size</span><span class="p">,</span> <span class="n">cd_off</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;II&quot;</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">eocd</span> <span class="o">+</span> <span class="mi">12</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">z</span><span class="p">[</span><span class="n">cd_off</span><span class="p">:</span><span class="n">cd_off</span><span class="o">+</span><span class="n">cd_size</span><span class="p">]</span>
+<span class="n">cs_central</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;I&quot;</span><span class="p">,</span> <span class="n">cd</span><span class="p">,</span> <span class="mi">20</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cs_central</span><span class="p">,</span> <span class="n">cd_off</span><span class="p">)</span>
+<span class="c1"># 16172 16257</span></code></pre></div>
+<p>The data starts at offset 38. The deflate stream described by the central directory is 16,172 bytes long, so it ends at offset <code>38 + 16172 = 16210</code>. Yet the central directory does not begin until offset 16257. The 47 bytes between 16210 and 16257 are therefore hidden inside the local entry, right after the logical end of the stream advertised by the central directory. The local header, for its part, claims 16,219 bytes of data, which lands exactly on offset 16257. Everything lines up: someone appended a second stream to the tail of the first and concealed it by exploiting the difference between the two headers.</p>
+<h2 id="en-47-bytes-left-between-two-streams">47 bytes left between two streams</h2>
+<p>To recover those bytes without slicing by hand, we use <code>zlib.decompressobj(-15)</code>. The <code>-15</code> argument means a raw deflate stream with no zlib header. Once the primary stream finishes, anything left in the buffer we fed it shows up in the <code>unused_data</code> attribute:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">dec</span> <span class="o">=</span> <span class="n">zlib</span><span class="o">.</span><span class="n">decompressobj</span><span class="p">(</span><span class="o">-</span><span class="mi">15</span><span class="p">)</span>
+<span class="n">data_bin</span> <span class="o">=</span> <span class="n">dec</span><span class="o">.</span><span class="n">decompress</span><span class="p">(</span><span class="n">z</span><span class="p">[</span><span class="n">data_start</span><span class="p">:</span><span class="n">data_start</span><span class="o">+</span><span class="n">cs_local</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">data_bin</span><span class="p">))</span>       <span class="c1"># 16384</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">dec</span><span class="o">.</span><span class="n">unused_data</span><span class="p">))</span><span class="c1"># 47</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">dec</span><span class="o">.</span><span class="n">unused_data</span><span class="o">.</span><span class="n">hex</span><span class="p">())</span>
+<span class="c1"># 03ce6803272280cb67806b9e809d1ca02dc06d29c0d127e03e50e0be046032063692809d50e01c0968cb3b68f21e00</span></code></pre></div>
+<p>We get <code>data.bin</code> back (16,384 bytes) and, in <code>unused_data</code>, a second raw deflate stream of 47 bytes.</p>
+<h2 id="en-a-second-stream-asking-for-its-history">A second stream asking for its history</h2>
+<p>If we try to decompress those 47 bytes with a fresh deflate decoder and no context, zlib refuses immediately:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>zlib.error: Error -3 while decompressing data: invalid distance too far back</code></pre></div>
+<p>The message is very specific: the hidden stream contains LZ77 back-references pointing before the start of the stream. It is not self-contained; it needs an existing history. That is where the &ldquo;History&rdquo; hint clicks. DEFLATE lets the caller supply a preset dictionary with <code>zdict=</code>, corresponding to the last 32,768 bytes of history. Since <code>data.bin</code> is only 16,384 bytes, we can pass the whole thing (or its <code>[-32768:]</code> slice, which is identical here):</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">dec2</span> <span class="o">=</span> <span class="n">zlib</span><span class="o">.</span><span class="n">decompressobj</span><span class="p">(</span><span class="o">-</span><span class="mi">15</span><span class="p">,</span> <span class="n">zdict</span><span class="o">=</span><span class="n">data_bin</span><span class="p">[</span><span class="o">-</span><span class="mi">32768</span><span class="p">:])</span>
+<span class="n">msg</span> <span class="o">=</span> <span class="n">dec2</span><span class="o">.</span><span class="n">decompress</span><span class="p">(</span><span class="n">hidden</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+<span class="c1"># b&#39;furyyzngrf{A0J_Z4LO3_H_XA0J_Z00E3_4O0H7_M1C_S1Y35}&#39;</span></code></pre></div>
+<p>So <code>data.bin</code> is not the flag: it is the history dictionary required to decompress the second stream. The output is still ROT13-encoded, recognizable from the prefix <code>furyyzngrf</code> matching <code>shellmates</code>. A simple ROT13 round-trip finishes the job:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">import</span><span class="w"> </span><span class="nn">codecs</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">codecs</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">msg</span><span class="o">.</span><span class="n">decode</span><span class="p">(),</span> <span class="s2">&quot;rot_13&quot;</span><span class="p">))</span>
+<span class="c1"># shellmates{N0W_M4YB3_U_KN0W_M00R3_4B0U7_Z1P_F1L35}</span></code></pre></div>
+<h2 id="en-the-complete-script">The complete script</h2>
+<p>The script bundles the whole path: reading both headers, decompressing the main stream, recovering the hidden bytes, trying the dictionary and decoding ROT13.</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Solveur Zippet2 : différence d&#39;en-tête local/central ZIP + historique DEFLATE.&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">codecs</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zlib</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">ZIP</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">&quot;Zippet2.zip&quot;</span>
+<span class="n">z</span> <span class="o">=</span> <span class="n">ZIP</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+
+<span class="c1"># En-tête local</span>
+<span class="n">sig</span><span class="p">,</span> <span class="n">ver</span><span class="p">,</span> <span class="n">flags</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="n">mt</span><span class="p">,</span> <span class="n">md</span><span class="p">,</span> <span class="n">crc</span><span class="p">,</span> <span class="n">local_cs</span><span class="p">,</span> <span class="n">uncomp_sz</span><span class="p">,</span> <span class="n">fnlen</span><span class="p">,</span> <span class="n">exlen</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span>
+    <span class="s2">&quot;&lt;IHHHHHIIIHH&quot;</span><span class="p">,</span> <span class="n">z</span><span class="p">[:</span><span class="mi">30</span><span class="p">]</span>
+<span class="p">)</span>
+<span class="k">assert</span> <span class="n">sig</span> <span class="o">==</span> <span class="mh">0x04034B50</span>
+<span class="n">data_start</span> <span class="o">=</span> <span class="mi">30</span> <span class="o">+</span> <span class="n">fnlen</span> <span class="o">+</span> <span class="n">exlen</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;local header: method=</span><span class="si">{</span><span class="n">method</span><span class="si">}</span><span class="s2"> crc=0x</span><span class="si">{</span><span class="n">crc</span><span class="si">:</span><span class="s2">08x</span><span class="si">}</span><span class="s2"> cs=</span><span class="si">{</span><span class="n">local_cs</span><span class="si">}</span><span class="s2"> us=</span><span class="si">{</span><span class="n">uncomp_sz</span><span class="si">}</span><span class="s2"> data_start=</span><span class="si">{</span><span class="n">data_start</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># Répertoire central (EOCD)</span>
+<span class="n">eocd</span> <span class="o">=</span> <span class="n">z</span><span class="o">.</span><span class="n">rfind</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;PK</span><span class="se">\x05\x06</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">eocd</span> <span class="o">&gt;=</span> <span class="mi">0</span>
+<span class="n">cd_size</span><span class="p">,</span> <span class="n">cd_off</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;II&quot;</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">eocd</span> <span class="o">+</span> <span class="mi">12</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">z</span><span class="p">[</span><span class="n">cd_off</span><span class="p">:</span><span class="n">cd_off</span> <span class="o">+</span> <span class="n">cd_size</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">cd</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">&quot;PK</span><span class="se">\x01\x02</span><span class="s2">&quot;</span>
+<span class="n">central_cs</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;I&quot;</span><span class="p">,</span> <span class="n">cd</span><span class="p">,</span> <span class="mi">20</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">central_us</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack_from</span><span class="p">(</span><span class="s2">&quot;&lt;I&quot;</span><span class="p">,</span> <span class="n">cd</span><span class="p">,</span> <span class="mi">24</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;central dir: cs=</span><span class="si">{</span><span class="n">central_cs</span><span class="si">}</span><span class="s2"> us=</span><span class="si">{</span><span class="n">central_us</span><span class="si">}</span><span class="s2"> cd_off=</span><span class="si">{</span><span class="n">cd_off</span><span class="si">}</span><span class="s2"> (gap=</span><span class="si">{</span><span class="n">cd_off</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="n">data_start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">local_cs</span><span class="p">)</span><span class="si">}</span><span class="s2"> octets)&quot;</span><span class="p">)</span>
+
+<span class="c1"># Le flux deflate « officiel » (taille du répertoire central) se termine avant</span>
+<span class="c1"># les 47 octets cachés.</span>
+<span class="n">dec</span> <span class="o">=</span> <span class="n">zlib</span><span class="o">.</span><span class="n">decompressobj</span><span class="p">(</span><span class="o">-</span><span class="mi">15</span><span class="p">)</span>
+<span class="n">plain</span> <span class="o">=</span> <span class="n">dec</span><span class="o">.</span><span class="n">decompress</span><span class="p">(</span><span class="n">z</span><span class="p">[</span><span class="n">data_start</span><span class="p">:</span><span class="n">data_start</span> <span class="o">+</span> <span class="n">local_cs</span><span class="p">])</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">plain</span><span class="p">)</span> <span class="o">==</span> <span class="n">central_us</span> <span class="o">==</span> <span class="mi">16384</span>
+<span class="n">hidden</span> <span class="o">=</span> <span class="n">dec</span><span class="o">.</span><span class="n">unused_data</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;data.bin décompressé: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">plain</span><span class="p">)</span><span class="si">}</span><span class="s2"> octets ; caché après le flux: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">hidden</span><span class="p">)</span><span class="si">}</span><span class="s2"> octets&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;hidden hex:&quot;</span><span class="p">,</span> <span class="n">hidden</span><span class="o">.</span><span class="n">hex</span><span class="p">())</span>
+
+<span class="c1"># Le flux caché est un second flux deflate brut qui référence l&#39;historique</span>
+<span class="c1"># LZ77 (fenêtre glissante) de data.bin comme dictionnaire prédéfini.</span>
+<span class="k">for</span> <span class="n">zdict</span> <span class="ow">in</span> <span class="p">(</span><span class="n">plain</span><span class="p">[</span><span class="o">-</span><span class="mi">32768</span><span class="p">:],</span> <span class="n">plain</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">d2</span> <span class="o">=</span> <span class="n">zlib</span><span class="o">.</span><span class="n">decompressobj</span><span class="p">(</span><span class="o">-</span><span class="mi">15</span><span class="p">,</span> <span class="n">zdict</span><span class="o">=</span><span class="n">zdict</span><span class="p">)</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="n">d2</span><span class="o">.</span><span class="n">decompress</span><span class="p">(</span><span class="n">hidden</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">d2</span><span class="o">.</span><span class="n">eof</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;décompressé avec dictionnaire:&quot;</span><span class="p">,</span> <span class="n">msg</span><span class="o">.</span><span class="n">decode</span><span class="p">())</span>
+            <span class="k">break</span>
+    <span class="k">except</span> <span class="n">zlib</span><span class="o">.</span><span class="n">error</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;échec dictionnaire:&quot;</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>
+        <span class="k">raise</span>
+
+<span class="n">flag</span> <span class="o">=</span> <span class="n">codecs</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">msg</span><span class="o">.</span><span class="n">decode</span><span class="p">(),</span> <span class="s2">&quot;rot_13&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;FLAG:&quot;</span><span class="p">,</span> <span class="n">flag</span><span class="p">)</span></code></pre></div>
+<h2 id="en-the-flag">The flag</h2>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{N0W_M4YB3_U_KN0W_M00R3_4B0U7_Z1P_F1L35}</code></pre></div>
       </div>
 
       <div class="article-end">

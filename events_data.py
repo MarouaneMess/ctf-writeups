@@ -13,6 +13,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{r4m4nuj4n_w0uld_b3_pr0ud}',
         'excerpt': 'Un contrat qui stocke le hash d’un nombre et attend le plus petit nombre somme de deux cubes de deux façons : taxicab(2) = 1729. PoW, Anvil, guess(1729), flag.',
+        'file_en': 'bsides-2k26/dull-ride.en.md',
+        'excerpt_en': 'This challenge gives us two Solidity contracts: DullRide.sol, which defines a Guess contract, and Setup.sol, a thin wrapper that exposes a simple isSolved(). The portal spins up a per-player Anvil instance behind the usual…',
         'tags': ['solidity', 'taxicab', 'keccak', 'anvil'],
     },
     {
@@ -27,6 +29,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{TrUst_bYt3COD3_Not_coMp1LEr_Prom1Ses}',
         'excerpt': 'Un contrat Solidity, un PoW pwn.red et une clé de 16 bits à brute-forcer : on prouve la propriété du secret via talk(key).',
+        'file_en': 'bsides-2k26/the-bsides-secret.en.md',
+        'excerpt_en': 'A message has been hidden in the BSides Algiers blockchain oracle, and we are asked to uncover it and prove that it belongs to us. The challenge gives us two Solidity contracts, Setup.sol and BSidesSecret.sol, along with a web…',
         'tags': ['solidity', 'anvil', 'pow', 'keccak'],
     },
     {
@@ -41,6 +45,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{TrUst_bYt3COD3_Not_coMp1LEr_Prom1Ses}',
         'excerpt': 'Deux verrous Solidity à ouvrir : contournement de tx.origin via contrat attaquant, puis copie storage d’un tableau dynamique qui efface ward et seal pour vider la réserve.',
+        'file_en': 'bsides-2k26/the-casbah-wraith.en.md',
+        'excerpt_en': "We're given two Solidity contracts, CasbahCrypt.sol and Setup.sol, along with a web portal that spins up a private Anvil instance per player behind a Proof-of-Work and exposes a /flag endpoint to call once the challenge is…",
         'tags': ['solidity', 'anvil', 'tx.origin', 'storage corruption'],
     },
     {
@@ -55,6 +61,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{n0th1ng_n3w_und3r_th3_sun}',
         'excerpt': 'Un nombre quadratique périodique et son développement en fraction continue : la période livre directement le flag.',
+        'file_en': 'bsides-2k26/ad-infinitum.en.md',
+        'excerpt_en': 'Ad Infinitum, by sp1n0z4, gives us only a cryptic line in the description: "even a toddler can solve this". We get chall.py and an output.txt (packed together in challenges/crypto/ad-infinitum/dist.zip). The script derives a…',
         'tags': ['continued fractions', 'quadratic irrational', 'number theory'],
     },
     {
@@ -69,6 +77,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{h4D_a_n1C3_W4RMuP?}',
         'excerpt': 'Réutilisation de nonce ECDSA sur secp256k1 : on retrouve la clé privée à partir de deux signatures qui partagent le même k.',
+        'file_en': 'bsides-2k26/baby-ecc.en.md',
+        'excerpt_en': 'The title and the one-line prompt — "Who cares if the nonce has been reused" — practically give the attack away: we are looking at ECDSA signatures where the same nonce was used twice. Let\'s look at the provided code.',
         'tags': ['ecdsa', 'nonce reuse', 'elliptic curves', 'warmup'],
     },
     {
@@ -83,6 +93,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{4a530388554fdd65e793139981cdd4fb}',
         'excerpt': 'Deux facteurs RSA trop proches : la factorisation de Fermat tombe en une itération, puis le déchiffrement donne le flag.',
+        'file_en': 'bsides-2k26/baby-rsa.en.md',
+        'excerpt_en': '"Let\'s warm up for crypto" — that is the whole prompt for Baby RSA. The author is 0xy4c1n3, and the provided file is a dist.zip archive containing the generation script chall.py and the public values output.txt.',
         'tags': ['rsa', 'fermat', 'warmup'],
     },
     {
@@ -97,6 +109,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{3v3n_th3_w4lls_h4v3_34rs}',
         'excerpt': 'Un oracle Diffie-Hellman transformé en Hidden Number Problem : 32 tickets, LLL puis Coppersmith degré 3.',
+        'file_en': 'bsides-2k26/boneh-appetit.en.md',
+        'excerpt_en': 'We are given a service that never returns the flag. It starts by generating a 1024-bit RSA modulus, a generator g = 4, a Diffie-Hellman secret a, and four random coefficients f[0..3], then computes a value lucky from the flag:',
         'tags': ['hnp', 'lll', 'coppersmith', 'dh oracle'],
     },
     {
@@ -111,6 +125,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{b4by_LLL_3ich_ya_galil}',
         'excerpt': 'Un système d’approximations rationnelles simultanées : réduction LLL pour retrouver a puis validation par les équations et la primalité.',
+        'file_en': 'bsides-2k26/camel.en.md',
+        'excerpt_en': 'We are given two files: a short chall.py and an output.txt holding fifteen large integers, each about 527 bits long. The generation script is only a few lines and immediately frames the problem:',
         'tags': ['lll', 'rational approximation', 'number theory'],
     },
     {
@@ -125,6 +141,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{bff803a2847d28a5dc3f3befcfc27f90}',
         'excerpt': 'Version facile de Gauloises : reconstruction bit par bit de p et q par élimination de Gauss sur GF(2) à partir des équations a, b, c, puis déchiffrement RSA.',
+        'file_en': 'bsides-2k26/easy-gauloises.en.md',
+        'excerpt_en': 'Easy Gauloises is the easy version of Gauloises (id 49), meant for onsite players, with the terse prompt "This is just an easy version of the Gauloises challenges, mainly for onsite players". The author is krypt00, and the…',
         'tags': ['rsa', 'gauloises', 'gf2', 'linear algebra'],
     },
     {
@@ -139,6 +157,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{th3_4byss_g4z3s_b4ck}',
         'excerpt': 'Un oracle de hash tronqué à 64 bits : une attaque de Wagner 4-XOR retrouve quatre entrées de XOR nul en quelques secondes.',
+        'file_en': 'bsides-2k26/four-of-a-kind.en.md',
+        'excerpt_en': 'We are given a small archive, dist.zip, containing a single file, server.py:',
         'tags': ['wagner', 'xor', 'sha256', 'birthday'],
     },
     {
@@ -153,6 +173,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{4f02cb4cdb34fdd82694cc260a153fcc}',
         'excerpt': 'Un oracle RSA qui expose dp et des mots de p et q : on reconstruit les facteurs bit par bit à partir de n = p*q.',
+        'file_en': 'bsides-2k26/gauloises.en.md',
+        'excerpt_en': 'Gauloises is a cryptography challenge by krypt00 whose entire description is one line: "Izouss would have loved this challenge". We are given a connection to nc crypto-gauloises.challenges.bsides.shellmates.club 11104 and a…',
         'tags': ['rsa', 'dp leak', 'lattice', 'oracle'],
     },
     {
@@ -167,6 +189,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{dcd4eac106f7ec1c93aebae019fe8068}',
         'excerpt': "Cinq hints tronqués d'un même masque b : on élimine b par différences et on résout un système entier par LLL + CVP.",
+        'file_en': 'bsides-2k26/the-rains-of-castamere.en.md',
+        'excerpt_en': 'The server generates a secret from four random integers W = (W0, W1, W2, W3) of respective sizes 43, 52, 61, and 70 bits, then concatenates them into a 226-bit secret:',
         'tags': ['lattice', 'hnp', 'lll', 'cvp', 'truncated'],
     },
     {
@@ -181,6 +205,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{f3272c9f33b998f0c8b270486ef2cd46}',
         'excerpt': 'La version corrigée de Trails : retrouver x, y, z via une cubique modulo g (PGCD, Cantor-Zassenhaus, Tonelli-Shanks), puis reconstruire p et q.',
+        'file_en': 'bsides-2k26/trails-123.en.md',
+        'excerpt_en': 'This challenge is the fixed and relaunched version of Trails (id 52). This time the archive no longer leaks the real flag.txt by mistake: it only contains chall.py and output.txt, with g, t, n, e and ct. So we genuinely have…',
         'tags': ['rsa', 'trails', 'finite fields', 'cantor-zassenhaus', 'tonelli-shanks'],
     },
     {
@@ -195,6 +221,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{h1dd3n_h4rm0ny_b34ts_th3_0bv10us}',
         'excerpt': 'Un RSA avec préfixe et suffixe connus : Coppersmith univarié (LLL) retrouve le message puis vérifie les deux chiffrés.',
+        'file_en': 'bsides-2k26/zucker.en.md',
+        'excerpt_en': 'Zucker is a slightly unusual asymmetric crypto challenge: we are given a dist.zip archive containing a generator chall.py and an output.txt file with two pairs (n, c). The statement itself is just a Latin quote, Aegroto dum…',
         'tags': ['rsa', 'coppersmith', 'lll'],
     },
     {
@@ -209,6 +237,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{s3://ec3-stage-6ae736f7/keytable-974347_svc-lakespan-etl:BpkGtBQRL7hcXbFkwLi7V99XaE9UpQCjgKLj_0ddfd562af3ad46486cc12b7fbc1bd209fe8fffc244e121e3ed20a9d98840237}',
         'excerpt': 'Une exfiltration TLS via un worker compromis : le keylog est carvé dans l’image ext4, tshark déchiffre le flux et révèle credentials et clé de signature.',
+        'file_en': 'bsides-2k26/anonymous-launch.en.md',
+        'excerpt_en': 'On December 17, 2026, shortly after 00:59 UTC, the egress monitor fired rule EGR-04: a TLS connection was leaving the data-platform segment (10.84.12.0/24) for a destination missing from the allowlist. The alert detail expired…',
         'tags': ['tls', 'pcap', 'ext4', 'keylog', 'tshark'],
     },
     {
@@ -223,6 +253,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{gr4nd_th3ft_4ut0_thr0ugh_th3_3xt3r10r_l1ghts_R3SP3CT+}',
         'excerpt': "Un dump mémoire de client V2X : les CAM décodés en UPER et les quatre bits bas d'exteriorLights cachent le flag en hexadécimal.",
+        'file_en': 'bsides-2k26/grand-theft-auto-viix.en.md',
+        'excerpt_en': "We are given two files: v2x-client.core, a Linux x86-64 core dump of the /opt/mta/bin/v2x-client process, and v2x-client.log, the client's log. The challenge says a V2X misbehaviour detection system flagged unusual lamp…",
         'tags': ['core dump', 'uper', 'asn.1', 'v2x'],
     },
     {
@@ -237,6 +269,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{QU1CK_D0P4M1N3_B3F0R3_R34L1TY_H1T}',
         'excerpt': 'Un cpassword GPP déchiffré avec la clé AES publique, puis le mot de passe réutilisé pour ouvrir une archive WinZip AES.',
+        'file_en': 'bsides-2k26/policies.en.md',
+        'excerpt_en': 'The challenge comes down to one small archive, Policies.zip, with a very short prompt:',
         'tags': ['gpp', 'cpassword', 'zip', 'winzip aes'],
     },
     {
@@ -251,6 +285,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{C-739904_2099704_st-ac73d0_69691}',
         'excerpt': 'Une enquête SOC sur un cluster TiDB partagé : capture réseau, logs serveur et image ext4 pour identifier un principal global non provisionné.',
+        'file_en': 'bsides-2k26/tidb-ayayay.en.md',
+        'excerpt_en': 'Thornwick Sites hosts WordPress/WooCommerce websites. Each site has a database on SiteDB, a shared TiDB cluster. Every site gets a dedicated account (su<n>) that should only have rights on its own schema (sdb<n>). Customers…',
         'tags': ['tidb', 'pcap', 'logs', 'ext4'],
     },
     {
@@ -265,6 +301,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{set-template-autoupdate_7cd8c517-f0f7-443a-8a2e-c8a392e55dfd_7712c972-ccd2-43b4-a30a-81f95b1c3845_0b4b3b31-b846-47bd-b013-56cc23857efa}',
         'excerpt': 'Une image ext4 de /var : le journal révèle une requête non approuvée, un conteneur, un site et un fichier supprimé exécuté sur le nœud.',
+        'file_en': 'bsides-2k26/untrusted-plugin.en.md',
+        'excerpt_en': "The untrusted-plugin.zip archive drops us into an incident-response analyst's shoes. It contains IR-BRIEF.md, a checksums.txt file, and above all node07-var.img, a raw 201,326,592-byte ext4 image with no partition table that…",
         'tags': ['ext4', 'journal', 'docker', 'carving'],
     },
     {
@@ -279,6 +317,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{N0W_M4YB3_U_KN0W_M00R3_4B0U7_Z1P_F1L35}',
         'excerpt': "Un en-tête ZIP local et un répertoire central qui ne sont pas d'accord : 47 octets cachés forment un flux deflate qui utilise data.bin comme dictionnaire.",
+        'file_en': 'bsides-2k26/zippet2.en.md',
+        'excerpt_en': 'The challenge hands us an archive, Zippet2.zip, with two cryptic lines attached:',
         'tags': ['zip', 'deflate', 'zdict', 'rot13'],
     },
     {
@@ -293,6 +333,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{th3_g4ps_sp34k_l0ud3r_th4n_th3_b1ts}',
         'excerpt': '64 connexions HTTP/2 lentes : 56 leurres d’attaque, mais 8 connexions covert encodent des symboles quaternaires dans les délais entre trames CONTINUATION.',
+        'file_en': 'bsides-2k26/dead-air.en.md',
+        'excerpt_en': 'The brief includes a useful note about the capture:',
         'tags': ['http/2', 'pcap', 'hpack', 'covert channel'],
     },
     {
@@ -307,6 +349,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{gr4d13nts_n3v3r_f0rg3t}',
         'excerpt': 'Dix clients ont entraîné un LeNet ensemble sans partager d’images : l’inversion des gradients par L-BFGS reconstruit les patchs 32x32 et révèle la phrase.',
+        'file_en': 'bsides-2k26/patchwork.en.md',
+        'excerpt_en': "We're given patchwork.zip, containing three things: client.py, the code each client runs; global.pt, the weights of a shared LeNet before training; and an updates/ folder with ten .pt files with random names, each holding the…",
         'tags': ['federated learning', 'gradient inversion', 'lenet', 'l-bfgs'],
     },
     {
@@ -321,6 +365,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{p1ckl3_f0rg3d_s3ss10n_rc3}',
         'excerpt': 'Un cookie de session Flask signé contenant un objet pickle : le client_secret SSO réutilisé comme SECRET_KEY permet de re-signer un pickle malveillant et d’exfiltrer /flag.txt.',
+        'file_en': 'bsides-2k26/pickle-forge.en.md',
+        'excerpt_en': 'The service is a Flask website: the Ashcombe Museum, with public pages (visits, exhibitions, collection, news…) and a members\' area reachable at /login. The challenge name, "Pickle Forge", and the line "A little bit guessy"…',
         'tags': ['flask', 'pickle', 'oauth', 'session forgery'],
     },
     {
@@ -335,6 +381,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{r34d_f3tch_p1v0t_z1p_sl1p_r00t}',
         'excerpt': "Path traversal encodé, SSRF sur 127.1 et zip-slip dans un hook : une chaîne complète du conteneur jusqu'au flag root.",
+        'file_en': 'bsides-2k26/pivot.en.md',
+        'excerpt_en': 'The challenge is tagged misc, of type docker, with the tags zip-slip, path-traversal and ssrf. We connect over TLS to a service that is nothing more than a small text menu:',
         'tags': ['path traversal', 'ssrf', 'zip slip', 'docker'],
     },
     {
@@ -349,6 +397,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{0n3_f1l3_f0ur_t0ngu3s_r34l_p0lygl0t}',
         'excerpt': 'Un fichier de 229 octets valide en Python, Node, Ruby et Bash : les différences de chaînes et commentaires font imprimer le token.',
+        'file_en': 'bsides-2k26/polyglot.en.md',
+        'excerpt_en': 'The service shipped with the challenge performs no black magic: it takes a single text file, feeds it to four interpreters in turn (Python 3, Node.js, Ruby and Bash), and checks that each one produces a different output from…',
         'tags': ['polyglot', 'python', 'node', 'ruby', 'bash'],
     },
     {
@@ -363,6 +413,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{guessy_nah?}',
         'excerpt': 'Un service de streaming vidéo avec un abonnement premium : contourner le paywall pour récupérer ce que cachent les vidéos premium.',
+        'file_en': 'bsides-2k26/shellbox.en.md',
+        'excerpt_en': 'shellbox is a misc challenge (id 122, 500 pts, dynamic) by author y8w3ly, reachable at https://misc-shellbox.challenges.bsides.shellmates.club. The service presents itself as a small video streaming platform with a premium…',
         'tags': ['web', 'paywall', 'video'],
     },
     {
@@ -377,6 +429,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{r3tf_t0_0x23_0ld_sch00l_sysc4lls}',
         'excerpt': 'Un filtre seccomp qui vérifie les numéros de syscall sans vérifier l’architecture : un shellcode i386 de 40 octets passe par int 0x80.',
+        'file_en': 'bsides-2k26/64towhat.en.md',
+        'excerpt_en': 'The challenge runs on a Docker instance launched through the API (challengeid: 90). Once the instance was up, it gave us the host imwtgphbw7oybhi1386g4n-pwn-64towhat.instances.bsides.shellmates.club:443 with conntype: tcp, and…',
         'tags': ['seccomp', 'i386', 'shellcode', 'syscall'],
     },
     {
@@ -391,6 +445,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{st4ck_n31ghb0urs_c4n_b3_n01sy}',
         'excerpt': "Un débordement de name[32] dans une structure qui contient aussi le champ admin : il suffit d'écrire une valeur non nulle.",
+        'file_en': 'bsides-2k26/babybof.en.md',
+        'excerpt_en': 'The service asks for our name and then prints "Admins only." unless we are admin. The good news is that the provided folder contains the full source code. This is an introduction to stack buffer overflows, built around a…',
         'tags': ['buffer overflow', 'struct', 'warmup'],
     },
     {
@@ -405,6 +461,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{h34p_chunks_l1v3_n3xt_d00r_t00}',
         'excerpt': "Un bio trop court déborde jusqu'au pointeur user situé à l'offset 0x30 : on écrit « admin » et win() affiche le flag.",
+        'file_en': 'bsides-2k26/babyheap.en.md',
+        'excerpt_en': 'BabyHeap is a pwn warmup challenge (id 79, dynamic) by author t4k1, served at nc warmup-baby-heap.challenges.bsides.shellmates.club 12003. The dist.zip archive provides main.c, a Dockerfile and the binary chall. The statement…',
         'tags': ['heap overflow', 'struct', 'glibc', 'warmup'],
     },
     {
@@ -419,6 +477,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{r3turn_t0_s3nd3r_r3turn_t0_w1n}',
         'excerpt': "Le grand classique : une fonction win() jamais appelée, un buffer de 32 octets, et un gadget ret pour l'alignement.",
+        'file_en': 'bsides-2k26/babyret2win.en.md',
+        'excerpt_en': 'The code in main.c boils down to two functions:',
         'tags': ['ret2win', 'rop', 'warmup'],
     },
     {
@@ -433,6 +493,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{0ff_by_0n3_s1gn4tur3_f0rg3d_th3_st4mp}',
         'excerpt': 'Un passeport et un tampon : un off-by-one fixe le stamp, puis un fastbin dup écrit cleared=0x1337 pour afficher le flag.',
+        'file_en': 'bsides-2k26/fauxpassport.en.md',
+        'excerpt_en': 'The service behaves like a customs desk. You can sign your passport (enter a name), display it, declare a bag (allocate a buffer and write into it), drop a bag (free), or try to cross the border to read flag.txt. The main.c…',
         'tags': ['heap', 'fastbin dup', 'glibc 2.23', 'off-by-one'],
     },
     {
@@ -447,6 +509,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{l4rg3b1n_gr3w_th3_p4rty_0n_4_h34p_qu3st}',
         'excerpt': 'Un coffre passé par valeur dont le destructeur libère items sans remettre le pointeur à NULL : UAF, leaks libc/PIE/heap, faux vtable setcontext et system lit flag.txt.',
+        'file_en': 'bsides-2k26/heap-quest.en.md',
+        'excerpt_en': 'The service is a tiny C++ RPG: you can recruit up to 8 heroes (Warrior, Mage, Archer), rename them, display their name, make them attack, and manage up to 16 Chest objects holding bytes. The challenge description gives two…',
         'tags': ['heap', 'use-after-free', 'libc leak', 'setcontext', 'vtable'],
     },
     {
@@ -461,6 +525,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{0utput_ch4rs3t_turn5_k4t4k4n4_1nt0_f0rm4t_str1ng5}',
         'excerpt': 'Un binaire setuid et un format string contrôlé par la locale : OUTPUT_CHARSET transforme le token en %s et vide /root/flag.txt.',
+        'file_en': 'bsides-2k26/ndayresearcher.en.md',
+        'excerpt_en': 'The challenge puts us in the shoes of a researcher who has to turn a security advisory into an exploit. We have a setuid-root binary, labtoken, and a lab machine on which we need to read /root/flag.txt. No PoC is given: we…',
         'tags': ['setuid', 'locale', 'format string', 'n-day'],
     },
     {
@@ -475,6 +541,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{m1r4g3_l1bc_sp0tt3d_by_1ts_l4st_n1bbl3s}',
         'excerpt': 'Pas de libc : off-by-one pour fuiter le canary, pivot vers la BSS et ret2dlresolve pour appeler system sans libc.',
+        'file_en': 'bsides-2k26/notfound.en.md',
+        'excerpt_en': 'The theme is clear: no libc is provided and the service doesn\'t leak one. So there\'s no classic ret2libc with system and "/bin/sh" at known addresses. The intended path is ret2dlresolve: let the dynamic linker (ld.so) resolve…',
         'tags': ['ret2dlresolve', 'canary', 'rop', 'bss pivot'],
     },
     {
@@ -489,6 +557,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{pr0c_s3lf_m3m_d03snt_c4r3_4b0ut_p3rm1ss10ns}',
         'excerpt': 'Un éditeur de fichiers qui interdit flag.txt : /proc/self/maps fuite la base PIE et /proc/self/mem réécrit la chaîne .rodata.',
+        'file_en': 'bsides-2k26/readwritewhat.en.md',
+        'excerpt_en': 'ReadWriteWhat is a pwn challenge (id 76, dynamic) served at nc pwn-readwritewhat.challenges.bsides.shellmates.club 11411. We are given dist.zip containing the source main.c and the binary chall. The statement is very short: "A…',
         'tags': ['proc/self/mem', 'pie leak', 'file editor'],
     },
     {
@@ -503,6 +573,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{3x3cut3_th3n_d3crypt}',
         'excerpt': 'Quatre sections ELF chiffrées par xorshift32 et une chaîne de hashs MD5 : les trois mots du flag se retrouvent par variantes leet.',
+        'file_en': 'bsides-2k26/chained-wordle.en.md',
+        'excerpt_en': 'We are given a single stripped x86-64 ELF binary: chainedwordle (31 KB). When run, it asks for three pieces of a password (7, 4, then 7 characters) and prints:',
         'tags': ['elf', 'xorshift32', 'md5', 'bruteforce'],
     },
     {
@@ -517,6 +589,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{w3lc0m3_t0_th3_cr3w_r00k13}',
         'excerpt': 'Une AppImage Electron à reconstituer depuis deux morceaux : le code de la safe est caché dans renderer.js derrière un XOR.',
+        'file_en': 'bsides-2k26/codecracker.en.md',
+        'excerpt_en': 'The challenge presents us with an Electron application disguised as an electronic safe: we need to find the three-digit combination that makes the flag appear.',
         'tags': ['electron', 'appimage', 'xor', 'warmup'],
     },
     {
@@ -531,6 +605,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{3dg3_3ch03s_p0st_1337}',
         'excerpt': 'Un module qui parle via Microsoft Edge : shellcode XORé, blob xorshift32 et clé RC4 déchiffrent le flag statiquement.',
+        'file_en': 'bsides-2k26/edge-echo.en.md',
+        'excerpt_en': 'We are handed a 64-bit Windows executable, edgeecho.exe, with no symbols, along with this line: "A strange module has started speaking through Microsoft Edge. Find out what it says." A binary that mentions Edge is often either…',
         'tags': ['pe', 'shellcode', 'rc4', 'xorshift32'],
     },
     {
@@ -545,6 +621,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{th3_l4st_fr4m3_n3v3r_l13s}',
         'excerpt': 'Une AppImage UPXée, une séquence de six actions à retrouver dans recovery_tape, puis AES-GCM pour révéler la photo du port.',
+        'file_en': 'bsides-2k26/lastmission.en.md',
+        'excerpt_en': 'The description sets the scene:',
         'tags': ['appimage', 'upx', 'aes-gcm', 'forensics visuelle'],
     },
     {
@@ -559,6 +637,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{m3mfd_3x3c_th3_l4st_f4ult_n3v3r_r4n}',
         'excerpt': "Un format d'image ARIM piégé : le chunk CMT déborde la pile, le chunk PIX est un loader qui déchiffre un ELF UPX via memfd.",
+        'file_en': 'bsides-2k26/old-and-not-reliable.en.md',
+        'excerpt_en': "We're given old-not-reliable.tar.xz (about 20 MB), containing the filesystem of a Linux container. The interesting pieces are:",
         'tags': ['arim', 'rop', 'upx', 'memfd', 'aes-ctr'],
     },
     {
@@ -573,6 +653,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{w4sl4_s34l3d_bu7_n07_s3cr37}',
         'excerpt': 'Un téléphone Android et une app de messagerie type Signal : le link code traîne dans un snapshot, puis HKDF et ChaCha20 livrent les messages.',
+        'file_en': 'bsides-2k26/signalta3bladi.en.md',
+        'excerpt_en': 'We are handed signalta3bladi-phone.zip (29 MB), a filesystem dump of t4k1\'s Android phone. The installed messaging app is dz.wasla.messenger ("Wasla"), a React Native app that advertises itself as a secure Algerian alternative…',
         'tags': ['android', 'react-native', 'hermes', 'chacha20'],
     },
     {
@@ -587,6 +669,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{m1n3_1000_1s_just_4_sugg3st10n}',
         'excerpt': 'Un client de minage spatial : GET /token puis POST /score avec score=1000 renvoie directement le flag en JSON.',
+        'file_en': 'bsides-2k26/space-miner.en.md',
+        'excerpt_en': "The zip contains a stripped 64-bit Linux binary spaceminer and an MIT license indicating that it's the open-source game Space Miner by James William Fletcher. The binary uses GLFW/OpenGL: it's a small game where you pilot a…",
         'tags': ['http client', 'reverse', 'api'],
     },
     {
@@ -601,6 +685,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{n0_r04dbl0ck_st0ps_th3_cr3w}',
         'excerpt': "Quatre bornes radio et un jeu d'évasion : on reproduit receive(), on dérive la clé AES-GCM et on déchiffre le flag.",
+        'file_en': 'bsides-2k26/theescape.en.md',
+        'excerpt_en': 'The prompt sets the scene:',
         'tags': ['aes-gcm', 'python', 'radio', 'warmup'],
     },
     {
@@ -615,6 +701,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{4n07h3r_7r1ck_up_my_sl33v3}',
         'excerpt': 'Anti-debug et section .tricky chiffrée : la clé RC4 dérive du champ NAME de /etc/os-release (Bazzite) et déchiffre flag.enc.',
+        'file_en': 'bsides-2k26/trickytricks.en.md',
+        'excerpt_en': 'We have a 64-bit Linux executable TrickyTricks and a 38-byte flag.enc file. When run, the binary asks for some text and writes a flag.enc file: it is an encryptor. So the provided flag.enc was produced by this program on the…',
         'tags': ['anti-debug', 'xor', 'rc4', 'sha256'],
     },
     {
@@ -629,6 +717,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{th3_curs0r_kn0ws_th3_w4y}',
         'excerpt': "Pas de JavaScript côté bot : une police TTF à ligatures transforme la largeur du flag en décalage d'iframe, lue par la télémétrie du curseur.",
+        'file_en': 'bsides-2k26/cursor-parallax.en.md',
+        'excerpt_en': 'The "Atlas Studio" app lets users create videos, upload assets, define a CSS theme and request an editorial review. For each request, a Playwright bot opens the moderation page with an atlasreviewer cookie, renders an iframe…',
         'tags': ['css exfil', 'opentype', 'ttf', 'font ligatures'],
     },
     {
@@ -643,6 +733,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{m3ssm3r_th3_1mp4l3rs_fl4m3}',
         'excerpt': 'SSTI Jinja2 non sandboxée sur /decree avec blacklist : {% print(...) %}, request et attributs dynamiques permettent d’atteindre open et de lire /srv/flag.txt.',
+        'file_en': 'bsides-2k26/elden-lord-messmer-the-impaler.en.md',
+        'excerpt_en': 'Messmer the Impaler is a web challenge by al coach hosted at https://web-elden-lord.challenges.bsides.shellmates.club, with a dist.zip archive containing the Flask application. The description sets the tone:',
         'tags': ['jinja2', 'ssti', 'blacklist bypass', 'shadow keep'],
     },
     {
@@ -657,6 +749,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{dr4g0n_sl4y3r_b0rn_ch0s3n_f3ll_0m3n}',
         'excerpt': 'Trois fragments à forger : une simulation Caelid à rejouer, un endpoint de patch caché et une course sur Margit.',
+        'file_en': 'bsides-2k26/elden-lord-the-forge.en.md',
+        'excerpt_en': 'The application is an Elden Ring / Berserk-themed web RPG. After registering and going through a prologue, you explore a map (/home), a merchant (/murkwater: Patches), a forge (/hewg), the Roundtable (/roundtable) and a boss…',
         'tags': ['game logic', 'race condition', 'hidden endpoint', 'web'],
     },
     {
@@ -671,6 +765,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{sl1pp3d_thr0ugh_th3_s34ms}',
         'excerpt': 'Le proxy Go bloque /hidden-dimension par substring mais laisse passer une seconde requête pipelinée dans le corps bufferisé : smuggling vers le backend qui renvoie le flag dans un PNG.',
+        'file_en': 'bsides-2k26/elden-lord-the-hidden-dimension.en.md',
+        'excerpt_en': 'The prompt sets the tone:',
         'tags': ['request smuggling', 'go proxy', 'http pipeline', 'hidden dimension'],
     },
     {
@@ -685,6 +781,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{y0u_4r3_th3_3ld3n_l0rd_54c21bdf2075}',
         'excerpt': 'Prototype pollution via deepMerge sur /morgott/configure pour obtenir firstHalf, puis RCE Handlebars 4.7.8 (constructor → Function → process.env.RADAGON_FLAG) pour secondHalf.',
+        'file_en': 'bsides-2k26/elden-lord-the-protectors-of-the-erdtree.en.md',
+        'excerpt_en': 'The provided application is a Node/Express server (server.js) with two routers. The first, Morgott (/morgott), exposes POST /morgott/configure, which takes a JSON "tribute" object and recursively merges it into throneConfig…',
         'tags': ['prototype pollution', 'handlebars', 'rce', 'deepmerge'],
     },
     {
@@ -699,6 +797,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{5a7390f597380ac8de3c62da69ec5623}',
         'excerpt': 'Injection de filtre Prisma dans /api/filter : la relation seller transforme les objets en oracle booléen pour extraire le mot de passe de Radagon.',
+        'file_en': 'bsides-2k26/elden-lord-the-two-halves.en.md',
+        'excerpt_en': 'This is the same Elden Lord application as The Forge, but this challenge is independent and focuses on the merchants and the shop. The challenge text is already a nice description of the mechanism: a secret "split in two" that…',
         'tags': ['prisma injection', 'boolean oracle', 'web'],
     },
     {
@@ -713,6 +813,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{s0rt3d_by_h4sh_l34ks_th3_h34d_l1br4r14n}',
         'excerpt': "Un oracle d'ordre sur ORDER BY passwordhash et des sondes MD5 pour balayer 10^9 mots de passe EMP-######### jusqu'au compte admin.",
+        'file_en': 'bsides-2k26/libraryvault.en.md',
+        'excerpt_en': 'LibraryVault is a small Flask book-catalogue app with an admin account. The flag is read by the /admin route:',
         'tags': ['sqlite', 'oracle', 'md5', 'bruteforce'],
     },
     {
@@ -727,6 +829,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{th3_m4rg1n_m4d3_th3_c4ll}',
         'excerpt': 'Un bot Playwright de revue staff : ancrage CSS + titre RTL + container queries détournent Tab+Enter vers « Send reply » au lieu de « Save internal », publiant le brouillon contenant le flag.',
+        'file_en': 'bsides-2k26/margin-call.en.md',
+        'excerpt_en': 'Margin Call is a whitebox web challenge by opxp, with a client service at https://web-margin-call.challenges.bsides.shellmates.club and a staff portal at https://review-web-margin-call.challenges.bsides.shellmates.club. The…',
         'tags': ['playwright', 'css anchor positioning', 'bot', 'rtl', 'ui confusion'],
     },
     {
@@ -741,6 +845,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{MY_KEYB04RD_H4S_M0RE_H0RSEP0WER_THAN_Y0UR_ENT1RE_GAM1NG_SETUP}',
         'excerpt': 'Des leurres Unicode invisibles dans une app de clavier gaming, et un endpoint /api/result qui fait trop confiance au client.',
+        'file_en': 'bsides-2k26/mechanical-keyboard.en.md',
+        'excerpt_en': 'The site is a small typing game: you load a passage via /api/race, type the text, and the client sends the result to /api/result. The leaderboard shows a record of 50,000 wpm; you have to beat it to get the flag.',
         'tags': ['unicode', 'tags', 'api', 'warmup'],
     },
     {
@@ -755,6 +861,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{1_CAME_T0_PLAY_R0CK_PAPER_SC1SS0RS_AND_LEFT_W1TH_A_DEGREE_1N_F1NANC1AL_FRAUD}',
         'excerpt': "Un jeu de pierre-feuille-ciseaux en ligne qui triche : l'endpoint /api/spectate laisse fuiter le coup de la maison.",
+        'file_en': 'bsides-2k26/rock-paper-scammed.en.md',
+        'excerpt_en': 'The service is a rock-paper-scissors game against "the house". You need 7 wins in a row to get the flag.',
         'tags': ['api', 'spectate', 'logic bug', 'warmup'],
     },
     {
@@ -769,6 +877,8 @@ BSIDES_CHALLENGES = [
         'status': 'solved',
         'flag': 'shellmates{GH0STWR1T3R_SA1D_Y0UR_D0CUM3NTS_W3R3_C0NF1D3NT1AL}',
         'excerpt': 'Un convertisseur de présentations en ligne : une référence ODP vers /var/log/conversion.log mène au log worker puis à un IDOR sur les résultats.',
+        'file_en': 'bsides-2k26/sing-the-access.en.md',
+        'excerpt_en': 'Sing the Access is a web challenge by bl0rph, of type docker: you start an instance via POST /api/v1/container and track its status with /api/v1/dockerstatus?challengeid=68. The description is short:',
         'tags': ['odp', 'ssrf', 'idor', 'file read'],
     },
 ]

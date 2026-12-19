@@ -79,7 +79,8 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>Baby ECC</h1>
-      <p class="article-deck">Réutilisation de nonce ECDSA sur secp256k1 : on retrouve la clé privée à partir de deux signatures qui partagent le même k.</p>
+      <p class="article-deck" data-lang-deck="fr">Réutilisation de nonce ECDSA sur secp256k1 : on retrouve la clé privée à partir de deux signatures qui partagent le même k.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>The title and the one-line prompt — &quot;Who cares if the nonce has been reused&quot; — practically give the attack away: we are looking at ECDSA signatures where the same nonce was used twice. Let&#x27;s look at the provided code.</p>
       <div class="article-meta">
         <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
         
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#1-contexte-et-enonce">1. Contexte et énoncé</a></li><li><a href="#2-le-point-faible-nonce-reutilise">2. Le point faible : nonce réutilisé</a></li><li><a href="#3-resolution-pas-a-pas">3. Résolution pas à pas</a><ul class="toc-list"><li><a href="#verifications-supplementaires">Vérifications supplémentaires</a></li></ul></li><li><a href="#4-pourquoi-ca-marche-et-ce-quil-faut-retenir">4. Pourquoi ça marche (et ce qu&rsquo;il faut retenir)</a><ul class="toc-list"><li><a href="#erreurs-de-debutant-frequentes">Erreurs de débutant fréquentes</a></li></ul></li><li><a href="#5-flag">5. Flag</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#le-nonce-partage-dans-challpy">Le nonce partagé dans chall.py</a></li><li><a href="#deux-signatures-une-seule-inconnue-a-eliminer">Deux signatures, une seule inconnue à éliminer</a></li><li><a href="#retrouver-le-flag-en-python">Retrouver le flag en Python</a></li><li><a href="#verifications-croisees">Vérifications croisées</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-the-shared-nonce-in-challpy">The shared nonce in chall.py</a></li><li><a href="#en-two-signatures-one-unknown-to-eliminate">Two signatures, one unknown to eliminate</a></li><li><a href="#en-recovering-the-flag-in-python">Recovering the flag in Python</a></li><li><a href="#en-cross-checks">Cross-checks</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#1-contexte-et-enonce">1. Contexte et énoncé</a></li><li><a href="#2-le-point-faible-nonce-reutilise">2. Le point faible : nonce réutilisé</a></li><li><a href="#3-resolution-pas-a-pas">3. Résolution pas à pas</a><ul class="toc-list"><li><a href="#verifications-supplementaires">Vérifications supplémentaires</a></li></ul></li><li><a href="#4-pourquoi-ca-marche-et-ce-quil-faut-retenir">4. Pourquoi ça marche (et ce qu&rsquo;il faut retenir)</a><ul class="toc-list"><li><a href="#erreurs-de-debutant-frequentes">Erreurs de débutant fréquentes</a></li></ul></li><li><a href="#5-flag">5. Flag</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#le-nonce-partage-dans-challpy">Le nonce partagé dans chall.py</a></li><li><a href="#deux-signatures-une-seule-inconnue-a-eliminer">Deux signatures, une seule inconnue à éliminer</a></li><li><a href="#retrouver-le-flag-en-python">Retrouver le flag en Python</a></li><li><a href="#verifications-croisees">Vérifications croisées</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-the-shared-nonce-in-challpy">The shared nonce in chall.py</a></li><li><a href="#en-two-signatures-one-unknown-to-eliminate">Two signatures, one unknown to eliminate</a></li><li><a href="#en-recovering-the-flag-in-python">Recovering the flag in Python</a></li><li><a href="#en-cross-checks">Cross-checks</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,12 +111,8 @@
     <button class="flag-copy" type="button" data-copy="shellmates{h4D_a_n1C3_W4RMuP?}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <h2 id="1-contexte-et-enonce">1. Contexte et énoncé</h2>
-<blockquote>
-<p>Who cares if the nonce has been reused</p>
-</blockquote>
-<p>Le titre et la blague de l&rsquo;énoncé donnent presque directement l&rsquo;attaque : un <strong>nonce réutilisé</strong> dans des signatures ECDSA. Voyons le code fourni.</p>
+      <div class="article-body" data-lang-body="fr">
+<p>Le titre et la petite phrase d&rsquo;accroche — « Who cares if the nonce has been reused » — donnent presque la réponse : on a affaire à des signatures ECDSA où le même nonce a servi deux fois. Voyons ce que contient le code fourni.</p>
 <p><code>chall.py</code> :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">secrets</span><span class="w"> </span><span class="kn">import</span> <span class="n">randbelow</span>
@@ -145,7 +141,7 @@
 <span class="n">r2</span><span class="p">,</span> <span class="n">s2</span><span class="p">,</span> <span class="n">z2</span> <span class="o">=</span> <span class="n">sign</span><span class="p">(</span><span class="n">msg2</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span> <span class="c1"># Ops!</span>
 
 <span class="k">assert</span> <span class="n">s1</span> <span class="o">!=</span> <span class="n">s2</span></code></pre></div>
-<p><code>helper.py</code> implémente les courbes elliptiques sur <strong>secp256k1</strong> (celle de Bitcoin) :</p>
+<p><code>helper.py</code> implémente les courbes elliptiques sur secp256k1, celle de Bitcoin :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">p</span> <span class="o">=</span> <span class="mh">0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F</span>
 <span class="n">n</span> <span class="o">=</span> <span class="mh">0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141</span>
 <span class="n">a</span> <span class="o">=</span> <span class="mi">0</span>
@@ -154,71 +150,212 @@
 <span class="n">Gx</span> <span class="o">=</span> <span class="mh">0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798</span>
 <span class="n">Gy</span> <span class="o">=</span> <span class="mh">0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8</span>
 <span class="n">G</span> <span class="o">=</span> <span class="p">(</span><span class="n">Gx</span><span class="p">,</span> <span class="n">Gy</span><span class="p">)</span></code></pre></div>
-<p>Les valeurs publiques dans <code>output.txt</code> :</p>
+<p>Et <code>output.txt</code> nous donne les valeurs publiques :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>r = 26903313077186566861694467561701886227551392981622393565163967422040688683802
 s1 = 66425534313663358593714840388119531977927523705645595306407900046160445033374
 s2 = 50644926615305947181466558312158290488634259992003754761441031451834077762509
 z1 = 53137634499444772809389491871194112551961008485078262658768262159577169796515
 z2 = 49619845991864537608501677256070349363864079275977807648820064627775107635198
 n = 115792089237316195423570985008687907852837564279074904382605163141518161494337</code></pre></div>
-<h2 id="2-le-point-faible-nonce-reutilise">2. Le point faible : nonce réutilisé</h2>
-<p>Dans ECDSA, pour signer un message de hash <code>z</code> avec la clé privée <code>d</code>, on choisit un nombre aléatoire secret <code>k</code> (le <em>nonce</em>), on calcule <code>R = kG</code>, <code>r = R.x mod n</code>, puis :</p>
+<h2 id="le-nonce-partage-dans-challpy">Le nonce partagé dans chall.py</h2>
+<p>Dans ECDSA, pour signer un message de hash <code>z</code> avec la clé privée <code>d</code>, on choisit un nombre aléatoire secret <code>k</code> (le nonce), on calcule <code>R = kG</code>, <code>r = R.x mod n</code>, puis :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>s = k^-1 * (z + r * d)   (mod n)</code></pre></div>
-<p>Le nonce <code>k</code> <strong>doit être unique pour chaque signature</strong>. Ici, le challenge utilise le même <code>k</code> pour signer <code>msg1</code> et <code>msg2</code> :</p>
+<p>Le nonce <code>k</code> doit être unique pour chaque signature. Ici, le challenge réutilise exactement le même <code>k</code> pour <code>msg1</code> et <code>msg2</code> :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">k</span> <span class="o">=</span> <span class="n">randbelow</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span> <span class="c1"># My nonce</span>
 <span class="o">...</span>
 <span class="n">r1</span><span class="p">,</span> <span class="n">s1</span><span class="p">,</span> <span class="n">z1</span> <span class="o">=</span> <span class="n">sign</span><span class="p">(</span><span class="n">msg1</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
 <span class="n">r2</span><span class="p">,</span> <span class="n">s2</span><span class="p">,</span> <span class="n">z2</span> <span class="o">=</span> <span class="n">sign</span><span class="p">(</span><span class="n">msg2</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span> <span class="c1"># Ops!</span></code></pre></div>
-<p>Comme <code>R = kG</code> est le même, on retrouve logiquement le même <code>r</code> dans les deux signatures (les deux lignes <code>r1</code> et <code>r2</code> ne sont d&rsquo;ailleurs pas distinctes dans <code>output.txt</code>).</p>
-<p>On a donc le système :</p>
+<p>Comme <code>R = kG</code> est identique, les deux signatures partagent logiquement le même <code>r</code> — dans <code>output.txt</code>, une seule valeur <code>r</code> est publiée.</p>
+<h2 id="deux-signatures-une-seule-inconnue-a-eliminer">Deux signatures, une seule inconnue à éliminer</h2>
+<p>On dispose donc du système :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>s1 = k^-1 * (z1 + r * d)   (mod n)
 s2 = k^-1 * (z2 + r * d)   (mod n)</code></pre></div>
 <p>En soustrayant les deux égalités, le terme <code>r * d</code> disparaît :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>s1 - s2 = k^-1 * (z1 - z2)   (mod n)</code></pre></div>
-<p>D&rsquo;où :</p>
+<p>D&rsquo;où le nonce :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>k = (z1 - z2) * (s1 - s2)^-1   (mod n)</code></pre></div>
-<p>Puis on récupère la clé privée <code>d</code> à partir de la première équation :</p>
+<p>Puis la clé privée <code>d</code> se récupère depuis la première équation :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>s1 * k = z1 + r * d   (mod n)
 d = (s1 * k - z1) * r^-1   (mod n)</code></pre></div>
-<p>Et ici, <code>d</code> n&rsquo;est rien d&rsquo;autre que <code>bytes_to_long(flag)</code> ! Il suffit de reconvertir <code>d</code> en octets pour obtenir le flag.</p>
-<h2 id="3-resolution-pas-a-pas">3. Résolution pas à pas</h2>
-<p>Le script <a href="../../challenges/warmup/baby-ecc/solve.py"><code>solve.py</code></a> lit <code>output.txt</code> (ou le récupère dans <code>dist.zip</code>), applique les deux formules ci-dessus et vérifie les signatures.</p>
-<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">k</span> <span class="o">=</span> <span class="p">(</span><span class="n">z1</span> <span class="o">-</span> <span class="n">z2</span><span class="p">)</span> <span class="o">*</span> <span class="nb">pow</span><span class="p">(</span><span class="n">s1</span> <span class="o">-</span> <span class="n">s2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="o">%</span> <span class="n">n</span>
-<span class="n">d</span> <span class="o">=</span> <span class="p">(</span><span class="n">s1</span> <span class="o">*</span> <span class="n">k</span> <span class="o">-</span> <span class="n">z1</span><span class="p">)</span> <span class="o">*</span> <span class="nb">pow</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="o">%</span> <span class="n">n</span>
-<span class="n">flag</span> <span class="o">=</span> <span class="n">long_to_bytes</span><span class="p">(</span><span class="n">d</span><span class="p">)</span></code></pre></div>
-<p>Sortie :</p>
+<p>Et ici, <code>d</code> n&rsquo;est rien d&rsquo;autre que <code>bytes_to_long(flag)</code>. Il suffit de reconvertir cet entier en octets pour obtenir le flag. Pas besoin de logarithme discret : tout se joue en algèbre linéaire modulo <code>n</code>, avec des inverses modulaires.</p>
+<h2 id="retrouver-le-flag-en-python">Retrouver le flag en Python</h2>
+<p>Le script <code>solve.py</code> lit <code>output.txt</code> directement ou dans <code>dist.zip</code>, extrait les valeurs, applique les deux formules et vérifie les signatures. Le voici en entier :</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Baby ECC (id 78) — reutilisation de nonce ECDSA (secp256k1).&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Util.number</span><span class="w"> </span><span class="kn">import</span> <span class="n">long_to_bytes</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">load_output</span><span class="p">(</span><span class="n">base</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">txt</span> <span class="o">=</span> <span class="n">base</span> <span class="o">/</span> <span class="s2">&quot;output.txt&quot;</span>
+    <span class="k">if</span> <span class="n">txt</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">txt</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span>
+    <span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">base</span> <span class="o">/</span> <span class="s2">&quot;dist.zip&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">zf</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">zf</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">&quot;output.txt&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">load_output</span><span class="p">(</span><span class="n">base</span><span class="p">)</span>
+    <span class="n">vals</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;^(\w+) = (\d+)$&quot;</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">M</span><span class="p">)}</span>
+    <span class="n">r</span><span class="p">,</span> <span class="n">s1</span><span class="p">,</span> <span class="n">s2</span> <span class="o">=</span> <span class="n">vals</span><span class="p">[</span><span class="s2">&quot;r&quot;</span><span class="p">],</span> <span class="n">vals</span><span class="p">[</span><span class="s2">&quot;s1&quot;</span><span class="p">],</span> <span class="n">vals</span><span class="p">[</span><span class="s2">&quot;s2&quot;</span><span class="p">]</span>
+    <span class="n">z1</span><span class="p">,</span> <span class="n">z2</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="n">vals</span><span class="p">[</span><span class="s2">&quot;z1&quot;</span><span class="p">],</span> <span class="n">vals</span><span class="p">[</span><span class="s2">&quot;z2&quot;</span><span class="p">],</span> <span class="n">vals</span><span class="p">[</span><span class="s2">&quot;n&quot;</span><span class="p">]</span>
+
+    <span class="c1"># s = k^-1 * (z + r*d)  (mod n), avec le meme k pour les deux signatures.</span>
+    <span class="c1"># En soustrayant : s1 - s2 = k^-1 * (z1 - z2)  (mod n).</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="p">(</span><span class="n">z1</span> <span class="o">-</span> <span class="n">z2</span><span class="p">)</span> <span class="o">*</span> <span class="nb">pow</span><span class="p">(</span><span class="n">s1</span> <span class="o">-</span> <span class="n">s2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="o">%</span> <span class="n">n</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="p">(</span><span class="n">s1</span> <span class="o">*</span> <span class="n">k</span> <span class="o">-</span> <span class="n">z1</span><span class="p">)</span> <span class="o">*</span> <span class="nb">pow</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="o">%</span> <span class="n">n</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] nonce k = </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] cle privee d = </span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">flag</span> <span class="o">=</span> <span class="n">long_to_bytes</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] FLAG = </span><span class="si">{</span><span class="n">flag</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Verification : les deux signatures doivent se reconstruire avec k et d.</span>
+    <span class="k">assert</span> <span class="p">(</span><span class="nb">pow</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">z1</span> <span class="o">+</span> <span class="n">r</span> <span class="o">*</span> <span class="n">d</span><span class="p">))</span> <span class="o">%</span> <span class="n">n</span> <span class="o">==</span> <span class="n">s1</span>
+    <span class="k">assert</span> <span class="p">(</span><span class="nb">pow</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">z2</span> <span class="o">+</span> <span class="n">r</span> <span class="o">*</span> <span class="n">d</span><span class="p">))</span> <span class="o">%</span> <span class="n">n</span> <span class="o">==</span> <span class="n">s2</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[+] Signatures verifiees pour les deux messages.&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<p>Son exécution donne :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>$ python3 solve.py
 [+] nonce k = 44917894924336882062448800364233050019883822732089149149783101264115450587112
 [+] cle privee d = 796515345478615976492819478287680647176405215518532140769219405985890173
 [+] FLAG = shellmates{h4D_a_n1C3_W4RMuP?}
 [+] Signatures verifiees pour les deux messages.</code></pre></div>
-<h3 id="verifications-supplementaires">Vérifications supplémentaires</h3>
-<p>Pour être certain qu&rsquo;il n&rsquo;y a pas de piège, on peut aussi vérifier que :</p>
-<ol>
-<li><code>z1</code> et <code>z2</code> correspondent bien aux SHA-256 des deux messages annoncés :
-   - <code>sha256(b"Welcome to Bsides Algiers 2026")</code> → <code>z1</code>
-   - <code>sha256(b"really hoping you will enjoy it")</code> → <code>z2</code>
-   - Les deux correspondent.</li>
-<li><code>r == (k * G).x mod n</code> : en important <code>mul</code> et <code>G</code> depuis <code>helper.py</code>, on retrouve bien le <code>r</code> publié.</li>
-<li>Les deux équations ECDSA se reconstruisent avec <code>k</code> et <code>d</code> :</li>
-</ol>
+<h2 id="verifications-croisees">Vérifications croisées</h2>
+<p>Pour être certain qu&rsquo;aucune donnée n&rsquo;a été mal lue ou qu&rsquo;aucun piège ne se cache dans les constantes, on peut recouper plusieurs éléments. D&rsquo;abord, <code>z1</code> et <code>z2</code> correspondent bien aux SHA-256 des deux messages annoncés : <code>sha256(b"Welcome to Bsides Algiers 2026")</code> donne <code>z1</code> et <code>sha256(b"really hoping you will enjoy it")</code> donne <code>z2</code>. Ensuite, <code>r == (k * G).x mod n</code> en important <code>mul</code> et <code>G</code> depuis <code>helper.py</code> : on retrouve bien le <code>r</code> publié.</p>
+<p>Enfin, les deux équations ECDSA se reconstruisent exactement avec <code>k</code> et <code>d</code> :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">assert</span> <span class="p">(</span><span class="nb">pow</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">z1</span> <span class="o">+</span> <span class="n">r</span> <span class="o">*</span> <span class="n">d</span><span class="p">))</span> <span class="o">%</span> <span class="n">n</span> <span class="o">==</span> <span class="n">s1</span>
 <span class="k">assert</span> <span class="p">(</span><span class="nb">pow</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">z2</span> <span class="o">+</span> <span class="n">r</span> <span class="o">*</span> <span class="n">d</span><span class="p">))</span> <span class="o">%</span> <span class="n">n</span> <span class="o">==</span> <span class="n">s2</span></code></pre></div>
-<p>Les deux assertions passent : le flag est donc parfaitement cohérent avec toutes les données du challenge.</p>
-<h2 id="4-pourquoi-ca-marche-et-ce-quil-faut-retenir">4. Pourquoi ça marche (et ce qu&rsquo;il faut retenir)</h2>
+<p>Les deux assertions passent, et le flag est cohérent avec l&rsquo;ensemble des données du challenge.</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{h4D_a_n1C3_W4RMuP?}</code></pre></div>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
 <ul>
-<li>La sécurité d&rsquo;ECDSA repose entièrement sur le secret et l&rsquo;unicité du nonce <code>k</code>.</li>
-<li>Si <code>k</code> est réutilisé pour deux signatures, n&rsquo;importe qui peut calculer <code>k</code> puis <code>d</code> à partir de données publiques uniquement.</li>
-<li>Si <code>k</code> est faible ou prévisible (par exemple généré avec un mauvais PRNG), il existe des attaques similaires (lattice/HNP) même sans réutilisation exacte.</li>
-<li>En pratique, on génère <code>k</code> avec un générateur aléatoire cryptographique, ou on utilise un schéma déterministe comme RFC 6979.</li>
+<li><strong>Provided file:</strong> <code>dist.zip</code> (contains <code>chall.py</code>, <code>helper.py</code>, <code>output.txt</code>)</li>
 </ul>
-<h3 id="erreurs-de-debutant-frequentes">Erreurs de débutant fréquentes</h3>
-<ul>
-<li>Croire qu&rsquo;il faut résoudre un logarithme discret sur la courbe elliptique : ce n&rsquo;est pas nécessaire ici. La réutilisation de <code>k</code> transforme le problème en simple algèbre linéaire modulo <code>n</code>.</li>
-<li>Diviser « normalement » au lieu d&rsquo;utiliser l&rsquo;inverse modulaire : toutes les opérations se font modulo <code>n</code>, d&rsquo;où <code>pow(x, -1, n)</code>.</li>
-<li>Oublier que le flag est directement l&rsquo;entier <code>d</code> (pas un message chiffré) : il suffit de faire <code>long_to_bytes(d)</code>.</li>
-</ul>
-<h2 id="5-flag">5. Flag</h2>
+<p>The title and the one-line prompt — &ldquo;Who cares if the nonce has been reused&rdquo; — practically give the attack away: we are looking at ECDSA signatures where the same nonce was used twice. Let&rsquo;s look at the provided code.</p>
+<p><code>chall.py</code>:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">secrets</span><span class="w"> </span><span class="kn">import</span> <span class="n">randbelow</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Util.number</span><span class="w"> </span><span class="kn">import</span> <span class="n">bytes_to_long</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">helper</span><span class="w"> </span><span class="kn">import</span> <span class="n">G</span><span class="p">,</span> <span class="n">mul</span><span class="p">,</span> <span class="n">n</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sign</span><span class="p">(</span><span class="n">msg</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+    <span class="n">z</span> <span class="o">=</span> <span class="n">bytes_to_long</span><span class="p">(</span><span class="n">sha256</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">())</span>
+    <span class="n">R</span> <span class="o">=</span> <span class="n">mul</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">G</span><span class="p">)</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">R</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">%</span> <span class="n">n</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="p">(</span><span class="nb">pow</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">z</span> <span class="o">+</span> <span class="n">r</span> <span class="o">*</span> <span class="n">d</span><span class="p">))</span> <span class="o">%</span> <span class="n">n</span>
+    <span class="k">return</span> <span class="n">r</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">z</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">&quot;flag.txt&quot;</span><span class="p">,</span> <span class="s2">&quot;rb&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">flag</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+<span class="n">d</span> <span class="o">=</span> <span class="n">bytes_to_long</span><span class="p">(</span><span class="n">flag</span><span class="p">)</span>
+<span class="n">k</span> <span class="o">=</span> <span class="n">randbelow</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span> <span class="c1"># My nonce</span>
+
+<span class="n">msg1</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;Welcome to Bsides Algiers 2026&quot;</span>
+<span class="n">msg2</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;really hoping you will enjoy it&quot;</span>
+
+<span class="n">r1</span><span class="p">,</span> <span class="n">s1</span><span class="p">,</span> <span class="n">z1</span> <span class="o">=</span> <span class="n">sign</span><span class="p">(</span><span class="n">msg1</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
+<span class="n">r2</span><span class="p">,</span> <span class="n">s2</span><span class="p">,</span> <span class="n">z2</span> <span class="o">=</span> <span class="n">sign</span><span class="p">(</span><span class="n">msg2</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span> <span class="c1"># Ops!</span>
+
+<span class="k">assert</span> <span class="n">s1</span> <span class="o">!=</span> <span class="n">s2</span></code></pre></div>
+<p><code>helper.py</code> implements elliptic curves over secp256k1, the Bitcoin curve:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">p</span> <span class="o">=</span> <span class="mh">0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F</span>
+<span class="n">n</span> <span class="o">=</span> <span class="mh">0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141</span>
+<span class="n">a</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="n">b</span> <span class="o">=</span> <span class="mi">7</span>
+
+<span class="n">Gx</span> <span class="o">=</span> <span class="mh">0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798</span>
+<span class="n">Gy</span> <span class="o">=</span> <span class="mh">0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8</span>
+<span class="n">G</span> <span class="o">=</span> <span class="p">(</span><span class="n">Gx</span><span class="p">,</span> <span class="n">Gy</span><span class="p">)</span></code></pre></div>
+<p>And <code>output.txt</code> gives us the public values:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>r = 26903313077186566861694467561701886227551392981622393565163967422040688683802
+s1 = 66425534313663358593714840388119531977927523705645595306407900046160445033374
+s2 = 50644926615305947181466558312158290488634259992003754761441031451834077762509
+z1 = 53137634499444772809389491871194112551961008485078262658768262159577169796515
+z2 = 49619845991864537608501677256070349363864079275977807648820064627775107635198
+n = 115792089237316195423570985008687907852837564279074904382605163141518161494337</code></pre></div>
+<h2 id="en-the-shared-nonce-in-challpy">The shared nonce in chall.py</h2>
+<p>In ECDSA, to sign a message with hash <code>z</code> using private key <code>d</code>, you pick a secret random number <code>k</code> (the nonce), compute <code>R = kG</code> and <code>r = R.x mod n</code>, then:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>s = k^-1 * (z + r * d)   (mod n)</code></pre></div>
+<p>The nonce <code>k</code> must be unique for every signature. Here, the challenge reuses the exact same <code>k</code> for both <code>msg1</code> and <code>msg2</code>:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="n">k</span> <span class="o">=</span> <span class="n">randbelow</span><span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span> <span class="c1"># My nonce</span>
+<span class="o">...</span>
+<span class="n">r1</span><span class="p">,</span> <span class="n">s1</span><span class="p">,</span> <span class="n">z1</span> <span class="o">=</span> <span class="n">sign</span><span class="p">(</span><span class="n">msg1</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
+<span class="n">r2</span><span class="p">,</span> <span class="n">s2</span><span class="p">,</span> <span class="n">z2</span> <span class="o">=</span> <span class="n">sign</span><span class="p">(</span><span class="n">msg2</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span> <span class="c1"># Ops!</span></code></pre></div>
+<p>Since <code>R = kG</code> is identical, both signatures naturally share the same <code>r</code> — <code>output.txt</code> only publishes one value of <code>r</code>.</p>
+<h2 id="en-two-signatures-one-unknown-to-eliminate">Two signatures, one unknown to eliminate</h2>
+<p>We therefore have the system:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>s1 = k^-1 * (z1 + r * d)   (mod n)
+s2 = k^-1 * (z2 + r * d)   (mod n)</code></pre></div>
+<p>Subtracting the two equations makes the <code>r * d</code> term vanish:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>s1 - s2 = k^-1 * (z1 - z2)   (mod n)</code></pre></div>
+<p>Hence the nonce:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>k = (z1 - z2) * (s1 - s2)^-1   (mod n)</code></pre></div>
+<p>Then the private key <code>d</code> follows from the first equation:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>s1 * k = z1 + r * d   (mod n)
+d = (s1 * k - z1) * r^-1   (mod n)</code></pre></div>
+<p>And here, <code>d</code> is nothing other than <code>bytes_to_long(flag)</code>. Converting that integer back to bytes gives the flag. No discrete logarithm is needed: it is all linear algebra modulo <code>n</code>, using modular inverses.</p>
+<h2 id="en-recovering-the-flag-in-python">Recovering the flag in Python</h2>
+<p>The script <code>solve.py</code> reads <code>output.txt</code> directly or from <code>dist.zip</code>, extracts the values, applies the two formulas and verifies the signatures. Here it is in full:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Baby ECC (id 78) — reutilisation de nonce ECDSA (secp256k1).&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Util.number</span><span class="w"> </span><span class="kn">import</span> <span class="n">long_to_bytes</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">load_output</span><span class="p">(</span><span class="n">base</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">txt</span> <span class="o">=</span> <span class="n">base</span> <span class="o">/</span> <span class="s2">&quot;output.txt&quot;</span>
+    <span class="k">if</span> <span class="n">txt</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">txt</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span>
+    <span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">base</span> <span class="o">/</span> <span class="s2">&quot;dist.zip&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">zf</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">zf</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">&quot;output.txt&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">load_output</span><span class="p">(</span><span class="n">base</span><span class="p">)</span>
+    <span class="n">vals</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;^(\w+) = (\d+)$&quot;</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">M</span><span class="p">)}</span>
+    <span class="n">r</span><span class="p">,</span> <span class="n">s1</span><span class="p">,</span> <span class="n">s2</span> <span class="o">=</span> <span class="n">vals</span><span class="p">[</span><span class="s2">&quot;r&quot;</span><span class="p">],</span> <span class="n">vals</span><span class="p">[</span><span class="s2">&quot;s1&quot;</span><span class="p">],</span> <span class="n">vals</span><span class="p">[</span><span class="s2">&quot;s2&quot;</span><span class="p">]</span>
+    <span class="n">z1</span><span class="p">,</span> <span class="n">z2</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="n">vals</span><span class="p">[</span><span class="s2">&quot;z1&quot;</span><span class="p">],</span> <span class="n">vals</span><span class="p">[</span><span class="s2">&quot;z2&quot;</span><span class="p">],</span> <span class="n">vals</span><span class="p">[</span><span class="s2">&quot;n&quot;</span><span class="p">]</span>
+
+    <span class="c1"># s = k^-1 * (z + r*d)  (mod n), avec le meme k pour les deux signatures.</span>
+    <span class="c1"># En soustrayant : s1 - s2 = k^-1 * (z1 - z2)  (mod n).</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="p">(</span><span class="n">z1</span> <span class="o">-</span> <span class="n">z2</span><span class="p">)</span> <span class="o">*</span> <span class="nb">pow</span><span class="p">(</span><span class="n">s1</span> <span class="o">-</span> <span class="n">s2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="o">%</span> <span class="n">n</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="p">(</span><span class="n">s1</span> <span class="o">*</span> <span class="n">k</span> <span class="o">-</span> <span class="n">z1</span><span class="p">)</span> <span class="o">*</span> <span class="nb">pow</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="o">%</span> <span class="n">n</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] nonce k = </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] cle privee d = </span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">flag</span> <span class="o">=</span> <span class="n">long_to_bytes</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] FLAG = </span><span class="si">{</span><span class="n">flag</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Verification : les deux signatures doivent se reconstruire avec k et d.</span>
+    <span class="k">assert</span> <span class="p">(</span><span class="nb">pow</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">z1</span> <span class="o">+</span> <span class="n">r</span> <span class="o">*</span> <span class="n">d</span><span class="p">))</span> <span class="o">%</span> <span class="n">n</span> <span class="o">==</span> <span class="n">s1</span>
+    <span class="k">assert</span> <span class="p">(</span><span class="nb">pow</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">z2</span> <span class="o">+</span> <span class="n">r</span> <span class="o">*</span> <span class="n">d</span><span class="p">))</span> <span class="o">%</span> <span class="n">n</span> <span class="o">==</span> <span class="n">s2</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[+] Signatures verifiees pour les deux messages.&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<p>Running it gives:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>$ python3 solve.py
+[+] nonce k = 44917894924336882062448800364233050019883822732089149149783101264115450587112
+[+] cle privee d = 796515345478615976492819478287680647176405215518532140769219405985890173
+[+] FLAG = shellmates{h4D_a_n1C3_W4RMuP?}
+[+] Signatures verifiees pour les deux messages.</code></pre></div>
+<h2 id="en-cross-checks">Cross-checks</h2>
+<p>To be sure nothing was misread and no trap hides in the constants, we can cross-check several things. First, <code>z1</code> and <code>z2</code> really are the SHA-256 digests of the two announced messages: <code>sha256(b"Welcome to Bsides Algiers 2026")</code> gives <code>z1</code> and <code>sha256(b"really hoping you will enjoy it")</code> gives <code>z2</code>. Second, <code>r == (k * G).x mod n</code> when importing <code>mul</code> and <code>G</code> from <code>helper.py</code>: we recover the published <code>r</code>.</p>
+<p>Finally, both ECDSA equations are reconstructed exactly with <code>k</code> and <code>d</code>:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">assert</span> <span class="p">(</span><span class="nb">pow</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">z1</span> <span class="o">+</span> <span class="n">r</span> <span class="o">*</span> <span class="n">d</span><span class="p">))</span> <span class="o">%</span> <span class="n">n</span> <span class="o">==</span> <span class="n">s1</span>
+<span class="k">assert</span> <span class="p">(</span><span class="nb">pow</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">z2</span> <span class="o">+</span> <span class="n">r</span> <span class="o">*</span> <span class="n">d</span><span class="p">))</span> <span class="o">%</span> <span class="n">n</span> <span class="o">==</span> <span class="n">s2</span></code></pre></div>
+<p>Both assertions pass, and the flag is consistent with all the challenge data.</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{h4D_a_n1C3_W4RMuP?}</code></pre></div>
       </div>
 

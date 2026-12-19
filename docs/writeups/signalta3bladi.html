@@ -79,9 +79,10 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>SignalTa3Bladi</h1>
-      <p class="article-deck">Un téléphone Android et une app de messagerie type Signal : le link code traîne dans un snapshot, puis HKDF et ChaCha20 livrent les messages.</p>
+      <p class="article-deck" data-lang-deck="fr">Un téléphone Android et une app de messagerie type Signal : le link code traîne dans un snapshot, puis HKDF et ChaCha20 livrent les messages.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>We are handed signalta3bladi-phone.zip (29 MB), a filesystem dump of t4k1&#x27;s Android phone. The installed messaging app is dz.wasla.messenger (&quot;Wasla&quot;), a React Native app that advertises itself as a secure Algerian alternative…</p>
       <div class="article-meta">
-        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>7 min read</span>
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>9 min read</span>
         
         <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       </div>
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#contexte-enonce">Contexte / énoncé</a></li><li><a href="#1-deballer-et-explorer-le-telephone">1. Déballer et explorer le téléphone</a><ul class="toc-list"><li><a href="#lidentite-wasla">L&rsquo;identité Wasla</a></li><li><a href="#la-base-de-donnees">La base de données</a></li><li><a href="#les-notes-et-sms-et-un-indice-important">Les notes et SMS (et un indice important)</a></li></ul></li><li><a href="#2-retrouver-le-link-code">2. Retrouver le link code</a></li><li><a href="#3-reverse-de-lapk">3. Reverse de l&rsquo;APK</a><ul class="toc-list"><li><a href="#derivation-de-cle-openvault">Dérivation de clé (openVault)</a></li><li><a href="#dechiffrement-dun-message-open">Déchiffrement d&rsquo;un message (open)</a></li></ul></li><li><a href="#4-dechiffrer-les-33-messages">4. Déchiffrer les 33 messages</a></li><li><a href="#verification">Vérification</a></li><li><a href="#flag">Flag</a></li><li><a href="#pourquoi-ca-marche-lecons-pour-debutants">Pourquoi ça marche / leçons pour débutants</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#deballer-le-telephone-et-reperer-lessentiel">Déballer le téléphone et repérer l&rsquo;essentiel</a><ul class="toc-list"><li><a href="#lidentite-wasla">L&rsquo;identité Wasla</a></li><li><a href="#la-base-chiffree">La base chiffrée</a></li><li><a href="#les-notes-et-les-sms">Les notes et les SMS</a></li></ul></li><li><a href="#le-link-code-se-cache-dans-le-snapshot-android">Le link code se cache dans le snapshot Android</a></li><li><a href="#decompiler-lapk-et-comprendre-le-vault">Décompiler l&rsquo;APK et comprendre le vault</a><ul class="toc-list"><li><a href="#la-derivation-de-cle-openvault">La dérivation de clé (openVault)</a></li><li><a href="#le-dechiffrement-dun-message-open">Le déchiffrement d&rsquo;un message (open)</a></li></ul></li><li><a href="#dechiffrer-les-33-messages">Déchiffrer les 33 messages</a></li><li><a href="#le-script-de-resolution">Le script de résolution</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-unpacking-the-phone-and-spotting-the-key-artifacts">Unpacking the phone and spotting the key artifacts</a><ul class="toc-list"><li><a href="#en-the-wasla-identity">The Wasla identity</a></li><li><a href="#en-the-encrypted-database">The encrypted database</a></li><li><a href="#en-notes-and-sms-messages">Notes and SMS messages</a></li></ul></li><li><a href="#en-the-link-code-is-hiding-in-the-android-snapshot">The link code is hiding in the Android snapshot</a></li><li><a href="#en-decompiling-the-apk-and-understanding-the-vault">Decompiling the APK and understanding the vault</a><ul class="toc-list"><li><a href="#en-key-derivation-openvault">Key derivation (openVault)</a></li><li><a href="#en-message-decryption-open">Message decryption (open)</a></li></ul></li><li><a href="#en-decrypting-the-33-messages">Decrypting the 33 messages</a></li><li><a href="#en-the-solution-script">The solution script</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#contexte-enonce">Contexte / énoncé</a></li><li><a href="#1-deballer-et-explorer-le-telephone">1. Déballer et explorer le téléphone</a><ul class="toc-list"><li><a href="#lidentite-wasla">L&rsquo;identité Wasla</a></li><li><a href="#la-base-de-donnees">La base de données</a></li><li><a href="#les-notes-et-sms-et-un-indice-important">Les notes et SMS (et un indice important)</a></li></ul></li><li><a href="#2-retrouver-le-link-code">2. Retrouver le link code</a></li><li><a href="#3-reverse-de-lapk">3. Reverse de l&rsquo;APK</a><ul class="toc-list"><li><a href="#derivation-de-cle-openvault">Dérivation de clé (openVault)</a></li><li><a href="#dechiffrement-dun-message-open">Déchiffrement d&rsquo;un message (open)</a></li></ul></li><li><a href="#4-dechiffrer-les-33-messages">4. Déchiffrer les 33 messages</a></li><li><a href="#verification">Vérification</a></li><li><a href="#flag">Flag</a></li><li><a href="#pourquoi-ca-marche-lecons-pour-debutants">Pourquoi ça marche / leçons pour débutants</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#deballer-le-telephone-et-reperer-lessentiel">Déballer le téléphone et repérer l&rsquo;essentiel</a><ul class="toc-list"><li><a href="#lidentite-wasla">L&rsquo;identité Wasla</a></li><li><a href="#la-base-chiffree">La base chiffrée</a></li><li><a href="#les-notes-et-les-sms">Les notes et les SMS</a></li></ul></li><li><a href="#le-link-code-se-cache-dans-le-snapshot-android">Le link code se cache dans le snapshot Android</a></li><li><a href="#decompiler-lapk-et-comprendre-le-vault">Décompiler l&rsquo;APK et comprendre le vault</a><ul class="toc-list"><li><a href="#la-derivation-de-cle-openvault">La dérivation de clé (openVault)</a></li><li><a href="#le-dechiffrement-dun-message-open">Le déchiffrement d&rsquo;un message (open)</a></li></ul></li><li><a href="#dechiffrer-les-33-messages">Déchiffrer les 33 messages</a></li><li><a href="#le-script-de-resolution">Le script de résolution</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-unpacking-the-phone-and-spotting-the-key-artifacts">Unpacking the phone and spotting the key artifacts</a><ul class="toc-list"><li><a href="#en-the-wasla-identity">The Wasla identity</a></li><li><a href="#en-the-encrypted-database">The encrypted database</a></li><li><a href="#en-notes-and-sms-messages">Notes and SMS messages</a></li></ul></li><li><a href="#en-the-link-code-is-hiding-in-the-android-snapshot">The link code is hiding in the Android snapshot</a></li><li><a href="#en-decompiling-the-apk-and-understanding-the-vault">Decompiling the APK and understanding the vault</a><ul class="toc-list"><li><a href="#en-key-derivation-openvault">Key derivation (openVault)</a></li><li><a href="#en-message-decryption-open">Message decryption (open)</a></li></ul></li><li><a href="#en-decrypting-the-33-messages">Decrypting the 33 messages</a></li><li><a href="#en-the-solution-script">The solution script</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,36 +111,34 @@
     <button class="flag-copy" type="button" data-copy="shellmates{w4sl4_s34l3d_bu7_n07_s3cr37}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <h2 id="contexte-enonce">Contexte / énoncé</h2>
+      <div class="article-body" data-lang-body="fr">
 <blockquote>
 <p>Some top-notch CTF participants managed to swipe t4k1&rsquo;s phone, and now they&rsquo;re
 coming for his flag. Good thing he&rsquo;s on Signal. Well… Signal ta3 bladi. 🇩🇿
 Prove him wrong.</p>
 <p><strong>Author:</strong> t4k1</p>
 </blockquote>
-<p>On nous fournit <code>signalta3bladi-phone.zip</code> (29 Mo), une extraction du système
-de fichiers d&rsquo;un téléphone Android appartenant à <code>t4k1</code>. L&rsquo;application de
-messagerie installée est <code>dz.wasla.messenger</code> (« Wasla »), une app React Native
-qui se présente comme une alternative algérienne sécurisée à Signal :</p>
+<p>On nous met entre les mains <code>signalta3bladi-phone.zip</code> (29 Mo), une extraction du système de fichiers du téléphone Android de <code>t4k1</code>. L&rsquo;application de messagerie installée s&rsquo;appelle <code>dz.wasla.messenger</code> (« Wasla »), une app React Native qui se présente comme une alternative algérienne sécurisée à Signal :</p>
 <blockquote>
 <p>Private messaging, made in Algeria. Your chats are end-to-end encrypted and
 sealed in a vault on your phone.</p>
 </blockquote>
-<p>Le but est de retrouver le flag caché dans les messages de t4k1.</p>
-<h2 id="1-deballer-et-explorer-le-telephone">1. Déballer et explorer le téléphone</h2>
+<p>Il faut retrouver le flag caché dans les messages de t4k1. Le chemin passe par plusieurs indices dispersés dans le téléphone : les préférences de l&rsquo;app, une base SQLite chiffrée, une note, et surtout une capture d&rsquo;écran de la tâche récente qui contient le fameux code d&rsquo;appairage.</p>
+<h2 id="deballer-le-telephone-et-reperer-lessentiel">Déballer le téléphone et repérer l&rsquo;essentiel</h2>
+<p>On commence simplement par extraire l&rsquo;archive et lister ce qui concerne Wasla :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>unzip<span class="w"> </span>signalta3bladi-phone.zip<span class="w"> </span>-d<span class="w"> </span>phone
 <span class="nb">cd</span><span class="w"> </span>phone
 find<span class="w"> </span>data/user/0/dz.wasla.messenger<span class="w"> </span>-ls
 find<span class="w"> </span>data/media<span class="w"> </span>-type<span class="w"> </span>f</code></pre></div>
-<p>On trouve rapidement :</p>
+<p>Très vite, quatre éléments ressortent :</p>
 <ul>
 <li><code>/data/user/0/dz.wasla.messenger/shared_prefs/wasla_identity.xml</code></li>
 <li><code>/data/user/0/dz.wasla.messenger/databases/wasla.db</code></li>
 <li>l&rsquo;APK : <code>/data/media/0/Download/Wasla-3.2.7.apk</code></li>
-<li>une capture d&rsquo;écran et des fichiers d&rsquo;apps système (Notes, Chrome, etc.).</li>
+<li>une capture d&rsquo;écran et quelques fichiers d&rsquo;applications système (Notes, Chrome, etc.).</li>
 </ul>
 <h3 id="lidentite-wasla">L&rsquo;identité Wasla</h3>
+<p>Le fichier <code>wasla_identity.xml</code> contient notamment :</p>
 <div class="code-block" data-lang="xml"><div class="code-head"><span class="code-lang">xml</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nt">&lt;map&gt;</span>
 <span class="w">    </span><span class="nt">&lt;long</span><span class="w"> </span><span class="na">name=</span><span class="s">&quot;vault_created_at&quot;</span><span class="w"> </span><span class="na">value=</span><span class="s">&quot;1797521156277&quot;</span><span class="w"> </span><span class="nt">/&gt;</span>
 <span class="w">    </span><span class="nt">&lt;long</span><span class="w"> </span><span class="na">name=</span><span class="s">&quot;registered_at&quot;</span><span class="w"> </span><span class="na">value=</span><span class="s">&quot;1797521165000&quot;</span><span class="w"> </span><span class="nt">/&gt;</span>
@@ -151,38 +149,23 @@ find<span class="w"> </span>data/media<span class="w"> </span>-type<span class="
 <span class="w">    </span><span class="nt">&lt;string</span><span class="w"> </span><span class="na">name=</span><span class="s">&quot;vault_seed&quot;</span><span class="nt">&gt;</span>432a577f2e4322f4f5f79ebe14ae92692ffabc3229108e5957d9469c29b553a7<span class="nt">&lt;/string&gt;</span>
 <span class="w">    </span>...
 <span class="nt">&lt;/map&gt;</span></code></pre></div>
-<p>Points importants :</p>
-<ul>
-<li><code>vault_version = 3</code>;</li>
-<li><code>vault_seed</code> = 32 octets en hexadécimal (64 caractères) ;</li>
-<li>mais il manque le <strong>device link code</strong>, visiblement nécessaire pour ouvrir le
-  vault.</li>
-</ul>
-<h3 id="la-base-de-donnees">La base de données</h3>
-<p><code>wasla.db</code> contient les tables <code>contacts</code>, <code>conversations</code>, <code>messages</code>. La table
-<code>messages</code> stocke :</p>
+<p>Trois choses sautent aux yeux : on est en <code>vault_version = 3</code>, on dispose d&rsquo;un <code>vault_seed</code> de 32 octets (64 caractères hexadécimaux), mais il manque le <strong>device link code</strong>, visiblement nécessaire pour ouvrir le vault.</p>
+<h3 id="la-base-chiffree">La base chiffrée</h3>
+<p>Dans <code>wasla.db</code>, les tables sont <code>contacts</code>, <code>conversations</code> et <code>messages</code>. La table <code>messages</code> a la structure suivante :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>_id | conversation_id | sender | sent_at | status | nonce (BLOB) | body (BLOB)</code></pre></div>
-<p>Les <code>nonce</code> font 12 octets et les <code>body</code> entre 24 et 102 octets : c&rsquo;est le
-format typique d&rsquo;un chiffrement AEAD (nonce + ciphertext + tag).</p>
-<h3 id="les-notes-et-sms-et-un-indice-important">Les notes et SMS (et un indice important)</h3>
-<p>L&rsquo;application de notes <code>org.fossify.notes</code> contient une note « BSides final » :</p>
+<p>Les <code>nonce</code> font 12 octets et les <code>body</code> entre 24 et 102 octets. C&rsquo;est la taille typique d&rsquo;un chiffrement AEAD : nonce + ciphertext + tag d&rsquo;authentification.</p>
+<h3 id="les-notes-et-les-sms">Les notes et les SMS</h3>
+<p>L&rsquo;application de notes <code>org.fossify.notes</code> contient une note intitulée « BSides final » :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>BSides Algiers final — ESI Oued Smar
 ...
 - slides Coach: check slide 14
 - demo token -&gt; sleepwell sends it on Wasla, NOT sms</code></pre></div>
-<p>Le « demo token » (le flag) est donc envoyé sur Wasla. Les SMS ne contiennent
-que la conversation qui a poussé t4k1 à installer Wasla ; rien de secret. Le
-navigateur Chrome n&rsquo;a que l&rsquo;historique de téléchargement de l&rsquo;APK depuis
-<code>http://wasla.dz/</code>.</p>
-<h2 id="2-retrouver-le-link-code">2. Retrouver le link code</h2>
+<p>Le « demo token », autrement dit le flag, est donc envoyé sur Wasla et pas par SMS. Les SMS ne contiennent que la conversation qui a poussé t4k1 à installer Wasla, rien de secret. Côté Chrome, on ne trouve que l&rsquo;historique de téléchargement de l&rsquo;APK depuis <code>http://wasla.dz/</code>.</p>
+<h2 id="le-link-code-se-cache-dans-le-snapshot-android">Le link code se cache dans le snapshot Android</h2>
 <p><img loading="lazy" decoding="async" alt="Snapshot Android récent montrant le link code Wasla" src="../assets/img/bsides/signalta3bladi-snapshot.jpg"></p>
 <p><em>Snapshot de la tâche récente Wasla (<code>/data/system_ce/0/snapshots/11.jpg</code>) : le link code <code>2F46 DF90 5730</code> est visible dans l&rsquo;aperçu.</em></p>
-<p>L&rsquo;app Wasla a été ouverte avant la capture du téléphone. Android conserve des
-captures d&rsquo;écran des tâches récentes dans
-<code>/data/system_ce/0/snapshots/</code>. Le snapshot <code>11.jpg</code> correspond à l&rsquo;activité
-<code>dz.wasla.messenger/.InboxActivity</code> (visible dans
-<code>/data/system_ce/0/recent_tasks/11_task.xml</code>).</p>
-<p>En ouvrant <code>11.jpg</code> :</p>
+<p>L&rsquo;app Wasla a été ouverte avant la capture du téléphone, et Android conserve des captures d&rsquo;écran des tâches récentes dans <code>/data/system_ce/0/snapshots/</code>. Le snapshot <code>11.jpg</code> correspond bien à l&rsquo;activité <code>dz.wasla.messenger/.InboxActivity</code>, comme le confirme <code>/data/system_ce/0/recent_tasks/11_task.xml</code>.</p>
+<p>En ouvrant <code>11.jpg</code>, on lit :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>Your link code
 Your vault was just created. Save this link code somewhere safe:
 Wasla never stores it, and you will need it every time you open Wasla.
@@ -190,31 +173,23 @@ Wasla never stores it, and you will need it every time you open Wasla.
 DEVICE LINK CODE
 2F46 DF90 5730
 @t4k1 · vault v3</code></pre></div>
-<p>Le link code est donc <strong><code>2F46 DF90 5730</code></strong>, soit sans espaces/tirets :
-<code>2F46DF905730</code>. C&rsquo;est exactement ce que l&rsquo;app dit : le code n&rsquo;est pas stocké
-sur le téléphone, mais il traîne dans le snapshot d&rsquo;Android !</p>
-<h2 id="3-reverse-de-lapk">3. Reverse de l&rsquo;APK</h2>
+<p>Le link code est donc <strong><code>2F46 DF90 5730</code></strong>, soit sans espaces ni tirets <code>2F46DF905730</code>. C&rsquo;est d&rsquo;ailleurs exactement ce que prétend l&rsquo;application : le code n&rsquo;est pas stocké sur le téléphone… mais il traîne quand même dans le snapshot d&rsquo;Android.</p>
+<h2 id="decompiler-lapk-et-comprendre-le-vault">Décompiler l&rsquo;APK et comprendre le vault</h2>
 <p>On décompile l&rsquo;APK avec <code>jadx</code> :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>jadx<span class="w"> </span>-d<span class="w"> </span>jadx_out<span class="w"> </span>Wasla-3.2.7.apk</code></pre></div>
-<p>Les classes Java/Kotlin sont surtout le wrapper React Native. Le module natif
-intéressant est <code>dz.wasla.messenger.WaslaStoreModule</code> :</p>
+<p>Les classes Java/Kotlin ne sont pour l&rsquo;essentiel qu&rsquo;un wrapper React Native. Le module natif intéressant est <code>dz.wasla.messenger.WaslaStoreModule</code> :</p>
 <ul>
-<li><code>identity()</code> renvoie les valeurs de <code>wasla_identity</code> (dont <code>vault_seed</code>) ;</li>
-<li><code>randomHex(n)</code> génère <code>n</code> octets aléatoires en hex ;</li>
-<li><code>query(sql, args)</code> exécute une requête SQLite et renvoie les résultats à JS.
-  Les BLOB sont encodés en <strong>Base64</strong> (<code>Base64.encodeToString(blob, 2)</code>).</li>
+<li><code>identity()</code> renvoie les valeurs de <code>wasla_identity</code>, dont <code>vault_seed</code> ;</li>
+<li><code>randomHex(n)</code> génère <code>n</code> octets aléatoires en hexadécimal ;</li>
+<li><code>query(sql, args)</code> exécute une requête SQLite et renvoie les résultats à JS. Les BLOB sont encodés en <strong>Base64</strong> via <code>Base64.encodeToString(blob, 2)</code>.</li>
 </ul>
-<p>Toute la cryptographie est donc faite côté JavaScript, dans
-<code>assets/index.android.bundle</code> — un bundle <strong>Hermes</strong> (bytecode). On peut le
-désassembler/décompiler avec <code>hermes-dec</code> :</p>
+<p>Toute la cryptographie est donc côté JavaScript, dans <code>assets/index.android.bundle</code>, qui est un bundle <strong>Hermes</strong> (bytecode). On le désassemble et on le décompile avec <code>hermes-dec</code> :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>pip<span class="w"> </span>install<span class="w"> </span>hermes-dec
 hbc-disassembler<span class="w"> </span>apk/assets/index.android.bundle<span class="w"> </span>bundle.hasm
 hbc-decompiler<span class="w">  </span>apk/assets/index.android.bundle<span class="w"> </span>bundle.js</code></pre></div>
-<p>Dans le JS décompilé, on trouve le module du vault avec les chaînes
-<code>wasla::vault::v3::dz|</code> et <code>wasla-local-message-key</code>, ainsi que
-<code>chacha20poly1305</code>.</p>
-<h3 id="derivation-de-cle-openvault">Dérivation de clé (<code>openVault</code>)</h3>
-<p>Le pseudo-code reconstitué est :</p>
+<p>Dans le JS décompilé, on repère le module du vault avec les chaînes <code>wasla::vault::v3::dz|</code> et <code>wasla-local-message-key</code>, ainsi que l&rsquo;utilisation de <code>chacha20poly1305</code>.</p>
+<h3 id="la-derivation-de-cle-openvault">La dérivation de clé (<code>openVault</code>)</h3>
+<p>Le pseudo-code reconstitué est le suivant :</p>
 <div class="code-block" data-lang="js"><div class="code-head"><span class="code-lang">js</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kd">const</span><span class="w"> </span><span class="nx">code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">linkCode</span><span class="p">.</span><span class="nx">replace</span><span class="p">(</span><span class="sr">/-/g</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="p">).</span><span class="nx">toUpperCase</span><span class="p">();</span>
 
 <span class="kd">const</span><span class="w"> </span><span class="nx">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">hkdf</span><span class="p">(</span>
@@ -224,7 +199,7 @@ hbc-decompiler<span class="w">  </span>apk/assets/index.android.bundle<span clas
 <span class="w">    </span><span class="nx">utf8ToBytes</span><span class="p">(</span><span class="s1">&#39;wasla-local-message-key&#39;</span><span class="p">),</span>
 <span class="w">    </span><span class="mf">32</span>
 <span class="p">);</span></code></pre></div>
-<p>Donc :</p>
+<p>Les paramètres sont donc :</p>
 <ul>
 <li><strong>IKM</strong> : <code>bytes.fromhex(vault_seed)</code></li>
 <li><strong>salt</strong> : <code>"wasla::vault::v3::dz|" + "2F46DF905730"</code></li>
@@ -232,32 +207,27 @@ hbc-decompiler<span class="w">  </span>apk/assets/index.android.bundle<span clas
 <li><strong>algorithme</strong> : HKDF-SHA256</li>
 <li><strong>longueur</strong> : 32 octets</li>
 </ul>
-<p>L&rsquo;app calcule aussi un <code>fingerprint</code> = 16 premiers caractères hex du SHA-256 de
-la clé (pour l&rsquo;affichage UI).</p>
-<h3 id="dechiffrement-dun-message-open">Déchiffrement d&rsquo;un message (<code>open</code>)</h3>
-<p>Le JS fait :</p>
+<p>L&rsquo;app calcule aussi un <code>fingerprint</code>, les 16 premiers caractères hexadécimaux du SHA-256 de la clé, pour l&rsquo;affichage dans l&rsquo;interface.</p>
+<h3 id="le-dechiffrement-dun-message-open">Le déchiffrement d&rsquo;un message (<code>open</code>)</h3>
+<p>Côté JS, le déchiffrement d&rsquo;un message se déroule ainsi :</p>
 <ol>
-<li>décode le <code>nonce</code> et le <code>body</code> depuis Base64 ;</li>
-<li>utilise <code>chacha20poly1305(key, nonce, aad)</code> avec
-   <code>aad = utf8ToBytes(conversation_id)</code> ;</li>
-<li>déchiffre le <code>body</code> ;</li>
-<li>convertit les octets du clair en chaîne <code>%XX</code> puis <code>decodeURIComponent</code>,
-   ce qui équivaut à décoder l&rsquo;UTF-8.</li>
+<li>décoder le <code>nonce</code> et le <code>body</code> depuis Base64 ;</li>
+<li>appeler <code>chacha20poly1305(key, nonce, aad)</code> avec <code>aad = utf8ToBytes(conversation_id)</code> ;</li>
+<li>déchiffrer le <code>body</code> ;</li>
+<li>convertir les octets du clair en chaîne <code>%XX</code> puis appliquer <code>decodeURIComponent</code>, ce qui revient à décoder l&rsquo;UTF-8.</li>
 </ol>
-<p>Donc chaque message est chiffré avec <strong>ChaCha20-Poly1305 (IETF, nonce 12
-octets)</strong>, avec <code>conversation_id</code> comme données authentifiées (AAD).</p>
-<h2 id="4-dechiffrer-les-33-messages">4. Déchiffrer les 33 messages</h2>
-<p>Le script <code>solve.py</code> (dans le dossier du challenge) fait tout :</p>
+<p>Chaque message est donc chiffré en <strong>ChaCha20-Poly1305 (IETF, nonce de 12 octets)</strong>, avec le <code>conversation_id</code> comme données authentifiées supplémentaires (AAD).</p>
+<h2 id="dechiffrer-les-33-messages">Déchiffrer les 33 messages</h2>
+<p>Le script <code>solve.py</code> fourni dans le dossier du challenge fait toute la chaîne :</p>
 <ul>
-<li>lit <code>vault_seed</code> depuis le zip ;</li>
+<li>lit <code>vault_seed</code> directement dans le zip ;</li>
 <li>applique HKDF-SHA256 avec le link code <code>2F46DF905730</code> ;</li>
-<li>itère sur <code>messages</code> et appelle <code>ChaCha20Poly1305.decrypt(nonce, body, aad)</code> ;</li>
+<li>parcourt la table <code>messages</code> et appelle <code>ChaCha20Poly1305.decrypt(nonce, body, aad)</code> ;</li>
 <li>affiche les messages et extrait le flag.</li>
 </ul>
-<p>Clé obtenue :</p>
+<p>Avec ces paramètres, la clé obtenue est :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>6d4f3c5c2621c405dcbfb10de869429fd7df6d48231a9b20a7f23c4de0bbcc3e</code></pre></div>
-<p>Les 33 messages se déchiffrent <strong>tous</strong> sans erreur d&rsquo;authentification
-Poly1305, ce qui confirme la clé, le link code et le format. Extrait :</p>
+<p>Les 33 messages se déchiffrent <strong>tous</strong> sans erreur d&rsquo;authentification Poly1305, ce qui confirme à la fois la clé, le link code et le format. Voici un extrait :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[ 1] c_sleepwell / sleepwell: &#39;wesh, rak hna?&#39;
 [ 2] c_sleepwell / t4k1: &#39;hna khoya. installitha mn link ta3ek&#39;
 ...
@@ -265,43 +235,331 @@ Poly1305, ce qui confirme la clé, le link code et le format. Extrait :</p>
 [ 8] c_sleepwell / sleepwell: &#39;shellmates{w4sl4_s34l3d_bu7_n07_s3cr37}&#39;
 ...
 [25] c_coach / Coach: &quot;tnajem tchouf slide 14? l&#39;diagramme ta3 Android task snapshots mch wad7&quot;</code></pre></div>
-<p>Le flag se trouve dans le message 8 de <code>sleepwell</code> dans la conversation
-<code>c_sleepwell</code>.</p>
-<h2 id="verification">Vérification</h2>
-<ul>
-<li>Les 33 messages passent la vérification d&rsquo;intégrité ChaCha20-Poly1305 avec la
-  même clé (aucun échec), ce qui est une validation cryptographique très forte
-  que la dérivation de clé est correcte.</li>
-<li>Le format du flag correspond au format habituel de la plateforme.</li>
-<li>Le message 7 annonce explicitement que le token de démo est envoyé via Wasla
-  et pas par SMS, ce qui colle au scénario et à la note de t4k1.</li>
-</ul>
-<h2 id="flag">Flag</h2>
+<p>Le flag se trouve dans le message 8, envoyé par <code>sleepwell</code> dans la conversation <code>c_sleepwell</code>. On notera que le message 7 annonce explicitement que le token de démo a été envoyé sur Wasla et pas par SMS, ce qui colle au scénario et à la note de t4k1. Le message 25 du Coach fait aussi écho à l&rsquo;indice du snapshot Android (« slide 14 »).</p>
+<h2 id="le-script-de-resolution">Le script de résolution</h2>
+<p>Voici le script complet, disponible dans <code>challenges/Reverse/signalta3bladi/solve.py</code> :</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Solve SignalTa3Bladi (BSides Algiers 2k26, Reverse, id 108).</span>
+
+<span class="sd">L&#39;APK dz.wasla.messenger est une app React Native (Hermes bytecode).</span>
+<span class="sd">Le code JS (bundle décompilé) montre :</span>
+<span class="sd">  - la base SQLite wasla.db stocke, pour chaque message, un nonce et un body</span>
+<span class="sd">    chiffrés avec ChaCha20-Poly1305 (AEAD) ;</span>
+<span class="sd">  - la clé est dérivée par HKDF-SHA256 :</span>
+<span class="sd">        ikm   = hex(vault_seed)                       (shared_prefs)</span>
+<span class="sd">        salt  = &quot;wasla::vault::v3::dz|&quot; + LINK_CODE   (sans tirets, majuscules)</span>
+<span class="sd">        info  = &quot;wasla-local-message-key&quot;</span>
+<span class="sd">        len   = 32</span>
+<span class="sd">  - le link code (12 hex) est visible sur la capture d&#39;écran de la tâche</span>
+<span class="sd">    récente Wasla (snapshots/11.jpg) : 2F46 DF90 5730</span>
+<span class="sd">    -&gt; LINK_CODE = &quot;2F46DF905730&quot;</span>
+<span class="sd">  - AAD = conversation_id, puis le clair est décodé UTF-8.</span>
+
+<span class="sd">Usage: python3 solve.py</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sqlite3</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">cryptography.hazmat.primitives</span><span class="w"> </span><span class="kn">import</span> <span class="n">hashes</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cryptography.hazmat.primitives.ciphers.aead</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChaCha20Poly1305</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cryptography.hazmat.primitives.kdf.hkdf</span><span class="w"> </span><span class="kn">import</span> <span class="n">HKDF</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">xml.etree</span><span class="w"> </span><span class="kn">import</span> <span class="n">ElementTree</span> <span class="k">as</span> <span class="n">ET</span>
+
+<span class="n">BASE</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+<span class="n">ZIP</span> <span class="o">=</span> <span class="n">BASE</span> <span class="o">/</span> <span class="s2">&quot;signalta3bladi-phone.zip&quot;</span>
+<span class="n">LINK_CODE</span> <span class="o">=</span> <span class="s2">&quot;2F46DF905730&quot;</span>  <span class="c1"># snapshot 11.jpg : &quot;2F46 DF90 5730&quot;</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">work</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">&quot;signalta3bladi_&quot;</span><span class="p">))</span>
+    <span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">ZIP</span><span class="p">)</span> <span class="k">as</span> <span class="n">z</span><span class="p">:</span>
+        <span class="n">db_bytes</span> <span class="o">=</span> <span class="n">z</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">&quot;data/user/0/dz.wasla.messenger/databases/wasla.db&quot;</span><span class="p">)</span>
+        <span class="n">prefs_xml</span> <span class="o">=</span> <span class="n">z</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">&quot;data/user/0/dz.wasla.messenger/shared_prefs/wasla_identity.xml&quot;</span><span class="p">)</span>
+        <span class="n">snapshot</span> <span class="o">=</span> <span class="n">z</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">&quot;data/system_ce/0/snapshots/11.jpg&quot;</span><span class="p">)</span>
+
+    <span class="p">(</span><span class="n">work</span> <span class="o">/</span> <span class="s2">&quot;snap11.jpg&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">snapshot</span><span class="p">)</span>
+    <span class="n">db_path</span> <span class="o">=</span> <span class="n">work</span> <span class="o">/</span> <span class="s2">&quot;wasla.db&quot;</span>
+    <span class="n">db_path</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">db_bytes</span><span class="p">)</span>
+
+    <span class="c1"># --- Identité / seed ---------------------------------------------------</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">ET</span><span class="o">.</span><span class="n">fromstring</span><span class="p">(</span><span class="n">prefs_xml</span><span class="p">)</span>
+    <span class="n">seed_hex</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">handle</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="s2">&quot;string&quot;</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">attrib</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;name&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;vault_seed&quot;</span><span class="p">:</span>
+            <span class="n">seed_hex</span> <span class="o">=</span> <span class="n">item</span><span class="o">.</span><span class="n">text</span>
+        <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">attrib</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;name&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;handle&quot;</span><span class="p">:</span>
+            <span class="n">handle</span> <span class="o">=</span> <span class="n">item</span><span class="o">.</span><span class="n">text</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] handle=</span><span class="si">{</span><span class="n">handle</span><span class="si">}</span><span class="s2"> vault_seed=</span><span class="si">{</span><span class="n">seed_hex</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">seed</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">seed_hex</span><span class="p">)</span>
+
+    <span class="c1"># --- Dérivation de clé (HKDF-SHA256) -----------------------------------</span>
+    <span class="n">salt</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;wasla::vault::v3::dz|&quot;</span> <span class="o">+</span> <span class="n">LINK_CODE</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">()</span>
+    <span class="n">info</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;wasla-local-message-key&quot;</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="n">HKDF</span><span class="p">(</span><span class="n">algorithm</span><span class="o">=</span><span class="n">hashes</span><span class="o">.</span><span class="n">SHA256</span><span class="p">(),</span> <span class="n">length</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">salt</span><span class="o">=</span><span class="n">salt</span><span class="p">,</span> <span class="n">info</span><span class="o">=</span><span class="n">info</span><span class="p">)</span><span class="o">.</span><span class="n">derive</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] link code=</span><span class="si">{</span><span class="n">LINK_CODE</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] clé=</span><span class="si">{</span><span class="n">key</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] fingerprint=</span><span class="si">{</span><span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="mi">16</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># --- Déchiffrement des messages ---------------------------------------</span>
+    <span class="n">con</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">db_path</span><span class="p">)</span>
+    <span class="n">con</span><span class="o">.</span><span class="n">row_factory</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">Row</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+        <span class="s2">&quot;SELECT m._id, m.conversation_id, m.sender, m.sent_at, m.nonce, m.body &quot;</span>
+        <span class="s2">&quot;FROM messages m ORDER BY m.sent_at&quot;</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
+    <span class="n">aead</span> <span class="o">=</span> <span class="n">ChaCha20Poly1305</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+    <span class="n">flag</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+        <span class="n">nonce</span><span class="p">,</span> <span class="n">body</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">&quot;nonce&quot;</span><span class="p">]),</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">&quot;body&quot;</span><span class="p">])</span>
+        <span class="n">aad</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="s2">&quot;conversation_id&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">encode</span><span class="p">()</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">plain</span> <span class="o">=</span> <span class="n">aead</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">nonce</span><span class="p">,</span> <span class="n">body</span><span class="p">,</span> <span class="n">aad</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  [</span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">&#39;_id&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">&gt;2</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">&#39;conversation_id&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">&#39;sender&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">plain</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;shellmates\{[^}]+\}&quot;</span><span class="p">,</span> <span class="n">plain</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">m</span><span class="p">:</span>
+            <span class="n">flag</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">flag</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;flag introuvable&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">[+] FLAG =&quot;</span><span class="p">,</span> <span class="n">flag</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<p>Le décryptage intégral des 33 messages, sans aucun échec du tag Poly1305, valide cryptographiquement la dérivation de clé : si un seul octet du salt, du seed ou de l&rsquo;AAD avait été mal interprété, la vérification aurait échoué.</p>
+<p>Le flag final est :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{w4sl4_s34l3d_bu7_n07_s3cr37}</code></pre></div>
-<h2 id="pourquoi-ca-marche-lecons-pour-debutants">Pourquoi ça marche / leçons pour débutants</h2>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
+<blockquote>
+<p>Some top-notch CTF participants managed to swipe t4k1&rsquo;s phone, and now they&rsquo;re
+coming for his flag. Good thing he&rsquo;s on Signal. Well… Signal ta3 bladi. 🇩🇿
+Prove him wrong.</p>
+<p><strong>Author:</strong> t4k1</p>
+</blockquote>
+<p>We are handed <code>signalta3bladi-phone.zip</code> (29 MB), a filesystem dump of <code>t4k1</code>&rsquo;s Android phone. The installed messaging app is <code>dz.wasla.messenger</code> (&ldquo;Wasla&rdquo;), a React Native app that advertises itself as a secure Algerian alternative to Signal:</p>
+<blockquote>
+<p>Private messaging, made in Algeria. Your chats are end-to-end encrypted and
+sealed in a vault on your phone.</p>
+</blockquote>
+<p>We need to find the flag hidden in t4k1&rsquo;s messages. The path goes through several clues scattered across the phone: the app preferences, an encrypted SQLite database, a note, and above all a screenshot of the recent task that holds the pairing code.</p>
+<h2 id="en-unpacking-the-phone-and-spotting-the-key-artifacts">Unpacking the phone and spotting the key artifacts</h2>
+<p>We start by extracting the archive and listing everything related to Wasla:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>unzip<span class="w"> </span>signalta3bladi-phone.zip<span class="w"> </span>-d<span class="w"> </span>phone
+<span class="nb">cd</span><span class="w"> </span>phone
+find<span class="w"> </span>data/user/0/dz.wasla.messenger<span class="w"> </span>-ls
+find<span class="w"> </span>data/media<span class="w"> </span>-type<span class="w"> </span>f</code></pre></div>
+<p>Four items quickly stand out:</p>
+<ul>
+<li><code>/data/user/0/dz.wasla.messenger/shared_prefs/wasla_identity.xml</code></li>
+<li><code>/data/user/0/dz.wasla.messenger/databases/wasla.db</code></li>
+<li>the APK: <code>/data/media/0/Download/Wasla-3.2.7.apk</code></li>
+<li>a screenshot plus a few files from system apps (Notes, Chrome, etc.).</li>
+</ul>
+<h3 id="en-the-wasla-identity">The Wasla identity</h3>
+<p>The <code>wasla_identity.xml</code> file contains in particular:</p>
+<div class="code-block" data-lang="xml"><div class="code-head"><span class="code-lang">xml</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nt">&lt;map&gt;</span>
+<span class="w">    </span><span class="nt">&lt;long</span><span class="w"> </span><span class="na">name=</span><span class="s">&quot;vault_created_at&quot;</span><span class="w"> </span><span class="na">value=</span><span class="s">&quot;1797521156277&quot;</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;long</span><span class="w"> </span><span class="na">name=</span><span class="s">&quot;registered_at&quot;</span><span class="w"> </span><span class="na">value=</span><span class="s">&quot;1797521165000&quot;</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;string</span><span class="w"> </span><span class="na">name=</span><span class="s">&quot;phone&quot;</span><span class="nt">&gt;</span>+213<span class="w"> </span>556<span class="w"> </span>ff<span class="w"> </span>dd<span class="w"> </span>09<span class="nt">&lt;/string&gt;</span>
+<span class="w">    </span><span class="nt">&lt;string</span><span class="w"> </span><span class="na">name=</span><span class="s">&quot;build&quot;</span><span class="nt">&gt;</span>3.2.7<span class="nt">&lt;/string&gt;</span>
+<span class="w">    </span><span class="nt">&lt;long</span><span class="w"> </span><span class="na">name=</span><span class="s">&quot;vault_version&quot;</span><span class="w"> </span><span class="na">value=</span><span class="s">&quot;3&quot;</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;string</span><span class="w"> </span><span class="na">name=</span><span class="s">&quot;handle&quot;</span><span class="nt">&gt;</span>t4k1<span class="nt">&lt;/string&gt;</span>
+<span class="w">    </span><span class="nt">&lt;string</span><span class="w"> </span><span class="na">name=</span><span class="s">&quot;vault_seed&quot;</span><span class="nt">&gt;</span>432a577f2e4322f4f5f79ebe14ae92692ffabc3229108e5957d9469c29b553a7<span class="nt">&lt;/string&gt;</span>
+<span class="w">    </span>...
+<span class="nt">&lt;/map&gt;</span></code></pre></div>
+<p>Three things jump out: we are on <code>vault_version = 3</code>, we have a 32-byte <code>vault_seed</code> (64 hex characters), but the <strong>device link code</strong> is missing, and it is clearly needed to open the vault.</p>
+<h3 id="en-the-encrypted-database">The encrypted database</h3>
+<p>In <code>wasla.db</code>, the tables are <code>contacts</code>, <code>conversations</code>, and <code>messages</code>. The <code>messages</code> table has the following structure:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>_id | conversation_id | sender | sent_at | status | nonce (BLOB) | body (BLOB)</code></pre></div>
+<p>The <code>nonce</code> values are 12 bytes and the <code>body</code> values range from 24 to 102 bytes. That is the typical layout of AEAD encryption: nonce + ciphertext + authentication tag.</p>
+<h3 id="en-notes-and-sms-messages">Notes and SMS messages</h3>
+<p>The <code>org.fossify.notes</code> notes app holds a note titled &ldquo;BSides final&rdquo;:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>BSides Algiers final — ESI Oued Smar
+...
+- slides Coach: check slide 14
+- demo token -&gt; sleepwell sends it on Wasla, NOT sms</code></pre></div>
+<p>So the &ldquo;demo token&rdquo; — the flag — was sent on Wasla, not over SMS. The SMS threads only contain the conversation that pushed t4k1 to install Wasla, nothing secret there. Chrome only has the download history for the APK from <code>http://wasla.dz/</code>.</p>
+<h2 id="en-the-link-code-is-hiding-in-the-android-snapshot">The link code is hiding in the Android snapshot</h2>
+<p><img loading="lazy" decoding="async" alt="Recent Android task snapshot showing the Wasla link code" src="../assets/img/bsides/signalta3bladi-snapshot.jpg"></p>
+<p><em>Wasla recent-task snapshot (<code>/data/system_ce/0/snapshots/11.jpg</code>): the link code <code>2F46 DF90 5730</code> is visible in the preview.</em></p>
+<p>Wasla was opened before the phone was captured, and Android keeps screenshots of recent tasks in <code>/data/system_ce/0/snapshots/</code>. Snapshot <code>11.jpg</code> matches the <code>dz.wasla.messenger/.InboxActivity</code> activity, as confirmed by <code>/data/system_ce/0/recent_tasks/11_task.xml</code>.</p>
+<p>Opening <code>11.jpg</code>, we read:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>Your link code
+Your vault was just created. Save this link code somewhere safe:
+Wasla never stores it, and you will need it every time you open Wasla.
+
+DEVICE LINK CODE
+2F46 DF90 5730
+@t4k1 · vault v3</code></pre></div>
+<p>So the link code is <strong><code>2F46 DF90 5730</code></strong>, or without spaces and dashes <code>2F46DF905730</code>. That is exactly what the app claims: the code is not stored on the phone… yet it still lingers in Android&rsquo;s snapshot.</p>
+<h2 id="en-decompiling-the-apk-and-understanding-the-vault">Decompiling the APK and understanding the vault</h2>
+<p>We decompile the APK with <code>jadx</code>:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>jadx<span class="w"> </span>-d<span class="w"> </span>jadx_out<span class="w"> </span>Wasla-3.2.7.apk</code></pre></div>
+<p>The Java/Kotlin classes are essentially just a React Native wrapper. The interesting native module is <code>dz.wasla.messenger.WaslaStoreModule</code>:</p>
+<ul>
+<li><code>identity()</code> returns the values from <code>wasla_identity</code>, including <code>vault_seed</code>;</li>
+<li><code>randomHex(n)</code> generates <code>n</code> random bytes as hex;</li>
+<li><code>query(sql, args)</code> runs a SQLite query and returns results to JS. BLOBs are encoded in <strong>Base64</strong> via <code>Base64.encodeToString(blob, 2)</code>.</li>
+</ul>
+<p>All the cryptography therefore lives on the JavaScript side, in <code>assets/index.android.bundle</code>, which is a <strong>Hermes</strong> bundle (bytecode). We disassemble and decompile it with <code>hermes-dec</code>:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>pip<span class="w"> </span>install<span class="w"> </span>hermes-dec
+hbc-disassembler<span class="w"> </span>apk/assets/index.android.bundle<span class="w"> </span>bundle.hasm
+hbc-decompiler<span class="w">  </span>apk/assets/index.android.bundle<span class="w"> </span>bundle.js</code></pre></div>
+<p>In the decompiled JS we spot the vault module with the strings <code>wasla::vault::v3::dz|</code> and <code>wasla-local-message-key</code>, as well as the use of <code>chacha20poly1305</code>.</p>
+<h3 id="en-key-derivation-openvault">Key derivation (<code>openVault</code>)</h3>
+<p>The reconstructed pseudocode is:</p>
+<div class="code-block" data-lang="js"><div class="code-head"><span class="code-lang">js</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kd">const</span><span class="w"> </span><span class="nx">code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">linkCode</span><span class="p">.</span><span class="nx">replace</span><span class="p">(</span><span class="sr">/-/g</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="p">).</span><span class="nx">toUpperCase</span><span class="p">();</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">hkdf</span><span class="p">(</span>
+<span class="w">    </span><span class="nx">sha256</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">hexToBytes</span><span class="p">(</span><span class="nx">vault_seed</span><span class="p">),</span>
+<span class="w">    </span><span class="nx">utf8ToBytes</span><span class="p">(</span><span class="s1">&#39;wasla::vault::v3::dz|&#39;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">code</span><span class="p">),</span>
+<span class="w">    </span><span class="nx">utf8ToBytes</span><span class="p">(</span><span class="s1">&#39;wasla-local-message-key&#39;</span><span class="p">),</span>
+<span class="w">    </span><span class="mf">32</span>
+<span class="p">);</span></code></pre></div>
+<p>So the parameters are:</p>
+<ul>
+<li><strong>IKM</strong>: <code>bytes.fromhex(vault_seed)</code></li>
+<li><strong>salt</strong>: <code>"wasla::vault::v3::dz|" + "2F46DF905730"</code></li>
+<li><strong>info</strong>: <code>"wasla-local-message-key"</code></li>
+<li><strong>algorithm</strong>: HKDF-SHA256</li>
+<li><strong>length</strong>: 32 bytes</li>
+</ul>
+<p>The app also computes a <code>fingerprint</code>, the first 16 hex characters of the SHA-256 of the key, for display in the UI.</p>
+<h3 id="en-message-decryption-open">Message decryption (<code>open</code>)</h3>
+<p>On the JS side, decrypting a message works like this:</p>
 <ol>
-<li><strong>Un téléphone « verrouillé » n&rsquo;est jamais vraiment verrouillé.</strong> Le link
-   code n&rsquo;est pas dans <code>shared_prefs</code>, mais Android garde les snapshots des
-   applications récentes dans <code>/data/system_ce/0/snapshots/</code>. Sur un dump
-   physique/root, c&rsquo;est une source de fuite classique (écran de verrouillage,
-   codes de secours, conversations, etc.).</li>
-<li><strong>Ne pas se perdre dans le code Java.</strong> L&rsquo;APK est React Native : le vrai code
-   métier est dans le bundle Hermes (<code>assets/index.android.bundle</code>). Les
-   chaînes du bundle donnent déjà beaucoup d&rsquo;indices (<code>chacha20poly1305</code>,
-   <code>hkdf</code>, <code>vault_seed</code>, <code>wasla::vault::v3::dz|</code>).</li>
-<li><strong>Hermes bytecode :</strong> des outils comme <code>hermes-dec</code> (ou <code>hbctool</code>) permettent
-   de désassembler/décompiler le bundle pour retrouver la logique exacte.</li>
-<li><strong>Les paramètres cryptographiques comptent :</strong> ici il fallait lire
-   précisément l&rsquo;ordre des arguments de <code>hkdf</code> (IKM, salt, info, longueur), le
-   préfixe exact du salt, l&rsquo;encodage du link code, et l&rsquo;utilisation de
-   <code>conversation_id</code> comme AAD. Le AEAD sert de checksum : si la dérivation est
-   mauvaise, le tag échoue pour tous les messages.</li>
-<li><strong>ChaCha20-Poly1305</strong> est standard (RFC 8439) : <code>cryptography</code> en Python le
-   gère directement avec <code>ChaCha20Poly1305(key).decrypt(nonce, ciphertext, aad)</code>.</li>
-<li><strong>Recouper plusieurs indices</strong> : la note de l&rsquo;app Notes, le snapshot Android,
-   la base SQLite et le bundle JS sont complémentaires ; aucun fichier seul ne
-   donne le flag.</li>
+<li>decode the <code>nonce</code> and <code>body</code> from Base64;</li>
+<li>call <code>chacha20poly1305(key, nonce, aad)</code> with <code>aad = utf8ToBytes(conversation_id)</code>;</li>
+<li>decrypt the <code>body</code>;</li>
+<li>convert the plaintext bytes into a <code>%XX</code> string and then apply <code>decodeURIComponent</code>, which amounts to decoding UTF-8.</li>
 </ol>
+<p>Each message is therefore encrypted with <strong>ChaCha20-Poly1305 (IETF, 12-byte nonce)</strong>, using the <code>conversation_id</code> as additional authenticated data (AAD).</p>
+<h2 id="en-decrypting-the-33-messages">Decrypting the 33 messages</h2>
+<p>The <code>solve.py</code> script supplied in the challenge folder does the whole chain:</p>
+<ul>
+<li>reads <code>vault_seed</code> straight from the zip;</li>
+<li>applies HKDF-SHA256 with the link code <code>2F46DF905730</code>;</li>
+<li>walks the <code>messages</code> table and calls <code>ChaCha20Poly1305.decrypt(nonce, body, aad)</code>;</li>
+<li>prints the messages and extracts the flag.</li>
+</ul>
+<p>With these parameters, the derived key is:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>6d4f3c5c2621c405dcbfb10de869429fd7df6d48231a9b20a7f23c4de0bbcc3e</code></pre></div>
+<p>All 33 messages decrypt with <strong>no</strong> Poly1305 authentication error, which confirms the key, the link code, and the format. A sample:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[ 1] c_sleepwell / sleepwell: &#39;wesh, rak hna?&#39;
+[ 2] c_sleepwell / t4k1: &#39;hna khoya. installitha mn link ta3ek&#39;
+...
+[ 7] c_sleepwell / sleepwell: &quot;hada token ta3 l&#39;demo. ma tdirhch f screenshot w ma t9olhch l7ad&quot;
+[ 8] c_sleepwell / sleepwell: &#39;shellmates{w4sl4_s34l3d_bu7_n07_s3cr37}&#39;
+...
+[25] c_coach / Coach: &quot;tnajem tchouf slide 14? l&#39;diagramme ta3 Android task snapshots mch wad7&quot;</code></pre></div>
+<p>The flag is in message 8, sent by <code>sleepwell</code> in the <code>c_sleepwell</code> conversation. Note that message 7 explicitly says the demo token was sent on Wasla and not over SMS, which fits the scenario and t4k1&rsquo;s note. The Coach&rsquo;s message 25 also echoes the Android snapshot clue (&ldquo;slide 14&rdquo;).</p>
+<h2 id="en-the-solution-script">The solution script</h2>
+<p>Here is the complete script, available at <code>challenges/Reverse/signalta3bladi/solve.py</code>:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Solve SignalTa3Bladi (BSides Algiers 2k26, Reverse, id 108).</span>
+
+<span class="sd">L&#39;APK dz.wasla.messenger est une app React Native (Hermes bytecode).</span>
+<span class="sd">Le code JS (bundle décompilé) montre :</span>
+<span class="sd">  - la base SQLite wasla.db stocke, pour chaque message, un nonce et un body</span>
+<span class="sd">    chiffrés avec ChaCha20-Poly1305 (AEAD) ;</span>
+<span class="sd">  - la clé est dérivée par HKDF-SHA256 :</span>
+<span class="sd">        ikm   = hex(vault_seed)                       (shared_prefs)</span>
+<span class="sd">        salt  = &quot;wasla::vault::v3::dz|&quot; + LINK_CODE   (sans tirets, majuscules)</span>
+<span class="sd">        info  = &quot;wasla-local-message-key&quot;</span>
+<span class="sd">        len   = 32</span>
+<span class="sd">  - le link code (12 hex) est visible sur la capture d&#39;écran de la tâche</span>
+<span class="sd">    récente Wasla (snapshots/11.jpg) : 2F46 DF90 5730</span>
+<span class="sd">    -&gt; LINK_CODE = &quot;2F46DF905730&quot;</span>
+<span class="sd">  - AAD = conversation_id, puis le clair est décodé UTF-8.</span>
+
+<span class="sd">Usage: python3 solve.py</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sqlite3</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">cryptography.hazmat.primitives</span><span class="w"> </span><span class="kn">import</span> <span class="n">hashes</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cryptography.hazmat.primitives.ciphers.aead</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChaCha20Poly1305</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cryptography.hazmat.primitives.kdf.hkdf</span><span class="w"> </span><span class="kn">import</span> <span class="n">HKDF</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">xml.etree</span><span class="w"> </span><span class="kn">import</span> <span class="n">ElementTree</span> <span class="k">as</span> <span class="n">ET</span>
+
+<span class="n">BASE</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+<span class="n">ZIP</span> <span class="o">=</span> <span class="n">BASE</span> <span class="o">/</span> <span class="s2">&quot;signalta3bladi-phone.zip&quot;</span>
+<span class="n">LINK_CODE</span> <span class="o">=</span> <span class="s2">&quot;2F46DF905730&quot;</span>  <span class="c1"># snapshot 11.jpg : &quot;2F46 DF90 5730&quot;</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">work</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">&quot;signalta3bladi_&quot;</span><span class="p">))</span>
+    <span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">ZIP</span><span class="p">)</span> <span class="k">as</span> <span class="n">z</span><span class="p">:</span>
+        <span class="n">db_bytes</span> <span class="o">=</span> <span class="n">z</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">&quot;data/user/0/dz.wasla.messenger/databases/wasla.db&quot;</span><span class="p">)</span>
+        <span class="n">prefs_xml</span> <span class="o">=</span> <span class="n">z</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">&quot;data/user/0/dz.wasla.messenger/shared_prefs/wasla_identity.xml&quot;</span><span class="p">)</span>
+        <span class="n">snapshot</span> <span class="o">=</span> <span class="n">z</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">&quot;data/system_ce/0/snapshots/11.jpg&quot;</span><span class="p">)</span>
+
+    <span class="p">(</span><span class="n">work</span> <span class="o">/</span> <span class="s2">&quot;snap11.jpg&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">snapshot</span><span class="p">)</span>
+    <span class="n">db_path</span> <span class="o">=</span> <span class="n">work</span> <span class="o">/</span> <span class="s2">&quot;wasla.db&quot;</span>
+    <span class="n">db_path</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">db_bytes</span><span class="p">)</span>
+
+    <span class="c1"># --- Identité / seed ---------------------------------------------------</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">ET</span><span class="o">.</span><span class="n">fromstring</span><span class="p">(</span><span class="n">prefs_xml</span><span class="p">)</span>
+    <span class="n">seed_hex</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">handle</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="s2">&quot;string&quot;</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">attrib</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;name&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;vault_seed&quot;</span><span class="p">:</span>
+            <span class="n">seed_hex</span> <span class="o">=</span> <span class="n">item</span><span class="o">.</span><span class="n">text</span>
+        <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">attrib</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;name&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;handle&quot;</span><span class="p">:</span>
+            <span class="n">handle</span> <span class="o">=</span> <span class="n">item</span><span class="o">.</span><span class="n">text</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] handle=</span><span class="si">{</span><span class="n">handle</span><span class="si">}</span><span class="s2"> vault_seed=</span><span class="si">{</span><span class="n">seed_hex</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">seed</span> <span class="o">=</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">seed_hex</span><span class="p">)</span>
+
+    <span class="c1"># --- Dérivation de clé (HKDF-SHA256) -----------------------------------</span>
+    <span class="n">salt</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;wasla::vault::v3::dz|&quot;</span> <span class="o">+</span> <span class="n">LINK_CODE</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">()</span>
+    <span class="n">info</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;wasla-local-message-key&quot;</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="n">HKDF</span><span class="p">(</span><span class="n">algorithm</span><span class="o">=</span><span class="n">hashes</span><span class="o">.</span><span class="n">SHA256</span><span class="p">(),</span> <span class="n">length</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">salt</span><span class="o">=</span><span class="n">salt</span><span class="p">,</span> <span class="n">info</span><span class="o">=</span><span class="n">info</span><span class="p">)</span><span class="o">.</span><span class="n">derive</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] link code=</span><span class="si">{</span><span class="n">LINK_CODE</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] clé=</span><span class="si">{</span><span class="n">key</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] fingerprint=</span><span class="si">{</span><span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="mi">16</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># --- Déchiffrement des messages ---------------------------------------</span>
+    <span class="n">con</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">db_path</span><span class="p">)</span>
+    <span class="n">con</span><span class="o">.</span><span class="n">row_factory</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">Row</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+        <span class="s2">&quot;SELECT m._id, m.conversation_id, m.sender, m.sent_at, m.nonce, m.body &quot;</span>
+        <span class="s2">&quot;FROM messages m ORDER BY m.sent_at&quot;</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
+    <span class="n">aead</span> <span class="o">=</span> <span class="n">ChaCha20Poly1305</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+    <span class="n">flag</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+        <span class="n">nonce</span><span class="p">,</span> <span class="n">body</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">&quot;nonce&quot;</span><span class="p">]),</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">&quot;body&quot;</span><span class="p">])</span>
+        <span class="n">aad</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="s2">&quot;conversation_id&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">encode</span><span class="p">()</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">plain</span> <span class="o">=</span> <span class="n">aead</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">nonce</span><span class="p">,</span> <span class="n">body</span><span class="p">,</span> <span class="n">aad</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  [</span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">&#39;_id&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">&gt;2</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">&#39;conversation_id&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">&#39;sender&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">plain</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;shellmates\{[^}]+\}&quot;</span><span class="p">,</span> <span class="n">plain</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">m</span><span class="p">:</span>
+            <span class="n">flag</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">flag</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">&quot;flag introuvable&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">[+] FLAG =&quot;</span><span class="p">,</span> <span class="n">flag</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<p>Decrypting all 33 messages with no Poly1305 tag failure is a cryptographic confirmation that the key derivation is right: if a single byte of the salt, seed, or AAD had been misinterpreted, authentication would have failed.</p>
+<p>The final flag is:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{w4sl4_s34l3d_bu7_n07_s3cr37}</code></pre></div>
       </div>
 
       <div class="article-end">

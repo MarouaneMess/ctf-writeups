@@ -79,9 +79,10 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>Camel</h1>
-      <p class="article-deck">Un système d’approximations rationnelles simultanées : réduction LLL pour retrouver a puis validation par les équations et la primalité.</p>
+      <p class="article-deck" data-lang-deck="fr">Un système d’approximations rationnelles simultanées : réduction LLL pour retrouver a puis validation par les équations et la primalité.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>We are given two files: a short chall.py and an output.txt holding fifteen large integers, each about 527 bits long. The generation script is only a few lines and immediately frames the problem:</p>
       <div class="article-meta">
-        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 min read</span>
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min read</span>
         <span class="meta-item">challenge by <strong>y8w3ly</strong></span>
         <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       </div>
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#enonce-et-fichiers-fournis">Énoncé et fichiers fournis</a></li><li><a href="#analyse">Analyse</a><ul class="toc-list"><li><a href="#lattice-utilise">Lattice utilisé</a></li></ul></li><li><a href="#resolution-pas-a-pas">Résolution pas à pas</a></li><li><a href="#verification">Vérification</a></li><li><a href="#pourquoi-ca-marche-lecons">Pourquoi ça marche / leçons</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#des-multiples-a-peine-brouilles">Des multiples à peine brouillés</a></li><li><a href="#le-reseau-qui-fait-apparaitre-b_0">Le réseau qui fait apparaître b_0</a></li><li><a href="#extraire-a-du-vecteur-trouve">Extraire a du vecteur trouvé</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#le-flag">Le flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-multiples-with-a-tiny-bit-of-noise">Multiples with a tiny bit of noise</a></li><li><a href="#en-the-lattice-that-reveals-b_0">The lattice that reveals b_0</a></li><li><a href="#en-recovering-a-from-the-short-vector">Recovering a from the short vector</a></li><li><a href="#en-the-complete-script">The complete script</a></li><li><a href="#en-the-flag">The flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#enonce-et-fichiers-fournis">Énoncé et fichiers fournis</a></li><li><a href="#analyse">Analyse</a><ul class="toc-list"><li><a href="#lattice-utilise">Lattice utilisé</a></li></ul></li><li><a href="#resolution-pas-a-pas">Résolution pas à pas</a></li><li><a href="#verification">Vérification</a></li><li><a href="#pourquoi-ca-marche-lecons">Pourquoi ça marche / leçons</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#des-multiples-a-peine-brouilles">Des multiples à peine brouillés</a></li><li><a href="#le-reseau-qui-fait-apparaitre-b_0">Le réseau qui fait apparaître b_0</a></li><li><a href="#extraire-a-du-vecteur-trouve">Extraire a du vecteur trouvé</a></li><li><a href="#le-script-complet">Le script complet</a></li><li><a href="#le-flag">Le flag</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-multiples-with-a-tiny-bit-of-noise">Multiples with a tiny bit of noise</a></li><li><a href="#en-the-lattice-that-reveals-b_0">The lattice that reveals b_0</a></li><li><a href="#en-recovering-a-from-the-short-vector">Recovering a from the short vector</a></li><li><a href="#en-the-complete-script">The complete script</a></li><li><a href="#en-the-flag">The flag</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,9 +111,8 @@
     <button class="flag-copy" type="button" data-copy="shellmates{b4by_LLL_3ich_ya_galil}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <h2 id="enonce-et-fichiers-fournis">Énoncé et fichiers fournis</h2>
-<p>On dispose de <code>chall.py</code> et <code>output.txt</code>.</p>
+      <div class="article-body" data-lang-body="fr">
+<p>On nous donne deux fichiers : un petit <code>chall.py</code> et un <code>output.txt</code> qui contient quinze grands entiers, chacun d&rsquo;environ 527 bits. Le script de génération tient en quelques lignes et ne laisse aucun doute sur la nature du problème :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Util.number</span><span class="w"> </span><span class="kn">import</span> <span class="n">bytes_to_long</span><span class="p">,</span> <span class="n">getPrime</span>
 
 <span class="n">flag</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;shellmates</span><span class="si">{REDACTED}</span><span class="s2">&quot;</span>
@@ -122,106 +121,189 @@
     <span class="n">b</span> <span class="o">=</span> <span class="n">getPrime</span><span class="p">(</span><span class="mi">256</span><span class="p">)</span>
     <span class="n">c</span> <span class="o">=</span> <span class="n">getPrime</span><span class="p">(</span><span class="mi">128</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="n">b</span> <span class="o">+</span> <span class="n">c</span><span class="p">)</span></code></pre></div>
-<p><code>output.txt</code> contient 15 grands entiers d&rsquo;environ 527 bits.</p>
-<h2 id="analyse">Analyse</h2>
-<p>On sait que :</p>
-<ul>
-<li><code>a = bytes_to_long(flag)</code> est un entier d&rsquo;environ 271 bits (le flag fait 34 octets,
-  soit 272 bits au maximum) ;</li>
-<li>pour chaque ligne <code>y_i</code>, on a
-  <code>y_i = a * b_i + c_i</code>, avec <code>b_i</code> premier de 256 bits et <code>c_i</code> premier de 128 bits.</li>
-</ul>
-<p>Autrement dit, tous les <code>y_i</code> sont des <strong>multiples approchés</strong> de <code>a</code>, avec une erreur
-<code>c_i</code> d&rsquo;environ 128 bits. L&rsquo;erreur est bien plus petite que <code>a</code> (271 bits) et que les
-<code>b_i</code> (256 bits).</p>
-<p>On ne peut pas faire un simple <code>gcd</code> des <code>y_i</code> : les <code>y_i</code> ne sont pas exactement
-divisibles par <code>a</code>, ils ont un reste <code>c_i</code>. En revanche, le rapport</p>
+<p>Chaque ligne <code>y_i</code> de <code>output.txt</code> est donc de la forme <code>y_i = a * b_i + c_i</code>, où <code>b_i</code> est un nombre premier de 256 bits et <code>c_i</code> un nombre premier de 128 bits. La valeur <code>a</code> est le flag converti en entier, soit à peu près 271 bits (le flag fait 34 octets, 272 bits au maximum). Les <code>b_i</code> et les <code>c_i</code> changent à chaque ligne, mais <code>a</code> reste le même.</p>
+<h2 id="des-multiples-a-peine-brouilles">Des multiples à peine brouillés</h2>
+<p>L&rsquo;envie immédiate est de calculer le PGCD de deux lignes, ou de diviser l&rsquo;une par l&rsquo;autre. Ça ne marche pas : les <code>y_i</code> ne sont pas exactement divisibles par <code>a</code>, il y a à chaque fois un reste <code>c_i</code>. Mais ce reste est petit : 128 bits contre 256 bits pour <code>b_i</code> et 271 bits pour <code>a</code>. Autrement dit, chaque <code>y_i</code> est un multiple de <code>a</code> à une erreur près bien plus petite que les facteurs eux-mêmes.</p>
+<p>En regardant le rapport de deux lignes, on obtient</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>y_i / y_0 ≈ b_i / b_0</code></pre></div>
-<p>est une très bonne approximation rationnelle simultanée avec un dénominateur commun
-<code>b_0</code> (256 bits). L&rsquo;erreur relative est de l&rsquo;ordre de <code>2^-399</code>, ce qui est minuscule.</p>
-<h3 id="lattice-utilise">Lattice utilisé</h3>
-<p>Cherchons des entiers <code>b_0, b_1, ..., b_14</code> tels que les quantités</p>
+<p>avec une erreur relative de l&rsquo;ordre de <code>2^-399</code>. C&rsquo;est une approximation rationnelle simultanée extrêmement précise, avec un dénominateur commun <code>b_0</code> de 256 bits. C&rsquo;est exactement le terrain de jeu d&rsquo;une attaque par réseau (LLL) de type <em>approximate common divisor</em> / <em>hidden number</em>.</p>
+<h2 id="le-reseau-qui-fait-apparaitre-b_0">Le réseau qui fait apparaître <code>b_0</code></h2>
+<p>L&rsquo;idée est de chercher des entiers <code>b_0, b_1, ..., b_14</code> tels que les combinaisons</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>e_i = b_0 * y_i - b_i * y_0</code></pre></div>
-<p>soient petites pour tout <code>i = 1..14</code>.</p>
-<p>En remplaçant <code>y_i = a b_i + c_i</code> et <code>y_0 = a b_0 + c_0</code> :</p>
+<p>soient toutes petites. En remplaçant <code>y_i</code> et <code>y_0</code> par leur expression, les termes en <code>a</code> s&rsquo;annulent :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>e_i = b_0 (a b_i + c_i) - b_i (a b_0 + c_0)
     = b_0 c_i - b_i c_0</code></pre></div>
-<p>donc <code>|e_i| ≈ 2^(256 + 128) = 2^384</code>, tandis que <code>b_0</code> et <code>b_i</code> sont de taille
-<code>2^256</code>. Le vecteur</p>
+<p>On a donc <code>|e_i| ≈ 2^(256 + 128) = 2^384</code>, alors que <code>b_0</code> et les <code>b_i</code> sont de taille <code>2^256</code>. Le vecteur</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>(b_0, e_1, e_2, ..., e_14)</code></pre></div>
-<p>est donc beaucoup plus court que les vecteurs génériques d&rsquo;un réseau bien choisi.</p>
-<p>On construit la matrice 15×15 suivante :</p>
+<p>est anormalement court par rapport aux vecteurs « génériques » du réseau que l&rsquo;on va construire.</p>
+<p>La matrice 15×15 suivante fait le travail :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[ 1   y_1   y_2  ...  y_14 ]
 [ 0   y_0    0   ...   0   ]
 [ 0    0    y_0  ...   0   ]
 [ ...                     ]
 [ 0    0     0   ...  y_0  ]</code></pre></div>
-<p>Une combinaison entière avec les coefficients <code>(b_0, -b_1, ..., -b_14)</code> donne exactement</p>
+<p>En prenant la combinaison entière avec les coefficients <code>(b_0, -b_1, ..., -b_14)</code>, on obtient précisément</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>(b_0, b_0 y_1 - b_1 y_0, ..., b_0 y_14 - b_14 y_0) = (b_0, e_1, ..., e_14).</code></pre></div>
-<p>Le déterminant de ce réseau est <code>y_0^14</code>, donc sa norme de Gauss attendue est
-<code>det^(1/15) ≈ y_0^(14/15) ≈ 2^492</code>. Le vecteur recherché a une norme d&rsquo;environ <code>2^384</code>,
-soit plus de 100 bits plus court : la réduction LLL le trouve immédiatement.</p>
-<h2 id="resolution-pas-a-pas">Résolution pas à pas</h2>
-<p>Le script complet est <code>challenges/crypto/camel/solve_camel.py</code>. Il utilise <code>fpylll</code> pour
-la réduction de réseau.</p>
-<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">fpylll</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntegerMatrix</span><span class="p">,</span> <span class="n">LLL</span>
+<p>Son déterminant vaut <code>y_0^14</code>, donc la norme de Gauss attendue d&rsquo;un vecteur générique est <code>det^(1/15) ≈ y_0^(14/15) ≈ 2^492</code>. Notre vecteur cible a une norme d&rsquo;environ <code>2^384</code>, soit plus de 100 bits en dessous : la réduction LLL n&rsquo;a aucune peine à le sortir dans la base réduite.</p>
+<h2 id="extraire-a-du-vecteur-trouve">Extraire <code>a</code> du vecteur trouvé</h2>
+<p>Une fois la base réduite par LLL, on parcourt ses lignes <code>v</code>. Pour chacune, on pose <code>q = |v[0]|</code>, qui doit être <code>b_0</code>. On vérifie alors que <code>q * y_i - v_i</code> est bien divisible par <code>y_0</code> pour tout <code>i</code>, ce qui donne <code>b_i = (q * y_i - v_i) / y_0</code>. Comme <code>y_0 = a * b_0 + c_0</code> avec <code>0 &lt;= c_0 &lt; b_0 = q</code>, la division euclidienne <code>a = y_0 // q</code> redonne directement <code>a</code>.</p>
+<p>Il reste à valider le candidat : on recalcule <code>c_i = y_i - a * b_i</code> pour les quinze lignes et on exige <code>0 &lt; c_i &lt; 2^128</code>, puis on vérifie que les <code>b_i</code> et les <code>c_i</code> sont bien des nombres premiers de tailles attendues. Ces contrôles éliminent tout faux positif éventuel de LLL.</p>
+<h2 id="le-script-complet">Le script complet</h2>
+<p>Le script de résolution du challenge est <code>challenges/crypto/camel/solve_camel.py</code>. Il utilise <code>fpylll</code> pour la réduction de réseau et <code>sympy</code> pour le test de primalité.</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fpylll</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntegerMatrix</span><span class="p">,</span> <span class="n">LLL</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Util.number</span><span class="w"> </span><span class="kn">import</span> <span class="n">long_to_bytes</span>
 
 <span class="n">ys</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">open</span><span class="p">(</span><span class="s1">&#39;output.txt&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">()]</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">ys</span><span class="p">)</span> <span class="o">==</span> <span class="mi">15</span>
 <span class="n">d</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">ys</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
 <span class="n">y0</span> <span class="o">=</span> <span class="n">ys</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 
+<span class="c1"># Lattice of vectors (q, q*y1 - b1*y0, ..., q*y14 - b14*y0)</span>
 <span class="n">B</span> <span class="o">=</span> <span class="n">IntegerMatrix</span><span class="p">(</span><span class="n">d</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">d</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
 <span class="n">B</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
 <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">d</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
     <span class="n">B</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">ys</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
     <span class="n">B</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">y0</span>
+<span class="n">LLL</span><span class="o">.</span><span class="n">reduction</span><span class="p">(</span><span class="n">B</span><span class="p">)</span>
 
-<span class="n">LLL</span><span class="o">.</span><span class="n">reduction</span><span class="p">(</span><span class="n">B</span><span class="p">)</span></code></pre></div>
-<p>Ensuite on inspecte les vecteurs de la base réduite. Pour chaque ligne <code>v</code> :</p>
-<ol>
-<li>on prend <code>q = |v[0]|</code> (c&rsquo;est <code>b_0</code>) ;</li>
-<li>on vérifie que <code>q * y_i - v_i</code> est divisible par <code>y_0</code> pour tout <code>i</code> ;</li>
-<li>on calcule <code>b_i = (q * y_i - v_i) / y_0</code> ;</li>
-<li>on récupère <code>a = y_0 // q</code> (car <code>y_0 = a b_0 + c_0</code> avec <code>0 &lt;= c_0 &lt; b_0</code>) ;</li>
-<li>on vérifie que pour tout <code>i</code>, <code>y_i = a b_i + c_i</code> avec
-   <code>0 &lt; c_i &lt; 2^128</code>, et que <code>b_i</code> et <code>c_i</code> sont bien des nombres premiers de tailles
-   attendues.</li>
-</ol>
-<p>Extrait de sortie :</p>
+<span class="n">found</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="n">v</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">B</span><span class="p">[</span><span class="n">r</span><span class="p">,</span> <span class="n">j</span><span class="p">])</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)]</span>
+    <span class="n">q</span> <span class="o">=</span> <span class="n">v</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">q</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">continue</span>
+    <span class="k">if</span> <span class="n">q</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">q</span> <span class="o">=</span> <span class="o">-</span><span class="n">q</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">v</span><span class="p">]</span>
+    <span class="c1"># b_i = (q*y_i - v_i) / y0 must be exact</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">((</span><span class="n">q</span> <span class="o">*</span> <span class="n">ys</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">%</span> <span class="n">y0</span> <span class="o">!=</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">d</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)):</span>
+        <span class="k">continue</span>
+    <span class="n">bs</span> <span class="o">=</span> <span class="p">[</span><span class="n">q</span><span class="p">]</span> <span class="o">+</span> <span class="p">[(</span><span class="n">q</span> <span class="o">*</span> <span class="n">ys</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">//</span> <span class="n">y0</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">d</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)]</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">b</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">b</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mi">200</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">bs</span><span class="p">):</span>
+        <span class="k">continue</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">y0</span> <span class="o">//</span> <span class="n">q</span>
+    <span class="n">cs</span> <span class="o">=</span> <span class="p">[</span><span class="n">ys</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="n">a</span> <span class="o">*</span> <span class="n">bs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ys</span><span class="p">))]</span>
+    <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="mi">0</span> <span class="o">&lt;</span> <span class="n">c</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="o">**</span><span class="mi">128</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cs</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="n">ys</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="n">a</span><span class="o">*</span><span class="n">bs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">+</span><span class="n">cs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ys</span><span class="p">))):</span>
+        <span class="n">found</span> <span class="o">=</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">bs</span><span class="p">,</span> <span class="n">cs</span><span class="p">)</span>
+        <span class="k">break</span>
+
+<span class="k">assert</span> <span class="n">found</span><span class="p">,</span> <span class="s2">&quot;lattice attack failed&quot;</span>
+<span class="n">a</span><span class="p">,</span> <span class="n">bs</span><span class="p">,</span> <span class="n">cs</span> <span class="o">=</span> <span class="n">found</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;a =&quot;</span><span class="p">,</span> <span class="n">a</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;flag =&quot;</span><span class="p">,</span> <span class="n">long_to_bytes</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;check all:&quot;</span><span class="p">,</span> <span class="nb">all</span><span class="p">(</span><span class="n">ys</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="n">a</span><span class="o">*</span><span class="n">bs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">+</span><span class="n">cs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">15</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;b bit lengths:&quot;</span><span class="p">,</span> <span class="p">[</span><span class="n">b</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">bs</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;c bit lengths:&quot;</span><span class="p">,</span> <span class="p">[</span><span class="n">c</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cs</span><span class="p">])</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sympy</span><span class="w"> </span><span class="kn">import</span> <span class="n">isprime</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;c primes:&quot;</span><span class="p">,</span> <span class="nb">all</span><span class="p">(</span><span class="n">isprime</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cs</span><span class="p">),</span> <span class="s2">&quot;b primes:&quot;</span><span class="p">,</span> <span class="nb">all</span><span class="p">(</span><span class="n">isprime</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">bs</span><span class="p">))</span></code></pre></div>
+<p>Son exécution donne :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>a = 3421007359592797086379764437502728624926678632723221823366982300271756754268286077
 flag = shellmates{b4by_LLL_3ich_ya_galil}
 check all: True
 b bit lengths: [256, 256, ...]
 c bit lengths: [128, 128, ...]
 c primes: True b primes: True</code></pre></div>
-<p>On obtient donc directement :</p>
-<p><strong>Flag : <code>shellmates{b4by_LLL_3ich_ya_galil}</code></strong></p>
-<h2 id="verification">Vérification</h2>
-<p>Pour être sûr du résultat, on vérifie les 15 équations avec le <code>a</code> retrouvé :</p>
-<ul>
-<li>chaque <code>b_i</code> est un entier de 256 bits et est premier ;</li>
-<li>chaque <code>c_i = y_i - a * b_i</code> est un entier de 128 bits, positif, et est premier ;</li>
-<li><code>long_to_bytes(a)</code> redonne exactement une chaîne ASCII du format
-  <code>shellmates{...}</code> et se termine par <code>}</code>.</li>
-</ul>
-<p>Toutes ces vérifications passent, ce qui confirme le flag sans aucune ambiguïté.</p>
-<h2 id="pourquoi-ca-marche-lecons">Pourquoi ça marche / leçons</h2>
-<ul>
-<li>Ici, il n&rsquo;y a pas de chiffrement classique : c&rsquo;est un problème de <strong>hidden number /
-  approximate common divisor</strong> résolu par réduction de réseau.</li>
-<li>Ce qui rend l&rsquo;attaque possible, c&rsquo;est que le bruit <code>c_i</code> (128 bits) est petit devant
-  le multiplicateur <code>b_i</code> (256 bits) et devant <code>a</code> (271 bits). Le vecteur
-  <code>(b_0, b_0 c_i - b_i c_0, ...)</code> est anormalement court.</li>
-<li>Piège classique : essayer de calculer <code>gcd(y_i, y_j)</code> ou de diviser naïvement par un
-  <code>b_i</code> approché. Les <code>y_i</code> ne sont pas divisibles par <code>a</code> à cause des <code>c_i</code>.</li>
-<li>Autre piège : oublier de vérifier que <code>a = y_0 // q</code> est exact. C&rsquo;est légitime ici
-  uniquement parce que <code>0 &lt;= c_0 &lt; b_0 = q</code> ; on le confirme en testant toutes les
-  équations.</li>
-<li><code>b_i</code> et <code>c_i</code> étant générés par <code>getPrime</code>, la contrainte « premier » et les tailles
-  en bits sont un excellent moyen de valider le vecteur trouvé et d&rsquo;éliminer d&rsquo;éventuels
-  faux positifs de LLL.</li>
-</ul>
+<h2 id="le-flag">Le flag</h2>
+<p>Le contrôle est double. Les quinze équations <code>y_i = a * b_i + c_i</code> sont vérifiées avec les <code>b_i</code> et <code>c_i</code> recalculés ; chaque <code>b_i</code> est un entier de 256 bits premier, chaque <code>c_i</code> un entier positif de 128 bits premier ; et <code>long_to_bytes(a)</code> redonne une chaîne ASCII complète au format <code>shellmates{...}</code> terminée par <code>}</code>. Tout concorde, le flag est donc :</p>
+<p><strong><code>shellmates{b4by_LLL_3ich_ya_galil}</code></strong></p>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
+<p>We are given two files: a short <code>chall.py</code> and an <code>output.txt</code> holding fifteen large integers, each about 527 bits long. The generation script is only a few lines and immediately frames the problem:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Util.number</span><span class="w"> </span><span class="kn">import</span> <span class="n">bytes_to_long</span><span class="p">,</span> <span class="n">getPrime</span>
+
+<span class="n">flag</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;shellmates</span><span class="si">{REDACTED}</span><span class="s2">&quot;</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">bytes_to_long</span><span class="p">(</span><span class="n">flag</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">15</span><span class="p">):</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="n">getPrime</span><span class="p">(</span><span class="mi">256</span><span class="p">)</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">getPrime</span><span class="p">(</span><span class="mi">128</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="n">b</span> <span class="o">+</span> <span class="n">c</span><span class="p">)</span></code></pre></div>
+<p>Each line <code>y_i</code> of <code>output.txt</code> is therefore of the form <code>y_i = a * b_i + c_i</code>, where <code>b_i</code> is a 256-bit prime and <code>c_i</code> a 128-bit prime. The value <code>a</code> is the flag converted to an integer, roughly 271 bits (the flag is 34 bytes, so 272 bits at most). The <code>b_i</code> and <code>c_i</code> are regenerated for every line, but <code>a</code> stays the same.</p>
+<h2 id="en-multiples-with-a-tiny-bit-of-noise">Multiples with a tiny bit of noise</h2>
+<p>The natural first reflex is to take the GCD of two lines, or divide one by the other. That fails: the <code>y_i</code> are not exactly divisible by <code>a</code>, each has a remainder <code>c_i</code>. But that remainder is small — 128 bits against 256 bits for <code>b_i</code> and 271 bits for <code>a</code>. In other words, every <code>y_i</code> is a multiple of <code>a</code> up to an error far smaller than the factors themselves.</p>
+<p>Looking at the ratio of two lines gives</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>y_i / y_0 ≈ b_i / b_0</code></pre></div>
+<p>with a relative error on the order of <code>2^-399</code>. This is an extraordinarily accurate simultaneous rational approximation with a common denominator <code>b_0</code> of 256 bits. That is exactly the setting for an approximate common divisor / hidden number lattice attack.</p>
+<h2 id="en-the-lattice-that-reveals-b_0">The lattice that reveals <code>b_0</code></h2>
+<p>The idea is to look for integers <code>b_0, b_1, ..., b_14</code> such that the combinations</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>e_i = b_0 * y_i - b_i * y_0</code></pre></div>
+<p>are all small. Substituting the expressions for <code>y_i</code> and <code>y_0</code>, the <code>a</code> terms cancel out:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>e_i = b_0 (a b_i + c_i) - b_i (a b_0 + c_0)
+    = b_0 c_i - b_i c_0</code></pre></div>
+<p>So <code>|e_i| ≈ 2^(256 + 128) = 2^384</code>, while <code>b_0</code> and the <code>b_i</code> are of size <code>2^256</code>. The vector</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>(b_0, e_1, e_2, ..., e_14)</code></pre></div>
+<p>is abnormally short compared to the generic vectors of the network we are about to build.</p>
+<p>The following 15×15 matrix does the job:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[ 1   y_1   y_2  ...  y_14 ]
+[ 0   y_0    0   ...   0   ]
+[ 0    0    y_0  ...   0   ]
+[ ...                     ]
+[ 0    0     0   ...  y_0  ]</code></pre></div>
+<p>Taking the integer combination with coefficients <code>(b_0, -b_1, ..., -b_14)</code> yields exactly</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>(b_0, b_0 y_1 - b_1 y_0, ..., b_0 y_14 - b_14 y_0) = (b_0, e_1, ..., e_14).</code></pre></div>
+<p>Its determinant is <code>y_0^14</code>, so the expected Gaussian norm of a generic vector is <code>det^(1/15) ≈ y_0^(14/15) ≈ 2^492</code>. Our target vector has a norm around <code>2^384</code>, more than 100 bits below that: LLL has no trouble pulling it out of the reduced basis.</p>
+<h2 id="en-recovering-a-from-the-short-vector">Recovering <code>a</code> from the short vector</h2>
+<p>Once LLL has reduced the basis, we loop over its rows <code>v</code>. For each one we set <code>q = |v[0]|</code>, which should be <code>b_0</code>. We check that <code>q * y_i - v_i</code> is divisible by <code>y_0</code> for every <code>i</code>, which gives <code>b_i = (q * y_i - v_i) / y_0</code>. Since <code>y_0 = a * b_0 + c_0</code> with <code>0 &lt;= c_0 &lt; b_0 = q</code>, the integer division <code>a = y_0 // q</code> directly recovers <code>a</code>.</p>
+<p>All that remains is to validate the candidate: recompute <code>c_i = y_i - a * b_i</code> for all fifteen lines, require <code>0 &lt; c_i &lt; 2^128</code>, and check that the <code>b_i</code> and <code>c_i</code> really are primes of the expected sizes. These checks rule out any accidental false positive from LLL.</p>
+<h2 id="en-the-complete-script">The complete script</h2>
+<p>The challenge solver is <code>challenges/crypto/camel/solve_camel.py</code>. It uses <code>fpylll</code> for lattice reduction and <code>sympy</code> for primality testing.</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fpylll</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntegerMatrix</span><span class="p">,</span> <span class="n">LLL</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">Crypto.Util.number</span><span class="w"> </span><span class="kn">import</span> <span class="n">long_to_bytes</span>
+
+<span class="n">ys</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">open</span><span class="p">(</span><span class="s1">&#39;output.txt&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">()]</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">ys</span><span class="p">)</span> <span class="o">==</span> <span class="mi">15</span>
+<span class="n">d</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">ys</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+<span class="n">y0</span> <span class="o">=</span> <span class="n">ys</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="c1"># Lattice of vectors (q, q*y1 - b1*y0, ..., q*y14 - b14*y0)</span>
+<span class="n">B</span> <span class="o">=</span> <span class="n">IntegerMatrix</span><span class="p">(</span><span class="n">d</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">d</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">B</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">d</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="n">B</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">ys</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="n">B</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">y0</span>
+<span class="n">LLL</span><span class="o">.</span><span class="n">reduction</span><span class="p">(</span><span class="n">B</span><span class="p">)</span>
+
+<span class="n">found</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="n">v</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">B</span><span class="p">[</span><span class="n">r</span><span class="p">,</span> <span class="n">j</span><span class="p">])</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)]</span>
+    <span class="n">q</span> <span class="o">=</span> <span class="n">v</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">q</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">continue</span>
+    <span class="k">if</span> <span class="n">q</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">q</span> <span class="o">=</span> <span class="o">-</span><span class="n">q</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">v</span><span class="p">]</span>
+    <span class="c1"># b_i = (q*y_i - v_i) / y0 must be exact</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">((</span><span class="n">q</span> <span class="o">*</span> <span class="n">ys</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">%</span> <span class="n">y0</span> <span class="o">!=</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">d</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)):</span>
+        <span class="k">continue</span>
+    <span class="n">bs</span> <span class="o">=</span> <span class="p">[</span><span class="n">q</span><span class="p">]</span> <span class="o">+</span> <span class="p">[(</span><span class="n">q</span> <span class="o">*</span> <span class="n">ys</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">//</span> <span class="n">y0</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">d</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)]</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">b</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">b</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mi">200</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">bs</span><span class="p">):</span>
+        <span class="k">continue</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">y0</span> <span class="o">//</span> <span class="n">q</span>
+    <span class="n">cs</span> <span class="o">=</span> <span class="p">[</span><span class="n">ys</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="n">a</span> <span class="o">*</span> <span class="n">bs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ys</span><span class="p">))]</span>
+    <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="mi">0</span> <span class="o">&lt;</span> <span class="n">c</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="o">**</span><span class="mi">128</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cs</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="n">ys</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="n">a</span><span class="o">*</span><span class="n">bs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">+</span><span class="n">cs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ys</span><span class="p">))):</span>
+        <span class="n">found</span> <span class="o">=</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">bs</span><span class="p">,</span> <span class="n">cs</span><span class="p">)</span>
+        <span class="k">break</span>
+
+<span class="k">assert</span> <span class="n">found</span><span class="p">,</span> <span class="s2">&quot;lattice attack failed&quot;</span>
+<span class="n">a</span><span class="p">,</span> <span class="n">bs</span><span class="p">,</span> <span class="n">cs</span> <span class="o">=</span> <span class="n">found</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;a =&quot;</span><span class="p">,</span> <span class="n">a</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;flag =&quot;</span><span class="p">,</span> <span class="n">long_to_bytes</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;check all:&quot;</span><span class="p">,</span> <span class="nb">all</span><span class="p">(</span><span class="n">ys</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="n">a</span><span class="o">*</span><span class="n">bs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">+</span><span class="n">cs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">15</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;b bit lengths:&quot;</span><span class="p">,</span> <span class="p">[</span><span class="n">b</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">bs</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;c bit lengths:&quot;</span><span class="p">,</span> <span class="p">[</span><span class="n">c</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cs</span><span class="p">])</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sympy</span><span class="w"> </span><span class="kn">import</span> <span class="n">isprime</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;c primes:&quot;</span><span class="p">,</span> <span class="nb">all</span><span class="p">(</span><span class="n">isprime</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cs</span><span class="p">),</span> <span class="s2">&quot;b primes:&quot;</span><span class="p">,</span> <span class="nb">all</span><span class="p">(</span><span class="n">isprime</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">bs</span><span class="p">))</span></code></pre></div>
+<p>Running it produces:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>a = 3421007359592797086379764437502728624926678632723221823366982300271756754268286077
+flag = shellmates{b4by_LLL_3ich_ya_galil}
+check all: True
+b bit lengths: [256, 256, ...]
+c bit lengths: [128, 128, ...]
+c primes: True b primes: True</code></pre></div>
+<h2 id="en-the-flag">The flag</h2>
+<p>The verification is twofold. All fifteen equations <code>y_i = a * b_i + c_i</code> hold with the recovered <code>b_i</code> and <code>c_i</code>; every <code>b_i</code> is a 256-bit prime and every <code>c_i</code> a positive 128-bit prime; and <code>long_to_bytes(a)</code> gives back a complete ASCII string shaped like <code>shellmates{...}</code> and ending with <code>}</code>. Everything matches, so the flag is:</p>
+<p><strong><code>shellmates{b4by_LLL_3ich_ya_galil}</code></strong></p>
       </div>
 
       <div class="article-end">

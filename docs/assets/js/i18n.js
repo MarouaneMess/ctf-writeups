@@ -389,6 +389,25 @@
     applyComplex();
   }
 
+  function updateBilingual(lang) {
+    var bodies = document.querySelectorAll("[data-lang-body]");
+    for (var i = 0; i < bodies.length; i++) {
+      bodies[i].hidden = bodies[i].getAttribute("data-lang-body") !== lang;
+    }
+    var tocs = document.querySelectorAll("[data-lang-toc]");
+    for (var j = 0; j < tocs.length; j++) {
+      tocs[j].hidden = tocs[j].getAttribute("data-lang-toc") !== lang;
+    }
+    var decks = document.querySelectorAll("[data-lang-deck]");
+    for (var k = 0; k < decks.length; k++) {
+      decks[k].hidden = decks[k].getAttribute("data-lang-deck") !== lang;
+    }
+    var excerpts = document.querySelectorAll(".card-excerpt[data-fr][data-en]");
+    for (var m = 0; m < excerpts.length; m++) {
+      excerpts[m].textContent = excerpts[m].getAttribute(lang === "fr" ? "data-fr" : "data-en");
+    }
+  }
+
   function updateButtons() {
     var btns = document.querySelectorAll(".lang-btn");
     for (var i = 0; i < btns.length; i++) {
@@ -412,6 +431,7 @@
     translateTitle(lang);
     if (lang === "fr") translatePage();
     updateButtons();
+    updateBilingual(lang);
     try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) {}
     document.dispatchEvent(new CustomEvent("c0ff33:langchange", { detail: { lang: lang } }));
   }
@@ -443,7 +463,7 @@
     }
     var initial = detectInitialLang();
     if (initial === "fr") applyLang("fr");
-    else { updateButtons(); }
+    else { updateButtons(); updateBilingual("en"); }
   }
 
   window.c0ff33I18n = {

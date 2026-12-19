@@ -690,26 +690,45 @@
   var progressBar = document.getElementById("reading-progress");
 
   if (article) {
+    function activeLang() {
+      return (window.c0ff33I18n && window.c0ff33I18n.lang) || "en";
+    }
+
+    function activeBody() {
+      var body = article.querySelector('.article-body[data-lang-body="' + activeLang() + '"]');
+      return body || article.querySelector(".article-body") || article;
+    }
+
     var headings = Array.prototype.slice.call(
       article.querySelectorAll("h2[id], h3[id]")
     );
-
-    var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc-list a"));
+    var tocLinks = [];
     var tocMap = {};
+    var activeHeadings = [];
 
-    tocLinks.forEach(function (link) {
-      var href = link.getAttribute("href") || "";
-      if (href.charAt(0) === "#") {
-        tocMap[href.slice(1)] = link;
-      }
-    });
+    function refreshTocData() {
+      activeHeadings = Array.prototype.slice.call(activeBody().querySelectorAll("h2[id], h3[id]"));
+      tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc-list a")).filter(function (link) {
+        var block = link.closest("[data-lang-toc]");
+        return !block || !block.hidden;
+      });
+      tocMap = {};
+      tocLinks.forEach(function (link) {
+        var href = link.getAttribute("href") || "";
+        if (href.charAt(0) === "#") {
+          tocMap[href.slice(1)] = link;
+        }
+      });
+    }
+
+    refreshTocData();
 
     function updateToc() {
-      if (!headings.length) return;
-      var current = headings[0];
+      if (!activeHeadings.length) return;
+      var current = activeHeadings[0];
       var offset = 130;
 
-      headings.forEach(function (heading) {
+      activeHeadings.forEach(function (heading) {
         if (heading.getBoundingClientRect().top <= offset) {
           current = heading;
         }
@@ -767,6 +786,12 @@
         var details = link.closest("details");
         if (details) details.removeAttribute("open");
       });
+    });
+
+    document.addEventListener("c0ff33:langchange", function () {
+      refreshTocData();
+      updateToc();
+      onArticleScroll();
     });
   }
 

@@ -79,9 +79,10 @@
         <a class="kicker-pill event-pill" href="../events/bsides-2k26.html">BSides Algiers 2k26</a>
       </div>
       <h1>shellbox</h1>
-      <p class="article-deck">Un service de streaming vidéo avec un abonnement premium : contourner le paywall pour récupérer ce que cachent les vidéos premium.</p>
+      <p class="article-deck" data-lang-deck="fr">Un service de streaming vidéo avec un abonnement premium : contourner le paywall pour récupérer ce que cachent les vidéos premium.</p>
+      <p class="article-deck" data-lang-deck="en" hidden>shellbox is a misc challenge (id 122, 500 pts, dynamic) by author y8w3ly, reachable at https://misc-shellbox.challenges.bsides.shellmates.club. The service presents itself as a small video streaming platform with a premium…</p>
       <div class="article-meta">
-        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>10 min read</span>
+        <span class="meta-item"><svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>14 min read</span>
         <span class="meta-item">challenge by <strong>y8w3ly</strong></span>
         <span class="status status-solved"><span class="status-dot"></span>Flag captured</span>
       </div>
@@ -93,15 +94,14 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#1-contexte-et-enonce">1. Contexte et énoncé</a></li><li><a href="#2-reconnaissance-le-front-parle-plus-que-le-serveur">2. Reconnaissance : le front parle plus que le serveur</a></li><li><a href="#3-analyse-de-videoseek-preview">3. Analyse de /video/seek-preview</a></li><li><a href="#4-ce-que-les-videos-premium-cachent-reellement">4. Ce que les vidéos premium cachent réellement</a><ul class="toc-list"><li><a href="#41-le-sous-titre-et-la-police-blank">4.1. Le sous-titre et la police « Blank »</a></li><li><a href="#42-les-polices-signal-dessinent-le-flag-dans-le-glyphe-x">4.2. Les polices « Signal » dessinent le flag dans le glyphe X</a></li></ul></li><li><a href="#5-verification-du-flag">5. Vérification du flag</a></li><li><a href="#6-pourquoi-ca-marche-lecons-pour-debutants">6. Pourquoi ça marche / leçons pour débutants</a></li><li><a href="#7-fichiers-produits">7. Fichiers produits</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#un-paywall-qui-ne-vit-que-dans-le-navigateur">Un paywall qui ne vit que dans le navigateur</a></li><li><a href="#lendpoint-de-previsualisation-ne-demande-pas-dabonnement">L&rsquo;endpoint de prévisualisation ne demande pas d&rsquo;abonnement</a></li><li><a href="#ce-que-transportent-reellement-les-videos-premium">Ce que transportent réellement les vidéos premium</a><ul class="toc-list"><li><a href="#le-sous-titre-et-la-police-blank">Le sous-titre et la police « Blank »</a></li><li><a href="#le-glyphe-x-des-polices-signal-dessine-le-flag">Le glyphe X des polices « Signal » dessine le flag</a></li></ul></li><li><a href="#le-script-de-resolution">Le script de résolution</a></li><li><a href="#le-flag">Le flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-a-paywall-that-only-lives-in-the-browser">A paywall that only lives in the browser</a></li><li><a href="#en-the-preview-endpoint-does-not-ask-for-a-subscription">The preview endpoint does not ask for a subscription</a></li><li><a href="#en-what-the-premium-videos-actually-carry">What the premium videos actually carry</a><ul class="toc-list"><li><a href="#en-the-subtitle-and-the-blank-font">The subtitle and the &ldquo;Blank&rdquo; font</a></li><li><a href="#en-the-x-glyph-in-the-signal-fonts-draws-the-flag">The X glyph in the &ldquo;Signal&rdquo; fonts draws the flag</a></li></ul></li><li><a href="#en-the-solving-script">The solving script</a></li><li><a href="#en-the-flag">The flag</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a></div>
   </div>
 </aside>
     <article class="prose" id="article">
       
 <details class="toc-mobile">
   <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> On this page</summary>
-  <ul class="toc-list"><li><a href="#1-contexte-et-enonce">1. Contexte et énoncé</a></li><li><a href="#2-reconnaissance-le-front-parle-plus-que-le-serveur">2. Reconnaissance : le front parle plus que le serveur</a></li><li><a href="#3-analyse-de-videoseek-preview">3. Analyse de /video/seek-preview</a></li><li><a href="#4-ce-que-les-videos-premium-cachent-reellement">4. Ce que les vidéos premium cachent réellement</a><ul class="toc-list"><li><a href="#41-le-sous-titre-et-la-police-blank">4.1. Le sous-titre et la police « Blank »</a></li><li><a href="#42-les-polices-signal-dessinent-le-flag-dans-le-glyphe-x">4.2. Les polices « Signal » dessinent le flag dans le glyphe X</a></li></ul></li><li><a href="#5-verification-du-flag">5. Vérification du flag</a></li><li><a href="#6-pourquoi-ca-marche-lecons-pour-debutants">6. Pourquoi ça marche / leçons pour débutants</a></li><li><a href="#7-fichiers-produits">7. Fichiers produits</a></li></ul>
+  <div class="toc-block" data-lang-toc="fr"><ul class="toc-list"><li><a href="#un-paywall-qui-ne-vit-que-dans-le-navigateur">Un paywall qui ne vit que dans le navigateur</a></li><li><a href="#lendpoint-de-previsualisation-ne-demande-pas-dabonnement">L&rsquo;endpoint de prévisualisation ne demande pas d&rsquo;abonnement</a></li><li><a href="#ce-que-transportent-reellement-les-videos-premium">Ce que transportent réellement les vidéos premium</a><ul class="toc-list"><li><a href="#le-sous-titre-et-la-police-blank">Le sous-titre et la police « Blank »</a></li><li><a href="#le-glyphe-x-des-polices-signal-dessine-le-flag">Le glyphe X des polices « Signal » dessine le flag</a></li></ul></li><li><a href="#le-script-de-resolution">Le script de résolution</a></li><li><a href="#le-flag">Le flag</a></li></ul></div><div class="toc-block" data-lang-toc="en" hidden><ul class="toc-list"><li><a href="#en-a-paywall-that-only-lives-in-the-browser">A paywall that only lives in the browser</a></li><li><a href="#en-the-preview-endpoint-does-not-ask-for-a-subscription">The preview endpoint does not ask for a subscription</a></li><li><a href="#en-what-the-premium-videos-actually-carry">What the premium videos actually carry</a><ul class="toc-list"><li><a href="#en-the-subtitle-and-the-blank-font">The subtitle and the &ldquo;Blank&rdquo; font</a></li><li><a href="#en-the-x-glyph-in-the-signal-fonts-draws-the-flag">The X glyph in the &ldquo;Signal&rdquo; fonts draws the flag</a></li></ul></li><li><a href="#en-the-solving-script">The solving script</a></li><li><a href="#en-the-flag">The flag</a></li></ul></div>
 </details>
       
 <div class="flag-panel is-solved">
@@ -111,43 +111,16 @@
     <button class="flag-copy" type="button" data-copy="shellmates{guessy_nah?}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg> copy</button>
   </div>
 </div>
-      <div class="article-body">
-      <ul>
-<li><strong>Challenge</strong> : shellbox (<code>misc</code>, id 122, 500 pts, dynamic)</li>
-<li><strong>Auteur</strong> : y8w3ly</li>
-<li><strong>Connexion</strong> : https://misc-shellbox.challenges.bsides.shellmates.club</li>
-<li><strong>Flag</strong> : <code>shellmates{guessy_nah?}</code></li>
-</ul>
-<h2 id="1-contexte-et-enonce">1. Contexte et énoncé</h2>
-<p>Le service se présente comme une petite plateforme de streaming vidéo avec un
-niveau premium :</p>
-<blockquote>
-<p>A tiny video streaming service with a premium tier. Free videos play
-normally, while premium videos are locked behind a subscription paywall.
-Find a way around the paywall and recover what the premium videos are
-hiding.</p>
-</blockquote>
-<p>Deux objectifs se cachent derrière cette description :</p>
-<ol>
-<li><strong>Contourner le paywall</strong> pour accéder aux vidéos premium.</li>
-<li><strong>Récupérer ce que ces vidéos cachent</strong> : autrement dit, même une fois la
-   vidéo récupérée, le flag n&rsquo;est probablement pas juste affiché à l&rsquo;écran.</li>
-</ol>
-<p>Le bouton « Subscribe » affiche côté client un simple toast
-<code>Payments are disabled in this demo</code>. Il n&rsquo;y a donc pas de paiement à
-contourner : toute la logique d&rsquo;autorisation est côté serveur… ou du moins,
-elle devrait l&rsquo;être.</p>
-<h2 id="2-reconnaissance-le-front-parle-plus-que-le-serveur">2. Reconnaissance : le front parle plus que le serveur</h2>
-<p>La page d&rsquo;accueil charge <code>/static/app.js</code>. Deux endpoints importants
-apparaissent immédiatement :</p>
+      <div class="article-body" data-lang-body="fr">
+<p>shellbox est un challenge misc (id 122, 500 pts, dynamic) de l&rsquo;auteur y8w3ly, accessible sur <code>https://misc-shellbox.challenges.bsides.shellmates.club</code>. Le service s&rsquo;affiche comme une petite plateforme de streaming vidéo avec un niveau premium. L&rsquo;énoncé nous prévient : les vidéos gratuites se lisent normalement, les vidéos premium sont bloquées derrière un abonnement, et il faut trouver un moyen de passer outre pour récupérer ce qu&rsquo;elles cachent. Le flag attendu est <code>shellmates{guessy_nah?}</code>.</p>
+<h2 id="un-paywall-qui-ne-vit-que-dans-le-navigateur">Un paywall qui ne vit que dans le navigateur</h2>
+<p>Deux objectifs se dessinent derrière la description : contourner le paywall pour accéder aux vidéos premium, puis récupérer ce qu&rsquo;elles cachent, autrement dit extraire le flag d&rsquo;une vidéo qui ne l&rsquo;affiche probablement pas directement à l&rsquo;écran. Dès qu&rsquo;on clique sur le bouton « Subscribe », un simple toast côté client répond <code>Payments are disabled in this demo</code>. Il n&rsquo;y a donc aucun paiement à détourner : soit toute la logique d&rsquo;autorisation est côté serveur, soit elle est mal répartie entre le front et le serveur.</p>
+<p>La page d&rsquo;accueil charge <code>/static/app.js</code>, et deux endpoints ressortent immédiatement :</p>
 <ul>
-<li><code>GET /api/videos</code> : le catalogue, qui liste les vidéos avec leur <code>id</code>,
-  <code>title</code>, <code>duration_seconds</code>, <code>premium</code>, <code>thumbnail_url</code>.</li>
-<li><code>/video/{id}/stream</code> : le flux complet, utilisé par le lecteur pour les
-  vidéos gratuites.</li>
+<li><code>GET /api/videos</code>, qui renvoie le catalogue avec pour chaque entrée <code>id</code>, <code>title</code>, <code>duration_seconds</code>, <code>premium</code> et <code>thumbnail_url</code> ;</li>
+<li><code>/video/{id}/stream</code>, utilisé par le lecteur pour les vidéos gratuites.</li>
 </ul>
-<p>Un petit <code>curl</code> sur le catalogue montre 9 vidéos, dont 3 marquées
-<code>"premium": true</code> :</p>
+<p>Un <code>curl</code> sur le catalogue liste 9 vidéos, dont 3 portent <code>"premium": true</code> :</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -178,15 +151,12 @@ apparaissent immédiatement :</p>
 </tr>
 </tbody>
 </table></div>
-<p>Pour une vidéo premium, <code>/video/&lt;id&gt;/stream</code> renvoie bien un 403 :</p>
+<p>Comme attendu, demander le flux complet d&rsquo;une vidéo premium renvoie un refus côté serveur :</p>
 <div class="code-block" data-lang="http"><div class="code-head"><span class="code-lang">http</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kr">HTTP</span><span class="o">/</span><span class="m">1.1</span> <span class="m">403</span> <span class="ne">Forbidden</span>
 <span class="na">content-type</span><span class="o">:</span> <span class="l">application/json</span>
 
 <span class="p">{</span><span class="nt">&quot;error&quot;</span><span class="p">:</span><span class="s2">&quot;Premium subscription required&quot;</span><span class="p">}</span></code></pre></div>
-<p>Jusque-là, rien d&rsquo;anormal. Mais en lisant <code>app.js</code>, on remarque une fonction
-<code>attachHoverPreview()</code> qui est attachée à <strong>toutes</strong> les cartes vidéo, y
-compris les cartes premium. Lorsqu&rsquo;on laisse la souris sur une carte, le front
-calcule une fenêtre de 15 secondes au hasard et appelle :</p>
+<p>Jusque-là, rien d&rsquo;anormal. Mais en lisant <code>app.js</code>, on tombe sur une fonction <code>attachHoverPreview()</code> attachée à <strong>toutes</strong> les cartes vidéo, y compris les cartes premium. Lorsqu&rsquo;on laisse la souris sur une carte, le front tire une fenêtre de 15 secondes au hasard et appelle :</p>
 <div class="code-block" data-lang="js"><div class="code-head"><span class="code-lang">js</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nx">fetch</span><span class="p">(</span><span class="sb">`/video/seek-preview/</span><span class="si">${</span><span class="nb">encodeURIComponent</span><span class="p">(</span><span class="nx">video</span><span class="p">.</span><span class="nx">id</span><span class="p">)</span><span class="si">}</span><span class="sb">`</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="nx">method</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;GET&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nx">headers</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
@@ -195,16 +165,13 @@ calcule une fenêtre de 15 secondes au hasard et appelle :</p>
 <span class="w">  </span><span class="p">},</span>
 <span class="w">  </span><span class="p">...</span>
 <span class="p">});</span></code></pre></div>
-<p>Le serveur n&rsquo;a donc pas seulement prévu un endpoint de flux complet : il
-expose aussi un endpoint de <strong>prévisualisation</strong> qui renvoie un extrait de
-15 secondes. Et le front l&rsquo;appelle pour tout le monde, sans jeton
-d&rsquo;abonnement.</p>
-<h2 id="3-analyse-de-videoseek-preview">3. Analyse de <code>/video/seek-preview</code></h2>
-<p>On teste l&rsquo;endpoint sur une vidéo premium :</p>
+<p>Le serveur n&rsquo;a donc pas seulement exposé un endpoint de flux complet : il propose aussi une route de <strong>prévisualisation</strong> qui renvoie un extrait de 15 secondes, et le front l&rsquo;appelle pour tout le monde sans jeton d&rsquo;abonnement.</p>
+<h2 id="lendpoint-de-previsualisation-ne-demande-pas-dabonnement">L&rsquo;endpoint de prévisualisation ne demande pas d&rsquo;abonnement</h2>
+<p>On teste la route sur la première vidéo premium :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>curl<span class="w"> </span>-sk<span class="w"> </span>-D<span class="w"> </span>-<span class="w"> </span>-o<span class="w"> </span>preview.webm<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-H<span class="w"> </span><span class="s1">&#39;X-Seek-Start: 0&#39;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;X-Seek-End: 15&#39;</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>https://misc-shellbox.challenges.bsides.shellmates.club/video/seek-preview/7f4c2b1e-9d3a-4e6f-b8c2-1a5d9e7f3c77</code></pre></div>
-<p>Réponse :</p>
+<p>La réponse est un 200 tout à fait normal :</p>
 <div class="code-block" data-lang="http"><div class="code-head"><span class="code-lang">http</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kr">HTTP</span><span class="o">/</span><span class="m">1.1</span> <span class="m">200</span> <span class="ne">OK</span>
 <span class="na">x-video-duration</span><span class="o">:</span> <span class="l">48</span>
 <span class="na">x-preview-start</span><span class="o">:</span> <span class="l">0</span>
@@ -212,30 +179,16 @@ d&rsquo;abonnement.</p>
 <span class="na">cache-control</span><span class="o">:</span> <span class="l">no-store</span>
 <span class="na">content-type</span><span class="o">:</span> <span class="l">video/webm</span>
 <span class="na">content-length</span><span class="o">:</span> <span class="l">465786</span></code></pre></div>
-<p>L&rsquo;extrait est bien servi pour une vidéo premium. Le serveur renvoie même la
-durée totale dans <code>x-video-duration</code>, ce qui facilite la découpe.</p>
-<p>Le seul garde-fou visible est sur la taille de l&rsquo;intervalle. Si l&rsquo;on demande
-plus de 15 secondes :</p>
+<p>L&rsquo;extrait est bien servi pour une vidéo premium, et le serveur renvoie même la durée totale dans <code>x-video-duration</code>, ce qui facilite la découpe. Le seul garde-fou visible concerne la taille de l&rsquo;intervalle. Si l&rsquo;on demande plus de 15 secondes :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>curl<span class="w"> </span>-sk<span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;X-Seek-Start: 0&#39;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;X-Seek-End: 48&#39;</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>https://misc-shellbox.challenges.bsides.shellmates.club/video/seek-preview/7f4c2b1e-9d3a-4e6f-b8c2-1a5d9e7f3c77
 <span class="c1"># {&quot;error&quot;:&quot;Preview interval must not exceed 15 seconds&quot;}</span></code></pre></div>
-<p>Et un intervalle invalide donne :</p>
+<p>Et un intervalle incohérent donne :</p>
 <div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span><span class="nt">&quot;error&quot;</span><span class="p">:</span><span class="s2">&quot;Invalid preview interval: require 0 &lt;= start &lt; end&quot;</span><span class="p">}</span></code></pre></div>
-<p>Mais rien n&rsquo;empêche de demander <strong>toutes</strong> les fenêtres de 15 secondes
-successives. Pour une vidéo de 51 secondes :</p>
-<ul>
-<li><code>0 → 15</code></li>
-<li><code>15 → 30</code></li>
-<li><code>30 → 45</code></li>
-<li><code>45 → 51</code></li>
-</ul>
-<p>On obtient ainsi l&rsquo;intégralité de chaque vidéo premium, morceau par
-morceau. C&rsquo;est déjà le contournement du paywall : la limite de 15 secondes
-est une contrainte de fonctionnalité, pas une frontière de sécurité.</p>
-<p>Le script <code>solve.py</code> fourni dans le dossier du challenge fait cette récupération
-pour les 3 vidéos premium :</p>
+<p>Mais rien n&rsquo;empêche de demander <strong>toutes</strong> les fenêtres de 15 secondes successives. Pour une vidéo de 51 secondes, il suffit d&rsquo;enchaîner <code>0 → 15</code>, <code>15 → 30</code>, <code>30 → 45</code> et <code>45 → 51</code>. On reconstitue ainsi l&rsquo;intégralité de chaque vidéo premium morceau par morceau : la limite de 15 secondes est une contrainte de fonctionnalité, pas une frontière de sécurité.</p>
+<p>Le script <code>solve.py</code> du dossier du challenge automatise cette récupération pour les 3 vidéos premium :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>python3<span class="w"> </span>/home/marouane/Downloads/bsidesCTF/challenges/misc/shellbox/solve.py</code></pre></div>
-<p>Sortie (extrait) :</p>
+<p>La sortie ressemble à ceci :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[*] 3 videos premium dans le catalogue
 [*] The Vault: Director&#39;s Cut (7f4c2b1e-..., 48 s)
     4 morceaux telecharges via /video/seek-preview
@@ -243,15 +196,9 @@ pour les 3 vidéos premium :</p>
     3 morceaux telecharges via /video/seek-preview
 [*] The Secret Signal (6b3d9f7a-..., 51 s)
     4 morceaux telecharges via /video/seek-preview</code></pre></div>
-<h2 id="4-ce-que-les-videos-premium-cachent-reellement">4. Ce que les vidéos premium cachent réellement</h2>
-<p>Une fois les morceaux récupérés, on ne se contente pas de regarder l&rsquo;image :
-on inspecte le conteneur avec <code>ffprobe</code>.</p>
-<p>Pour <em>The Vault</em> et <em>Aurora</em>, on trouve uniquement deux pistes : VP9 (vidéo)
-et Opus (audio). Un passage d&rsquo;OCR sur les images et l&rsquo;examen des
-spectrogrammes audio ne révèlent rien de particulier : ce sont des vidéos
-d&rsquo;ambiance normales.</p>
-<p>En revanche, chaque morceau de <em>The Secret Signal</em> contient des pistes
-supplémentaires :</p>
+<h2 id="ce-que-transportent-reellement-les-videos-premium">Ce que transportent réellement les vidéos premium</h2>
+<p>Une fois les morceaux en local, on ne se contente pas de regarder l&rsquo;image : on inspecte le conteneur avec <code>ffprobe</code>. Pour <em>The Vault</em> et <em>Aurora</em>, on ne trouve que deux pistes classiques, VP9 pour la vidéo et Opus pour l&rsquo;audio. Un passage d&rsquo;OCR sur les images et l&rsquo;examen des spectrogrammes audio ne montrent rien de particulier : ce sont des vidéos d&rsquo;ambiance sans surprise.</p>
+<p>En revanche, chaque morceau de <em>The Secret Signal</em> embarque des pistes supplémentaires :</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[STREAM]
 codec_name=vp9
 codec_type=video
@@ -277,18 +224,14 @@ codec_name=ttf
 codec_type=attachment
 TAG:filename=ShellboxSignal1.ttf
 TAG:mimetype=application/x-truetype-font</code></pre></div>
-<p>Le champ <code>DESCRIPTION</code> du fichier reprend d&rsquo;ailleurs l&rsquo;énigme :</p>
+<p>Le champ <code>DESCRIPTION</code> du fichier reprend l&rsquo;énigme :</p>
 <blockquote>
 <p>An isolated relay station picks up a transmission it was never meant to
 receive. <strong>Some signals only make sense in the right type.</strong></p>
 </blockquote>
-<p>Ce dernier indice est un jeu de mots sur <em>type</em> : il faut lire le signal dans
-la bonne <strong>police de caractères</strong> (<em>typeface</em>), et plus largement dans le bon
-type de piste.</p>
-<p>Les autres morceaux contiennent le même couple de polices, avec
-<code>ShellboxSignal2.ttf</code>, <code>ShellboxSignal3.ttf</code> et <code>ShellboxSignal4.ttf</code>.</p>
-<h3 id="41-le-sous-titre-et-la-police-blank">4.1. Le sous-titre et la police « Blank »</h3>
-<p>Extraction du sous-titre du premier morceau :</p>
+<p>Le dernier indice est un jeu de mots sur <em>type</em> : il faut lire le signal dans la bonne <strong>police de caractères</strong> (<em>typeface</em>), et plus largement dans le bon type de piste. Les morceaux suivants contiennent la même paire de polices, avec <code>ShellboxSignal2.ttf</code>, <code>ShellboxSignal3.ttf</code> et <code>ShellboxSignal4.ttf</code>.</p>
+<h3 id="le-sous-titre-et-la-police-blank">Le sous-titre et la police « Blank »</h3>
+<p>L&rsquo;extraction du sous-titre du premier morceau se fait simplement :</p>
 <div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>ffmpeg<span class="w"> </span>-y<span class="w"> </span>-i<span class="w"> </span>seg_000_015.webm<span class="w"> </span>-map<span class="w"> </span><span class="m">0</span>:s:0<span class="w"> </span>-c:s<span class="w"> </span>copy<span class="w"> </span>seg_000_015.ass</code></pre></div>
 <p>Le fichier ASS contient notamment :</p>
 <div class="code-block" data-lang="ini"><div class="code-head"><span class="code-lang">ini</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">[V4+ Styles]</span>
@@ -296,44 +239,31 @@ type de piste.</p>
 
 <span class="k">[Events]</span>
 <span class="na">Dialogue</span><span class="o">:</span><span class="w"> </span><span class="s">0,0:00:03.01,0:00:09.01,Default,,0,0,0,,X</span></code></pre></div>
-<p>Le sous-titre affiche donc le caractère <code>X</code> entre 3 et 9 secondes avec la
-police <code>Shellbox Blank</code>.</p>
-<p>Cette police est en réalité une version de DejaVu Sans dans laquelle tous les
-glyphes ont été vidés :</p>
+<p>Le sous-titre affiche donc le caractère <code>X</code> entre 3 et 9 secondes avec la police <code>Shellbox Blank</code>. En ouvrant cette police avec <code>fontTools</code>, on comprend qu&rsquo;elle est en réalité une version de DejaVu Sans dont tous les glyphes ont été vidés :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">fontTools.ttLib</span><span class="w"> </span><span class="kn">import</span> <span class="n">TTFont</span>
 <span class="n">ft</span> <span class="o">=</span> <span class="n">TTFont</span><span class="p">(</span><span class="s2">&quot;ShellboxBlank.ttf&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">ft</span><span class="p">[</span><span class="s2">&quot;maxp&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">numGlyphs</span><span class="p">)</span>          <span class="c1"># 6253</span>
 <span class="n">g</span> <span class="o">=</span> <span class="n">ft</span><span class="p">[</span><span class="s2">&quot;glyf&quot;</span><span class="p">][</span><span class="n">ft</span><span class="o">.</span><span class="n">getBestCmap</span><span class="p">()[</span><span class="nb">ord</span><span class="p">(</span><span class="s2">&quot;X&quot;</span><span class="p">)]]</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">numberOfContours</span><span class="p">)</span>            <span class="c1"># 0  -&gt; le glyphe X est vide</span></code></pre></div>
-<p>Le sous-titre <code>X</code> ne dessine donc rien. C&rsquo;est une piste volontairement
-invisible dans le lecteur.</p>
-<h3 id="42-les-polices-signal-dessinent-le-flag-dans-le-glyphe-x">4.2. Les polices « Signal » dessinent le flag dans le glyphe X</h3>
-<p>Chaque morceau attache aussi une police <code>ShellboxSignalN.ttf</code>, minuscule
-(1,2 Ko). En l&rsquo;ouvrant avec <code>fontTools</code> :</p>
+<p>Le <code>X</code> du sous-titre ne dessine donc rien : c&rsquo;est une piste volontairement invisible dans le lecteur.</p>
+<h3 id="le-glyphe-x-des-polices-signal-dessine-le-flag">Le glyphe X des polices « Signal » dessine le flag</h3>
+<p>Chaque morceau attache aussi une police <code>ShellboxSignalN.ttf</code>, minuscule (1,2 Ko). En l&rsquo;ouvrant avec <code>fontTools</code> :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">fontTools.ttLib</span><span class="w"> </span><span class="kn">import</span> <span class="n">TTFont</span>
 <span class="n">ft</span> <span class="o">=</span> <span class="n">TTFont</span><span class="p">(</span><span class="s2">&quot;ShellboxSignal1.ttf&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">ft</span><span class="o">.</span><span class="n">getGlyphOrder</span><span class="p">())</span>            <span class="c1"># [&#39;.notdef&#39;, &#39;X&#39;]</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">ft</span><span class="o">.</span><span class="n">getBestCmap</span><span class="p">())</span>              <span class="c1"># {88: &#39;X&#39;}</span>
 <span class="n">g</span> <span class="o">=</span> <span class="n">ft</span><span class="p">[</span><span class="s2">&quot;glyf&quot;</span><span class="p">][</span><span class="s2">&quot;X&quot;</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">numberOfContours</span><span class="p">,</span> <span class="n">g</span><span class="o">.</span><span class="n">xMax</span><span class="p">)</span>    <span class="c1"># 7 6584   (largeur de l&#39;avance : 6758)</span></code></pre></div>
-<p>Contrairement à la police <em>Blank</em>, le glyphe <code>X</code> de <code>ShellboxSignalN</code> est
-rempli de contours. Il ne représente pas une lettre unique : c&rsquo;est un glyphe
-géant qui contient plusieurs caractères mis bout à bout. La somme des
-avances (<code>hmtx</code>) est d&rsquo;ailleurs énorme (~6758 unités pour un em de 2048).</p>
-<p>Il suffit de rendre le caractère <code>X</code> avec chacune de ces polices, puis de
-concaténer les images dans l&rsquo;ordre des morceaux. On obtient :</p>
+<p>Contrairement à la police <em>Blank</em>, le glyphe <code>X</code> de <code>ShellboxSignalN</code> est rempli de contours. Il ne représente pas une lettre unique : c&rsquo;est un glyphe géant contenant plusieurs caractères mis bout à bout, et la somme des avances (<code>hmtx</code>) est d&rsquo;ailleurs énorme (~6758 unités pour un em de 2048). Il suffit de rendre le caractère <code>X</code> avec chacune de ces polices, puis de concaténer les images dans l&rsquo;ordre des morceaux pour voir apparaître le message :</p>
 <p><img loading="lazy" decoding="async" alt="Rendu du glyphe X avec les quatre polices ShellboxSignal" src="../assets/img/bsides/shellbox-signal-fonts.png"></p>
-<p>Pour automatiser proprement le décodage, <code>solve.py</code> ne se repose pas sur un
-OCR (qui confond facilement <code>u</code> avec <code>Y</code> et <code>s</code> avec <code>5</code>). Il exploite le fait
-que les contours des polices <code>ShellboxSignal</code> sont des copies exactes des
-glyphes de DejaVu Sans, simplement translatés horizontalement :</p>
+<p>Pour automatiser proprement le décodage, <code>solve.py</code> évite l&rsquo;OCR, qui confond facilement <code>u</code> avec <code>Y</code> et <code>s</code> avec <code>5</code>. Il exploite le fait que les contours des polices <code>ShellboxSignal</code> sont des copies exactes des glyphes de DejaVu Sans, simplement translatés horizontalement :</p>
 <div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="c1"># Principe (voir solve.py pour la version complète)</span>
 <span class="c1"># 1. On extrait les contours du glyphe &#39;X&#39; de la police signal.</span>
 <span class="c1"># 2. On regroupe les contours qui se chevauchent en x : chaque groupe = un caractère.</span>
 <span class="c1"># 3. Pour chaque groupe, on compare l&#39;ensemble des points (relatifs à x_min)</span>
 <span class="c1">#    à ceux des glyphes de DejaVuSans.ttf.</span>
 <span class="c1"># 4. On lit le caractère correspondant dans la cmap.</span></code></pre></div>
-<p>Les quatre morceaux donnent :</p>
+<p>Les quatre morceaux donnent ainsi :</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -365,67 +295,715 @@ glyphes de DejaVu Sans, simplement translatés horizontalement :</p>
 </tr>
 </tbody>
 </table></div>
-<p>En concaténant dans l&rsquo;ordre chronologique :</p>
-<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellm + ates{g + uessy_ + nah?}  =  shellmates{guessy_nah?}</code></pre></div>
-<h2 id="5-verification-du-flag">5. Vérification du flag</h2>
-<p>Le flag <code>shellmates{guessy_nah?}</code> est vérifié par plusieurs recoupements :</p>
-<ul>
-<li>il est reconstitué à partir des <strong>4 polices</strong> extraites des <strong>4 morceaux</strong>
-  successifs de <em>The Secret Signal</em> ;</li>
-<li>chaque glyphe est décodé par correspondance exacte de contours avec DejaVu
-  Sans, et le rendu visuel des 4 polices concaténées se lit sans ambiguïté ;</li>
-<li>le format respecte le préfixe <code>shellmates{...}</code> et les accolades sont
-  équilibrées ;</li>
-<li>les vidéos <em>The Vault</em> et <em>Aurora</em> ne contiennent pas d&rsquo;autre piste cachée
-  (uniquement VP9 + Opus), et les bips audio de <em>The Secret Signal</em> sont un
-  simple motif répété de trois tonalités (880 Hz, 1180 Hz, 980 Hz), pas un
-  encodage.</li>
-</ul>
-<p>Le contenu <code>guessy_nah?</code> est très probablement un clin d&rsquo;œil de l&rsquo;auteur :
-« guessy ? nah » — autrement dit, ce n&rsquo;était pas un challenge à deviner, il
-fallait juste regarder le bon type de piste.</p>
-<p><strong>Flag final :</strong></p>
+<p>En concaténant dans l&rsquo;ordre chronologique, on obtient <code>shellm + ates{g + uessy_ + nah?} = shellmates{guessy_nah?}</code>.</p>
+<h2 id="le-script-de-resolution">Le script de résolution</h2>
+<p>Le solveur complet ci-dessous récupère le catalogue, télécharge chaque vidéo premium par fenêtres de 15 secondes, extrait les pièces jointes et les sous-titres, puis décode les glyphes en comparant leurs contours à DejaVu Sans. Il vérifie aussi que le texte reconstitué contient bien un flag au format <code>shellmates{...}</code>.</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">shellbox (BSides Algiers 2k26, misc, id 122) — solveur</span>
+
+<span class="sd">Principe :</span>
+<span class="sd">  1. Le catalogue /api/videos expose les vidéos premium et leur duree.</span>
+<span class="sd">  2. /video/&lt;id&gt;/stream renvoie 403 pour les videos premium, MAIS</span>
+<span class="sd">     /video/seek-preview/&lt;id&gt; ne verifie pas l&#39;abonnement : il suffit de</span>
+<span class="sd">     demander des fenetres de 15 s (limite imposee par le serveur) pour</span>
+<span class="sd">     recuperer l&#39;integralite de chaque video premium.</span>
+<span class="sd">  3. Une des videos premium (&quot;The Secret Signal&quot;) transporte des pistes</span>
+<span class="sd">     invisibles dans le player : un sous-titre ASS (&quot;Signal transcript&quot;,</span>
+<span class="sd">     texte &quot;X&quot; dans une police volontairement vide) et des polices TTF</span>
+<span class="sd">     attachees (ShellboxBlank.ttf + ShellboxSignal1..4.ttf, une par chunk).</span>
+<span class="sd">  4. Le glyphe &quot;X&quot; de chaque police ShellboxSignal dessine en realite une</span>
+<span class="sd">     partie du flag, avec les contours exacts de DejaVu Sans. On decode</span>
+<span class="sd">     chaque glyphe en comparant ses contours a ceux de DejaVuSans.ttf, puis</span>
+<span class="sd">     on concatene les morceaux dans l&#39;ordre des chunks.</span>
+
+<span class="sd">Dependances : requests, fontTools, Pillow, ffmpeg/ffprobe, DejaVuSans.ttf.</span>
+<span class="sd">Usage : python3 solve.py</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">string</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib3</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">fontTools.ttLib</span><span class="w"> </span><span class="kn">import</span> <span class="n">TTFont</span>
+
+<span class="n">urllib3</span><span class="o">.</span><span class="n">disable_warnings</span><span class="p">(</span><span class="n">urllib3</span><span class="o">.</span><span class="n">exceptions</span><span class="o">.</span><span class="n">InsecureRequestWarning</span><span class="p">)</span>
+
+<span class="n">BASE</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;SHELLBOX_URL&quot;</span><span class="p">,</span> <span class="s2">&quot;https://misc-shellbox.challenges.bsides.shellmates.club&quot;</span><span class="p">)</span>
+<span class="n">CHUNK_SECONDS</span> <span class="o">=</span> <span class="mi">15</span>  <span class="c1"># limite serveur : &quot;Preview interval must not exceed 15 seconds&quot;</span>
+<span class="n">TIMEOUT</span> <span class="o">=</span> <span class="mi">30</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch_catalog</span><span class="p">(</span><span class="n">session</span><span class="p">):</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">BASE</span><span class="si">}</span><span class="s2">/api/videos&quot;</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;Accept&quot;</span><span class="p">:</span> <span class="s2">&quot;application/json&quot;</span><span class="p">},</span> <span class="n">timeout</span><span class="o">=</span><span class="n">TIMEOUT</span><span class="p">)</span>
+    <span class="n">r</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">r</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">download_premium_chunks</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">video</span><span class="p">,</span> <span class="n">outdir</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Recupere une video premium morceau par morceau via seek-preview.&quot;&quot;&quot;</span>
+    <span class="n">vid</span> <span class="o">=</span> <span class="n">video</span><span class="p">[</span><span class="s2">&quot;id&quot;</span><span class="p">]</span>
+    <span class="n">duration</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">video</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;duration_seconds&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="n">video</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;duration&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">chunks</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">CHUNK_SECONDS</span><span class="p">):</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="n">CHUNK_SECONDS</span><span class="p">,</span> <span class="n">duration</span><span class="p">)</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">BASE</span><span class="si">}</span><span class="s2">/video/seek-preview/</span><span class="si">{</span><span class="n">vid</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+            <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;X-Seek-Start&quot;</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">start</span><span class="p">),</span> <span class="s2">&quot;X-Seek-End&quot;</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">end</span><span class="p">)},</span>
+            <span class="n">timeout</span><span class="o">=</span><span class="n">TIMEOUT</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">status_code</span> <span class="o">!=</span> <span class="mi">200</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;seek-preview </span><span class="si">{</span><span class="n">vid</span><span class="si">}</span><span class="s2"> [</span><span class="si">{</span><span class="n">start</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">end</span><span class="si">}</span><span class="s2">] -&gt; HTTP </span><span class="si">{</span><span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">[:</span><span class="mi">200</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">outdir</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">vid</span><span class="si">}</span><span class="s2">_seg_</span><span class="si">{</span><span class="n">start</span><span class="si">:</span><span class="s2">03d</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">end</span><span class="si">:</span><span class="s2">03d</span><span class="si">}</span><span class="s2">.webm&quot;</span><span class="p">)</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">&quot;wb&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
+        <span class="n">chunks</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">&quot;start&quot;</span><span class="p">:</span> <span class="n">start</span><span class="p">,</span> <span class="s2">&quot;end&quot;</span><span class="p">:</span> <span class="n">end</span><span class="p">,</span> <span class="s2">&quot;path&quot;</span><span class="p">:</span> <span class="n">path</span><span class="p">,</span> <span class="s2">&quot;size&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">content</span><span class="p">)})</span>
+    <span class="k">return</span> <span class="n">chunks</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ffprobe_streams</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">check_output</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="s2">&quot;ffprobe&quot;</span><span class="p">,</span> <span class="s2">&quot;-v&quot;</span><span class="p">,</span> <span class="s2">&quot;error&quot;</span><span class="p">,</span> <span class="s2">&quot;-show_entries&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;stream=index,codec_type,codec_name:stream_tags=filename,title&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;-of&quot;</span><span class="p">,</span> <span class="s2">&quot;json&quot;</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span>
+        <span class="p">],</span>
+        <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;streams&quot;</span><span class="p">,</span> <span class="p">[])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">extract_tracks</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">workdir</span><span class="p">,</span> <span class="n">tag</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Extrait le sous-titre et les pieces jointes (polices) d&#39;un WebM.&quot;&quot;&quot;</span>
+    <span class="n">streams</span> <span class="o">=</span> <span class="n">ffprobe_streams</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="n">subtitles</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">streams</span> <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;codec_type&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;subtitle&quot;</span><span class="p">]</span>
+    <span class="n">attachments</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">streams</span> <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;codec_type&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;attachment&quot;</span><span class="p">]</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;subtitles&quot;</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">&quot;attachments&quot;</span><span class="p">:</span> <span class="p">[]}</span>
+
+    <span class="k">if</span> <span class="n">subtitles</span><span class="p">:</span>
+        <span class="n">ass_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">workdir</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s2">.ass&quot;</span><span class="p">)</span>
+        <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+            <span class="p">[</span><span class="s2">&quot;ffmpeg&quot;</span><span class="p">,</span> <span class="s2">&quot;-y&quot;</span><span class="p">,</span> <span class="s2">&quot;-loglevel&quot;</span><span class="p">,</span> <span class="s2">&quot;error&quot;</span><span class="p">,</span> <span class="s2">&quot;-i&quot;</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="s2">&quot;-map&quot;</span><span class="p">,</span> <span class="s2">&quot;0:s:0&quot;</span><span class="p">,</span> <span class="s2">&quot;-c:s&quot;</span><span class="p">,</span> <span class="s2">&quot;copy&quot;</span><span class="p">,</span> <span class="n">ass_path</span><span class="p">],</span>
+            <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">result</span><span class="p">[</span><span class="s2">&quot;subtitles&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ass_path</span><span class="p">)</span>
+
+    <span class="c1"># ffmpeg attend un nom de fichier de sortie pour -dump_attachment:t:N</span>
+    <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">stream</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">attachments</span><span class="p">):</span>
+        <span class="n">filename</span> <span class="o">=</span> <span class="p">(</span><span class="n">stream</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;tags&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;filename&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="sa">f</span><span class="s2">&quot;attachment_</span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2">.bin&quot;</span>
+        <span class="n">out_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">workdir</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s2">_t</span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+            <span class="p">[</span>
+                <span class="s2">&quot;ffmpeg&quot;</span><span class="p">,</span> <span class="s2">&quot;-y&quot;</span><span class="p">,</span> <span class="s2">&quot;-loglevel&quot;</span><span class="p">,</span> <span class="s2">&quot;error&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;-dump_attachment:t:</span><span class="si">%d</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">idx</span><span class="p">,</span> <span class="n">out_path</span><span class="p">,</span>
+                <span class="s2">&quot;-i&quot;</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="s2">&quot;-f&quot;</span><span class="p">,</span> <span class="s2">&quot;null&quot;</span><span class="p">,</span> <span class="s2">&quot;-&quot;</span><span class="p">,</span>
+            <span class="p">],</span>
+            <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">result</span><span class="p">[</span><span class="s2">&quot;attachments&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">&quot;filename&quot;</span><span class="p">:</span> <span class="n">filename</span><span class="p">,</span> <span class="s2">&quot;path&quot;</span><span class="p">:</span> <span class="n">out_path</span><span class="p">})</span>
+    <span class="k">return</span> <span class="n">result</span>
+
+<span class="c1"># ---------------------------------------------------------------------------</span>
+<span class="c1"># Decodage des polices &quot;signal&quot;</span>
+<span class="c1"># ---------------------------------------------------------------------------</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">find_dejavu_sans</span><span class="p">():</span>
+    <span class="n">candidates</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="s2">&quot;/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;/usr/share/fonts/dejavu/DejaVuSans.ttf&quot;</span><span class="p">,</span>
+    <span class="p">]</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">candidates</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">p</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">p</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">check_output</span><span class="p">([</span><span class="s2">&quot;fc-match&quot;</span><span class="p">,</span> <span class="s2">&quot;-f&quot;</span><span class="p">,</span> <span class="s2">&quot;%</span><span class="si">{file}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;DejaVu Sans&quot;</span><span class="p">],</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">p</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">p</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">p</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+        <span class="k">pass</span>
+    <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="s2">&quot;DejaVuSans.ttf introuvable (necessaire pour identifier les glyphes)&quot;</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">contours_of</span><span class="p">(</span><span class="n">font</span><span class="p">,</span> <span class="n">glyph_name</span><span class="p">,</span> <span class="n">min_points</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Retourne les contours d&#39;un glyphe simple sous forme de listes de points.&quot;&quot;&quot;</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">font</span><span class="p">[</span><span class="s2">&quot;glyf&quot;</span><span class="p">][</span><span class="n">glyph_name</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">g</span><span class="o">.</span><span class="n">numberOfContours</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="n">coords</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">coordinates</span><span class="p">)</span>
+    <span class="n">contours</span><span class="p">,</span> <span class="n">start</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">g</span><span class="o">.</span><span class="n">endPtsOfContours</span><span class="p">:</span>
+        <span class="n">pts</span> <span class="o">=</span> <span class="p">[(</span><span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">y</span><span class="p">))</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">coords</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]]</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">pts</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">min_points</span><span class="p">:</span>  <span class="c1"># DejaVu contient parfois des contours a 1 point</span>
+            <span class="n">contours</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">pts</span><span class="p">)</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">end</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">contours</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">contour_group_key</span><span class="p">(</span><span class="n">contours</span><span class="p">,</span> <span class="n">x_min</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Signature invariant par translation horizontale / ordre des contours.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span>
+        <span class="p">(</span><span class="nb">frozenset</span><span class="p">((</span><span class="n">x</span> <span class="o">-</span> <span class="n">x_min</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">contours</span><span class="p">),</span>
+        <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">s</span><span class="p">),</span> <span class="nb">min</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">s</span><span class="p">)),</span>
+    <span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">build_reference_db</span><span class="p">(</span><span class="n">dejavu_path</span><span class="p">):</span>
+    <span class="n">ref</span> <span class="o">=</span> <span class="n">TTFont</span><span class="p">(</span><span class="n">dejavu_path</span><span class="p">)</span>
+    <span class="n">cmap</span> <span class="o">=</span> <span class="n">ref</span><span class="o">.</span><span class="n">getBestCmap</span><span class="p">()</span>
+    <span class="n">chars</span> <span class="o">=</span> <span class="n">string</span><span class="o">.</span><span class="n">ascii_letters</span> <span class="o">+</span> <span class="n">string</span><span class="o">.</span><span class="n">digits</span> <span class="o">+</span> <span class="s2">&quot;</span><span class="si">{}</span><span class="s2">_?!@#$%^&amp;*()-+=[]:;,.~&quot;</span>
+    <span class="n">db</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">chars</span><span class="p">:</span>
+        <span class="n">gname</span> <span class="o">=</span> <span class="n">cmap</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="nb">ord</span><span class="p">(</span><span class="n">ch</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">gname</span> <span class="ow">or</span> <span class="n">gname</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ref</span><span class="p">[</span><span class="s2">&quot;glyf&quot;</span><span class="p">]:</span>
+            <span class="k">continue</span>
+        <span class="n">cs</span> <span class="o">=</span> <span class="n">contours_of</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">gname</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">cs</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">xmin</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">x</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cs</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">c</span><span class="p">)</span>
+        <span class="n">db</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">contour_group_key</span><span class="p">(</span><span class="n">cs</span><span class="p">,</span> <span class="n">xmin</span><span class="p">),</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ch</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">db</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">split_glyph_into_chars</span><span class="p">(</span><span class="n">contours</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Regroupe les contours par personnage (les contours d&#39;un meme glyphe se chevauchent en x).&quot;&quot;&quot;</span>
+    <span class="n">boxes</span> <span class="o">=</span> <span class="p">[(</span><span class="nb">min</span><span class="p">(</span><span class="n">x</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">c</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">x</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">c</span><span class="p">))</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">contours</span><span class="p">]</span>
+    <span class="n">order</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">contours</span><span class="p">)),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">i</span><span class="p">:</span> <span class="n">boxes</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">groups</span><span class="p">,</span> <span class="n">cur</span><span class="p">,</span> <span class="n">cur_max</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[],</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">order</span><span class="p">:</span>
+        <span class="n">xmin</span><span class="p">,</span> <span class="n">xmax</span> <span class="o">=</span> <span class="n">boxes</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">cur</span> <span class="ow">and</span> <span class="n">xmin</span> <span class="o">&gt;</span> <span class="n">cur_max</span><span class="p">:</span>
+            <span class="n">groups</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cur</span><span class="p">)</span>
+            <span class="n">cur</span><span class="p">,</span> <span class="n">cur_max</span> <span class="o">=</span> <span class="p">[],</span> <span class="kc">None</span>
+        <span class="n">cur</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">contours</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+        <span class="n">cur_max</span> <span class="o">=</span> <span class="n">xmax</span> <span class="k">if</span> <span class="n">cur_max</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">max</span><span class="p">(</span><span class="n">cur_max</span><span class="p">,</span> <span class="n">xmax</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">cur</span><span class="p">:</span>
+        <span class="n">groups</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cur</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">groups</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">decode_signal_font</span><span class="p">(</span><span class="n">ttf_path</span><span class="p">,</span> <span class="n">ref_db</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Decode la chaine dessinee dans le glyphe &#39;X&#39; d&#39;une police ShellboxSignal.&quot;&quot;&quot;</span>
+    <span class="n">ft</span> <span class="o">=</span> <span class="n">TTFont</span><span class="p">(</span><span class="n">ttf_path</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s2">&quot;X&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ft</span><span class="o">.</span><span class="n">getGlyphOrder</span><span class="p">():</span>
+        <span class="k">return</span> <span class="s2">&quot;&quot;</span>
+    <span class="n">contours</span> <span class="o">=</span> <span class="n">contours_of</span><span class="p">(</span><span class="n">ft</span><span class="p">,</span> <span class="s2">&quot;X&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">contours</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">&quot;&quot;</span>  <span class="c1"># police &quot;blank&quot; : glyphe X vide</span>
+
+    <span class="n">out</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
+    <span class="k">for</span> <span class="n">grp</span> <span class="ow">in</span> <span class="n">split_glyph_into_chars</span><span class="p">(</span><span class="n">contours</span><span class="p">):</span>
+        <span class="n">xmin</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">x</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">grp</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">c</span><span class="p">)</span>
+        <span class="n">candidates</span> <span class="o">=</span> <span class="n">ref_db</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">contour_group_key</span><span class="p">(</span><span class="n">grp</span><span class="p">,</span> <span class="n">xmin</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">candidates</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Glyphe inconnu dans </span><span class="si">{</span><span class="n">ttf_path</span><span class="si">}</span><span class="s2"> (xmin=</span><span class="si">{</span><span class="n">xmin</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+        <span class="n">out</span> <span class="o">+=</span> <span class="n">candidates</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">session</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">Session</span><span class="p">()</span>
+    <span class="n">session</span><span class="o">.</span><span class="n">headers</span><span class="p">[</span><span class="s2">&quot;User-Agent&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;shellbox-solver/1.0&quot;</span>
+
+    <span class="n">workdir</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">&quot;shellbox_&quot;</span><span class="p">,</span> <span class="nb">dir</span><span class="o">=</span><span class="s2">&quot;/tmp/opencode&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] Dossier de travail : </span><span class="si">{</span><span class="n">workdir</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="n">catalog</span> <span class="o">=</span> <span class="n">fetch_catalog</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
+    <span class="n">premium</span> <span class="o">=</span> <span class="p">[</span><span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">catalog</span> <span class="k">if</span> <span class="n">v</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;premium&quot;</span><span class="p">)]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">premium</span><span class="p">)</span><span class="si">}</span><span class="s2"> videos premium dans le catalogue&quot;</span><span class="p">)</span>
+
+    <span class="n">ref_db</span> <span class="o">=</span> <span class="n">build_reference_db</span><span class="p">(</span><span class="n">find_dejavu_sans</span><span class="p">())</span>
+    <span class="n">flag_parts</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">premium</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] </span><span class="si">{</span><span class="n">video</span><span class="p">[</span><span class="s1">&#39;title&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">video</span><span class="p">[</span><span class="s1">&#39;id&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">video</span><span class="p">[</span><span class="s1">&#39;duration_seconds&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> s)&quot;</span><span class="p">)</span>
+        <span class="n">vdir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">workdir</span><span class="p">,</span> <span class="n">video</span><span class="p">[</span><span class="s2">&quot;id&quot;</span><span class="p">])</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">vdir</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">chunks</span> <span class="o">=</span> <span class="n">download_premium_chunks</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">video</span><span class="p">,</span> <span class="n">vdir</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;    </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">chunks</span><span class="p">)</span><span class="si">}</span><span class="s2"> morceaux telecharges via /video/seek-preview&quot;</span><span class="p">)</span>
+
+        <span class="c1"># On traite les morceaux dans l&#39;ordre chronologique.</span>
+        <span class="n">chunks</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="n">c</span><span class="p">[</span><span class="s2">&quot;start&quot;</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">chunks</span><span class="p">:</span>
+            <span class="n">tag</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;seg_</span><span class="si">{</span><span class="n">c</span><span class="p">[</span><span class="s1">&#39;start&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">03d</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">c</span><span class="p">[</span><span class="s1">&#39;end&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">03d</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="n">tracks</span> <span class="o">=</span> <span class="n">extract_tracks</span><span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="s2">&quot;path&quot;</span><span class="p">],</span> <span class="n">vdir</span><span class="p">,</span> <span class="n">tag</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">tracks</span><span class="p">[</span><span class="s2">&quot;subtitles&quot;</span><span class="p">]:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;    [+] </span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s2">: sous-titre extrait -&gt; </span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">tracks</span><span class="p">[</span><span class="s1">&#39;subtitles&#39;</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">att</span> <span class="ow">in</span> <span class="n">tracks</span><span class="p">[</span><span class="s2">&quot;attachments&quot;</span><span class="p">]:</span>
+                <span class="n">text</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">text</span> <span class="o">=</span> <span class="n">decode_signal_font</span><span class="p">(</span><span class="n">att</span><span class="p">[</span><span class="s2">&quot;path&quot;</span><span class="p">],</span> <span class="n">ref_db</span><span class="p">)</span>
+                <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># police non-TTF ou glyphe absent</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;    [!] </span><span class="si">{</span><span class="n">att</span><span class="p">[</span><span class="s1">&#39;filename&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">text</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;    [+] </span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">att</span><span class="p">[</span><span class="s1">&#39;filename&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="n">text</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span>
+                    <span class="n">flag_parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;    [.] </span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">att</span><span class="p">[</span><span class="s1">&#39;filename&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> (glyphe X vide)&quot;</span><span class="p">)</span>
+
+    <span class="n">full_text</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">flag_parts</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">[*] Texte reconstruit : </span><span class="si">{</span><span class="n">full_text</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;shellmates\{[^}]+\}&quot;</span><span class="p">,</span> <span class="n">full_text</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">m</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[-] Aucun flag au format shellmates{...} trouve&quot;</span><span class="p">)</span>
+        <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">flag</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] FLAG : </span><span class="si">{</span><span class="n">flag</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Trace de verification : on sauvegarde le texte reconstruit et les morceaux.</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">workdir</span><span class="p">,</span> <span class="s2">&quot;recovered_flag.txt&quot;</span><span class="p">),</span> <span class="s2">&quot;w&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">flag</span> <span class="o">+</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] Artefacts conserves dans </span><span class="si">{</span><span class="n">workdir</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<p>Un point pratique d&rsquo;outillage mérite d&rsquo;être noté : <code>ffmpeg -f concat -c copy</code> échoue à remuxer les morceaux de <em>The Secret Signal</em> en WebM, car ce format n&rsquo;accepte que VP8/VP9/AV1, Vorbis/Opus et WebVTT, pas les sous-titres ASS ni les pièces jointes TTF. Il faut donc traiter les morceaux un par un, ou ne remuxer que vidéo et audio dans un MKV (<code>-map 0:v -map 0:a -f matroska</code>).</p>
+<h2 id="le-flag">Le flag</h2>
+<p>Le flag <code>shellmates{guessy_nah?}</code> se recoupe de plusieurs façons : il est reconstitué à partir des 4 polices extraites des 4 morceaux successifs de <em>The Secret Signal</em>, chaque glyphe est identifié par correspondance exacte de contours avec DejaVu Sans, et le rendu visuel des 4 polices concaténées se lit sans ambiguïté. Le format respecte le préfixe <code>shellmates{...}</code> avec des accolades équilibrées. Les vidéos <em>The Vault</em> et <em>Aurora</em> ne contiennent pas d&rsquo;autre piste cachée (uniquement VP9 + Opus), et les bips audio de <em>The Secret Signal</em> sont un simple motif répété de trois tonalités (880 Hz, 1180 Hz, 980 Hz), pas un encodage.</p>
+<p>Le contenu <code>guessy_nah?</code> est très probablement un clin d&rsquo;œil de l&rsquo;auteur : « guessy ? nah », autrement dit ce n&rsquo;était pas un challenge à deviner, il fallait simplement regarder le bon type de piste.</p>
 <div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{guessy_nah?}</code></pre></div>
-<h2 id="6-pourquoi-ca-marche-lecons-pour-debutants">6. Pourquoi ça marche / leçons pour débutants</h2>
-<ol>
-<li><strong>Ne jamais faire confiance à une vérification côté client.</strong> Le front
-   masque le lecteur premium, mais il n&rsquo;est pas une barrière de sécurité. Le
-   serveur doit vérifier l&rsquo;autorisation sur <em>chaque</em> endpoint qui touche à la
-   ressource, pas seulement sur <code>/stream</code>.</li>
-<li><strong>Une limite de taille n&rsquo;est pas un contrôle d&rsquo;accès.</strong> Limiter
-   <code>/seek-preview</code> à 15 secondes empêche de tout récupérer en une requête,
-   mais permet de tout récupérer en plusieurs. C&rsquo;est le même principe que les
-  Range requests ou les téléchargements morcelés : si chaque morceau est
-   autorisé, l&rsquo;ensemble l&rsquo;est aussi.</li>
-<li><strong>Regarder le conteneur multimédia, pas seulement l&rsquo;image.</strong> Un WebM/MKV
-   peut contenir des pistes audio, des sous-titres et des pièces jointes
-   (polices, images, fichiers). <code>ffprobe -show_streams</code> doit devenir un
-   réflexe dès qu&rsquo;un fichier vidéo est fourni.</li>
-<li><strong>Les polices sont des données.</strong> Une police personnalisée peut dessiner
-   n&rsquo;importe quoi, y compris plusieurs lettres dans un seul glyphe. Ici, le
-   sous-titre pointe vers <code>Shellbox Blank</code> (invisible), tandis que les
-   pièces jointes fournissent la « bonne police » qui révèle le message.</li>
-<li><strong>Attention aux pièges de l&rsquo;outillage.</strong>
-   - <code>ffmpeg -f concat -c copy</code> échoue à remuxer les morceaux de
-     <em>The Secret Signal</em> en WebM : le format WebM n&rsquo;accepte que VP8/VP9/AV1,
-     Vorbis/Opus et WebVTT, pas les sous-titres ASS ni les pièces jointes
-     TTF. Il faut soit traiter chaque morceau séparément, soit remuxer
-     uniquement vidéo+audio dans un MKV (<code>-map 0:v -map 0:a -f matroska</code>).
-   - L&rsquo;OCR est pratique pour un premier aperçu mais peu fiable sur un flag
-     (<code>u</code> lu comme <code>Y</code>, <code>s</code> comme <code>5</code>). Ici, la comparaison exacte des
-     contours avec DejaVu Sans lève toute ambiguïté.</li>
-<li><strong>Les leurres existent.</strong> Les deux autres vidéos premium sont des leurres
-   crédibles. En CTF, il faut chercher les anomalies (pistes ou métadonnées
-   inhabituelles) plutôt que de perdre du temps à analyser chaque pixel de
-   chaque fichier.</li>
-</ol>
-<h2 id="7-fichiers-produits">7. Fichiers produits</h2>
+      </div>
+      <div class="article-body" data-lang-body="en" hidden>
+<p>shellbox is a misc challenge (id 122, 500 pts, dynamic) by author y8w3ly, reachable at <code>https://misc-shellbox.challenges.bsides.shellmates.club</code>. The service presents itself as a small video streaming platform with a premium tier. The statement warns us that free videos play normally, premium videos are locked behind a subscription paywall, and we need to find a way around it to recover what those videos are hiding. The expected flag is <code>shellmates{guessy_nah?}</code>.</p>
+<h2 id="en-a-paywall-that-only-lives-in-the-browser">A paywall that only lives in the browser</h2>
+<p>Two goals stand out behind the description: get past the paywall to reach the premium videos, then recover what they hide, meaning extract the flag from a video that probably does not display it directly on screen. Clicking the &ldquo;Subscribe&rdquo; button only shows a client-side toast saying <code>Payments are disabled in this demo</code>. There is no payment to intercept: either all the authorization logic lives on the server, or it is badly split between the front end and the server.</p>
+<p>The landing page loads <code>/static/app.js</code>, and two endpoints immediately stand out:</p>
 <ul>
-<li>Solveur : <code>/home/marouane/Downloads/bsidesCTF/challenges/misc/shellbox/solve.py</code></li>
-<li>Rendu des polices : <code>/home/marouane/Downloads/bsidesCTF/writeups/assets/bsides/shellbox-signal-fonts.png</code></li>
-<li>Ce writeup : <code>/home/marouane/Downloads/bsidesCTF/writeups/misc/shellbox.md</code></li>
-<li>Résultat : <code>/home/marouane/Downloads/bsidesCTF/results/agent_o.json</code></li>
+<li><code>GET /api/videos</code>, which returns the catalog with <code>id</code>, <code>title</code>, <code>duration_seconds</code>, <code>premium</code> and <code>thumbnail_url</code> for each entry;</li>
+<li><code>/video/{id}/stream</code>, used by the player for free videos.</li>
 </ul>
+<p>A quick <code>curl</code> on the catalog lists 9 videos, 3 of which have <code>"premium": true</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Title</th>
+<th>ID</th>
+<th style="text-align: right;">Duration</th>
+<th>Premium</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The Vault: Director&rsquo;s Cut</td>
+<td><code>7f4c2b1e-9d3a-4e6f-b8c2-1a5d9e7f3c77</code></td>
+<td style="text-align: right;">48 s</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Aurora: Behind the Scenes</td>
+<td><code>c2a8e5d1-3f7b-4c9a-a4e6-8d1b2f5c7a88</code></td>
+<td style="text-align: right;">33 s</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>The Secret Signal</td>
+<td><code>6b3d9f7a-1e5c-4a2d-b7f8-4c9e1a3d6b99</code></td>
+<td style="text-align: right;">51 s</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>As expected, requesting the full stream of a premium video is refused by the server:</p>
+<div class="code-block" data-lang="http"><div class="code-head"><span class="code-lang">http</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kr">HTTP</span><span class="o">/</span><span class="m">1.1</span> <span class="m">403</span> <span class="ne">Forbidden</span>
+<span class="na">content-type</span><span class="o">:</span> <span class="l">application/json</span>
+
+<span class="p">{</span><span class="nt">&quot;error&quot;</span><span class="p">:</span><span class="s2">&quot;Premium subscription required&quot;</span><span class="p">}</span></code></pre></div>
+<p>Nothing unusual so far. But reading <code>app.js</code> reveals an <code>attachHoverPreview()</code> function attached to <strong>every</strong> video card, premium cards included. When the mouse hovers over a card, the front end picks a random 15-second window and calls:</p>
+<div class="code-block" data-lang="js"><div class="code-head"><span class="code-lang">js</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="nx">fetch</span><span class="p">(</span><span class="sb">`/video/seek-preview/</span><span class="si">${</span><span class="nb">encodeURIComponent</span><span class="p">(</span><span class="nx">video</span><span class="p">.</span><span class="nx">id</span><span class="p">)</span><span class="si">}</span><span class="sb">`</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">method</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;GET&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">headers</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="s2">&quot;X-Seek-Start&quot;</span><span class="o">:</span><span class="w"> </span><span class="nb">String</span><span class="p">(</span><span class="nx">start</span><span class="p">),</span>
+<span class="w">    </span><span class="s2">&quot;X-Seek-End&quot;</span><span class="o">:</span><span class="w"> </span><span class="nb">String</span><span class="p">(</span><span class="nx">end</span><span class="p">)</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="p">...</span>
+<span class="p">});</span></code></pre></div>
+<p>So the server did not only expose a full-stream endpoint: it also has a <strong>preview</strong> route returning a 15-second excerpt, and the front end calls it for everyone without any subscription token.</p>
+<h2 id="en-the-preview-endpoint-does-not-ask-for-a-subscription">The preview endpoint does not ask for a subscription</h2>
+<p>We test the route on the first premium video:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>curl<span class="w"> </span>-sk<span class="w"> </span>-D<span class="w"> </span>-<span class="w"> </span>-o<span class="w"> </span>preview.webm<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s1">&#39;X-Seek-Start: 0&#39;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;X-Seek-End: 15&#39;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>https://misc-shellbox.challenges.bsides.shellmates.club/video/seek-preview/7f4c2b1e-9d3a-4e6f-b8c2-1a5d9e7f3c77</code></pre></div>
+<p>The answer is a perfectly ordinary 200:</p>
+<div class="code-block" data-lang="http"><div class="code-head"><span class="code-lang">http</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kr">HTTP</span><span class="o">/</span><span class="m">1.1</span> <span class="m">200</span> <span class="ne">OK</span>
+<span class="na">x-video-duration</span><span class="o">:</span> <span class="l">48</span>
+<span class="na">x-preview-start</span><span class="o">:</span> <span class="l">0</span>
+<span class="na">x-preview-end</span><span class="o">:</span> <span class="l">15</span>
+<span class="na">cache-control</span><span class="o">:</span> <span class="l">no-store</span>
+<span class="na">content-type</span><span class="o">:</span> <span class="l">video/webm</span>
+<span class="na">content-length</span><span class="o">:</span> <span class="l">465786</span></code></pre></div>
+<p>The excerpt is indeed served for a premium video, and the server even returns the total duration in <code>x-video-duration</code>, which makes slicing easier. The only visible safeguard is the interval size. If we ask for more than 15 seconds:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>curl<span class="w"> </span>-sk<span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;X-Seek-Start: 0&#39;</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">&#39;X-Seek-End: 48&#39;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>https://misc-shellbox.challenges.bsides.shellmates.club/video/seek-preview/7f4c2b1e-9d3a-4e6f-b8c2-1a5d9e7f3c77
+<span class="c1"># {&quot;error&quot;:&quot;Preview interval must not exceed 15 seconds&quot;}</span></code></pre></div>
+<p>And an inconsistent interval gives:</p>
+<div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">json</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="p">{</span><span class="nt">&quot;error&quot;</span><span class="p">:</span><span class="s2">&quot;Invalid preview interval: require 0 &lt;= start &lt; end&quot;</span><span class="p">}</span></code></pre></div>
+<p>But nothing stops us from requesting <strong>every</strong> consecutive 15-second window. For a 51-second video, we simply chain <code>0 → 15</code>, <code>15 → 30</code>, <code>30 → 45</code> and <code>45 → 51</code>. This reconstructs each premium video in full, piece by piece: the 15-second limit is a feature constraint, not a security boundary.</p>
+<p>The challenge&rsquo;s <code>solve.py</code> automates this retrieval for all 3 premium videos:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>python3<span class="w"> </span>/home/marouane/Downloads/bsidesCTF/challenges/misc/shellbox/solve.py</code></pre></div>
+<p>The output looks like this:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[*] 3 videos premium dans le catalogue
+[*] The Vault: Director&#39;s Cut (7f4c2b1e-..., 48 s)
+    4 morceaux telecharges via /video/seek-preview
+[*] Aurora: Behind the Scenes (c2a8e5d1-..., 33 s)
+    3 morceaux telecharges via /video/seek-preview
+[*] The Secret Signal (6b3d9f7a-..., 51 s)
+    4 morceaux telecharges via /video/seek-preview</code></pre></div>
+<h2 id="en-what-the-premium-videos-actually-carry">What the premium videos actually carry</h2>
+<p>Once the chunks are local, we do not just watch the picture: we inspect the container with <code>ffprobe</code>. For <em>The Vault</em> and <em>Aurora</em>, we only find two ordinary tracks, VP9 for video and Opus for audio. Running OCR on the frames and examining the audio spectrograms reveals nothing special: these are ordinary ambient videos.</p>
+<p>Each chunk of <em>The Secret Signal</em>, however, embeds extra tracks:</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>[STREAM]
+codec_name=vp9
+codec_type=video
+
+[STREAM]
+codec_name=opus
+codec_type=audio
+
+[STREAM]
+codec_name=ass
+codec_type=subtitle
+TAG:language=eng
+TAG:title=Signal transcript
+
+[STREAM]
+codec_name=ttf
+codec_type=attachment
+TAG:filename=ShellboxBlank.ttf
+TAG:mimetype=application/x-truetype-font
+
+[STREAM]
+codec_name=ttf
+codec_type=attachment
+TAG:filename=ShellboxSignal1.ttf
+TAG:mimetype=application/x-truetype-font</code></pre></div>
+<p>The file&rsquo;s <code>DESCRIPTION</code> field repeats the riddle:</p>
+<blockquote>
+<p>An isolated relay station picks up a transmission it was never meant to
+receive. <strong>Some signals only make sense in the right type.</strong></p>
+</blockquote>
+<p>That last hint is a pun on <em>type</em>: the signal has to be read in the right <strong>typeface</strong>, and more broadly in the right kind of track. The following chunks contain the same pair of fonts, with <code>ShellboxSignal2.ttf</code>, <code>ShellboxSignal3.ttf</code> and <code>ShellboxSignal4.ttf</code>.</p>
+<h3 id="en-the-subtitle-and-the-blank-font">The subtitle and the &ldquo;Blank&rdquo; font</h3>
+<p>Extracting the subtitle from the first chunk is straightforward:</p>
+<div class="code-block" data-lang="bash"><div class="code-head"><span class="code-lang">bash</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>ffmpeg<span class="w"> </span>-y<span class="w"> </span>-i<span class="w"> </span>seg_000_015.webm<span class="w"> </span>-map<span class="w"> </span><span class="m">0</span>:s:0<span class="w"> </span>-c:s<span class="w"> </span>copy<span class="w"> </span>seg_000_015.ass</code></pre></div>
+<p>The ASS file notably contains:</p>
+<div class="code-block" data-lang="ini"><div class="code-head"><span class="code-lang">ini</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="k">[V4+ Styles]</span>
+<span class="na">Style</span><span class="o">:</span><span class="w"> </span><span class="s">Default,Shellbox Blank,28,&amp;H00FFFFFF,...,1,2,0,2,10,10,36,1</span>
+
+<span class="k">[Events]</span>
+<span class="na">Dialogue</span><span class="o">:</span><span class="w"> </span><span class="s">0,0:00:03.01,0:00:09.01,Default,,0,0,0,,X</span></code></pre></div>
+<p>The subtitle therefore displays the character <code>X</code> between 3 and 9 seconds using the <code>Shellbox Blank</code> font. Opening that font with <code>fontTools</code> makes it clear that it is a copy of DejaVu Sans whose glyphs have all been emptied:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">fontTools.ttLib</span><span class="w"> </span><span class="kn">import</span> <span class="n">TTFont</span>
+<span class="n">ft</span> <span class="o">=</span> <span class="n">TTFont</span><span class="p">(</span><span class="s2">&quot;ShellboxBlank.ttf&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ft</span><span class="p">[</span><span class="s2">&quot;maxp&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">numGlyphs</span><span class="p">)</span>          <span class="c1"># 6253</span>
+<span class="n">g</span> <span class="o">=</span> <span class="n">ft</span><span class="p">[</span><span class="s2">&quot;glyf&quot;</span><span class="p">][</span><span class="n">ft</span><span class="o">.</span><span class="n">getBestCmap</span><span class="p">()[</span><span class="nb">ord</span><span class="p">(</span><span class="s2">&quot;X&quot;</span><span class="p">)]]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">numberOfContours</span><span class="p">)</span>            <span class="c1"># 0  -&gt; le glyphe X est vide</span></code></pre></div>
+<p>The subtitle <code>X</code> therefore draws nothing: it is a trail deliberately made invisible in the player.</p>
+<h3 id="en-the-x-glyph-in-the-signal-fonts-draws-the-flag">The X glyph in the &ldquo;Signal&rdquo; fonts draws the flag</h3>
+<p>Each chunk also attaches a <code>ShellboxSignalN.ttf</code> font, tiny at about 1.2 KB. Opening it with <code>fontTools</code>:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="kn">from</span><span class="w"> </span><span class="nn">fontTools.ttLib</span><span class="w"> </span><span class="kn">import</span> <span class="n">TTFont</span>
+<span class="n">ft</span> <span class="o">=</span> <span class="n">TTFont</span><span class="p">(</span><span class="s2">&quot;ShellboxSignal1.ttf&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ft</span><span class="o">.</span><span class="n">getGlyphOrder</span><span class="p">())</span>            <span class="c1"># [&#39;.notdef&#39;, &#39;X&#39;]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ft</span><span class="o">.</span><span class="n">getBestCmap</span><span class="p">())</span>              <span class="c1"># {88: &#39;X&#39;}</span>
+<span class="n">g</span> <span class="o">=</span> <span class="n">ft</span><span class="p">[</span><span class="s2">&quot;glyf&quot;</span><span class="p">][</span><span class="s2">&quot;X&quot;</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">numberOfContours</span><span class="p">,</span> <span class="n">g</span><span class="o">.</span><span class="n">xMax</span><span class="p">)</span>    <span class="c1"># 7 6584   (largeur de l&#39;avance : 6758)</span></code></pre></div>
+<p>Unlike the <em>Blank</em> font, the <code>X</code> glyph in <code>ShellboxSignalN</code> is full of contours. It does not represent a single letter: it is a giant glyph holding several characters side by side, and the total advance width (<code>hmtx</code>) is huge (~6758 units for a 2048 em). Rendering the character <code>X</code> with each of these fonts and concatenating the images in chunk order reveals the message:</p>
+<p><img loading="lazy" decoding="async" alt="Rendering of the X glyph with the four ShellboxSignal fonts" src="../assets/img/bsides/shellbox-signal-fonts.png"></p>
+<p>To decode it automatically, <code>solve.py</code> avoids OCR, which easily confuses <code>u</code> with <code>Y</code> and <code>s</code> with <code>5</code>. It relies on the fact that the contours of the <code>ShellboxSignal</code> fonts are exact copies of DejaVu Sans glyphs, merely translated horizontally:</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="c1"># Principe (voir solve.py pour la version complète)</span>
+<span class="c1"># 1. On extrait les contours du glyphe &#39;X&#39; de la police signal.</span>
+<span class="c1"># 2. On regroupe les contours qui se chevauchent en x : chaque groupe = un caractère.</span>
+<span class="c1"># 3. Pour chaque groupe, on compare l&#39;ensemble des points (relatifs à x_min)</span>
+<span class="c1">#    à ceux des glyphes de DejaVuSans.ttf.</span>
+<span class="c1"># 4. On lit le caractère correspondant dans la cmap.</span></code></pre></div>
+<p>The four chunks give:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Chunk</th>
+<th>Font</th>
+<th>Drawn text</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0–15 s</td>
+<td><code>ShellboxSignal1.ttf</code></td>
+<td><code>shellm</code></td>
+</tr>
+<tr>
+<td>15–30 s</td>
+<td><code>ShellboxSignal2.ttf</code></td>
+<td><code>ates{g</code></td>
+</tr>
+<tr>
+<td>30–45 s</td>
+<td><code>ShellboxSignal3.ttf</code></td>
+<td><code>uessy_</code></td>
+</tr>
+<tr>
+<td>45–51 s</td>
+<td><code>ShellboxSignal4.ttf</code></td>
+<td><code>nah?}</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Concatenating them in chronological order gives <code>shellm + ates{g + uessy_ + nah?} = shellmates{guessy_nah?}</code>.</p>
+<h2 id="en-the-solving-script">The solving script</h2>
+<p>The complete solver below fetches the catalog, downloads each premium video in 15-second windows, extracts attachments and subtitles, then decodes the glyphs by comparing their contours to DejaVu Sans. It also checks that the reconstructed text contains a flag in the <code>shellmates{...}</code> format.</p>
+<div class="code-block" data-lang="python"><div class="code-head"><span class="code-lang">python</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">shellbox (BSides Algiers 2k26, misc, id 122) — solveur</span>
+
+<span class="sd">Principe :</span>
+<span class="sd">  1. Le catalogue /api/videos expose les vidéos premium et leur duree.</span>
+<span class="sd">  2. /video/&lt;id&gt;/stream renvoie 403 pour les videos premium, MAIS</span>
+<span class="sd">     /video/seek-preview/&lt;id&gt; ne verifie pas l&#39;abonnement : il suffit de</span>
+<span class="sd">     demander des fenetres de 15 s (limite imposee par le serveur) pour</span>
+<span class="sd">     recuperer l&#39;integralite de chaque video premium.</span>
+<span class="sd">  3. Une des videos premium (&quot;The Secret Signal&quot;) transporte des pistes</span>
+<span class="sd">     invisibles dans le player : un sous-titre ASS (&quot;Signal transcript&quot;,</span>
+<span class="sd">     texte &quot;X&quot; dans une police volontairement vide) et des polices TTF</span>
+<span class="sd">     attachees (ShellboxBlank.ttf + ShellboxSignal1..4.ttf, une par chunk).</span>
+<span class="sd">  4. Le glyphe &quot;X&quot; de chaque police ShellboxSignal dessine en realite une</span>
+<span class="sd">     partie du flag, avec les contours exacts de DejaVu Sans. On decode</span>
+<span class="sd">     chaque glyphe en comparant ses contours a ceux de DejaVuSans.ttf, puis</span>
+<span class="sd">     on concatene les morceaux dans l&#39;ordre des chunks.</span>
+
+<span class="sd">Dependances : requests, fontTools, Pillow, ffmpeg/ffprobe, DejaVuSans.ttf.</span>
+<span class="sd">Usage : python3 solve.py</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">string</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib3</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">fontTools.ttLib</span><span class="w"> </span><span class="kn">import</span> <span class="n">TTFont</span>
+
+<span class="n">urllib3</span><span class="o">.</span><span class="n">disable_warnings</span><span class="p">(</span><span class="n">urllib3</span><span class="o">.</span><span class="n">exceptions</span><span class="o">.</span><span class="n">InsecureRequestWarning</span><span class="p">)</span>
+
+<span class="n">BASE</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;SHELLBOX_URL&quot;</span><span class="p">,</span> <span class="s2">&quot;https://misc-shellbox.challenges.bsides.shellmates.club&quot;</span><span class="p">)</span>
+<span class="n">CHUNK_SECONDS</span> <span class="o">=</span> <span class="mi">15</span>  <span class="c1"># limite serveur : &quot;Preview interval must not exceed 15 seconds&quot;</span>
+<span class="n">TIMEOUT</span> <span class="o">=</span> <span class="mi">30</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch_catalog</span><span class="p">(</span><span class="n">session</span><span class="p">):</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">BASE</span><span class="si">}</span><span class="s2">/api/videos&quot;</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;Accept&quot;</span><span class="p">:</span> <span class="s2">&quot;application/json&quot;</span><span class="p">},</span> <span class="n">timeout</span><span class="o">=</span><span class="n">TIMEOUT</span><span class="p">)</span>
+    <span class="n">r</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">r</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">download_premium_chunks</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">video</span><span class="p">,</span> <span class="n">outdir</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Recupere une video premium morceau par morceau via seek-preview.&quot;&quot;&quot;</span>
+    <span class="n">vid</span> <span class="o">=</span> <span class="n">video</span><span class="p">[</span><span class="s2">&quot;id&quot;</span><span class="p">]</span>
+    <span class="n">duration</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">video</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;duration_seconds&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="n">video</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;duration&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">chunks</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">CHUNK_SECONDS</span><span class="p">):</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="n">CHUNK_SECONDS</span><span class="p">,</span> <span class="n">duration</span><span class="p">)</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">BASE</span><span class="si">}</span><span class="s2">/video/seek-preview/</span><span class="si">{</span><span class="n">vid</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
+            <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;X-Seek-Start&quot;</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">start</span><span class="p">),</span> <span class="s2">&quot;X-Seek-End&quot;</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">end</span><span class="p">)},</span>
+            <span class="n">timeout</span><span class="o">=</span><span class="n">TIMEOUT</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">status_code</span> <span class="o">!=</span> <span class="mi">200</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;seek-preview </span><span class="si">{</span><span class="n">vid</span><span class="si">}</span><span class="s2"> [</span><span class="si">{</span><span class="n">start</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">end</span><span class="si">}</span><span class="s2">] -&gt; HTTP </span><span class="si">{</span><span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">[:</span><span class="mi">200</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">outdir</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">vid</span><span class="si">}</span><span class="s2">_seg_</span><span class="si">{</span><span class="n">start</span><span class="si">:</span><span class="s2">03d</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">end</span><span class="si">:</span><span class="s2">03d</span><span class="si">}</span><span class="s2">.webm&quot;</span><span class="p">)</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">&quot;wb&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
+        <span class="n">chunks</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">&quot;start&quot;</span><span class="p">:</span> <span class="n">start</span><span class="p">,</span> <span class="s2">&quot;end&quot;</span><span class="p">:</span> <span class="n">end</span><span class="p">,</span> <span class="s2">&quot;path&quot;</span><span class="p">:</span> <span class="n">path</span><span class="p">,</span> <span class="s2">&quot;size&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">content</span><span class="p">)})</span>
+    <span class="k">return</span> <span class="n">chunks</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ffprobe_streams</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">check_output</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="s2">&quot;ffprobe&quot;</span><span class="p">,</span> <span class="s2">&quot;-v&quot;</span><span class="p">,</span> <span class="s2">&quot;error&quot;</span><span class="p">,</span> <span class="s2">&quot;-show_entries&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;stream=index,codec_type,codec_name:stream_tags=filename,title&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;-of&quot;</span><span class="p">,</span> <span class="s2">&quot;json&quot;</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span>
+        <span class="p">],</span>
+        <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;streams&quot;</span><span class="p">,</span> <span class="p">[])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">extract_tracks</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">workdir</span><span class="p">,</span> <span class="n">tag</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Extrait le sous-titre et les pieces jointes (polices) d&#39;un WebM.&quot;&quot;&quot;</span>
+    <span class="n">streams</span> <span class="o">=</span> <span class="n">ffprobe_streams</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="n">subtitles</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">streams</span> <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;codec_type&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;subtitle&quot;</span><span class="p">]</span>
+    <span class="n">attachments</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">streams</span> <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;codec_type&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;attachment&quot;</span><span class="p">]</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;subtitles&quot;</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">&quot;attachments&quot;</span><span class="p">:</span> <span class="p">[]}</span>
+
+    <span class="k">if</span> <span class="n">subtitles</span><span class="p">:</span>
+        <span class="n">ass_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">workdir</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s2">.ass&quot;</span><span class="p">)</span>
+        <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+            <span class="p">[</span><span class="s2">&quot;ffmpeg&quot;</span><span class="p">,</span> <span class="s2">&quot;-y&quot;</span><span class="p">,</span> <span class="s2">&quot;-loglevel&quot;</span><span class="p">,</span> <span class="s2">&quot;error&quot;</span><span class="p">,</span> <span class="s2">&quot;-i&quot;</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="s2">&quot;-map&quot;</span><span class="p">,</span> <span class="s2">&quot;0:s:0&quot;</span><span class="p">,</span> <span class="s2">&quot;-c:s&quot;</span><span class="p">,</span> <span class="s2">&quot;copy&quot;</span><span class="p">,</span> <span class="n">ass_path</span><span class="p">],</span>
+            <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">result</span><span class="p">[</span><span class="s2">&quot;subtitles&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ass_path</span><span class="p">)</span>
+
+    <span class="c1"># ffmpeg attend un nom de fichier de sortie pour -dump_attachment:t:N</span>
+    <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">stream</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">attachments</span><span class="p">):</span>
+        <span class="n">filename</span> <span class="o">=</span> <span class="p">(</span><span class="n">stream</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;tags&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;filename&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="sa">f</span><span class="s2">&quot;attachment_</span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2">.bin&quot;</span>
+        <span class="n">out_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">workdir</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s2">_t</span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+            <span class="p">[</span>
+                <span class="s2">&quot;ffmpeg&quot;</span><span class="p">,</span> <span class="s2">&quot;-y&quot;</span><span class="p">,</span> <span class="s2">&quot;-loglevel&quot;</span><span class="p">,</span> <span class="s2">&quot;error&quot;</span><span class="p">,</span>
+                <span class="s2">&quot;-dump_attachment:t:</span><span class="si">%d</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">idx</span><span class="p">,</span> <span class="n">out_path</span><span class="p">,</span>
+                <span class="s2">&quot;-i&quot;</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="s2">&quot;-f&quot;</span><span class="p">,</span> <span class="s2">&quot;null&quot;</span><span class="p">,</span> <span class="s2">&quot;-&quot;</span><span class="p">,</span>
+            <span class="p">],</span>
+            <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">result</span><span class="p">[</span><span class="s2">&quot;attachments&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">&quot;filename&quot;</span><span class="p">:</span> <span class="n">filename</span><span class="p">,</span> <span class="s2">&quot;path&quot;</span><span class="p">:</span> <span class="n">out_path</span><span class="p">})</span>
+    <span class="k">return</span> <span class="n">result</span>
+
+<span class="c1"># ---------------------------------------------------------------------------</span>
+<span class="c1"># Decodage des polices &quot;signal&quot;</span>
+<span class="c1"># ---------------------------------------------------------------------------</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">find_dejavu_sans</span><span class="p">():</span>
+    <span class="n">candidates</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="s2">&quot;/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;/usr/share/fonts/dejavu/DejaVuSans.ttf&quot;</span><span class="p">,</span>
+    <span class="p">]</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">candidates</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">p</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">p</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">check_output</span><span class="p">([</span><span class="s2">&quot;fc-match&quot;</span><span class="p">,</span> <span class="s2">&quot;-f&quot;</span><span class="p">,</span> <span class="s2">&quot;%</span><span class="si">{file}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;DejaVu Sans&quot;</span><span class="p">],</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">p</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">p</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">p</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+        <span class="k">pass</span>
+    <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="s2">&quot;DejaVuSans.ttf introuvable (necessaire pour identifier les glyphes)&quot;</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">contours_of</span><span class="p">(</span><span class="n">font</span><span class="p">,</span> <span class="n">glyph_name</span><span class="p">,</span> <span class="n">min_points</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Retourne les contours d&#39;un glyphe simple sous forme de listes de points.&quot;&quot;&quot;</span>
+    <span class="n">g</span> <span class="o">=</span> <span class="n">font</span><span class="p">[</span><span class="s2">&quot;glyf&quot;</span><span class="p">][</span><span class="n">glyph_name</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">g</span><span class="o">.</span><span class="n">numberOfContours</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="n">coords</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">coordinates</span><span class="p">)</span>
+    <span class="n">contours</span><span class="p">,</span> <span class="n">start</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">g</span><span class="o">.</span><span class="n">endPtsOfContours</span><span class="p">:</span>
+        <span class="n">pts</span> <span class="o">=</span> <span class="p">[(</span><span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">y</span><span class="p">))</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">coords</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]]</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">pts</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">min_points</span><span class="p">:</span>  <span class="c1"># DejaVu contient parfois des contours a 1 point</span>
+            <span class="n">contours</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">pts</span><span class="p">)</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">end</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">contours</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">contour_group_key</span><span class="p">(</span><span class="n">contours</span><span class="p">,</span> <span class="n">x_min</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Signature invariant par translation horizontale / ordre des contours.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span>
+        <span class="p">(</span><span class="nb">frozenset</span><span class="p">((</span><span class="n">x</span> <span class="o">-</span> <span class="n">x_min</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">contours</span><span class="p">),</span>
+        <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">s</span><span class="p">),</span> <span class="nb">min</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">s</span><span class="p">)),</span>
+    <span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">build_reference_db</span><span class="p">(</span><span class="n">dejavu_path</span><span class="p">):</span>
+    <span class="n">ref</span> <span class="o">=</span> <span class="n">TTFont</span><span class="p">(</span><span class="n">dejavu_path</span><span class="p">)</span>
+    <span class="n">cmap</span> <span class="o">=</span> <span class="n">ref</span><span class="o">.</span><span class="n">getBestCmap</span><span class="p">()</span>
+    <span class="n">chars</span> <span class="o">=</span> <span class="n">string</span><span class="o">.</span><span class="n">ascii_letters</span> <span class="o">+</span> <span class="n">string</span><span class="o">.</span><span class="n">digits</span> <span class="o">+</span> <span class="s2">&quot;</span><span class="si">{}</span><span class="s2">_?!@#$%^&amp;*()-+=[]:;,.~&quot;</span>
+    <span class="n">db</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">chars</span><span class="p">:</span>
+        <span class="n">gname</span> <span class="o">=</span> <span class="n">cmap</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="nb">ord</span><span class="p">(</span><span class="n">ch</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">gname</span> <span class="ow">or</span> <span class="n">gname</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ref</span><span class="p">[</span><span class="s2">&quot;glyf&quot;</span><span class="p">]:</span>
+            <span class="k">continue</span>
+        <span class="n">cs</span> <span class="o">=</span> <span class="n">contours_of</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">gname</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">cs</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">xmin</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">x</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cs</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">c</span><span class="p">)</span>
+        <span class="n">db</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">contour_group_key</span><span class="p">(</span><span class="n">cs</span><span class="p">,</span> <span class="n">xmin</span><span class="p">),</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ch</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">db</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">split_glyph_into_chars</span><span class="p">(</span><span class="n">contours</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Regroupe les contours par personnage (les contours d&#39;un meme glyphe se chevauchent en x).&quot;&quot;&quot;</span>
+    <span class="n">boxes</span> <span class="o">=</span> <span class="p">[(</span><span class="nb">min</span><span class="p">(</span><span class="n">x</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">c</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">x</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">c</span><span class="p">))</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">contours</span><span class="p">]</span>
+    <span class="n">order</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">contours</span><span class="p">)),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">i</span><span class="p">:</span> <span class="n">boxes</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">groups</span><span class="p">,</span> <span class="n">cur</span><span class="p">,</span> <span class="n">cur_max</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[],</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">order</span><span class="p">:</span>
+        <span class="n">xmin</span><span class="p">,</span> <span class="n">xmax</span> <span class="o">=</span> <span class="n">boxes</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">cur</span> <span class="ow">and</span> <span class="n">xmin</span> <span class="o">&gt;</span> <span class="n">cur_max</span><span class="p">:</span>
+            <span class="n">groups</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cur</span><span class="p">)</span>
+            <span class="n">cur</span><span class="p">,</span> <span class="n">cur_max</span> <span class="o">=</span> <span class="p">[],</span> <span class="kc">None</span>
+        <span class="n">cur</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">contours</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+        <span class="n">cur_max</span> <span class="o">=</span> <span class="n">xmax</span> <span class="k">if</span> <span class="n">cur_max</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">max</span><span class="p">(</span><span class="n">cur_max</span><span class="p">,</span> <span class="n">xmax</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">cur</span><span class="p">:</span>
+        <span class="n">groups</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cur</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">groups</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">decode_signal_font</span><span class="p">(</span><span class="n">ttf_path</span><span class="p">,</span> <span class="n">ref_db</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Decode la chaine dessinee dans le glyphe &#39;X&#39; d&#39;une police ShellboxSignal.&quot;&quot;&quot;</span>
+    <span class="n">ft</span> <span class="o">=</span> <span class="n">TTFont</span><span class="p">(</span><span class="n">ttf_path</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s2">&quot;X&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ft</span><span class="o">.</span><span class="n">getGlyphOrder</span><span class="p">():</span>
+        <span class="k">return</span> <span class="s2">&quot;&quot;</span>
+    <span class="n">contours</span> <span class="o">=</span> <span class="n">contours_of</span><span class="p">(</span><span class="n">ft</span><span class="p">,</span> <span class="s2">&quot;X&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">contours</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">&quot;&quot;</span>  <span class="c1"># police &quot;blank&quot; : glyphe X vide</span>
+
+    <span class="n">out</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
+    <span class="k">for</span> <span class="n">grp</span> <span class="ow">in</span> <span class="n">split_glyph_into_chars</span><span class="p">(</span><span class="n">contours</span><span class="p">):</span>
+        <span class="n">xmin</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">x</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">grp</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">c</span><span class="p">)</span>
+        <span class="n">candidates</span> <span class="o">=</span> <span class="n">ref_db</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">contour_group_key</span><span class="p">(</span><span class="n">grp</span><span class="p">,</span> <span class="n">xmin</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">candidates</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Glyphe inconnu dans </span><span class="si">{</span><span class="n">ttf_path</span><span class="si">}</span><span class="s2"> (xmin=</span><span class="si">{</span><span class="n">xmin</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+        <span class="n">out</span> <span class="o">+=</span> <span class="n">candidates</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">session</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">Session</span><span class="p">()</span>
+    <span class="n">session</span><span class="o">.</span><span class="n">headers</span><span class="p">[</span><span class="s2">&quot;User-Agent&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;shellbox-solver/1.0&quot;</span>
+
+    <span class="n">workdir</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">&quot;shellbox_&quot;</span><span class="p">,</span> <span class="nb">dir</span><span class="o">=</span><span class="s2">&quot;/tmp/opencode&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] Dossier de travail : </span><span class="si">{</span><span class="n">workdir</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="n">catalog</span> <span class="o">=</span> <span class="n">fetch_catalog</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
+    <span class="n">premium</span> <span class="o">=</span> <span class="p">[</span><span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">catalog</span> <span class="k">if</span> <span class="n">v</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;premium&quot;</span><span class="p">)]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">premium</span><span class="p">)</span><span class="si">}</span><span class="s2"> videos premium dans le catalogue&quot;</span><span class="p">)</span>
+
+    <span class="n">ref_db</span> <span class="o">=</span> <span class="n">build_reference_db</span><span class="p">(</span><span class="n">find_dejavu_sans</span><span class="p">())</span>
+    <span class="n">flag_parts</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">premium</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] </span><span class="si">{</span><span class="n">video</span><span class="p">[</span><span class="s1">&#39;title&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">video</span><span class="p">[</span><span class="s1">&#39;id&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">video</span><span class="p">[</span><span class="s1">&#39;duration_seconds&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> s)&quot;</span><span class="p">)</span>
+        <span class="n">vdir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">workdir</span><span class="p">,</span> <span class="n">video</span><span class="p">[</span><span class="s2">&quot;id&quot;</span><span class="p">])</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">vdir</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">chunks</span> <span class="o">=</span> <span class="n">download_premium_chunks</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">video</span><span class="p">,</span> <span class="n">vdir</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;    </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">chunks</span><span class="p">)</span><span class="si">}</span><span class="s2"> morceaux telecharges via /video/seek-preview&quot;</span><span class="p">)</span>
+
+        <span class="c1"># On traite les morceaux dans l&#39;ordre chronologique.</span>
+        <span class="n">chunks</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="n">c</span><span class="p">[</span><span class="s2">&quot;start&quot;</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">chunks</span><span class="p">:</span>
+            <span class="n">tag</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;seg_</span><span class="si">{</span><span class="n">c</span><span class="p">[</span><span class="s1">&#39;start&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">03d</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">c</span><span class="p">[</span><span class="s1">&#39;end&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">03d</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="n">tracks</span> <span class="o">=</span> <span class="n">extract_tracks</span><span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="s2">&quot;path&quot;</span><span class="p">],</span> <span class="n">vdir</span><span class="p">,</span> <span class="n">tag</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">tracks</span><span class="p">[</span><span class="s2">&quot;subtitles&quot;</span><span class="p">]:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;    [+] </span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s2">: sous-titre extrait -&gt; </span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">tracks</span><span class="p">[</span><span class="s1">&#39;subtitles&#39;</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">att</span> <span class="ow">in</span> <span class="n">tracks</span><span class="p">[</span><span class="s2">&quot;attachments&quot;</span><span class="p">]:</span>
+                <span class="n">text</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">text</span> <span class="o">=</span> <span class="n">decode_signal_font</span><span class="p">(</span><span class="n">att</span><span class="p">[</span><span class="s2">&quot;path&quot;</span><span class="p">],</span> <span class="n">ref_db</span><span class="p">)</span>
+                <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># police non-TTF ou glyphe absent</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;    [!] </span><span class="si">{</span><span class="n">att</span><span class="p">[</span><span class="s1">&#39;filename&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">text</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;    [+] </span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">att</span><span class="p">[</span><span class="s1">&#39;filename&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="n">text</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span>
+                    <span class="n">flag_parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;    [.] </span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">att</span><span class="p">[</span><span class="s1">&#39;filename&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> (glyphe X vide)&quot;</span><span class="p">)</span>
+
+    <span class="n">full_text</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">flag_parts</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">[*] Texte reconstruit : </span><span class="si">{</span><span class="n">full_text</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;shellmates\{[^}]+\}&quot;</span><span class="p">,</span> <span class="n">full_text</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">m</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[-] Aucun flag au format shellmates{...} trouve&quot;</span><span class="p">)</span>
+        <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">flag</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[+] FLAG : </span><span class="si">{</span><span class="n">flag</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="c1"># Trace de verification : on sauvegarde le texte reconstruit et les morceaux.</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">workdir</span><span class="p">,</span> <span class="s2">&quot;recovered_flag.txt&quot;</span><span class="p">),</span> <span class="s2">&quot;w&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">flag</span> <span class="o">+</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[*] Artefacts conserves dans </span><span class="si">{</span><span class="n">workdir</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span></code></pre></div>
+<p>One practical tooling note is worth mentioning: <code>ffmpeg -f concat -c copy</code> fails to remux the chunks of <em>The Secret Signal</em> into WebM, because that format only accepts VP8/VP9/AV1, Vorbis/Opus and WebVTT, not ASS subtitles or TTF attachments. You therefore have to process each chunk separately, or remux only video and audio into an MKV (<code>-map 0:v -map 0:a -f matroska</code>).</p>
+<h2 id="en-the-flag">The flag</h2>
+<p>The flag <code>shellmates{guessy_nah?}</code> is cross-checked in several ways: it is reconstructed from the 4 fonts extracted from the 4 successive chunks of <em>The Secret Signal</em>, each glyph is identified by exact contour matching against DejaVu Sans, and the visual rendering of the 4 concatenated fonts reads unambiguously. The format follows the <code>shellmates{...}</code> prefix with balanced braces. The videos <em>The Vault</em> and <em>Aurora</em> contain no other hidden track (only VP9 + Opus), and the audio beeps in <em>The Secret Signal</em> are just a repeating pattern of three tones (880 Hz, 1180 Hz, 980 Hz), not an encoding.</p>
+<p>The <code>guessy_nah?</code> content is very likely a nod from the author: &ldquo;guessy? nah&rdquo; — in other words, this was not a guessing challenge, you just had to look at the right kind of track.</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="Copy code">copy</button></div><pre class="highlight"><code>shellmates{guessy_nah?}</code></pre></div>
       </div>
 
       <div class="article-end">

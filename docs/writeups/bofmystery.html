@@ -93,8 +93,7 @@
 <aside class="article-side" aria-label="Table of contents">
   <div class="toc-card">
     <div class="toc-head"><span class="toc-dot"></span> On this page</div>
-    <ul class="toc-list"><li><a href="#1-the-bug">1. The bug</a></li><li><a href="#2-the-plan">2. The plan</a></li><li><a href="#3-where-it-stopped">3. Where it stopped</a></li><li><a href="#4-fix-notes">4. Fix notes</a></li></ul>
-    <a class="toc-top" href="#top">Back to top ↑</a>
+    <ul class="toc-list"><li><a href="#1-the-bug">1. The bug</a></li><li><a href="#2-the-plan">2. The plan</a></li><li><a href="#3-where-it-stopped">3. Where it stopped</a></li><li><a href="#4-fix-notes">4. Fix notes</a></li></ul><a class="toc-top" href="#top">Back to top ↑</a>
   </div>
 </aside>
     <article class="prose" id="article">
@@ -109,7 +108,7 @@
   <p class="flag-detail">A 64-byte buffer read 80 bytes, RIP is reachable at +72, and the binary leaks an RWX page. Local shell obtained; no remote flag.</p>
 </div>
       <div class="article-body">
-      <blockquote>
+<blockquote>
 <p>A 64-byte buffer that reads 80 bytes. The rest is arithmetic.</p>
 </blockquote>
 <p><code>bofmystery</code> was a classic stack overflow with a helpful twist: the program

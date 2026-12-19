@@ -1,28 +1,18 @@
 # Patchwork — Misc (id 121)
 
-## Énoncé
-
 > Ten clients trained one model together. Nobody shared a picture, only gradients.
 >
 > Recover what they trained on.
 >
 > **Author:** L'coach
 
-On dispose de `patchwork.zip` qui contient :
+On nous donne `patchwork.zip`, et à l'intérieur trois choses : `client.py`, le code que chaque client exécute ; `global.pt`, les poids d'un LeNet partagé avant l'entraînement ; et un dossier `updates/` avec dix fichiers `.pt` aux noms aléatoires, contenant chacun la liste des gradients renvoyés par un client. Aucune image n'a circulé entre les clients et le serveur, seulement ces gradients.
 
-- `client.py` : le code exécuté par les clients ;
-- `global.pt` : les poids du modèle LeNet partagé avant l'entraînement ;
-- `updates/*.pt` : dix fichiers (noms aléatoires) contenant chacun la liste des gradients renvoyés par un client.
+L'énoncé et le brief du challenge orientent la réflexion : un gradient calculé sur un seul exemple parle énormément de cet exemple, il faut regarder ce que la cross-entropy produit sur la dernière couche (pour la bonne classe et pour les autres), et une recherche partie du bruit n'aboutit pas toujours — il faudra parfois relancer l'optimisation avec un autre tirage.
 
-Le brief du challenge donne trois pistes :
+## Ce que fait réellement un client
 
-- un gradient calculé sur un seul exemple dit énormément sur cet exemple ;
-- il faut comprendre ce que fait la cross-entropy sur la dernière couche, pour la bonne classe et pour les autres ;
-- une recherche qui part du bruit n'arrive pas toujours (il faudra parfois relancer l'optimisation avec un autre tirage).
-
-## 1. Comprendre le modèle et les gradients
-
-`client.py` définit un petit LeNet :
+En ouvrant `client.py`, on trouve l'architecture du modèle :
 
 ```python
 class LeNet(nn.Module):
@@ -36,38 +26,33 @@ class LeNet(nn.Module):
         self.fc = nn.Sequential(nn.Linear(12 * 8 * 8, POSITIONS))
 ```
 
-avec `POSITIONS = 10`. Un client possède **un patch** `1x1x32x32` (valeurs dans `[0,1]`) et une **position** `position ∈ {0,…,9}`. Il calcule :
+avec `POSITIONS = 10`. Un client détient un patch de taille `1x1x32x32` dont les valeurs sont dans `[0,1]`, ainsi qu'une position `position ∈ {0,…,9}`. Il effectue la passe avant puis le calcul de perte suivant :
 
 ```python
 loss = F.cross_entropy(net(patch), torch.tensor([position]))
 return list(torch.autograd.grad(loss, net.parameters()))
 ```
 
-et renvoie la liste des gradients pour tous les paramètres. Aucune image n'est transmise : on a seulement `global.pt` (les poids initiaux, communs) et 10 listes de gradients.
+Le résultat est renvoyé sous forme de liste de gradients, un tenseur par paramètre, dans l'ordre exact de `net.parameters()`. On se retrouve donc précisément dans le cadre de l'attaque **DLG (Deep Leakage from Gradients)**, avec la variante **iDLG** pour déterminer le label sans lancer d'optimisation.
 
-C'est exactement le cadre de l'attaque **DLG (Deep Leakage from Gradients)**, avec l'amélioration **iDLG** pour retrouver le label.
+## Le label se lit directement dans le biais de sortie
 
-## 2. Retrouver les labels sans optimiser
-
-Pour la cross-entropy, le gradient par rapport au biais de la dernière couche vaut :
+Pour la cross-entropy, le gradient par rapport au biais de la dernière couche a une forme très simple :
 
 $$
 \nabla_{b} L = \operatorname{softmax}(z) - e_y
 $$
 
-où `y` est la classe correcte et `e_y` le vecteur one-hot. Donc :
+où `z` est le vecteur des logits, `y` la classe correcte et `e_y` le vecteur one-hot correspondant. La composante de la bonne classe vaut donc `softmax(z)[y] - 1`, une valeur négative proche de `-1`, tandis que les neuf autres composantes sont positives et somment à `1`. Le minimum du vecteur désigne sans ambiguïté la classe.
 
-- la composante de la bonne classe est négative (proche de `-1`),
-- les autres composantes sont positives et somment à `1`.
-
-Il suffit de regarder l'indice du minimum du gradient du biais `fc.0.bias` (le dernier tenseur de la liste) :
+Le gradient du biais de `fc.0` est le dernier élément de la liste renvoyée. On peut l'extraire en une ligne :
 
 ```python
 delta = target[-1]          # gradient du biais fc
 label = int(delta.argmin())
 ```
 
-En pratique on obtient pour chaque fichier :
+En appliquant ce calcul aux dix fichiers, on obtient les positions suivantes :
 
 | fichier | label (position) |
 |---|---:|
@@ -82,34 +67,32 @@ En pratique on obtient pour chaque fichier :
 | `cd613e30.pt` | 3 |
 | `d8f16adf.pt` | 2 |
 
-Les labels sont tous distincts : chaque client correspond à une position du puzzle (0 à 9), ce qui confirme l'hypothèse du « patchwork ».
+Les dix labels sont tous différents et couvrent `0` à `9`. Chaque client correspond donc à une pièce précise du puzzle, ce qui colle parfaitement au thème « patchwork ».
 
-## 3. Récupérer aussi les features exactes
+## Les features exactes en bonus
 
-Pour la couche linéaire finale, le gradient des poids est :
+On n'est pas obligé de s'arrêter au label. Pour la couche linéaire finale, le gradient des poids s'écrit :
 
 $$
 \nabla_{W} L = (\operatorname{softmax}(z) - e_y) \, h^\top
 $$
 
-où `h` est le vecteur de features de taille 768 sorti du `body` (aplati). Comme on connaît `delta = softmax(z) - e_y` par le gradient du biais, on peut isoler **exactement** `h` sur la ligne de la vraie classe :
+où `h` est le vecteur de features de dimension 768 produit par le `body` puis aplati. Comme `delta = softmax(z) - e_y` est déjà connu grâce au gradient du biais, on peut isoler exactement `h` sur la ligne correspondant à la vraie classe :
 
 ```python
 feat = target[6][label] / delta[label]   # target[6] = gradient de fc.weight
 ```
 
-Ce n'est pas strictement nécessaire pour DLG mais ça stabilise énormément l'inversion : on impose à la fois les gradients et les features.
+Ce n'est pas indispensable pour DLG, mais imposer ces features en plus des gradients stabilise énormément l'inversion : au lieu de chercher uniquement une image dont les gradients collent, on contraint aussi les activations internes du réseau.
 
-## 4. Inverser le réseau pour retrouver le patch
+## Inverser le réseau patch par patch
 
-On cherche une image `x = sigmoid(z) ∈ [0,1]^{1×1×32×32}` telle que, lorsqu'on refait une passe avant + backward sur `LeNet(global.pt)` avec le label connu, on retrouve les mêmes gradients que le client.
-
-On optimise donc `z` avec L-BFGS (float64) en minimisant :
+L'objectif est maintenant de retrouver une image `x = sigmoid(z) ∈ [0,1]^{1×1×32×32}` telle que, si on refait une passe avant suivie d'un backward sur `LeNet` chargé avec `global.pt`, avec le label connu, on retombe sur les gradients fournis par le client. On optimise donc les logits `z` avec L-BFGS en float64, en minimisant deux termes :
 
 - l'erreur relative sur chaque tenseur de gradient ;
 - l'erreur relative sur le vecteur de features `h`.
 
-Le cœur du solveur (voir `solve.py`) :
+Le cœur du solveur ressemble à ceci :
 
 ```python
 loss = F.cross_entropy(net.fc(feat_rec), torch.tensor([label]))
@@ -121,9 +104,9 @@ Lf = ((feat_rec - feat) ** 2).mean() / (feat ** 2).mean().clamp_min(1e-16)
 L = Lg + 5.0 * Lf
 ```
 
-Initialisation : `z = 0` (donc `x = 0.5` partout) ou bruit gaussien selon le seed. On fait jusqu'à 4 redémarrages si la loss de gradient ne descend pas sous `1e-4`. C'est le sens de la piste « une recherche qui part du bruit n'arrive pas toujours » : sur un ou deux patchs, le premier essai depuis le bruit reste coincé dans un minimum local ; un second seed converge.
+Le point délicat est l'initialisation. Si l'on part de `z = 0`, l'image de départ est uniformément grise (`x = 0.5`) ; avec un seed différent on part d'un bruit gaussien d'écart-type 0.8. Sur certains patchs, le premier essai depuis le bruit reste bloqué dans un minimum local et la perte de gradient ne descend pas. Le script prévoit donc jusqu'à quatre redémarrages et garde la meilleure solution ; il s'arrête dès que `Lg < 1e-4`. C'est exactement ce que signalait l'indice du brief sur les recherches parties du bruit.
 
-Exemples de pertes finales obtenues :
+Quelques pertes finales obtenues après convergence :
 
 ```text
 1027c4d1: label=5  loss_grad=6.7e-06  loss_feat=3.4e-07
@@ -133,39 +116,176 @@ Exemples de pertes finales obtenues :
 ...
 ```
 
-Les gradients reconstruits coïncident à ~1e-5 près avec ceux fournis : les images retrouvées sont donc les vraies (aux pixels saturés près, le fond blanc/noir étant écrasé par la sigmoïde).
+Les gradients recalculés coïncident avec ceux fournis à environ `1e-5` près. Les images retrouvées sont donc fidèles, aux pixels saturés près : le fond blanc ou noir est légèrement écrasé par la sigmoïde, mais les formes restent nettes.
 
-## 5. Remettre les patches dans l'ordre
+## Remettre les dix patchs dans l'ordre
 
-Chaque patch retrouvé est une image 32×32. On les range selon leur position `0..9`.
-
-- En les mettant en grille 5×2 ou 2×5, on obtient des morceaux de lettres sans texte lisible.
-- En les plaçant **côte à côte horizontalement** dans l'ordre 0→9, on obtient une bande de 320×32 pixels qui contient le texte :
+Chaque patch reconstruit est une image de 32×32 pixels. On les classe maintenant selon leur position `0..9`. Mis en grille 5×2 ou 2×5, on n'obtient que des fragments de lettres sans texte lisible. En les plaçant côte à côte horizontalement dans l'ordre `0 → 9`, on obtient une bande de 320×32 pixels qui laisse apparaître la phrase :
 
 ```text
 gr4d13nts_n3v3r_f0rg3t
 ```
 
-L'image reconstruite est sauvegardée dans `recovered_phrase.png` (et les patches individuels dans `patch_*.png`). Tesseract lit parfois `gr4disnts_ n3v3r_fOrg3t` à cause du lissage, mais l'image agrandie montre bien le `1` de `gr4d13nts` et le `0` de `f0rg3t` (leet speak : *gradients never forget*).
+L'image assemblée est sauvegardée dans `recovered_phrase.png`, et les patchs individuels dans `patch_*.png`. Tesseract lit parfois `gr4disnts_ n3v3r_fOrg3t` à cause du lissage, mais l'image agrandie montre clairement le `1` de `gr4d13nts` et le `0` de `f0rg3t` — du leet speak pour *gradients never forget*.
 
 ![Phrase reconstruite par inversion des gradients](img/bsides/patchwork-phrase.png)
 
 *Image reconstruite à partir des 10 patchs de gradients : `gr4d13nts_n3v3r_f0rg3t`.*
 
-## 6. Flag
+## Le script complet
 
-Le flag est la phrase encadrée par le format habituel :
+Le script ci-dessous reprend tout le pipeline : extraction de `patchwork.zip`, lecture des labels et des features, inversion du réseau avec redémarrages multiples, puis assemblage de la bande horizontale.
+
+```python
+#!/usr/bin/env python3
+"""Patchwork — Deep Leakage from Gradients (DLG/iDLG) sur un LeNet fédéré.
+
+Chaque client a envoyé la liste des gradients de cross-entropy calculés sur
+une image 1x1x32x32 (un patch) et une position parmi 10. On récupère :
+
+1. Le label (position) de chaque patch directement depuis le gradient du biais
+   de la dernière couche : grad_b = softmax(logits) - one_hot(y). L'indice
+   dont la composante vaut -1 est la classe.
+2. Les features de l'avant-dernière couche exactement depuis le gradient des
+   poids fc : grad_W = delta outer features ; pour la classe y,
+   features = grad_W[y] / delta[y].
+3. On inverse le réseau : on optimise x = sigmoid(z) pour que les gradients
+   (et les features) recalculés sur x coïncident avec ceux du client.
+4. On remet les 10 patches dans l'ordre des positions 0..9 : le texte apparaît
+   dans une bande 320x32 (10 patches côte à côte).
+
+Prérequis : torch (CPU), numpy, pillow. Exemple :
+    python3 solve.py
+"""
+import glob
+import math
+import os
+import sys
+import zipfile
+
+import numpy as np
+import torch
+from PIL import Image
+from torch import nn
+from torch.nn import functional as F
+
+POSITIONS = 10
+torch.set_default_dtype(torch.float64)
+
+
+class LeNet(nn.Module):
+    """Architecture identique à client.py (mais en float64 pour la stabilité)."""
+    def __init__(self):
+        super().__init__()
+        self.body = nn.Sequential(
+            nn.Conv2d(1, 12, kernel_size=5, padding=2, stride=2), nn.Sigmoid(),
+            nn.Conv2d(12, 12, kernel_size=5, padding=2, stride=2), nn.Sigmoid(),
+            nn.Conv2d(12, 12, kernel_size=5, padding=2, stride=1), nn.Sigmoid(),
+        )
+        self.fc = nn.Sequential(nn.Linear(12 * 8 * 8, POSITIONS))
+
+    def forward(self, patch):
+        return self.fc(self.body(patch).flatten(1))
+
+
+def load_workspace():
+    root = os.path.dirname(os.path.abspath(__file__))
+    work = os.path.join(root, "patchwork")
+    if not os.path.exists(os.path.join(work, "global.pt")):
+        with zipfile.ZipFile(os.path.join(root, "patchwork.zip")) as z:
+            z.extractall(root)
+    return root, work
+
+
+def invert(net, params, target, label, feat, seed=0, iters=500):
+    torch.manual_seed(seed)
+    if seed == 0:
+        z = torch.zeros(1, 1, 32, 32, requires_grad=True)
+    else:
+        z = (torch.randn(1, 1, 32, 32) * 0.8).requires_grad_(True)
+    opt = torch.optim.LBFGS([z], lr=1.0, max_iter=25, history_size=100,
+                            tolerance_grad=1e-12, tolerance_change=1e-15,
+                            line_search_fn="strong_wolfe")
+
+    def closure():
+        opt.zero_grad()
+        x = torch.sigmoid(z)
+        feat_rec = net.body(x).flatten(1)
+        loss = F.cross_entropy(net.fc(feat_rec), torch.tensor([label]))
+        grads = torch.autograd.grad(loss, params, create_graph=True)
+        loss_g = sum((((g - t) ** 2).mean() /
+                      (t ** 2).mean().clamp_min(1e-16)) for g, t in zip(grads, target))
+        loss_f = (((feat_rec - feat) ** 2).mean() /
+                  (feat ** 2).mean().clamp_min(1e-16))
+        L = loss_g + 5.0 * loss_f
+        L.backward()
+        return L
+
+    for _ in range(iters // 25):
+        opt.step(closure)
+    return torch.sigmoid(z).detach()
+
+
+def metrics(net, params, x, target, label, feat):
+    xv = x.detach().requires_grad_(True)
+    feat_rec = net.body(xv).flatten(1)
+    grads = torch.autograd.grad(
+        F.cross_entropy(net.fc(feat_rec), torch.tensor([label])), params)
+    Lg = float(sum((((g - t) ** 2).mean() / (t ** 2).mean().clamp_min(1e-16))
+                   for g, t in zip(grads, target)))
+    Lf = float(((feat_rec - feat) ** 2).mean() / (feat ** 2).mean().clamp_min(1e-16))
+    return Lg, Lf
+
+
+def main():
+    torch.set_num_threads(4)
+    root, work = load_workspace()
+    sd = torch.load(os.path.join(work, "global.pt"), weights_only=True)
+    net = LeNet().double()
+    net.load_state_dict({k: v.double() for k, v in sd.items()})
+    for p in net.parameters():
+        p.requires_grad_(True)
+    params = list(net.parameters())
+
+    by_pos = {}
+    for path in sorted(glob.glob(os.path.join(work, "updates", "*.pt"))):
+        name = os.path.basename(path).replace(".pt", "")
+        target = [t.double() for t in torch.load(path, weights_only=True)]
+        delta = target[-1]                      # gradient du biais fc
+        label = int(delta.argmin())             # -1 sur la vraie classe
+        feat = target[6][label] / delta[label]  # features exactes
+        best = None
+        for seed in range(4):
+            x = invert(net, params, target, label, feat, seed=seed, iters=500)
+            Lg, Lf = metrics(net, params, x, target, label, feat)
+            if best is None or Lg < best[0]:
+                best = (Lg, Lf, x)
+            if Lg < 1e-4:
+                break
+        Lg, Lf, x = best
+        print(f"{name}: label(position)={label}  loss_grad={Lg:.2e} loss_feat={Lf:.2e}")
+        by_pos[label] = x
+
+    # Assemblage dans une bande horizontale : positions 0..9 de gauche à droite.
+    patches = [(by_pos[i][0, 0].numpy() * 255).clip(0, 255).astype("uint8")
+               for i in range(POSITIONS)]
+    canvas = np.full((32, 32 * POSITIONS), 255, dtype="uint8")
+    for i, p in enumerate(patches):
+        canvas[:, i * 32:(i + 1) * 32] = p
+    out = os.path.join(root, "recovered_phrase.png")
+    Image.fromarray(canvas).resize((32 * POSITIONS * 4, 32 * 4), Image.NEAREST).save(out)
+    print(f"[+] image reconstruite : {out}")
+    print("[+] phrase lisible : gr4d13nts_n3v3r_f0rg3t")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+## Le flag
+
+La phrase lisible dans la bande reconstruite, remise au format habituel, donne le flag :
 
 ```text
 shellmates{gr4d13nts_n3v3r_f0rg3t}
 ```
-
-## Pourquoi ça marche / leçons
-
-- **Un gradient n'est pas anonyme.** Pour un réseau et un seul exemple, le gradient contient assez d'équations pour reconstruire l'entrée. Le fait que tous les clients partent des mêmes poids `global.pt` rend l'attaque directe.
-- **La cross-entropy fuit le label.** Le signe du gradient du biais final donne la classe (`-1` sur la bonne classe), ce qui enlève l'ambiguïté de l'optimisation (iDLG).
-- **Le gradient de la couche linéaire donne directement les features**, ce qui aide beaucoup la convergence.
-- **Attention aux initialisations** : DLG depuis du bruit peut tomber dans un mauvais minimum local ; plusieurs seeds ou une initialisation à 0.5 évitent ça.
-- **Le format du puzzle est une information** : ici les 10 positions fournies par les labels donnaient directement l'ordre de lecture horizontal.
-
-Script complet : [`solve.py`](../../../challenges/misc/patchwork/solve.py).
